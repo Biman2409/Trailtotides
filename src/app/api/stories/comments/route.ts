@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const parsed = commentSchema.safeParse(await req.json());
+  const parsed = commentSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid slug or comment" }, { status: 400 });
   }

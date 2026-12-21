@@ -309,7 +309,7 @@ export default function MapClient({ trailSlugs = [] }: { trailSlugs?: string[] }
     // The link's filters are where you start, not a change to undo
     prevF.current = fromLink;
     setF(fromLink);
-    if (params.get("sort") && params.get("sort")! in SORT_LABELS) setSort(params.get("sort") as SortKey);
+    { const s = params.get("sort"); if (s && Object.hasOwn(SORT_LABELS, s)) setSort(s as SortKey); }
     // A saved search can carry Near me (near=lat,lng&r=km)
     const near = nearFrom(params);
     if (near) { setNearMe({ lat: near.lat, lng: near.lng, name: params.get("nn") }); setRadius(near.radius); }

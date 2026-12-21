@@ -33,7 +33,8 @@ export async function POST(req: NextRequest) {
   const { allowed } = await rateLimitShared(`avatar-upload:${user.id}`, 10, 30 * 60_000);
   if (!allowed) return NextResponse.json({ error: "Too many uploads. Please try again later." }, { status: 429 });
 
-  const form = await req.formData();
+  const form = await req.formData().catch(() => null);
+  if (!form) return NextResponse.json({ error: "Invalid upload" }, { status: 400 });
   const file = form.get("file") as File | null;
   if (!file) return NextResponse.json({ error: "Missing file" }, { status: 400 });
   if (file.size > MAX_SIZE) return NextResponse.json({ error: "File too large (max 2MB)" }, { status: 400 });

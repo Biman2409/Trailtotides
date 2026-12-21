@@ -117,11 +117,12 @@ export async function POST(req: NextRequest) {
   const { allowed } = rateLimit(`xp-award:${user.id}`, 40, 5 * 60_000);
   if (!allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
 
-  const body = await req.json();
-  const action = body.action as XPAction;
-  const slug: string = body.slug ?? "";
+  const body = await req.json().catch(() => null);
+  const action = body?.action as XPAction;
+  const slug: string = typeof body?.slug === "string" ? body.slug : "";
 
-  if (!action || !(action in XP_REWARDS)) {
+  // hasOwn, not "in": "in" would also accept inherited names such as "constructor"
+  if (typeof action !== "string" || !Object.hasOwn(XP_REWARDS, action)) {
     return NextResponse.json({ error: "Invalid action" }, { status: 400 });
   }
 
@@ -192,11 +193,12 @@ export async function DELETE(req: NextRequest) {
   const { allowed } = rateLimit(`xp-revoke:${user.id}`, 40, 5 * 60_000);
   if (!allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
 
-  const body = await req.json();
-  const action = body.action as XPAction;
-  const slug: string = body.slug ?? "";
+  const body = await req.json().catch(() => null);
+  const action = body?.action as XPAction;
+  const slug: string = typeof body?.slug === "string" ? body.slug : "";
 
-  if (!action || !(action in XP_REWARDS)) {
+  // hasOwn, not "in": "in" would also accept inherited names such as "constructor"
+  if (typeof action !== "string" || !Object.hasOwn(XP_REWARDS, action)) {
     return NextResponse.json({ error: "Invalid action" }, { status: 400 });
   }
 

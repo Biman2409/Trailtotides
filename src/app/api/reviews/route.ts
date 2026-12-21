@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
   const { allowed } = rateLimit(`review-post:${user.id}`, 20, 30 * 60_000);
   if (!allowed) return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
 
-  const parsed = reviewSchema.safeParse(await req.json());
+  const parsed = reviewSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid review" }, { status: 400 });
   }

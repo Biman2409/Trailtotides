@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const parsed = storySubmitSchema.safeParse(await req.json());
+    const parsed = storySubmitSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message || "Some fields are missing or invalid." }, { status: 400 });
     }

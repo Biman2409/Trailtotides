@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
-  const parsed = aceProfileSchema.safeParse(await req.json());
+  const parsed = aceProfileSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid ACE profile" }, { status: 400 });
   }

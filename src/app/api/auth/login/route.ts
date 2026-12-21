@@ -3,9 +3,15 @@ import { createServerClient } from "@supabase/ssr";
 import { createAdminClient } from "@/lib/supabase/server";
 import { findUserByUsername } from "@/lib/resolveUsername";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
+import { z } from "zod";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+const loginSchema = z.object({
+  identifier: z.string().trim().min(1).max(320),
+  password: z.string().min(1).max(200),
+});
 
 export async function POST(request: NextRequest) {
   const { allowed, retryAfterMs } = rateLimit(`login:${getClientIp(request)}`, 10, 60_000);
@@ -16,10 +22,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { identifier, password } = await request.json();
+  const parsed = loginSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Enter your email or username and password." }, { status: 400 });
+  const { identifier, password } = parsed.data;
 
   // Resolve username → email
-  let email = (identifier ?? "").trim();
+  let email = identifier;
   if (!email.includes("@")) {
     const adminClient = createAdminClient();
     try {
