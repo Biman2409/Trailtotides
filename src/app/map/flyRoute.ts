@@ -76,10 +76,13 @@ export function flyRoute(trail: Trail): FlyRoute {
   };
 
   const out: P[] = [main[0]];
-  const push = (pts: P[]) => { for (const p of pts) { const l = out[out.length - 1]; if (dist(l, p) > 0.001) out.push(p); } };
+  /** Each joined point's index on the main line, or -1 off it: to carry the line's gaps across */
+  const src: number[] = [0];
+  const push = (pts: P[], from?: number[]) => { pts.forEach((p, k) => { const l = out[out.length - 1]; if (dist(l, p) > 0.001) { out.push(p); src.push(from?.[k] ?? -1); } }); };
   // On the trail's own scale (its stated length over the drawn line), as the itinerary measures days
   const kmNow = () => { let k = 0; for (let i = 1; i < out.length; i++) k += dist(out[i - 1], out[i]); return k / scale; };
-  const alongMain = (a: number, b: number) => push(a <= b ? main.slice(a, b + 1) : main.slice(b, a + 1).reverse());
+  const range = (a: number, b: number) => { const r: number[] = []; for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) r.push(i); return r; };
+  const alongMain = (a: number, b: number) => { const r = range(a, b); push(r.map((i) => main[i]), r); };
 
   let here = trail.days.find((d) => d.from)?.from ?? trail.stops[0].name;
   /** Where you are on the main line, or null when off it (down a detour, at a camp beside it) */
@@ -154,8 +157,18 @@ export function flyRoute(trail: Trail): FlyRoute {
   for (let i = 1; i < out.length; i++) cumOut.push(cumOut[i - 1] + dist(out[i - 1], out[i]));
   const firstKm = (s: TrailStop) => { let b = 0, bd = Infinity; for (let i = 0; i < out.length; i++) { const d = dist([s.lat, s.lng], out[i]); if (d < bd - 0.05) { bd = d; b = i; } } return cumOut[b] / scale; };
   const stops = trail.stops.map((s) => ({ ...s, km: Math.round(firstKm(s) * 100) / 100 }));
+  // The main line's stretches with no verified GPS, wherever the joined line walks them (either way),
+  // in plain km along the line as lineBetweenKm measures them
+  const inGap = (i: number, j: number) => (trail.unmapped ?? []).some((u) => Math.min(cum[i], cum[j]) >= u.fromKm - 0.02 && Math.max(cum[i], cum[j]) <= u.toKm + 0.02);
+  const unmapped: { fromKm: number; toKm: number }[] = [];
+  for (let i = 1; i < out.length; i++) {
+    const a = src[i - 1], b = src[i];
+    if (a < 0 || b < 0 || Math.abs(a - b) !== 1 || !inGap(a, b)) continue;
+    const from = cumOut[i - 1], to = cumOut[i], last = unmapped[unmapped.length - 1];
+    if (last && Math.abs(last.toKm - from) < 1e-6) last.toKm = to; else unmapped.push({ fromKm: from, toKm: to });
+  }
   return {
-    trail: { ...trail, line: out, lengthKm: Math.round(total * 10) / 10, stops, unmapped: [] },
+    trail: { ...trail, line: out, lengthKm: Math.round(total * 10) / 10, stops, unmapped: unmapped.map((u) => ({ fromKm: Math.round(u.fromKm * 100) / 100, toKm: Math.round(u.toKm * 100) / 100 })) },
     bands, summits, extended: true,
   };
 }

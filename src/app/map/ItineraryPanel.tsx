@@ -5,7 +5,7 @@ import { X, Download, ArrowRight, Box, ArrowUp, ArrowDown, BedDouble, Car, Route
 import type { Adventure } from "@/lib/data";
 import TrailElevation from "@/components/ui/custom/TrailElevation";
 import { dayBands } from "@/lib/trails/dayBands";
-import { sideTripOn, trailClimbM, trailHighPoint, trailProfile, trailWalkKm, type Trail } from "@/lib/trails/shared";
+import { NO_TRACK, sideTripOn, stretchPlace, trailClimbM, trailHighPoint, trailProfile, trailWalkKm, type Trail } from "@/lib/trails/shared";
 import { hasTrekGuide, trekGuideHref } from "@/lib/trekGuides";
 import FlyTrail from "./FlyTrail";
 
@@ -62,6 +62,14 @@ export default function ItineraryPanel({ adventure: a, trail, onClose, phone }: 
         {(trail.sideTrips ?? []).length > 0 && (
           <p className="text-[11.5px] text-white/50 -mt-2">
             The profile is the main route. Side trips ({trail.sideTrips!.map((s) => `${s.name}${s.ele != null ? `, ${fmt(s.ele)} m` : ""}`).join("; ")}) go out and back from camp and are drawn dashed on the map.
+          </p>
+        )}
+
+        {/* Where the line has no verified GPS under it, said place by place (the map shows it dashed white) */}
+        {(trail.unmapped?.length ?? 0) > 0 && (
+          <p className="text-[11.5px] leading-snug text-white/60 rounded-[10px] border border-dashed border-white/15 px-2.5 py-1.5">
+            <b className="text-white/85">{NO_TRACK}:</b>{" "}
+            {trail.unmapped!.map((u) => `km ${u.fromKm.toFixed(1)}–${u.toKm.toFixed(1)} ${stretchPlace(trail, u)}`).join("; ")}. Drawn as white dashes; those days are estimates.
           </p>
         )}
 

@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Play, Pause, RotateCcw, Mountain, Tent, LocateFixed, Car, SkipBack, SkipForward, Footprints, Maximize2, Flag, Triangle } from "lucide-react";
-import { driveAt, trailProfile, trailWalkKm, type Trail } from "@/lib/trails/shared";
+import { X, Play, Pause, RotateCcw, Mountain, Tent, LocateFixed, Car, SkipBack, SkipForward, Footprints, Maximize2, Flag, Triangle, AlertTriangle } from "lucide-react";
+import { driveAt, lineBetweenKm, NO_TRACK, trailProfile, trailWalkKm, type Trail } from "@/lib/trails/shared";
 import { loadLeaflet, loadMapLibre, tuneStyle, TERRARIUM } from "./mapShared";
 import { DARK_STYLE, MAPBOX_CSS, MAPBOX_JS, MAPBOX_STYLE, MAPBOX_TOKEN } from "./mapAssets";
 import { flyRoute } from "./flyRoute";
@@ -102,7 +102,7 @@ const ROAD = "#3b82f6";
 type Pt = { km: number; lat: number; lng: number; ele: number };
 /** follow: the camera walks behind the hiker; overview: the whole trail in view, the hiker moving along it */
 type CamMode = "follow" | "overview";
-type Callout = { key: string; km: number; kind: "landmark" | "night" | "road"; title: string; meta: string; note?: string; day?: number };
+type Callout = { key: string; km: number; kind: "landmark" | "night" | "road" | "gap"; title: string; meta: string; note?: string; day?: number };
 
 function bearing(a: Pt, b: Pt) {
   const y = Math.sin((b.lng - a.lng) * RAD) * Math.cos(b.lat * RAD);
@@ -161,6 +161,11 @@ function calloutsFor(trail: Trail, bands: DayBand[], summits: { name: string; el
       meta: [st.ele != null ? `${fmt(st.ele)} m` : "", st === top ? "highest point of the trek" : b ? `Day ${b.day}'s high point` : ""].filter(Boolean).join(" · "),
       note: d?.note,
     });
+  });
+  // Stretches with no verified GPS, as the walker reaches them
+  (trail.unmapped ?? []).forEach((u, i) => {
+    if (u.toKm - u.fromKm < 0.3) return;
+    out.push({ key: `g-${i}`, km: u.fromKm, kind: "gap", title: NO_TRACK, day: bandAt(u.fromKm)?.day, meta: `Next ${(u.toKm - u.fromKm).toFixed(1)} km drawn straight between known points` });
   });
   bands.forEach((b, i) => {
     if (i === bands.length - 1 || b.to <= b.from) return;
@@ -289,7 +294,7 @@ export default function TrailFlyover({ name, trail: oneWay, onClose }: { name: s
         const td = d && trail.days.find((x) => x.day === d.day);
         setDay(td ? {
           n: td.day, title: `${td.from} → ${td.to}`,
-          sub: [td.km != null ? `${td.km} km${td.driveKm ? " on foot" : ""}` : "", td.up ? `${fmt(td.up)} m up` : "", td.down ? `${fmt(td.down)} m down` : "", td.driveKm ? `${fmt(td.driveKm)} km by road` : ""].filter(Boolean).join(" · "),
+          sub: [td.km != null ? `${td.approx ? "about " : ""}${td.km} km${td.driveKm ? " on foot" : ""}` : "", td.up ? `${fmt(td.up)} m up` : "", td.down ? `${fmt(td.down)} m down` : "", td.driveKm ? `${fmt(td.driveKm)} km by road` : ""].filter(Boolean).join(" · "),
           note: td.note || undefined, via: td.via?.length ? td.via.join(", ") : undefined,
         } : null);
       }
@@ -588,6 +593,12 @@ export default function TrailFlyover({ name, trail: oneWay, onClose }: { name: s
           map.addSource("fly-line", { type: "geojson", lineMetrics: true, data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: pts.map((p) => [p.lng, p.lat]) } } });
           map.addLayer({ id: "fly-trail-casing", type: "line", source: "fly-line", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "rgba(0,0,0,0.6)", "line-width": 8 } });
           map.addLayer({ id: "fly-trail", type: "line", source: "fly-line", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-width": 4.5, "line-gradient": ["step", ["line-progress"], "#ff5100", 0.0001, "rgba(255,255,255,0.55)"] } });
+          // Stretches with no verified GPS: dark dashes over the line, walked or not
+          if (trail.unmapped?.length) {
+            map.addSource("fly-gaps", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "MultiLineString",
+              coordinates: trail.unmapped.map((u) => lineBetweenKm(trail.line, u.fromKm, u.toKm).map(([la, lo]) => [lo, la])).filter((c) => c.length > 1) } } });
+            map.addLayer({ id: "fly-gap", type: "line", source: "fly-gaps", layout: { "line-cap": "butt", "line-join": "round" }, paint: { "line-color": "#1c1814", "line-width": 3, "line-dasharray": [1, 1.6] } });
+          }
           // Road stretches between the treks: dashed blue over the trail line
           if (trail.drives?.length) {
             map.addSource("fly-roads", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "MultiLineString",
@@ -764,8 +775,8 @@ export default function TrailFlyover({ name, trail: oneWay, onClose }: { name: s
           )}
           {callout && phase === "fly" && (
             <div key={callout.key} className="tm-fly-call tm-glass rounded-2xl pl-2 pr-3.5 py-2 flex gap-2.5 items-center self-start max-w-full">
-              <span className="w-8 h-8 rounded-xl grid place-items-center shrink-0" style={{ background: callout.kind === "night" ? "rgba(111,240,224,0.14)" : callout.kind === "road" ? "rgba(59,130,246,0.2)" : "rgba(255,81,0,0.18)", color: callout.kind === "night" ? "#6ff0e0" : callout.kind === "road" ? "#93c5fd" : "#ff9a66" }}>
-                {callout.kind === "night" ? <Tent className="w-4 h-4" /> : callout.kind === "road" ? <Car className="w-4 h-4" /> : <Mountain className="w-4 h-4" />}
+              <span className="w-8 h-8 rounded-xl grid place-items-center shrink-0" style={{ background: callout.kind === "night" ? "rgba(111,240,224,0.14)" : callout.kind === "gap" ? "rgba(255,255,255,0.12)" : callout.kind === "road" ? "rgba(59,130,246,0.2)" : "rgba(255,81,0,0.18)", color: callout.kind === "night" ? "#6ff0e0" : callout.kind === "gap" ? "#ffffff" : callout.kind === "road" ? "#93c5fd" : "#ff9a66" }}>
+                {callout.kind === "night" ? <Tent className="w-4 h-4" /> : callout.kind === "gap" ? <AlertTriangle className="w-4 h-4" /> : callout.kind === "road" ? <Car className="w-4 h-4" /> : <Mountain className="w-4 h-4" />}
               </span>
               <span className="min-w-0 leading-tight">
                 <b className="block text-[13px] font-bold truncate">{callout.title}</b>
@@ -803,7 +814,7 @@ export default function TrailFlyover({ name, trail: oneWay, onClose }: { name: s
                         <span className="text-white/90 truncate block">{d.kind === "rest" ? `Rest day at ${d.from}` : d.kind === "drive" ? `Drive to ${d.to}` : `${d.from} → ${d.to}`}</span>
                         {d.kind === "rest" && d.via?.length ? <span className="text-[10.5px] text-white/45">walk to {d.via.join(", ")}</span> : null}
                       </span>
-                      {d.km != null && <span className="text-[11px] text-white/50 tabular-nums shrink-0">{d.km} km</span>}
+                      {d.km != null && <span className="text-[11px] text-white/50 tabular-nums shrink-0">{d.approx ? "≈" : ""}{d.km} km</span>}
                     </button>
                   </li>
                 );

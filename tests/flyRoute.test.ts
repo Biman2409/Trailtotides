@@ -73,3 +73,14 @@ test("each day in the fly-through is as long and as steep as the itinerary says"
     }
   }
 });
+
+test("the flight keeps every stretch with no verified GPS, so it can draw and call it out", () => {
+  const sum = (u: { fromKm: number; toKm: number }[] = []) => u.reduce((s, x) => s + x.toKm - x.fromKm, 0);
+  for (const t of trails) {
+    const want = sum(t.unmapped);
+    if (!want) continue;
+    const got = sum(flyRoute(t).trail.unmapped);
+    // Walked at least once; an out-and-back walks it twice
+    assert.ok(got >= want - 0.05, `${t.slug}: the flight has ${got.toFixed(2)} km of gaps, the trail ${want.toFixed(2)} km`);
+  }
+});

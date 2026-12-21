@@ -101,7 +101,24 @@ export async function markTrail(t) {
   // A rest day is only its side trip: approximate as that walk now measures (the builder flagged
   // it before guide points counted as tracked)
   for (const d of t.days ?? []) if (d.kind === "rest") { const s = (t.sideTrips ?? []).find((x) => x.from === d.from && d.via?.includes(x.name)); if (s) d.approx = s.approxKm > 0.5; }
+  flagGapDays(t);
   return t.approxKm;
+}
+
+/** A walking day whose part of the main line has more than half a km without verified GPS is an
+ * estimate. Only adds the flag: a day can be approximate for other reasons (an estimated camp). */
+export function flagGapDays(t) {
+  let at = 0;
+  for (const d of t.days ?? []) {
+    if (d.kind !== "walk") continue;
+    const end = (t.stops ?? []).find((s) => s.name === d.to && s.km >= at - 0.05);
+    if (!end) continue;
+    const detour = (t.detours ?? []).find((x) => x.from === d.from && x.to === d.to);
+    const gap = detour ? detour.approxKm ?? 0
+      : (t.unmapped ?? []).reduce((s, u) => s + Math.max(0, Math.min(u.toKm, end.km) - Math.max(u.fromKm, at)), 0);
+    if (gap > 0.5) d.approx = true;
+    at = end.km;
+  }
 }
 
 // Run directly (not imported by build-trail.mjs)
