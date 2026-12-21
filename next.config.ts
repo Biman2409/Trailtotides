@@ -5,7 +5,8 @@ import type { NextConfig } from "next";
 // https host (operator logos, Unsplash, map tiles).
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://accounts.google.com https://va.vercel-scripts.com https://unpkg.com https://api.mapbox.com",
+  // The dev server's hot reload runs code through eval; the live site never needs it
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://accounts.google.com https://va.vercel-scripts.com https://unpkg.com https://api.mapbox.com`,
   "style-src 'self' 'unsafe-inline' https://unpkg.com https://api.mapbox.com https://accounts.google.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
@@ -39,9 +40,10 @@ const nextConfig: NextConfig = {
           { key: "X-XSS-Protection",       value: "1; mode=block" },
           { key: "Referrer-Policy",        value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy",     value: "camera=(), microphone=(), geolocation=(self)" },
-          // Report-only for now: browsers report what would be blocked to /api/csp-report and block
-          // nothing. Switch the key to Content-Security-Policy once the logs stay quiet.
-          { key: "Content-Security-Policy-Report-Only", value: CSP },
+          // Enforced since 21 Dec 2026, after a sweep of the live site (pages, map, 3D trail, weather,
+          // Google sign-in) found nothing the policy would block. Anything blocked is still reported
+          // to /api/csp-report, so a host the site newly needs shows up in the Vercel logs.
+          { key: "Content-Security-Policy", value: CSP },
         ],
       },
       {

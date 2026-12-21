@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
 
-// Browsers post here when a page breaks the Content-Security-Policy-Report-Only rules
-// (next.config.ts). Nothing is blocked yet: each report goes to the server log, so the policy can
-// be tightened and switched to enforcing once the logs stay quiet.
+// Browsers post here when the Content-Security-Policy (next.config.ts) blocks something. Each
+// report goes to the server log ("CSP report:"), so a host the site newly needs is easy to spot
+// and add to the policy.
 export async function POST(req: NextRequest) {
   if (!rateLimit(`csp-report:${getClientIp(req)}`, 30, 60_000).allowed) return new NextResponse(null, { status: 204 });
   try {

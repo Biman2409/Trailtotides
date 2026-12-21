@@ -78,6 +78,12 @@ export default async function AdminPage() {
   for (const r of clickRows ?? []) byOperator.set(r.operator as string, (byOperator.get(r.operator as string) ?? 0) + 1);
   const topBookOperator = [...byOperator.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 
+  // Feature use (track() events) in the same 30 days, and the three most used
+  const { data: eventRows } = await adminClient.from("site_events").select("event").gte("created_at", since30).limit(20000);
+  const byEvent = new Map<string, number>();
+  for (const r of eventRows ?? []) byEvent.set(r.event as string, (byEvent.get(r.event as string) ?? 0) + 1);
+  const topEvents = [...byEvent.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+
   // Accounts are the source of truth: a profile row outlives a deleted account, and an account
   // can exist without a profile row. Start from the accounts and add profile details where there
   // are some. Auth metadata adds sign-in, ban and ACE state.
@@ -179,7 +185,7 @@ export default async function AdminPage() {
       reviews={reviews}
       photos={photos}
       groups={groups}
-      counts={{ wishlists: wishlistCount, savedSearches: savedSearchCount, adventures: adventures.length, destinations: DESTINATIONS.length, bookClicks30: clickRows?.length ?? 0, topBookOperator }}
+      counts={{ wishlists: wishlistCount, savedSearches: savedSearchCount, adventures: adventures.length, destinations: DESTINATIONS.length, bookClicks30: clickRows?.length ?? 0, topBookOperator, events30: eventRows?.length ?? 0, topEvents }}
       adventureNames={Object.fromEntries(adventures.map((a) => [a.slug, a.name]))}
     />
   );

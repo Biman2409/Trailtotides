@@ -8,7 +8,8 @@ import Footer from "@/components/layout/Footer";
 import ScrollToTop from "@/components/ui/custom/ScrollToTop";
 import Breadcrumbs from "@/components/ui/custom/Breadcrumbs";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
-import DepartureCalendar from "@/app/experiences/[slug]/DepartureCalendar";
+import OperatorDepartures from "./OperatorDepartures";
+import { packDepartures } from "./packDepartures";
 import { operatorPages, getOperatorPage, todayInIndia } from "@/lib/operatorPages";
 import { firstBookableDate } from "@/lib/nextDeparture";
 import { getACE, computeDifficulty } from "@/lib/ace";
@@ -139,7 +140,7 @@ export default async function OperatorPage({ params }: Props) {
           <div className="max-w-7xl mx-auto">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight mb-3" style={{ color: "var(--text-primary)" }}>Departure calendar</h2>
             <div className="max-w-4xl">
-              <DepartureCalendar departures={op.departures} today={today} bookableFrom={bookableFrom} by="trek" />
+              <OperatorDepartures operator={op.name} {...packDepartures(upcoming)} today={today} bookableFrom={bookableFrom} />
             </div>
           </div>
         </section>

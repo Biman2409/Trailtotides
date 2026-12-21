@@ -4,7 +4,7 @@
 // new, say so here and move LEGAL_UPDATED.
 // Paragraphs inside a section are separated by a blank line ("\n\n").
 
-export const LEGAL_UPDATED = "24 November 2026";
+export const LEGAL_UPDATED = "21 December 2026";
 export const LEGAL_CONTACT = "hello@trailtotides.com";
 
 export interface LegalSection { title: string; content: string }
@@ -75,7 +75,7 @@ export const PRIVACY_INTRO = `This policy explains what Trail to Tides ("we", "u
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     title: "1. What we collect",
-    content: `Your account: your name, email address and password (stored only as a secure hash), or, if you sign in with Google, the name, email address and profile photo Google shares with us. Optionally a username, profile photo and phone number.\n\nWhat you do with your account: your wishlist, saved searches and comparisons, adventures you mark as done, your Adventure Passport (rank, stamps and badges), Group Match groups and votes, reviews, stories and photos you submit, quote requests, messages you send through the contact form, and your settings.\n\nAdventure Matchmaker: your fitness answers and the eight capability scores worked out from them, and, only if you choose to answer them, a few health questions (see section 4).\n\nOperator accounts: company and contact details, logos, photos and listings.\n\nUsage: Vercel Web Analytics counts page views without cookies and without identifying you. We also count clicks through to operators' websites (which adventure, which operator and which button), with nothing that says who clicked. To stop abuse we briefly use your IP address to limit how often requests can be sent; our hosting provider keeps short-lived technical logs.\n\nWe don't collect payment details: you pay operators directly.`,
+    content: `Your account: your name, email address and password (stored only as a secure hash), or, if you sign in with Google, the name, email address and profile photo Google shares with us. Optionally a username, profile photo and phone number.\n\nWhat you do with your account: your wishlist, saved searches and comparisons, adventures you mark as done, your Adventure Passport (rank, stamps and badges), Group Match groups and votes, reviews, stories and photos you submit, quote requests, messages you send through the contact form, and your settings.\n\nAdventure Matchmaker: your fitness answers and the eight capability scores worked out from them, and, only if you choose to answer them, a few health questions (see section 4).\n\nOperator accounts: company and contact details, logos, photos and listings.\n\nUsage: Vercel Web Analytics counts page views without cookies and without identifying you. We also count clicks through to operators' websites (which adventure, which operator and which button) and which features get used (for example opening the 3D trail view or downloading a trail file, with the page and adventure), with nothing that says who clicked. To stop abuse we briefly use your IP address to limit how often requests can be sent; our hosting provider keeps short-lived technical logs.\n\nWe don't collect payment details: you pay operators directly.`,
   },
   {
     title: "2. How we use it",

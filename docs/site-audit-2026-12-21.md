@@ -31,9 +31,14 @@ Checked on a local production build of master (e0d769a1).
 8. **Reset password page** used the site's default description and could be indexed. It now has its own description and is noindex.
 9. **The sign-in pages claimed "exclusive trails, expert advice".** Neither exists. They now say what an account gives you: saved adventures, ACE™ fit and operator comparison.
 
-## Still open (not changed)
+## Second pass, same day
 
-- **CSP is still report-only.** It needs a look at Vercel's logs for "CSP report:" lines before switching to enforcing.
-- **Custom events go nowhere.** `track()` in `src/lib/analytics.ts` only forwards to gtag, which isn't on the site. Vercel custom events need a paid plan.
-- **The Trek The Himalayas operator page is 709 kB.** It lists 1,479 dated departures. That's 40 kB compressed, so it was left as is.
-- **Trail data**, from the 26 Nov audit: Gulabi Kantha's summit and Bajre Dara's trail are still undrawn.
+- **CSP now enforced.** With a listener for policy violations, I went through 17 live pages, the map, the 3D trail, the weather panel and Google sign-in, and found nothing the policy would block. The header is now `Content-Security-Policy` (dev server also allows `eval` for hot reload). Blocked items still post to `/api/csp-report` and show in the Vercel logs as "CSP report:".
+- **Custom events are stored.** `track()` now sends each event (name, page path, small properties, nothing about who) to `/api/event`, which adds it to a new `site_events` table (migration `20261221000000_create_site_events.sql`). The admin overview shows 30-day feature use and the top three events. Book clicks stay in `outbound_clicks`. The privacy policy says so (updated 21 December 2026). Until the migration is run in Supabase, events are dropped quietly as before.
+- **Operator pages send less.** The calendar gets each trek's name and link once and the dates as short tuples, and only dates that can still be booked. Trek The Himalayas sends about 45 kB of departure data instead of about 283 kB.
+- **Trail data:** not open. Gulabi Kantha's summit has been drawn since 26 Nov; Bajre Dara has no GPS recording anywhere and says "Verified GPS data missing" (closed by the owner).
+
+## Still open
+
+- Run `supabase/migrations/20261221000000_create_site_events.sql` in the Supabase SQL editor (the access token in .env.local has expired).
+- A deploy that goes live while someone is on the site can make their next page fail to load a script chunk (seen once in this sweep, gone on reload). Vercel's Skew Protection fixes this but needs a paid plan.
