@@ -1,6 +1,7 @@
 import type { OperatorCardData } from "@/app/experiences/[slug]/OperatorCard";
 import { parsePrice } from "@/lib/price";
-import { serviceStates, inr, fullTripCost, transportExtra } from "@/lib/operatorOffer";
+import { serviceStates, fullTripCost, transportExtra } from "@/lib/operatorOffer";
+import { inr } from "@/lib/utils";
 
 // How operators are priced and ranked on an adventure page. Shared by the server-rendered page
 // (sidebar card, mobile Book bar) and the browser (Where to book list, compare table), so every

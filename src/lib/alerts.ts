@@ -7,8 +7,8 @@ import { fromPrice } from "@/lib/leadPrices";
 import { MONTHS, MONTH_NAMES, currentMonthIndexIST } from "@/lib/homeCuration";
 import { filtersFromParams, filterAdventures } from "@/lib/adventureFilterState";
 import { haversineKm } from "@/lib/geo";
+import { inr } from "@/lib/utils";
 
-const formatRupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** "2026-11" when the adventure's season starts next month (and it isn't in season now), else null */
 function seasonOpening(a: Adventure, now = new Date()): { key: string; month: string } | null {
@@ -27,7 +27,7 @@ export function wishlistNews(a: Adventure, prev: AlertState | null, now = new Da
   const price = fromPrice(a);
   // A drop needs a price we've seen before; the first sighting only sets the baseline
   if (price !== null && prev?.last_price && price < prev.last_price) {
-    lines.push(`price down to ${formatRupees(price)} (was ${formatRupees(prev.last_price)})`);
+    lines.push(`price down to ${inr(price)} (was ${inr(prev.last_price)})`);
   }
   const season = seasonOpening(a, now);
   if (season && prev?.season_alerted !== season.key) lines.push(`season opens in ${season.month}`);

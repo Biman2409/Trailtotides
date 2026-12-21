@@ -108,6 +108,3 @@ export function finePrint(o: OperatorOffer): string[] {
   for (const l of o.notIncluded) if (/foreign national|membership|medical certificate|fitness certificate|age limit|\bage\b \d/i.test(l)) out.push(l);
   return [...new Set(out)];
 }
-
-/** "₹1,600" */
-export const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;

@@ -10,8 +10,9 @@ import { bucketFor } from "@/lib/fitness";
 import { MatchmakerMark } from "@/components/ui/custom/BrandMarks";
 import { durationLabel } from "@/components/ui/custom/AdventureFilters";
 import { track } from "@/lib/analytics";
-import { difficultyColor, difficultyOf, formatINR } from "./mapShared";
+import { difficultyColor, difficultyOf } from "./mapShared";
 import { tm } from "@/lib/tm";
+import { inr } from "@/lib/utils";
 
 // The map's key, folded: one row of pills (Difficulty, Season, Fit, More) that says what's set at
 // a glance and opens its chart on tap, so the list keeps the room. Opened, Difficulty and Season
@@ -279,7 +280,7 @@ function activeChips(f: AdventureFilterState, set: (p: Partial<AdventureFilterSt
   f.diffs.forEach((d) => out.push({ key: `d-${d}`, label: d, remove: () => set({ diffs: f.diffs.filter((x) => x !== d) }) }));
   f.months.forEach((m) => out.push({ key: `m-${m}`, label: m, remove: () => set({ months: f.months.filter((x) => x !== m) }) }));
   f.durs.forEach((d) => out.push({ key: `u-${d}`, label: durationLabel(d), remove: () => set({ durs: f.durs.filter((x) => x !== d) }) }));
-  if (f.maxPrice) out.push({ key: "p", label: `Under ${formatINR(f.maxPrice)}`, remove: () => set({ maxPrice: 0 }) });
+  if (f.maxPrice) out.push({ key: "p", label: `Under ${inr(f.maxPrice)}`, remove: () => set({ maxPrice: 0 }) });
   if (f.editorOnly) out.push({ key: "e", label: "Editor's picks", remove: () => set({ editorOnly: false }) });
   if (f.fit) out.push({ key: "f", label: f.fit === "ready" ? "Ready for me" : "A stretch", remove: () => set({ fit: null }) });
   return out;

@@ -18,9 +18,9 @@ import { openOperator, operatorHref, recordOutbound } from "@/lib/outbound";
 import { trailClimbM, trailHighPoint, trailWalkKm, type Trail } from "@/lib/trails/shared";
 import { tm } from "@/lib/tm";
 import FlyTrail from "./FlyTrail";
-import { possessive } from "@/lib/utils";
+import { possessive, inr } from "@/lib/utils";
 import {
-  genreOf, difficultyOf, difficultyColor, verifiedOperators, priceFrom, formatINR, daysAgo, inSeason, type Fit,
+  genreOf, difficultyOf, difficultyColor, verifiedOperators, priceFrom, daysAgo, inSeason, type Fit,
 } from "./mapShared";
 
 // The selected pin, told as the promise: matched to your fitness, (picked for you by AI),
@@ -111,7 +111,7 @@ export default function PinCard({
       <div className="flex items-center gap-3 px-4 py-2.5 border-b border-white/[0.06]">
         <p className="min-w-0 flex-1 leading-tight">
           {price !== null ? (
-            <><span className="text-[11px] text-white/50">from </span><span className="text-[17px] font-bold text-white tabular-nums">{formatINR(price)}</span><span className="text-[11px] text-white/50"> per person</span></>
+            <><span className="text-[11px] text-white/50">from </span><span className="text-[17px] font-bold text-white tabular-nums">{inr(price)}</span><span className="text-[11px] text-white/50"> per person</span></>
           ) : <span className="text-[12.5px] text-white/55">Price on request</span>}
         </p>
         {verified.length > 0 && (

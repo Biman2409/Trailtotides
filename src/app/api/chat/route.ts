@@ -8,6 +8,7 @@ import { stripEmphasis } from "@/lib/emphasis";
 import { nextSteps, trainingTip, AXIS_LABEL } from "@/lib/fitness";
 import { fromPrice, operatorPriceOf } from "@/lib/leadPrices";
 import { parseTrip, applyTrip, hasTrip, fitsTrip, failingChecks, tripPhrase, relaxedNote, kmFrom, type Check, type TripAsk } from "@/lib/tripAsk";
+import { inr } from "@/lib/utils";
 
 // Gemini's free tier via its OpenAI-compatible endpoint — no billing required.
 // https://ai.google.dev/gemini-api/docs/openai
@@ -598,7 +599,6 @@ function budgetOf(query: string): number | null {
   return n >= 1000 && n <= 1000000 ? n : null;
 }
 
-const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** Adventures whose listed "from" price fits the budget, within the activity and place asked for, cheapest first */
 function budgetAnswer(query: string, budget: number) {

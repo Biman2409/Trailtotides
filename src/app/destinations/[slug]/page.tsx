@@ -9,9 +9,10 @@ import ScrollToTop from "@/components/ui/custom/ScrollToTop";
 import Breadcrumbs from "@/components/ui/custom/Breadcrumbs";
 import AdventureCard from "@/components/ui/custom/AdventureCard";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
-import { DESTINATIONS, destinationBySlug, destinationFacts, difficultyOf, altitudeOf, inr, MONTHS } from "@/lib/destinations";
+import { DESTINATIONS, destinationBySlug, destinationFacts, difficultyOf, altitudeOf, MONTHS } from "@/lib/destinations";
 import type { Month } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
+import { inr } from "@/lib/utils";
 
 // One page per region: "Treks in Uttarakhand" and the like — the searches people actually
 // make. Everything on it is worked out from the adventure data, so it never goes stale.

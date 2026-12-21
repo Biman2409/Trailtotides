@@ -16,6 +16,7 @@ import { MONTHS, SORT_LABELS, type SortKey } from "@/lib/exploreHelpers";
 import { currentMonthIndexIST } from "@/lib/homeCuration";
 import { DIFFICULTY_CONFIG } from "@/components/ui/custom/DifficultyMeter";
 import { panelCount } from "@/lib/adventureFilterState";
+import { inr } from "@/lib/utils";
 
 export type { FitFilter, AdventureFilterState } from "@/lib/adventureFilterState";
 export { NO_FILTERS, filtersFromParams, writeFilterParams, panelCount, anyFilter, filterAdventures } from "@/lib/adventureFilterState";
@@ -326,7 +327,6 @@ const THIS_MONTH = MONTHS[currentMonthIndexIST()];
 const PRICES = adventures.map((a) => fromPrice(a)).filter((p): p is number => p !== null && p > 0);
 const PRICE_MIN = Math.floor(Math.min(...PRICES) / 1000) * 1000;
 const PRICE_MAX = Math.ceil(Math.max(...PRICES) / 5000) * 5000;
-const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 // Starting prices in 28 bands across the slider, for the histogram behind it
 const PRICE_BINS = PRICES.reduce((bins, p) => { bins[Math.min(27, Math.floor(((p - PRICE_MIN) / (PRICE_MAX - PRICE_MIN)) * 28))]++; return bins; }, Array(28).fill(0) as number[]);
 const PRICE_PEAK = Math.max(...PRICE_BINS);

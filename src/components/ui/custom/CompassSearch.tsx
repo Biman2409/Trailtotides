@@ -17,8 +17,8 @@ import { COMPASS_PROMPTS, PICKS_NOTE, useCompassSearch, type CompassAnswer } fro
 import type { SearchResult } from "@/app/api/search/route";
 import type { ACE } from "@/lib/ace";
 import { track } from "@/lib/analytics";
+import { inr } from "@/lib/utils";
 
-const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const ICON: Record<SearchResult["type"], typeof MapPin> = { adventure: Mountain, place: MapPin, "trek-guide": BookOpen, operator: Building2, guide: Library, story: BookOpen };
 
 /** Compass.AI's answer: the reply, the picks with their reasons, and where the picks come from */

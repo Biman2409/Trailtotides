@@ -302,10 +302,6 @@ export function priceFrom(a: Adventure): number | null {
   return fromPrice(a);
 }
 
-export function formatINR(n: number): string {
-  return `₹${n.toLocaleString("en-IN")}`;
-}
-
 export function daysAgo(iso?: string): number | null {
   if (!iso) return null;
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);

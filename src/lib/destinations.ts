@@ -80,4 +80,3 @@ export function destinationFacts(d: Destination) {
   };
 }
 
-export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;

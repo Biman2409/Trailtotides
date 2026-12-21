@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BadgeCheck, Download, Git
 import { INDIA_PATH, PROJ } from "@/lib/passportVisuals";
 import { DEMO_SPOTS, type DemoGenre } from "@/lib/mapDemoSpots";
 import { CompassAIMark } from "@/components/ui/custom/BrandMarks";
+import { inr } from "@/lib/utils";
 
 // A small, live preview of /map for the home page, acting out what the real map does: pins
 // clustered and coloured by difficulty, ask Compass.AI and its picks light up with rings for how
@@ -154,7 +155,6 @@ const merc = (lat: number, lng: number, z: number) => {
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOutBack = (t: number) => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
-const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** `cta` is the way into the real thing — it lives inside the demo, and the tour ends by tapping it */
 export default function MapDemo({ pins: real, tour, cta }: { pins: MapDemoPin[]; tour: MapDemoTour; cta: { href: string; label: string } }) {

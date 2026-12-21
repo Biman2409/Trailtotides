@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ExternalLink, CalendarPlus, X } from "lucide-react";
 import { openOperator } from "@/lib/outbound";
-import { inr } from "@/lib/operatorOffer";
+import { inr } from "@/lib/utils";
 import { possessive } from "@/lib/utils";
 
 /** One batch: an operator starting the trek on a given day */

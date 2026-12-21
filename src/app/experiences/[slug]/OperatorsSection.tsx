@@ -5,7 +5,8 @@ import { Star, ExternalLink, ArrowUpDown, Check, ChevronDown, BadgeCheck, X } fr
 import { type OperatorCardData } from "./OperatorCard";
 import OperatorCompare from "./OperatorCompare";
 import { openOperator } from "@/lib/outbound";
-import { inr, fullTripCost } from "@/lib/operatorOffer";
+import { fullTripCost } from "@/lib/operatorOffer";
+import { inr } from "@/lib/utils";
 import { totalOf, knownFull, fullNote, sortOps } from "@/lib/operatorRank";
 import { MAX_COMPARE, shortDate, type Rating } from "@/lib/operatorCompare";
 import { firstBookableDate } from "@/lib/nextDeparture";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { Adventure } from "@/lib/data";
-import { inr } from "@/lib/destinations";
 import { SITE_URL } from "@/lib/site";
+import { inr } from "@/lib/utils";
 
 export { SITE_URL };
 /** The site-wide share image. A page that sets its own openGraph must list it again, since

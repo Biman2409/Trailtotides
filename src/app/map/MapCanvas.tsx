@@ -10,9 +10,10 @@ import { typeIconSvg } from "@/lib/mapMarkerIcons";
 import imageLoader from "@/lib/imageLoader";
 import {
   BASE_LAYERS, LIGHT_BASE, createBaseLayer, INDIA_CENTER, INDIA_ZOOM, INDIA_BOUNDS, loadLeaflet, inSeason, esc,
-  difficultyOf, difficultyColor, priceFrom, formatINR, verifiedOperators,
+  difficultyOf, difficultyColor, priceFrom, verifiedOperators,
   type Fit, type LayerKey,
 } from "./mapShared";
+import { inr } from "@/lib/utils";
 
 // The Leaflet side of the map. Leaflet owns the DOM inside this div; React state comes in
 // through props and is pushed onto layers and marker icons in effects.
@@ -99,7 +100,7 @@ function peekHtml(a: Adventure) {
     <div class="tm-peek-body">
       <b>${esc(a.name)}</b>
       <span>${esc(a.type)} · ${esc(a.durationDays)} · <em style="color:${difficultyColor(diff)}">${esc(diff)}</em></span>
-      <span class="tm-peek-foot">${price !== null ? `from <strong>${formatINR(price)}</strong>` : ""}${v ? `<i>✓ ${v} verified</i>` : ""}</span>
+      <span class="tm-peek-foot">${price !== null ? `from <strong>${inr(price)}</strong>` : ""}${v ? `<i>✓ ${v} verified</i>` : ""}</span>
     </div>
   </div>`;
 }

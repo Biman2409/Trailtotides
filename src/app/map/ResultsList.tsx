@@ -5,7 +5,8 @@ import { BadgeCheck, GitCompareArrows, Check, MapPinned } from "lucide-react";
 import { CompassAIMark } from "@/components/ui/custom/BrandMarks";
 import type { Adventure, Month } from "@/lib/data";
 import { useCompare } from "@/contexts/CompareContext";
-import { difficultyOf, difficultyColor, verifiedOperators, priceFrom, formatINR, inSeason, type Fit } from "./mapShared";
+import { difficultyOf, difficultyColor, verifiedOperators, priceFrom, inSeason, type Fit } from "./mapShared";
+import { inr } from "@/lib/utils";
 
 // What's in view, as a list you can scan: fit, season, verified operators and price on every row.
 
@@ -45,7 +46,7 @@ function Row({ a, fit, month, active, onPick, onHover }: {
               pins' colour, then the price */}
           <span className="block text-[11.5px] text-white/50 truncate mt-0.5">
             {a.type !== "Trekking" && <>{a.type} · </>}{a.durationDays} · <span style={{ color: c }}>{diff}</span>
-            {price !== null && <> · from <b className="font-semibold text-white/85">{formatINR(price)}</b></>}
+            {price !== null && <> · from <b className="font-semibold text-white/85">{inr(price)}</b></>}
           </span>
           {(fit || v > 0 || (off && month)) && (
             <span className="flex items-center gap-2 mt-1 text-[11px] truncate">

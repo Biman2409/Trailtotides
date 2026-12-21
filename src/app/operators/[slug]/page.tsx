@@ -13,7 +13,7 @@ import { packDepartures } from "./packDepartures";
 import { operatorPages, getOperatorPage, todayInIndia } from "@/lib/operatorPages";
 import { firstBookableDate } from "@/lib/nextDeparture";
 import { getACE, computeDifficulty } from "@/lib/ace";
-import { inr } from "@/lib/operatorOffer";
+import { inr } from "@/lib/utils";
 import WebsiteLink from "./WebsiteLink";
 import { SITE_URL } from "@/lib/site";
 

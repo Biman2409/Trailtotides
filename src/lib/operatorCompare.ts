@@ -1,6 +1,7 @@
 import type { OperatorCardData } from "@/app/experiences/[slug]/OperatorCard";
 import { parsePrice } from "@/lib/price";
-import { SERVICE_LABELS, serviceStates, inr, fullTripCost, finePrint, type ServiceKey, type ServiceState } from "@/lib/operatorOffer";
+import { SERVICE_LABELS, serviceStates, fullTripCost, finePrint, type ServiceKey, type ServiceState } from "@/lib/operatorOffer";
+import { inr } from "@/lib/utils";
 import { knownFull, fullNote } from "@/lib/operatorRank";
 
 // The operator comparison as data: every operator gets the same fields, in the same order and

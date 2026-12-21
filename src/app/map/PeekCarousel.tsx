@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { BadgeCheck } from "lucide-react";
 import type { Adventure } from "@/lib/data";
-import { difficultyOf, difficultyColor, priceFrom, formatINR, verifiedOperators, type Fit } from "./mapShared";
+import { difficultyOf, difficultyColor, priceFrom, verifiedOperators, type Fit } from "./mapShared";
+import { inr } from "@/lib/utils";
 
 // The collapsed phone sheet: a swipeable row of what's in view. The card in the middle lights
 // up its pin on the map, and tapping a card opens it. Swiping doesn't move the map, so the
@@ -66,7 +67,7 @@ export default function PeekCarousel({ list, fits, onHover, onOpen }: {
               <span className="text-[12.5px] font-semibold text-white leading-tight line-clamp-2">{a.name}</span>
               <span className="text-[11px] text-white/50 mt-0.5 truncate">{a.durationDays} · <b className="font-semibold" style={{ color: "var(--c)" }}>{diff}</b></span>
               <span className="flex items-center gap-2 mt-1 text-[11.5px]">
-                {price !== null && <span className="text-white/50">from <b className="text-white">{formatINR(price)}</b></span>}
+                {price !== null && <span className="text-white/50">from <b className="text-white">{inr(price)}</b></span>}
                 {v > 0 && <span className="inline-flex items-center gap-0.5 text-[var(--tm-mint)]/85"><BadgeCheck className="w-3 h-3" />{v} verified</span>}
               </span>
             </span>

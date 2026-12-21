@@ -6,8 +6,9 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ScrollToTop from "@/components/ui/custom/ScrollToTop";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
-import { DESTINATIONS, destinationFacts, inr } from "@/lib/destinations";
+import { DESTINATIONS, destinationFacts } from "@/lib/destinations";
 import { SITE_URL } from "@/lib/site";
+import { inr } from "@/lib/utils";
 
 // Every destination page, in one place: the hub search engines and people start from
 
