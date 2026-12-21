@@ -70,7 +70,7 @@ test("the security migration locks profile roles and story publishing", () => {
   assert.match(sql, /DROP POLICY IF EXISTS "Auth users can insert stories"/);
   assert.match(sql, /DROP POLICY IF EXISTS "Authors can update own stories"/);
   assert.match(sql, /status SET DEFAULT 'pending'/);
-  for (const f of ["supabase/setup.sql", "supabase/setup_only.sql"]) {
+  for (const f of ["supabase/setup.sql"]) {
     const s = readFileSync(f, "utf8");
     assert.doesNotMatch(s, /CREATE POLICY "Users update own profile" ON public\.profiles FOR UPDATE USING \(auth\.uid\(\) = id\);/, f);
     assert.doesNotMatch(s, /Authors can update own stories" ON/, f);

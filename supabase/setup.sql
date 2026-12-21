@@ -7,7 +7,7 @@
 -- Create these manually in Supabase Dashboard > Storage:
 --   story-submissions  (public)
 --   story-data         (private)
---   story-reactions    (public)
+--   profile-avatars    (public; the avatar API also creates it on first upload)
 --   story-comments     (public)
 --   adventure-images   (public)
 --   adventure-photos   (public, allowed MIME types: image/jpeg, image/png, image/webp, image/heic, max 8MB)

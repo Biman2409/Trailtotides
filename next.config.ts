@@ -27,6 +27,11 @@ const nextConfig: NextConfig = {
     return [
       // The rafting guide now lives on the rafting activity page, with the rest of the full guides
       { source: "/adventurepedia/river-rafting", destination: "/adventurepedia/activities/river-rafting", permanent: true },
+      // Old addresses of the offline maps guide (Trailpedia is now Adventurepedia). The query
+      // string, such as ?trek=, carries over on its own
+      { source: "/guides/offline-maps", destination: "/adventurepedia/offline-maps", permanent: true },
+      { source: "/trailpedia/offline-maps", destination: "/adventurepedia/offline-maps", permanent: true },
+      { source: "/trailpedia", destination: "/adventurepedia", permanent: true },
     ];
   },
   async headers() {
