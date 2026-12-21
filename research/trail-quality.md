@@ -7,7 +7,7 @@
 - Check · days: day 5 (Gaundar to Madhmaheshwar) climbs 1620 m
 - Check · days: day 9 (Sagar to Panar) climbs 1800 m
 
-## doodhpathri (34.6 km, 1790 m up, 5 km estimated)
+## doodhpathri (34.9 km, 1790 m up, 5 km estimated)
 - Check · straight: 6 straight segments over 500 m (2519 m at km 13.6, 1493 m at km 17.7, 767 m at km 6.1)
 - Check · estimated: 5 km drawn along the terrain (no mapped path)
 

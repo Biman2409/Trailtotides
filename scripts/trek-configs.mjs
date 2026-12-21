@@ -975,14 +975,14 @@ export const TREKS = {
       { name: "Gurwansar", q: "Gurwansar campsite", at: [33.8036, 74.4626] },
       // The trek's high point: the pass OSM marks north of Gurwansar (unnamed there)
       { name: "Pass above Gurwansar", at: [33.8075, 74.4581], exact: true },
+      // Duriem camp, on the ridge past Pathri ki Gali: where an OpenStreetMap GPS trace's first day
+      // from Tosa Maidan ends ("Day 1 Greater lakes tosamaidan", trace 5065083, Oct 2022, ODbL);
+      // the Wikiloc Greater Lakes track halts twice 200 m from it
+      { name: "Duriem", at: [33.86429, 74.43534], exact: true },
       // Where the Greater Lakes track finishes on the meadow; OSM's point is 500 m on, past where
       // any track goes
       { name: "Tosa Maidan", at: [33.91065, 74.51622], exact: true },
     ],
-    // Not on the map by name: Duriem on the way down to Tosa Maidan
-    camps: {
-      Duriem: ["Pass above Gurwansar", "Tosa Maidan", 0.45, ["Durium"]],
-    },
     // Guide points per leg, in walking order
     guide: [
       // Doodhpathri up the Ashtaar valley to Ashtaar, as the Ashtaar to Doodhpathri track walks it
@@ -995,7 +995,9 @@ export const TREKS = {
       // Gurwansar, past Pam Sar to Pathri ki Gali, where the Greater Lakes track turns back. No GPS
       // track walks this stretch (none of ~290 on Wikiloc, none on OSM), so it is drawn along the
       // terrain through those mapped points and shown as having no tracking data
-      [[33.8197, 74.45135], [33.8213, 74.4504], [33.825592, 74.44163], [33.82950, 74.44043], [33.83252, 74.43934], [33.83515, 74.43945], [33.83830, 74.43866], [33.84253, 74.43951], [33.84542, 74.43883], [33.84832, 74.43932], [33.85197, 74.43853], [33.85428, 74.43966], [33.85759, 74.43815], [33.86002, 74.43696], [33.86346, 74.43703], [33.86431, 74.43804], [33.86484, 74.44239], [33.86569, 74.44766], [33.86657, 74.45086], [33.86706, 74.45520], [33.86990, 74.45949], [33.87157, 74.46296], [33.87207, 74.46503], [33.87350, 74.46873], [33.87579, 74.47155], [33.87877, 74.47383], [33.88027, 74.47647], [33.88349, 74.47975], [33.88538, 74.48186], [33.88853, 74.48443], [33.89149, 74.48537], [33.89404, 74.48667], [33.89801, 74.48851], [33.90012, 74.48946], [33.90315, 74.49243], [33.90466, 74.49764], [33.90630, 74.49947], [33.90660, 74.50382], [33.90603, 74.50692], [33.90509, 74.51087], [33.90395, 74.51524], [33.90702, 74.51516], [33.90872, 74.51526], [33.90883, 74.51592], [33.9093, 74.51636], [33.91008, 74.51636]],
+      [[33.8197, 74.45135], [33.8213, 74.4504], [33.825592, 74.44163], [33.82950, 74.44043], [33.83252, 74.43934], [33.83515, 74.43945], [33.83830, 74.43866], [33.84253, 74.43951], [33.84542, 74.43883], [33.84832, 74.43932], [33.85197, 74.43853], [33.85428, 74.43966], [33.85759, 74.43815], [33.86002, 74.43696], [33.86346, 74.43703]],
+      // Duriem down to Tosa Maidan, over the lakes, as the Greater Lakes track walks it
+      [[33.86431, 74.43804], [33.86484, 74.44239], [33.86569, 74.44766], [33.86657, 74.45086], [33.86706, 74.45520], [33.86990, 74.45949], [33.87157, 74.46296], [33.87207, 74.46503], [33.87350, 74.46873], [33.87579, 74.47155], [33.87877, 74.47383], [33.88027, 74.47647], [33.88349, 74.47975], [33.88538, 74.48186], [33.88853, 74.48443], [33.89149, 74.48537], [33.89404, 74.48667], [33.89801, 74.48851], [33.90012, 74.48946], [33.90315, 74.49243], [33.90466, 74.49764], [33.90630, 74.49947], [33.90660, 74.50382], [33.90603, 74.50692], [33.90509, 74.51087], [33.90395, 74.51524], [33.90702, 74.51516], [33.90872, 74.51526], [33.90883, 74.51592], [33.9093, 74.51636], [33.91008, 74.51636]],
     ],
     days: [
       { to: "Ashtaar", note: "From the Doodhpathri meadows up the valley past shepherds' huts" },
