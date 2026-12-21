@@ -71,7 +71,7 @@ export function hashSeed(s: string): number {
 }
 // Deterministic PRNG (mulberry32) — same seed always produces the same
 // sequence, unlike Math.random(), so a re-generated passport is stable.
-export function mulberry32(seed: number) {
+function mulberry32(seed: number) {
   let s = seed;
   return function () {
     s = (s + 0x6d2b79f5) | 0;
@@ -96,7 +96,7 @@ export function dominantDomain(ace: ACELike): StampDomain {
 // A scalloped seal outline built from two harmonics — the second, weaker
 // ripple keeps any single stamp from looking like a stamped-out template of
 // every other one. Used by the "scallop" immigration-stamp family below.
-export function burstVertices(cx: number, cy: number, rBase: number, waveAmp: number, waveCount: number, rotateDeg = -90): [number, number][] {
+function burstVertices(cx: number, cy: number, rBase: number, waveAmp: number, waveCount: number, rotateDeg = -90): [number, number][] {
   const totalPoints = waveCount * 10;
   const verts: [number, number][] = [];
   for (let i = 0; i < totalPoints; i++) {
@@ -110,7 +110,7 @@ export function burstVertices(cx: number, cy: number, rBase: number, waveAmp: nu
 // the polygon shapes, an ellipse can't be rotated by an angle offset alone
 // (its curvature isn't uniform), so points are built axis-aligned in unit
 // space and then rotated as real coordinates.
-export function ovalBurstVertices(cx: number, cy: number, rx: number, ry: number, waveAmp: number, waveCount: number, rotateDeg: number): [number, number][] {
+function ovalBurstVertices(cx: number, cy: number, rx: number, ry: number, waveAmp: number, waveCount: number, rotateDeg: number): [number, number][] {
   const totalPoints = waveCount * 10;
   const rad = (rotateDeg * Math.PI) / 180;
   const cos = Math.cos(rad), sin = Math.sin(rad);
@@ -193,12 +193,12 @@ export function TypeIcon({ type, size, color }: { type: string; size: number; co
 // Difficulty still shows through size (DIFFICULTY_STAMP_SIZE) and an extra
 // ring + corner star for Extreme trips, same as a "priority" endorsement.
 
-export const STAMP_INK_PALETTE = ["#8b1a1a", "#1a3c6e", "#2f5233", "#5c2a6e", "#7a4a1f", "#0f5c5c"];
+const STAMP_INK_PALETTE = ["#8b1a1a", "#1a3c6e", "#2f5233", "#5c2a6e", "#7a4a1f", "#0f5c5c"];
 export type StampFamily = "circle" | "oval" | "octagon" | "scallop";
 const STAMP_FAMILIES: StampFamily[] = ["circle", "oval", "octagon", "scallop"];
 
 /** Every adventure from the same state gets the same ink color + border family. */
-export function stateStampStyle(state: string): { ink: string; family: StampFamily } {
+function stateStampStyle(state: string): { ink: string; family: StampFamily } {
   const h = hashSeed(state);
   return { ink: STAMP_INK_PALETTE[h % STAMP_INK_PALETTE.length], family: STAMP_FAMILIES[Math.floor(h / STAMP_INK_PALETTE.length) % STAMP_FAMILIES.length] };
 }

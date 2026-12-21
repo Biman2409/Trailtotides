@@ -53,7 +53,7 @@ export function shortDate(iso: string, withYear = false): string {
 }
 
 /** The GST an operator states, or the rate their with-GST fee implies */
-export function gstOf(op: OperatorCardData): string | undefined {
+function gstOf(op: OperatorCardData): string | undefined {
   const o = op.offer;
   if (!o) return undefined;
   if (o.gstRate !== undefined) return `+${Math.round(o.gstRate * 100)}%`;

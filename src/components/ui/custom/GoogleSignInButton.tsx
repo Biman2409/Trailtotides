@@ -7,7 +7,7 @@ import { safeNext } from "@/lib/safeNext";
 // Google is set up in Supabase (Authentication → Providers → Google) with the OAuth client
 // "Trail to Tides website (Supabase)" in Google Cloud project TTTCompassAI. Set
 // NEXT_PUBLIC_GOOGLE_AUTH=off in Vercel to hide the button without a code change.
-export const GOOGLE_AUTH_ON = process.env.NEXT_PUBLIC_GOOGLE_AUTH !== "off";
+const GOOGLE_AUTH_ON = process.env.NEXT_PUBLIC_GOOGLE_AUTH !== "off";
 
 // Public by design: it identifies the site to Google and appears in every sign-in request
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "813387616110-ouijlgplqp59hu6ielvhb1n9ntpt7ujb.apps.googleusercontent.com";

@@ -12,14 +12,14 @@ export function editDistance(a: string, b: string): number {
 
 /** A small typo still finds the word: "kedarkanta" finds Kedarkantha. One letter off for 5–7 letter
  *  words, two for longer ones; short words must match exactly, or "ali" would find half the catalogue. */
-export function nearWord(w: string, tokens: string[]): boolean {
+function nearWord(w: string, tokens: string[]): boolean {
   if (w.length < 5) return false;
   const max = w.length >= 8 ? 2 : 1;
   return tokens.some((t) => Math.abs(t.length - w.length) <= max && editDistance(w, t) <= max);
 }
 
 /** Words people search with, and what they mean in the catalogue's own words */
-export const SEARCH_SYNONYMS: Record<string, string[]> = {
+const SEARCH_SYNONYMS: Record<string, string[]> = {
   trek: ["trekking"], treks: ["trekking"], hike: ["trekking"], hiking: ["trekking"],
   bike: ["motorcycling", "cycling"], biking: ["motorcycling", "cycling"], ride: ["motorcycling", "cycling"],
   motorbike: ["motorcycling"], cycle: ["cycling"], climb: ["mountaineering", "rock climbing"],

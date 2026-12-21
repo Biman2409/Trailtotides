@@ -104,7 +104,7 @@ function Step({ n, title, sub, children }: { n: number; title: string; sub: stri
   );
 }
 
-export default function SubmitStoryPage({ liveTypes }: { liveTypes: string[] }) {
+export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
   const [form, setForm] = useState<FormData>(INITIAL);
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});

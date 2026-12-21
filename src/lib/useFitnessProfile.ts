@@ -8,7 +8,7 @@ import { creditFromTrips, isStale, type TripCredit } from "@/lib/fitness";
 import type { ACE } from "@/lib/ace";
 
 // Fired by saveProfile/clearProfile in lib/matchmaker.
-export const PROFILE_EVENT = "ttt:profile-updated";
+const PROFILE_EVENT = "ttt:profile-updated";
 
 /**
  * The visitor's Matchmaker profile with completed trips folded in. `ace` is what every match

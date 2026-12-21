@@ -18,7 +18,7 @@ export interface LeadPrice {
 const LEAD = leadPrices as Record<string, LeadPrice>;
 
 /** The adventure's lead price, as its own page shows it; null when no operator gives one */
-export function leadPriceOf(a: Pick<Adventure, "slug" | "operators">): LeadPrice | null {
+function leadPriceOf(a: Pick<Adventure, "slug" | "operators">): LeadPrice | null {
   if (LEAD[a.slug]) return LEAD[a.slug];
   // An adventure added since the file was built: its lowest headline fee
   const p = getLowestPrice(a);

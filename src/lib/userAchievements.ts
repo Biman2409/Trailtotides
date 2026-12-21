@@ -30,7 +30,7 @@ async function readJson<T>(admin: SupabaseClient, bucket: string, path: string, 
 }
 
 /** The ACE result saved on the account by /api/ace-profile, or null if they haven't taken it */
-export function accountAce(user: Pick<User, "user_metadata">): ACE | null {
+function accountAce(user: Pick<User, "user_metadata">): ACE | null {
   const raw = user.user_metadata?.ace_profile as Partial<Record<keyof ACE, number>> | undefined;
   if (!raw || !ACE_AXES.some((ax) => (raw[ax] ?? 0) > 0)) return null;
   return Object.fromEntries(ACE_AXES.map((ax) => [ax, raw[ax] ?? 0])) as unknown as ACE;

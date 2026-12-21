@@ -22,7 +22,7 @@ export const TIER_LIST: TierInfo[] = [
   { label: "Apex",        rank: 5, color: "#a78bfa", stars: 5, minScore: 40 },
 ];
 
-export const TIERS: Record<string, TierInfo> = Object.fromEntries(TIER_LIST.map((t) => [t.label, t]));
+const TIERS: Record<string, TierInfo> = Object.fromEntries(TIER_LIST.map((t) => [t.label, t]));
 
 export function getTier(label: string): TierInfo {
   return TIERS[label] ?? TIERS["Uncharted"];

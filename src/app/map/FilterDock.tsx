@@ -14,7 +14,7 @@ type Menu = "type" | "where" | "near" | null;
 type Place = { place_id: number; display_name: string; lat: string; lon: string };
 
 // Near me's radius stops: fine steps close in, wider ones further out (km)
-export const RADII = [50, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1250, 1500, 2000] as const;
+const RADII = [50, 100, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1250, 1500, 2000] as const;
 // Quick picks for "From": the cities most trips start from
 const CITIES: [string, number, number][] = [
   ["Delhi", 28.6139, 77.209], ["Mumbai", 19.076, 72.8777], ["Bengaluru", 12.9716, 77.5946], ["Kolkata", 22.5726, 88.3639],

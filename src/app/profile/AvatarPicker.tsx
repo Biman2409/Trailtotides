@@ -120,7 +120,7 @@ export function AceBadge({ rankName, rankColor, size = 96 }: { rankName: string;
 }
 
 // ─── Admin emblem — exclusive default, no one else can pick this ────────────
-export function AdminEmblem({ size = 96 }: { size?: number }) {
+function AdminEmblem({ size = 96 }: { size?: number }) {
   const iconPx = Math.round(size * 0.4);
   return (
     <span

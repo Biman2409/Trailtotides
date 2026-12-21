@@ -52,7 +52,7 @@ function showTrophyToast(trophy: Achievement) {
 }
 
 /** Look for newly earned badges and announce them. Also for unlocks that give no XP of their own. */
-export async function announceNewTrophies(): Promise<void> {
+async function announceNewTrophies(): Promise<void> {
   (await checkNewTrophies()).forEach(showTrophyToast);
 }
 

@@ -12,7 +12,7 @@ const MIN_ADVENTURES = 2;
 const DIFFICULTY_ORDER = ["Easy", "Moderate", "Hard", "Advanced", "Extreme"];
 export const MONTHS: Month[] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export const slugify = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slugify = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function build(): Destination[] {
   const byName = new Map<string, Adventure[]>();

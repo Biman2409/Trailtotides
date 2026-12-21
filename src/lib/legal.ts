@@ -5,7 +5,7 @@
 // Paragraphs inside a section are separated by a blank line ("\n\n").
 
 export const LEGAL_UPDATED = "21 December 2026";
-export const LEGAL_CONTACT = "hello@trailtotides.com";
+const LEGAL_CONTACT = "hello@trailtotides.com";
 
 export interface LegalSection { title: string; content: string }
 

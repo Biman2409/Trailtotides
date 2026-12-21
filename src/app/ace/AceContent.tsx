@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, MotionConfig, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
@@ -181,8 +181,12 @@ function Hero({ profiles }: { profiles: Profile[] }) {
             <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em]" style={{ color: "var(--ace-accent)" }}>ACE<sup className="tm">™</sup> · Adventure Capability Engine</span>
           </div>
           <h1 className="text-[2.6rem] sm:text-5xl lg:text-[3.6rem] leading-[1.02] mb-5" style={{ color: "var(--ace-ink)" }}>
+            {/* A real space between the words, so screen readers and search engines read them apart */}
             {words.map((w, k) => (
-              <span key={k} className="ace-in ace-in-blur inline-block mr-[0.24em]" style={{ animationDelay: `${80 + k * 60}ms`, color: w === "asks" ? "var(--ace-accent)" : undefined }}>{w}</span>
+              <Fragment key={k}>
+                {k > 0 && " "}
+                <span className="ace-in ace-in-blur inline-block" style={{ animationDelay: `${80 + k * 60}ms`, color: w === "asks" ? "var(--ace-accent)" : undefined }}>{w}</span>
+              </Fragment>
             ))}
           </h1>
           {/* A page that explains ACE: no buttons up here, the page itself is the explanation

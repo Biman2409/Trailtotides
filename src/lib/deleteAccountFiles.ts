@@ -5,7 +5,7 @@
 // account, and whether they should go too is a policy decision (the Privacy Policy doesn't say).
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export function accountFiles(userId: string): { bucket: string; paths: string[] }[] {
+function accountFiles(userId: string): { bucket: string; paths: string[] }[] {
   return [
     { bucket: "profile-avatars", paths: ["jpg", "png", "webp"].map((e) => `${userId}.${e}`) },
     { bucket: "user-data", paths: [`xp/${userId}.json`, `achievements/${userId}.json`] },

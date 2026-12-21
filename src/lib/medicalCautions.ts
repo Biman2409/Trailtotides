@@ -26,7 +26,7 @@ export function deriveMedicalCautions(flags: MedicalFlags | null | undefined, ad
     notes.push("You mentioned medication that can affect balance or reaction time — this adventure demands sustained focus or technical footing.");
   }
   if (flags.smokingTier !== undefined && flags.smokingTier >= 3 && req.altitude >= 4) {
-    notes.push("High-altitude adventures are significantly harder for smokers due to reduced lung capacity and slower acclimatization — worth factoring in.");
+    notes.push("High-altitude adventures are significantly harder for smokers due to reduced lung capacity and slower acclimatisation — worth factoring in.");
   }
   if (flags.alcoholTier !== undefined && flags.alcoholTier >= 4 && req.altitude >= 4) {
     notes.push("Regular alcohol use can affect hydration, sleep quality, and judgement at altitude — worth pacing yourself differently on this trip.");

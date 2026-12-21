@@ -15,7 +15,7 @@ export function totalOf(op: OperatorCardData): number {
 export const knownFull = (op: OperatorCardData) => !!op.offer && fullTripCost(op.offer) !== undefined;
 
 /** Where the full price starts from: "Dehradun" out of "Dehradun to Sankri & return" */
-export function fromCity(op: OperatorCardData): string | undefined {
+function fromCity(op: OperatorCardData): string | undefined {
   // A bare word like "Transportation" is a heading caught by the import, not a route: say nothing
   // rather than "from Transportation"
   const route = op.offer?.transportRoute;
@@ -28,7 +28,7 @@ export function fromCity(op: OperatorCardData): string | undefined {
 }
 
 /** How a transport cell reads when transport isn't a priced extra */
-export function transportNote(op: OperatorCardData): string {
+function transportNote(op: OperatorCardData): string {
   const t = op.offer ? serviceStates(op.offer).transport : "unknown";
   return t === "included" ? "In the fee" : t === "not-included" ? "Own travel" : "Not stated";
 }

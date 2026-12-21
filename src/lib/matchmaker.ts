@@ -113,7 +113,7 @@ export function isProfileStale(updatedAt: string | null | undefined, thresholdDa
 // Medical flags live only on the server now (nothing read the browser copy).
 // This still wipes copies older versions wrote, when the user deletes their data.
 
-export function clearMedicalFlags(): void {
+function clearMedicalFlags(): void {
   try { localStorage.removeItem(MEDICAL_STORAGE_KEY); } catch {}
 }
 
@@ -143,7 +143,7 @@ export function saveConsent(consent: StoredConsent): void {
   try { localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(consent)); } catch {}
 }
 
-export function loadConsent(): StoredConsent | null {
+function loadConsent(): StoredConsent | null {
   try {
     const raw = localStorage.getItem(CONSENT_STORAGE_KEY);
     if (!raw) return null;

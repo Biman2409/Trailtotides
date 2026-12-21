@@ -86,7 +86,7 @@ export function parseTrip(query: string, now = new Date()): TripAsk {
 export const hasTrip = (t: TripAsk) => t.months.length > 0 || !!t.days || !!t.city;
 
 /** Shortest listed length, e.g. "4–5 days" → 4 */
-export function tripDays(a: Pick<Adventure, "durationDays">): number {
+function tripDays(a: Pick<Adventure, "durationDays">): number {
   const n = parseInt(a.durationDays, 10);
   return Number.isFinite(n) ? n : 99;
 }

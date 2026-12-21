@@ -21,8 +21,8 @@ export type { FitFilter, AdventureFilterState } from "@/lib/adventureFilterState
 export { NO_FILTERS, filtersFromParams, writeFilterParams, panelCount, anyFilter, filterAdventures } from "@/lib/adventureFilterState";
 import type { AdventureFilterState } from "@/lib/adventureFilterState";
 
-export const DIFFICULTIES: Difficulty[] = ["Easy", "Moderate", "Hard", "Advanced", "Extreme"];
-export const DURATIONS: Duration[] = ["Weekend", "3–5 days", "7+ days"];
+const DIFFICULTIES: Difficulty[] = ["Easy", "Moderate", "Hard", "Advanced", "Extreme"];
+const DURATIONS: Duration[] = ["Weekend", "3–5 days", "7+ days"];
 /** What a duration bucket is called on screen. "7+ days" stays the stored value (saved links and
  *  searches use it) but it holds 6-day trips too, so it reads "6+ days" */
 export const durationLabel = (d: Duration | string) => (d === "7+ days" ? "6+ days" : d);
@@ -56,12 +56,12 @@ const REGION_LOOK = { light: "#15803d", dark: "#7edc96" };
 const TYPE_COUNTS = adventures.reduce<Record<string, number>>((acc, a) => { acc[a.type] = (acc[a.type] ?? 0) + 1; return acc; }, {});
 const stateCount = (s: string) => adventures.filter((a) => a.state.includes(s)).length;
 
-export const TYPE_GROUPS: CatGroup[] = ["Earth", "Water", "Snow", "Air"].map((label) => {
+const TYPE_GROUPS: CatGroup[] = ["Earth", "Water", "Snow", "Air"].map((label) => {
   const g = GENRE_GROUPS.find((x) => x.label === label)!;
   return { label, ...GENRE_LOOK[label], entries: g.types.map((t) => ({ key: t, n: TYPE_COUNTS[t] ?? 0, icon: ADVENTURE_TYPE_ICONS[t]?.(12) })) };
 });
 
-export const REGION_GROUPS: CatGroup[] = REGION_ORDER.map((label) => ({
+const REGION_GROUPS: CatGroup[] = REGION_ORDER.map((label) => ({
   label, ...REGION_LOOK,
   entries: REGION_STATES[label].map((s) => ({ key: s, n: stateCount(s) })),
 }));

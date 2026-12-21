@@ -113,7 +113,7 @@ export function computeDecayMultipliers(recencyTier: Tier, activityTier: Tier): 
 // add more axes as the answer gets heavier. All multipliers on an axis stack.
 type HealthEffect = { label: string; axes: Partial<Record<AceAxis, number>> };
 
-export function healthEffects(flags: MedicalFlags | null | undefined): HealthEffect[] {
+function healthEffects(flags: MedicalFlags | null | undefined): HealthEffect[] {
   if (!flags) return [];
   const out: HealthEffect[] = [];
   if (flags.cardioRespiratory) out.push({ label: "Heart or breathing condition", axes: { stamina: 0.75, power: 0.75 } });

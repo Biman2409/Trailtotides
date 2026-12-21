@@ -147,7 +147,7 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
   },
   "gokyo-lakes": {
     whoNot: "You have a heart, lung or blood-pressure condition without a doctor's OK for 5,300m · You've had HAPE or HACE (fluid on the lungs or brain) at altitude before · Your dates can't move: weather cancels Lukla flights often, sometimes for days · Small planes scare you: the only quick way in is a flight to Lukla's mountain airstrip",
-    safetyNotes: "Altitude sickness risk above 4,000m — strict acclimatization schedule essential. Ngozumpa Glacier crossing to reach higher lakes is crevassed — do not attempt solo. Nepal trekking permits required.",
+    safetyNotes: "Altitude sickness risk above 4,000m — strict acclimatisation schedule essential. Ngozumpa Glacier crossing to reach higher lakes is crevassed — do not attempt solo. Nepal trekking permits required.",
   },
   "gulabi-kantha": {
     whoNot: "Long drives make you sick: Dehradun to Hanuman Chatti is 6–7 hours · You're going in the monsoon: the steep trail gets slippery",
@@ -163,7 +163,7 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
   },
   "lobuche-peak": {
     whoNot: "You've never been above 5,000m: do Everest Base Camp or Gokyo first · Steep exposure scares you: the summit ridge is steep with big drops · You have a heart, lung or blood-pressure condition without a doctor's OK for 6,000m · Your dates can't move: Lukla flights and summit weather both cause delays",
-    safetyNotes: "Technical climb requiring professional mountain guide and full climbing equipment. Pre-climb acclimatization on Kala Patthar or Island Peak strongly recommended. NMA climbing permit required.",
+    safetyNotes: "Technical climb requiring professional mountain guide and full climbing equipment. Pre-climb acclimatisation on Kala Patthar or Island Peak strongly recommended. NMA climbing permit required.",
   },
   "manaslu-circuit": {
     whoNot: "You're going solo or without a guide: permits for this restricted area won't be issued · You have a heart, lung or blood-pressure condition without a doctor's OK for 5,100m · Rough roads wreck you: it's 8–9 hours by jeep on mountain roads to the trailhead · Your dates can't move: snow can close Larke La for days",

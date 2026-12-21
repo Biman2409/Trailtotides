@@ -8,10 +8,10 @@ import { MONTHS, MONTH_NAMES, currentMonthIndexIST } from "@/lib/homeCuration";
 import { filtersFromParams, filterAdventures } from "@/lib/adventureFilterState";
 import { haversineKm } from "@/lib/geo";
 
-export const formatRupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+const formatRupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** "2026-11" when the adventure's season starts next month (and it isn't in season now), else null */
-export function seasonOpening(a: Adventure, now = new Date()): { key: string; month: string } | null {
+function seasonOpening(a: Adventure, now = new Date()): { key: string; month: string } | null {
   const cur = currentMonthIndexIST(now);
   const next = (cur + 1) % 12;
   if (a.bestMonths.includes(MONTHS[cur]) || !a.bestMonths.includes(MONTHS[next])) return null;

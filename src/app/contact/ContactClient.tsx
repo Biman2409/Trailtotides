@@ -28,7 +28,7 @@ const TOPIC_ICONS: Record<string, React.ComponentType<{ className?: string; stro
 
 type Field = "name" | "email" | "message";
 
-export default function ContactPage() {
+export default function ContactClient() {
   const [form, setForm] = useState({ name: "", email: "", topic: "", message: "", company: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<{ text: string; field?: Field } | null>(null);

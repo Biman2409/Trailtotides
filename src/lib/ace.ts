@@ -94,7 +94,7 @@ function altitudeLevel(alt?: string): number {
  * difficulty and top altitude. Without it, a blank profile has no demands and rates every
  * visitor "Ready" — even for an Extreme ride over 5,000m passes.
  */
-export function estimateACE(a: Adventure): ACE {
+function estimateACE(a: Adventure): ACE {
   const d = DIFFICULTY_LEVEL[a.difficulty] ?? 3;
   const alt = altitudeLevel(a.altitude);
   const c = (n: number) => Math.min(5, Math.max(0, Math.round(n)));

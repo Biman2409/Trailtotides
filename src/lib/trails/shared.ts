@@ -165,7 +165,7 @@ export function acclimatisation(trail: Trail) {
 export const trailWalkKm = (t: Trail) => Math.round(t.days.reduce((s, d) => s + (d.kind === "walk" || d.kind === "rest" ? d.km ?? 0 : 0), 0));
 
 /** Where the trip starts (day 1) and ends (the last night's stop, or day 1's start if it ends on a travel day) */
-export function trailEnds(t: Trail): { from: string; to: string } {
+function trailEnds(t: Trail): { from: string; to: string } {
   const from = t.days[0]?.from ?? t.stops[0].name;
   const to = [...t.days].reverse().find((d) => d.to)?.to ?? from;
   return { from, to };

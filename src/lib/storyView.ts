@@ -6,7 +6,7 @@ import type { Story } from "@/lib/data";
 export const BADGE_TAGS = ["Featured", "TTT Original"];
 
 /** Shown when a story has no photo, so a card or hero never renders empty */
-export const FALLBACK_HERO = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=80";
+const FALLBACK_HERO = "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=80";
 
 /** Every adventure type on the site, live and coming soon, grouped as on the home page's "Find your format".
  *  Each has an icon in ADVENTURE_TYPE_ICONS. */
@@ -35,7 +35,7 @@ export function storyImage(src: string | undefined | null): { src: string; unopt
   }
 }
 
-export function pickAvatar(name: string): string {
+function pickAvatar(name: string): string {
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
   return AVATARS[Math.abs(hash) % AVATARS.length].src;
@@ -55,7 +55,7 @@ export function readMinutes(text: string): number {
 }
 
 /** The activity a story is about: the first tag that isn't a badge or the place itself */
-export function storyActivity(tags: string[], region: string): string | undefined {
+function storyActivity(tags: string[], region: string): string | undefined {
   return tags.find((t) => !BADGE_TAGS.includes(t) && t.toLowerCase() !== region.toLowerCase());
 }
 

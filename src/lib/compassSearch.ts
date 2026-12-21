@@ -44,7 +44,7 @@ const GROUPS: { type: SearchResult["type"]; label: string; max: number }[] = [
 ];
 
 /** The best matches for `query`, grouped and ranked: name first, then subtitle, then keywords */
-export function rankMatches(index: SearchResult[], query: string) {
+function rankMatches(index: SearchResult[], query: string) {
   const q = query.trim().toLowerCase();
   if (!q) return { groups: [] as { type: SearchResult["type"]; label: string; items: SearchResult[] }[], total: 0, adventures: 0 };
   const score = (r: SearchResult) => {

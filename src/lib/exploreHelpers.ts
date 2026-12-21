@@ -7,7 +7,7 @@ import { editDistance, matchesWords } from "@/lib/textMatch";
 export const MONTHS: Month[] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** "4,298m (Hampta Pass)" → 4298. */
-export function maxAltitudeM(a: Adventure): number | null {
+function maxAltitudeM(a: Adventure): number | null {
   const m = a.altitude?.match(/([\d,]+)\s*m/i);
   return m ? Number(m[1].replace(/,/g, "")) : null;
 }
@@ -24,7 +24,7 @@ export function days(a: Adventure): number {
 }
 
 const LEVEL: Record<string, number> = { Easy: 1, Moderate: 2, Hard: 3, Advanced: 4, Extreme: 5 };
-export const difficultyLevel = (a: Adventure) => LEVEL[computeDifficulty(getACE(a))] ?? 3;
+const difficultyLevel = (a: Adventure) => LEVEL[computeDifficulty(getACE(a))] ?? 3;
 
 // ─── Search ──────────────────────────────────────────────────────────────────
 // Every word must match somewhere (name, place, activity, tags, tagline) — so "himachal trek"
