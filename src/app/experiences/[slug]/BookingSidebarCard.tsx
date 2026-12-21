@@ -6,6 +6,7 @@ import QuoteRequestButton from "./QuoteRequestButton";
 import { openOperator } from "@/lib/outbound";
 import { OPEN_COMPARE_EVENT } from "./OperatorsSection";
 import { MAX_COMPARE } from "@/lib/operatorCompare";
+import { possessive } from "@/lib/utils";
 
 interface Props {
   priceFrom?: string;
@@ -102,7 +103,7 @@ export default function BookingSidebarCard({ slug, priceFrom, priceIsFull, opera
           className="w-full h-11 flex items-center justify-center gap-1.5 rounded-full text-[#1c1814] text-[14px] font-medium transition-colors bg-[#ff5100] hover:bg-[#e64900]"
         >
           {noOperators ? "See similar adventures" : bookDirect && operatorName
-            ? `Book on ${operatorName}'s site`
+            ? `Book on ${possessive(operatorName)} site`
             : operatorCount > MAX_COMPARE ? "Pick operators to compare" : operatorCount > 1 ? `Compare ${operatorCount} operators` : "See operators"}
           <ChevronRight className="w-4 h-4" />
         </button>

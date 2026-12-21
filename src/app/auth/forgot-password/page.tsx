@@ -48,7 +48,7 @@ export default function ForgotPasswordPage() {
                     <span className="text-[#ff5100] font-black">answer it.</span>
                   </h2>
                   <p className="text-white/70 text-lg font-medium leading-relaxed max-w-sm">
-                    Join our community of explorers and get access to exclusive trails, expert advice, and verified operators.
+                    Save the adventures you like, see which ones fit you with ACE<sup className="tm">™</sup>, and compare operators side by side.
                   </p>
                 </div>
 

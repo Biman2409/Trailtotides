@@ -361,7 +361,7 @@ export const EXTRA_GUIDES: Guide[] = [
     slug: "camp-life",
     title: "Camp life: tents, food, toilets and sleeping warm",
     short: "Camp life",
-    summary: "What a night in a trekking camp is really like: tents and toilets, the food (vegetarian and otherwise), staying clean, charging your phone, sleeping warm and tipping the team.",
+    summary: "What a night in a trekking camp is really like: tents, toilets, food, staying clean, charging your phone, sleeping warm and tipping the team.",
     topic: "trail",
     icon: "pack",
     tldr: [

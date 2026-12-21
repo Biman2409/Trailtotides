@@ -19,6 +19,9 @@ import {
   trekAdventures, trekGuide, trekGuideHref, MONTHS, seasonNotes, acclimatisation, profile, packingNotes, permitNotes, priceRange, splitList,
 } from "@/lib/trekGuides";
 import { Rich, BlockView, serif } from "../../blocks";
+import { ArticleLd } from "../../article";
+import { stripEmphasis } from "@/lib/emphasis";
+import { GUIDES_UPDATED } from "@/lib/adventurepedia";
 import AskCompassButton from "../../activities/AskCompassButton";
 import TrailElevation from "@/components/ui/custom/TrailElevation";
 import { dayBands } from "@/lib/trails/dayBands";
@@ -183,6 +186,9 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
       <MarkRead href={trekGuideHref(a.slug)} />
       <Navbar />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
+      {/* The page is an article too, and its breadcrumb trail matches the one in the hero */}
+      <ArticleLd title={`${a.name}: the complete guide`} description={stripEmphasis(a.tagline)} path={trekGuideHref(a.slug)} updated={GUIDES_UPDATED}
+        crumbs={[{ name: "Adventurepedia", path: "/adventurepedia" }, { name: "Trek guides", path: "/adventurepedia/treks" }, { name: a.name, path: trekGuideHref(a.slug) }]} />
 
       {/* ── Hero ── */}
       <header className="relative h-[52vh] min-h-[380px] max-h-[560px] overflow-hidden">

@@ -211,13 +211,23 @@ export default async function ExperiencePage({ params }: Props) {
 
   const destination = destinationFor(adventure);
   const trail = getTrail(slug);
+  // Most alike first: the same activity, then the closest grade, then the nearest. Taking the
+  // first six in catalogue order put a 12-day Hard bike ride at the top of an easy overnight trek.
+  const ownLevel = DIFFICULTY_LEVEL[difficulty] ?? 1;
+  const likeness = (a: Adventure) => ({
+    a,
+    type: a.type === adventure.type ? 0 : 1,
+    grade: Math.abs((DIFFICULTY_LEVEL[computeDifficulty(getACE(a))] ?? 1) - ownLevel),
+    km: haversineKm(adventure.lat, adventure.lng, a.lat, a.lng),
+  });
+  const mostAlike = (x: ReturnType<typeof likeness>, y: ReturnType<typeof likeness>) => x.type - y.type || x.grade - y.grade || x.km - y.km;
   const relatedByState = adventures
     .filter((a) => a.id !== adventure.id && a.state === adventure.state)
-    .slice(0, 6);
+    .map(likeness).sort(mostAlike).slice(0, 6).map((x) => x.a);
   const relatedByStateIds = new Set(relatedByState.map((a) => a.id));
   const relatedByType = adventures
     .filter((a) => a.id !== adventure.id && a.type === adventure.type && !relatedByStateIds.has(a.id))
-    .slice(0, 6);
+    .map(likeness).sort(mostAlike).slice(0, 6).map((x) => x.a);
 
   const nearbyAdventures = adventures
     .filter((a) => a.id !== adventure.id)

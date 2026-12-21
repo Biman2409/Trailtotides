@@ -200,7 +200,7 @@ export default function LoginPage() {
               <span className="text-[#ff5100] font-black">answer it.</span>
             </h2>
             <p className="text-white/70 text-lg font-medium leading-relaxed max-w-sm">
-              Join our community of explorers and get access to exclusive trails, expert advice, and verified operators.
+              Save the adventures you like, see which ones fit you with ACE<sup className="tm">™</sup>, and compare operators side by side.
             </p>
           </div>
           <div className="flex items-center gap-6 text-white/30 text-[11px] font-bold uppercase tracking-[0.15em]">
@@ -216,7 +216,14 @@ export default function LoginPage() {
       <div className="flex-1 flex flex-col px-6 py-12 lg:px-20 xl:px-32 auth-themed bg-[var(--bg-page)] relative overflow-y-auto overflow-x-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-[#ff5100]/5 soft-glow rounded-full -translate-y-1/2 translate-x-1/2" />
         <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#ff5100]/5 soft-glow rounded-full translate-y-1/2 -translate-x-1/2" />
-        <Suspense fallback={<div className="text-white/50 text-center">Loading…</div>}>
+        {/* The form reads ?next= so it renders in the browser; the fallback keeps the page's
+            heading in the server HTML for crawlers and for the moment before it loads */}
+        <Suspense fallback={
+          <div className="max-w-md w-full m-auto relative z-10">
+            <h1 className="text-4xl font-black text-white mb-2 tracking-tight leading-tight">Welcome <span className="text-[#ff5100]">back.</span></h1>
+            <p className="text-white/50 text-sm">Loading…</p>
+          </div>
+        }>
           <LoginForm />
         </Suspense>
       </div>

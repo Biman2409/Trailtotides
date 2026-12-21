@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Check, Clock, Search, X, CornerDownRight, BookOpen, ListChecks, Gauge, Compass } from "lucide-react";
@@ -78,10 +78,9 @@ export interface TrekTile { slug: string; name: string; state: string; days: str
 /** One kind of adventure: how many are live (0 = coming soon) */
 export interface ActivityTile { slug: string; type: string; element: Element; count: number }
 
-export default function Library({ guides, topics, index, treks, activities, elements, path }: {
+export default function Library({ guides, topics, treks, activities, elements, path }: {
   guides: GuideCard[];
   topics: { id: Topic; label: string; blurb: string }[];
-  index: SearchEntry[];
   treks: { count: number; featured: TrekTile[] };
   activities: ActivityTile[];
   elements: { id: Element; label: string; blurb: string }[];
@@ -92,14 +91,27 @@ export default function Library({ guides, topics, index, treks, activities, elem
   const [all, setAll] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const read = useRead();
+  // The search index (every guide section as text) is fetched the first time it's needed: on
+  // focusing the search box, or a ?q= link. It's ~500 kB, too much to put in every page view.
+  const [index, setIndex] = useState<SearchEntry[] | null>(null);
+  const [indexFailed, setIndexFailed] = useState(false);
+  const loading = useRef(false);
+  const loadIndex = useCallback(() => {
+    if (loading.current) return;
+    loading.current = true;
+    fetch("/api/adventurepedia-index")
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then((d: SearchEntry[]) => setIndex(d))
+      .catch(() => { loading.current = false; setIndexFailed(true); });
+  }, []);
 
   // Read ?q= and ?topic= after load, so the page itself stays static and crawlable
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     const t = p.get("topic");
-    if (p.get("q")) setQ(p.get("q")!);
+    if (p.get("q")) { setQ(p.get("q")!); loadIndex(); }
     if (t && topics.some((x) => x.id === t)) setTopic(t as Topic);
-  }, [topics]);
+  }, [topics, loadIndex]);
   // …and keep them in the address, so a search can be shared
   useEffect(() => {
     const p = new URLSearchParams();
@@ -117,7 +129,7 @@ export default function Library({ guides, topics, index, treks, activities, elem
   // more and aliases counting for less. Rare words weigh more than common ones, so "goechala
   // permit" puts the Goechala guide above the permits guide.
   const results = useMemo(() => {
-    if (!toks.length) return [];
+    if (!toks.length || !index) return [];
     const hayOf = (e: SearchEntry) => `${e.guide} ${e.section ?? ""} ${e.text}`;
     const guidesTotal = new Set(index.map((e) => e.href)).size;
     const weight = Object.fromEntries(toks.map((t) => {
@@ -170,7 +182,8 @@ export default function Library({ guides, topics, index, treks, activities, elem
                 ref={input}
                 type="search"
                 value={q}
-                onChange={(e) => setQ(e.target.value)}
+                onFocus={loadIndex}
+                onChange={(e) => { setQ(e.target.value); loadIndex(); }}
                 onKeyDown={(e) => { if (e.key === "Escape") setQ(""); }}
                 placeholder="Search guides: altitude, permits, diving, kids…"
                 aria-label="Search the guides"
@@ -217,7 +230,11 @@ export default function Library({ guides, topics, index, treks, activities, elem
           </Link>
         </div>
 
-        {searching ? (
+        {searching && !index ? (
+          <p className="mt-8 text-[14px] t-text-3" aria-live="polite">
+            {indexFailed ? <>Search couldn&apos;t load. <button onClick={() => { setIndexFailed(false); loadIndex(); }} className="font-semibold underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>Try again</button></> : "Searching the guides…"}
+          </p>
+        ) : searching ? (
           <Results q={q} toks={toks} results={all ? results : results.slice(0, SHOWN)} total={results.length} showAll={() => setAll(true)} topic={topic} clearTopic={() => setTopic("all")} suggest={setQ} />
         ) : topic === "all" ? (
           <>

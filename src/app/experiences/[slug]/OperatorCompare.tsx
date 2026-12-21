@@ -7,6 +7,7 @@ import { openOperator } from "@/lib/outbound";
 import { compareOperators, highlights, shortDate, MAX_COMPARE, type Cell, type Rating } from "@/lib/operatorCompare";
 import { leadPrice } from "@/lib/operatorRank";
 import { firstBookableDate } from "@/lib/nextDeparture";
+import { possessive } from "@/lib/utils";
 
 const muted = { color: "var(--text-tertiary)" } as const;
 const GREEN = "#3fa877";
@@ -40,7 +41,7 @@ function CellBody({ cell, best, op, slug }: { cell: Cell; best?: boolean; op: Op
   if (!cell.href) return <CellValue cell={cell} best={best} />;
   return (
     <button type="button" className="text-left" onClick={() => openOperator({ url: cell.href!, operator: op.name, source: "compare", slug })}
-      aria-label={`${cell.text}: open ${op.name}'s site`}>
+      aria-label={`${cell.text}: open ${possessive(op.name)} site`}>
       <CellValue cell={cell} best={best} />
     </button>
   );

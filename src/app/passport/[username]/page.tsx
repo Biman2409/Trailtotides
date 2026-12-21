@@ -6,6 +6,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { publicPassportUserId } from "@/lib/passportData";
 import Passport from "@/app/profile/Passport";
+import { possessive } from "@/lib/utils";
 
 // Someone's Adventure Passport, for anyone with the link. Only shown when its owner turned
 // "Public Adventure Passport" on in Settings; otherwise it's a 404, same as no such user.
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isPublic = !!(await publicPassportUserId(username));
   const image = `/api/passport?u=${encodeURIComponent(username)}&page=stats`;
   return {
-    title: isPublic ? `@${username}'s Adventure Passport` : "Passport not found",
+    title: isPublic ? `${possessive(`@${username}`)} Adventure Passport` : "Passport not found",
     description: "Adventures done, stamps collected and rank earned on Trail to Tides.",
     robots: { index: false, follow: false },
     ...(isPublic ? { openGraph: { images: [image] }, twitter: { card: "summary_large_image", images: [image] } } : {}),

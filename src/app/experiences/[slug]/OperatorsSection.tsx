@@ -9,6 +9,7 @@ import { inr, fullTripCost } from "@/lib/operatorOffer";
 import { totalOf, knownFull, fullNote, sortOps } from "@/lib/operatorRank";
 import { MAX_COMPARE, shortDate, type Rating } from "@/lib/operatorCompare";
 import { firstBookableDate } from "@/lib/nextDeparture";
+import { possessive } from "@/lib/utils";
 
 /** Other parts of the page (the sidebar and the mobile Book bar) open the comparison with this event */
 export const OPEN_COMPARE_EVENT = "ttt:open-compare";
@@ -225,7 +226,7 @@ export default function OperatorsSection({ operators, slug }: { operators: Opera
                     <button
                       onClick={() => { if (url) openOperator({ url, operator: op.name, source: "compare", slug }); }}
                       disabled={!url}
-                      aria-label={`Visit site: book on ${op.name}'s website (opens their site)`}
+                      aria-label={`Visit site: book on ${possessive(op.name)} website (opens their site)`}
                       className="shrink-0 h-9 px-3.5 inline-flex items-center gap-1 rounded-full text-[12.5px] font-semibold text-[#ff5100] transition-colors hover:bg-[rgba(255,81,0,0.08)] disabled:opacity-40"
                       style={{ border: "1px solid rgba(255,81,0,0.55)" }}
                     >

@@ -18,6 +18,7 @@ import { openOperator, operatorHref, recordOutbound } from "@/lib/outbound";
 import { trailClimbM, trailHighPoint, trailWalkKm, type Trail } from "@/lib/trails/shared";
 import { tm } from "@/lib/tm";
 import FlyTrail from "./FlyTrail";
+import { possessive } from "@/lib/utils";
 import {
   genreOf, difficultyOf, difficultyColor, verifiedOperators, priceFrom, formatINR, daysAgo, inSeason, type Fit,
 } from "./mapShared";
@@ -119,7 +120,7 @@ export default function PinCard({
           </span>
         )}
         {top && (
-          <span className="shrink-0 inline-flex items-center gap-1 text-[11.5px] font-semibold text-white/75" title={`${top.name}'s Google rating`}>
+          <span className="shrink-0 inline-flex items-center gap-1 text-[11.5px] font-semibold text-white/75" title={`${possessive(top.name)} Google rating`}>
             <Star className="w-3.5 h-3.5 fill-[var(--tm-star)] text-[var(--tm-star)]" />{top.googleRating.toFixed(1)}
           </span>
         )}
@@ -283,7 +284,7 @@ export default function PinCard({
             {comparing ? "In compare" : isFull ? "Compare is full" : "Add to compare"}
           </button>
           {top?.website ? (
-            <button type="button" onClick={book} className="tm-btn tm-btn-primary" title={`Opens ${top.name}'s site`}>Book now <ArrowUpRight className="w-3.5 h-3.5" /></button>
+            <button type="button" onClick={book} className="tm-btn tm-btn-primary" title={`Opens ${possessive(top.name)} site`}>Book now <ArrowUpRight className="w-3.5 h-3.5" /></button>
           ) : (
             <Link href={`/experiences/${a.slug}`} className="tm-btn tm-btn-primary">See options <ArrowRight className="w-3.5 h-3.5" /></Link>
           )}

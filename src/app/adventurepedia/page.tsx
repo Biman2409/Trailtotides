@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { GUIDES, TOPICS, guideBySlug, guideHref, readMinutes, searchIndex } from "@/lib/adventurepedia";
-import { trekAdventures, trekSearchIndex } from "@/lib/trekGuides";
-import { ACTIVITIES, ELEMENTS, activitySearchIndex } from "@/lib/activityGuides";
+import { GUIDES, TOPICS, guideBySlug, guideHref, readMinutes } from "@/lib/adventurepedia";
+import { trekAdventures } from "@/lib/trekGuides";
+import { ACTIVITIES, ELEMENTS } from "@/lib/activityGuides";
 import { adventures } from "@/lib/data";
 import Library, { type ActivityTile, type GuideCard, type PathStep, type TrekTile } from "./Library";
 
@@ -12,7 +12,7 @@ const SITE = "https://www.trailtotides.com";
 
 export const metadata: Metadata = {
   title: "Adventurepedia: Guides to Adventure in India",
-  description: "Full guides to every adventure in India, from trekking and rafting to diving, paragliding and skiing, plus every trek, and the essentials from altitude and fitness to permits and budgets.",
+  description: "Guides to every adventure in India, from trekking and rafting to diving and skiing, a guide to every trek, and the essentials: altitude, fitness, permits.",
   alternates: { canonical: `${SITE}/adventurepedia` },
   openGraph: { title: "Adventurepedia — Trail to Tides", url: `${SITE}/adventurepedia`, type: "website", images: [DEFAULT_OG_IMAGE] },
 };
@@ -54,7 +54,7 @@ export default function Adventurepedia() {
     <div className="min-h-screen">
       <Navbar />
       <main className="pt-24 lg:pt-28 pb-20">
-        <Library guides={guides} topics={TOPICS} index={[...searchIndex(), ...activitySearchIndex(), ...trekSearchIndex()]} treks={{ count: allTreks.length, featured }} activities={activities} elements={ELEMENTS} path={path} />
+        <Library guides={guides} topics={TOPICS} treks={{ count: allTreks.length, featured }} activities={activities} elements={ELEMENTS} path={path} />
       </main>
       <Footer />
     </div>

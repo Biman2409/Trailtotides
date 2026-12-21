@@ -6,7 +6,7 @@ import { LEGAL_UPDATED, PRIVACY_INTRO, PRIVACY_SECTIONS } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How Trail to Tides collects, uses, shares and protects your data: your account, quote requests to operators, Adventure Matchmaker health answers, Compass.AI, maps and your rights.",
+  description: "How Trail to Tides collects, uses, shares and protects your data: your account, quotes to operators, Matchmaker health answers, Compass.AI and your rights.",
   alternates: { canonical: "https://www.trailtotides.com/privacy" },
   robots: { index: true, follow: true },
 };
