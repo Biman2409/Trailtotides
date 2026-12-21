@@ -17,8 +17,8 @@ import { ArticleLd, HealthNote, ShortVersion, Sources, Updated } from "../../art
 import { InlineContents, SideContents } from "../../Contents";
 import { MarkRead } from "../../readState";
 import AskCompassButton from "../AskCompassButton";
+import { SITE_URL } from "@/lib/site";
 
-const SITE = "https://www.trailtotides.com";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const h2 = "text-[24px] sm:text-[28px] t-text leading-tight mb-4";
 
@@ -32,7 +32,7 @@ const describe = (type: string) => `${type} in India: where and when to go, safe
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const a = activityBySlug((await params).slug);
   if (!a) return {};
-  const url = `${SITE}${activityHref(a)}`;
+  const url = `${SITE_URL}${activityHref(a)}`;
   const description = describe(a.type);
   return {
     title: `${a.type} in India: the complete guide`,

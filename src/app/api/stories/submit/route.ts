@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
 
     // Save to the `stories` table — the single source of truth for both the
     // admin moderation queue and the public site.
-    const adminClient = await createAdminClient();
+    const adminClient = createAdminClient();
     let { error } = await adminClient.from("stories").insert(storyRecord);
 
     // `slug` is UNIQUE — two submissions with the same/similar title collide

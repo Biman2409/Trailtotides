@@ -11,11 +11,11 @@ import AdventureCard from "@/components/ui/custom/AdventureCard";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
 import { DESTINATIONS, destinationBySlug, destinationFacts, difficultyOf, altitudeOf, inr, MONTHS } from "@/lib/destinations";
 import type { Month } from "@/lib/data";
+import { SITE_URL } from "@/lib/site";
 
 // One page per region: "Treks in Uttarakhand" and the like — the searches people actually
 // make. Everything on it is worked out from the adventure data, so it never goes stale.
 
-const SITE = "https://www.trailtotides.com";
 const ORANGE = "#ff5100";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ". Matched to your fitness.",
     ".",
   ].map(describe).find((t) => t.length <= 160) ?? describe(".");
-  const url = `${SITE}/destinations/${slug}`;
+  const url = `${SITE_URL}/destinations/${slug}`;
   const image = d.adventures[0]?.heroImage;
   return {
     title,
@@ -72,7 +72,7 @@ export default async function DestinationPage({ params }: Props) {
   const d = destinationBySlug(slug);
   if (!d) notFound();
   const f = destinationFacts(d);
-  const url = `${SITE}/destinations/${slug}`;
+  const url = `${SITE_URL}/destinations/${slug}`;
   const peak = Math.max(...f.monthCounts, 1);
 
   const faqs = [
@@ -100,11 +100,11 @@ export default async function DestinationPage({ params }: Props) {
       "@type": "CollectionPage",
       name: `${cap(f.noun)} in ${d.name}`,
       url,
-      isPartOf: { "@id": `${SITE}/#website` },
+      isPartOf: { "@id": `${SITE_URL}/#website` },
       mainEntity: {
         "@type": "ItemList",
         numberOfItems: f.count,
-        itemListElement: d.adventures.map((a, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/experiences/${a.slug}`, name: a.name })),
+        itemListElement: d.adventures.map((a, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/experiences/${a.slug}`, name: a.name })),
       },
     },
     // (The breadcrumb trail's own structured data comes from <Breadcrumbs>)

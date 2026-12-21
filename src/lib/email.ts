@@ -1,5 +1,6 @@
 import { Resend } from 'resend';
 import { LIVE_SOCIAL } from './social';
+import { SITE_URL } from "@/lib/site";
 
 const resend = process.env.RESEND_API_KEY 
   ? new Resend(process.env.RESEND_API_KEY) 
@@ -10,7 +11,7 @@ const resend = process.env.RESEND_API_KEY
 const FROM = process.env.EMAIL_FROM || 'Trail to Tides <hello@trailtotides.com>';
 
 /** Sign-up: the account can't log in until this link is opened */
-export function verificationEmail(link: string, name: string) {
+function verificationEmail(link: string, name: string) {
   const perks = [
     ['Adventure Matchmaker', 'Answer a few questions and see every adventure rated for your body.'],
     ['Group Match', 'Invite friends and see which adventures your whole group is ready for.'],
@@ -35,7 +36,7 @@ export function verificationEmail(link: string, name: string) {
        </table>`,
       `The link works once and expires in 1 hour. If it runs out, just log in and we'll send a fresh one. Didn't sign up? Ignore this email and nothing happens.`,
       { preheader: 'One tap to confirm your email and your Trail to Tides account is ready.', link, signoff: true }),
-    text: `Hi ${name},\n\nYou're one tap from the trail. Confirm your email to finish creating your Trail to Tides account:\n${link}\n\nThe link works once and expires in 1 hour. If it runs out, log in and we'll send a fresh one. Didn't sign up? Ignore this email.\n\nTrail to Tides · ${SITE}`,
+    text: `Hi ${name},\n\nYou're one tap from the trail. Confirm your email to finish creating your Trail to Tides account:\n${link}\n\nThe link works once and expires in 1 hour. If it runs out, log in and we'll send a fresh one. Didn't sign up? Ignore this email.\n\nTrail to Tides · ${SITE_URL}`,
   };
 }
 
@@ -54,7 +55,7 @@ function actionButton(link: string, label: string) {
       <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${link}" style="height:52px;v-text-anchor:middle;width:${width}px;" arcsize="50%" stroke="f" fillcolor="${C.orange}"><w:anchorlock/><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:16px;font-weight:bold;">${label} &rarr;</center></v:roundrect><![endif]-->
       <!--[if !mso]><!--><a href="${link}" style="display: inline-block; padding: 18px 34px; border-radius: 999px; background: ${C.orange}; box-shadow: 0 10px 30px rgba(255, 81, 0, 0.35); font: 700 16px/16px ${SANS}; color: #ffffff; text-decoration: none; mso-hide: all;">${label} &rarr;</a><!--<![endif]-->
     </td></tr></table>
-    <p class="c-muted" style="font: 400 12px/1.7 ${SANS}; color: ${C.muted}; margin: 0 0 26px;">Still stuck? <a href="${SITE}/contact" class="c-link" style="color: ${C.link};">Contact us &rarr;</a></p>`;
+    <p class="c-muted" style="font: 400 12px/1.7 ${SANS}; color: ${C.muted}; margin: 0 0 26px;">Still stuck? <a href="${SITE_URL}/contact" class="c-link" style="color: ${C.link};">Contact us &rarr;</a></p>`;
 }
 
 /** Every contact message lands here; replying goes straight back to the sender */
@@ -66,7 +67,7 @@ const escapeHtml = (s: string) =>
 export interface ContactMessage { name: string; email: string; topic?: string; message: string; page?: string }
 
 /** A contact-form message, to our inbox */
-export function contactEmail(msg: ContactMessage) {
+function contactEmail(msg: ContactMessage) {
   const topic = msg.topic?.trim();
   return {
     subject: `New message from ${msg.name}${topic ? ` · ${topic}` : ''}`,
@@ -84,7 +85,7 @@ export async function sendContactEmail(msg: ContactMessage) {
 }
 
 /** Forgot password: the link signs them in on the reset page, where they choose a new one */
-export function passwordResetEmail(link: string) {
+function passwordResetEmail(link: string) {
   return {
     subject: 'Reset your Trail to Tides password',
     html: layout('Password reset', 'Lost the trail? Pick a new password.',
@@ -96,7 +97,7 @@ export function passwordResetEmail(link: string) {
          </td></tr></table>`,
       `The link works once and expires in 1 hour. Need a new one? Ask again from the login page.`,
       { preheader: 'Use this link within the hour to choose a new password.', link, signoff: true }),
-    text: `Reset your Trail to Tides password:\n${link}\n\nThe link works once and expires in 1 hour. Didn't ask for this? Ignore this email: your password stays the same.\n\nTrail to Tides · ${SITE}`,
+    text: `Reset your Trail to Tides password:\n${link}\n\nThe link works once and expires in 1 hour. Didn't ask for this? Ignore this email: your password stays the same.\n\nTrail to Tides · ${SITE_URL}`,
   };
 }
 
@@ -106,9 +107,8 @@ export async function sendPasswordResetEmail(email: string, link: string) {
 
 // ── Account emails: alerts and quote requests ────────────────────────────────
 
-const SITE = 'https://www.trailtotides.com';
 // Built by scripts/build-email-assets.mjs and served from the live site
-const ASSETS = 'https://www.trailtotides.com/email';
+const ASSETS = `${SITE_URL}/email`;
 // The site's own fonts where the mail app loads them (Apple Mail, iOS), close fallbacks elsewhere
 const SANS = "'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
@@ -176,7 +176,7 @@ ${opts.preheader ? `<div style="display: none; max-height: 0; overflow: hidden; 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${C.page}" class="c-page" style="background: ${C.page};"><tr><td align="center" style="padding: 28px 12px 40px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 560px;">
     <tr><td style="padding: 0 6px 20px;">
-      <a href="${SITE}" style="text-decoration: none;">${themedImage(`${ASSETS}/logo-light.png`, `${ASSETS}/logo.png`, 'width="171" height="30" alt="TRAIL to TIDES"', `border: 0; font: 800 16px/30px ${SANS}; letter-spacing: 0.08em; color: ${C.text};`)}</a>
+      <a href="${SITE_URL}" style="text-decoration: none;">${themedImage(`${ASSETS}/logo-light.png`, `${ASSETS}/logo.png`, 'width="171" height="30" alt="TRAIL to TIDES"', `border: 0; font: 800 16px/30px ${SANS}; letter-spacing: 0.08em; color: ${C.text};`)}</a>
     </td></tr>
     <tr><td bgcolor="${C.card}" class="c-card" style="background: ${C.card}; border: 1px solid ${C.line}; border-radius: 24px; overflow: hidden;">
       ${b ? `<div style="line-height: 0; font-size: 0;">${opts.link ? `<a href="${opts.link}">` : ''}<img src="${b.src}" width="560" height="${b.height}" alt="${escapeHtml(b.alt)}" style="display: block; width: 100%; max-width: 560px; height: auto; border: 0; border-radius: 23px 23px 0 0; color: ${C.text}; font: 800 22px/1.3 ${SANS};">${opts.link ? '</a>' : ''}</div>` : ''}
@@ -191,7 +191,7 @@ ${opts.preheader ? `<div style="display: none; max-height: 0; overflow: hidden; 
     <tr><td align="center" class="c-muted" style="padding: 26px 20px 0; font: 400 12px/1.9 ${SANS}; color: ${C.muted};">
       ${SOCIAL.map(([name, url]) => `<a href="${url}" class="c-text" style="color: ${C.text}; text-decoration: none; font-weight: 700;">${name}</a>`).join(` &nbsp;<span style="color: ${C.orange};">&#9679;</span>&nbsp; `)}<br>
       Find, compare and book adventures matched to your fitness.<br>
-      <a href="${SITE}" class="c-body" style="color: ${C.body}; text-decoration: none; font-weight: 600;">trailtotides.com</a> &nbsp;&middot;&nbsp; <a href="${SITE}/contact" class="c-body" style="color: ${C.body}; text-decoration: none;">hello@trailtotides.com</a> &nbsp;&middot;&nbsp; Mumbai, India
+      <a href="${SITE_URL}" class="c-body" style="color: ${C.body}; text-decoration: none; font-weight: 600;">trailtotides.com</a> &nbsp;&middot;&nbsp; <a href="${SITE_URL}/contact" class="c-body" style="color: ${C.body}; text-decoration: none;">hello@trailtotides.com</a> &nbsp;&middot;&nbsp; Mumbai, India
     </td></tr>
   </table>
 </td></tr></table>
@@ -216,17 +216,17 @@ export async function sendAlertDigest(to: string, name: string, wishlist: AlertI
   return send({ to, ...alertDigestEmail(name, wishlist, searches) });
 }
 
-export function alertDigestEmail(name: string, wishlist: AlertItem[], searches: AlertSearch[]) {
+function alertDigestEmail(name: string, wishlist: AlertItem[], searches: AlertSearch[]) {
   const row = (i: AlertItem) => `
     <li style="margin: 0 0 10px;">
-      <a href="${SITE}/experiences/${encodeURIComponent(i.slug)}" style="color: #ff5100; font-weight: bold; text-decoration: none;">${escapeHtml(i.name)}</a>
+      <a href="${SITE_URL}/experiences/${encodeURIComponent(i.slug)}" style="color: #ff5100; font-weight: bold; text-decoration: none;">${escapeHtml(i.name)}</a>
       <span style="color: #666;"> · ${escapeHtml(i.line)}</span>
     </li>`;
   const parts: string[] = [];
   const text: string[] = [];
   if (wishlist.length) {
     parts.push(`<h2 style="font-size: 15px; margin: 20px 0 8px;">On your wishlist</h2><ul style="padding-left: 18px; margin: 0;">${wishlist.map(row).join('')}</ul>`);
-    text.push('On your wishlist:', ...wishlist.map((i) => `- ${i.name}: ${i.line} (${SITE}/experiences/${i.slug})`));
+    text.push('On your wishlist:', ...wishlist.map((i) => `- ${i.name}: ${i.line} (${SITE_URL}/experiences/${i.slug})`));
   }
   for (const s of searches) {
     parts.push(`<h2 style="font-size: 15px; margin: 20px 0 8px;">New for “${escapeHtml(s.name)}”</h2><ul style="padding-left: 18px; margin: 0;">${s.items.map(row).join('')}</ul>
@@ -239,8 +239,8 @@ export function alertDigestEmail(name: string, wishlist: AlertItem[], searches: 
       ? `${wishlist[0].name}${wishlist.length > 1 ? ` and ${wishlist.length - 1} more` : ''}: news from your wishlist`
       : `${count} new ${count === 1 ? 'adventure' : 'adventures'} for your saved searches`,
     html: layout('Your adventure alerts', `Hi ${name}, here's what changed`, parts.join(''),
-      `You get this because alerts are on for your wishlist or saved searches. <a href="${SITE}/settings" style="color: #999;">Change alerts</a>`),
-    text: `${text.join('\n')}\n\nChange alerts: ${SITE}/settings`,
+      `You get this because alerts are on for your wishlist or saved searches. <a href="${SITE_URL}/settings" style="color: #999;">Change alerts</a>`),
+    text: `${text.join('\n')}\n\nChange alerts: ${SITE_URL}/settings`,
   };
 }
 
@@ -266,14 +266,14 @@ export async function sendQuoteRequest(to: string[], q: QuoteEmail) {
   return send({ to, replyTo: q.traveller.email, ...quoteRequestEmail(q) });
 }
 
-export function quoteRequestEmail(q: QuoteEmail) {
+function quoteRequestEmail(q: QuoteEmail) {
   const facts = quoteFacts(q).map(([k, v]) => `<tr><td style="padding: 4px 12px 4px 0; color: #888;">${k}</td><td style="padding: 4px 0;">${escapeHtml(v)}</td></tr>`).join('');
   return {
     subject: `Quote request: ${q.adventure.name} for ${q.groupSize}, from ${q.startDate}`,
     html: layout('Quote request', `${q.traveller.name} would like a price`,
       `<table style="font-size: 14px; border-collapse: collapse;">${facts}</table>
        ${q.message ? `<div style="font-size: 15px; line-height: 1.6; white-space: pre-wrap; padding: 16px; background: #f7f4ee; border-radius: 10px; margin-top: 16px;">${escapeHtml(q.message)}</div>` : ''}`,
-      `Reply to this email to answer ${escapeHtml(q.traveller.name)} directly. Sent through Trail to Tides from ${SITE}/experiences/${encodeURIComponent(q.adventure.slug)}`),
+      `Reply to this email to answer ${escapeHtml(q.traveller.name)} directly. Sent through Trail to Tides from ${SITE_URL}/experiences/${encodeURIComponent(q.adventure.slug)}`),
     text: `${quoteFacts(q).map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${q.message}\n\nReply to this email to answer ${q.traveller.name} directly.`,
   };
 }
@@ -283,14 +283,14 @@ export async function sendQuoteCopy(q: QuoteEmail) {
   return send({ to: q.traveller.email, ...quoteCopyEmail(q) });
 }
 
-export function quoteCopyEmail(q: QuoteEmail) {
+function quoteCopyEmail(q: QuoteEmail) {
   const facts = quoteFacts(q).map(([k, v]) => `<tr><td style="padding: 4px 12px 4px 0; color: #888;">${k}</td><td style="padding: 4px 0;">${escapeHtml(v)}</td></tr>`).join('');
   return {
     subject: `Your quote request for ${q.adventure.name} is on its way`,
     html: layout('Quote request sent', 'Operators will reply to you by email',
       `<p style="font-size: 15px; line-height: 1.6; margin: 0 0 14px;">We've sent your request to ${q.operators.length === 1 ? 'the operator' : `${q.operators.length} verified operators`}. Their replies come straight to this inbox.</p>
        <table style="font-size: 14px; border-collapse: collapse;">${facts}</table>`,
-      `See your requests any time on <a href="${SITE}/profile" style="color: #999;">your profile</a>.`),
+      `See your requests any time on <a href="${SITE_URL}/profile" style="color: #999;">your profile</a>.`),
     text: `We've sent your request. Operators will reply to you by email.\n\n${quoteFacts(q).map(([k, v]) => `${k}: ${v}`).join('\n')}`,
   };
 }

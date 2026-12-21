@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import type { Adventure } from "@/lib/data";
 import { inr } from "@/lib/destinations";
+import { SITE_URL } from "@/lib/site";
 
-export const SITE_URL = "https://www.trailtotides.com";
+export { SITE_URL };
 /** The site-wide share image. A page that sets its own openGraph must list it again, since
  *  Next.js replaces the whole openGraph object rather than merging it. */
 export const DEFAULT_OG_IMAGE = { url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630, alt: "Trail to Tides" };
@@ -32,7 +33,7 @@ export function routeLabel(a: Pick<Adventure, "name" | "type">): string {
 }
 
 /** "the Hampta Pass Trek", but "Spiti Valley Cycling" (an activity takes no article) */
-export const theRoute = (a: Pick<Adventure, "name" | "type">) => {
+const theRoute = (a: Pick<Adventure, "name" | "type">) => {
   const label = routeLabel(a);
   return /ing$/i.test(label) ? label : `the ${label}`;
 };

@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import type { Adventure } from "@/lib/data";
 import { EMAIL_ALERTS } from "@/lib/features";
+import { SITE_URL } from "@/lib/site";
 
 // These buttons sit just under the fixed navbar, so their labels open below
 // them; opening upward (the default) put them behind the navbar
@@ -62,7 +63,7 @@ export default function HeroActions({ adventure }: { adventure: Adventure }) {
   }
 
   async function handleShare() {
-    const url = `https://www.trailtotides.com/experiences/${adventure.slug}`;
+    const url = `${SITE_URL}/experiences/${adventure.slug}`;
     if (navigator.share) {
       try {
         await navigator.share({ title: adventure.name, text: adventure.tagline, url });

@@ -3,11 +3,12 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import LegalText from "@/components/ui/custom/LegalText";
 import { LEGAL_UPDATED, TERMS_INTRO, TERMS_SECTIONS } from "@/lib/legal";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
   description: "Trail to Tides terms of use: what the platform is, your account, operators and quote requests, maps and grades, reviews and stories, and liability.",
-  alternates: { canonical: "https://www.trailtotides.com/terms" },
+  alternates: { canonical: `${SITE_URL}/terms` },
   robots: { index: true, follow: true },
 };
 

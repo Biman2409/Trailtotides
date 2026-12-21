@@ -27,7 +27,7 @@ export async function PATCH(req: Request) {
   if (wishlistAlerts !== undefined) meta.wishlist_alerts = wishlistAlerts;
   if (passportPublic !== undefined) meta.passport_public = passportPublic;
 
-  const admin = await createAdminClient();
+  const admin = createAdminClient();
   const { error } = await admin.auth.admin.updateUserById(auth.user.id, { user_metadata: meta });
   if (error) return NextResponse.json({ error: "Couldn't save" }, { status: 500 });
   return NextResponse.json(prefsOf({ user_metadata: meta }));

@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { bytesMatchType } from "@/lib/imageSniff";
-import { createClient } from "@supabase/supabase-js";
 import { rateLimitShared, getClientIp } from "@/lib/rateLimit";
+import { createAdminClient } from "@/lib/supabase/server";
 
-const admin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+const admin = createAdminClient();
 
 const BUCKET = "story-submissions";
 const MAX_SIZE = 8 * 1024 * 1024; // 8MB

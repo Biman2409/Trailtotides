@@ -3,6 +3,7 @@ import { preconnect, preload } from "react-dom";
 import MapClient from "./MapClient";
 import { TRAIL_SLUGS } from "@/lib/trails";
 import { LEAFLET_CSS, CLUSTER_CSS, LEAFLET_JS, CLUSTER_JS, MAPLIBRE_CSS, MAPLIBRE_JS, BRIDGE_JS, DARK_STYLE, PLANET_TILEJSON } from "./mapAssets";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Adventure Map",
@@ -12,10 +13,10 @@ export const metadata: Metadata = {
     title: "Adventure Map — Trail to Tides",
     description:
       "Explore every trail, summit, coast, and canyon across India on one interactive map. Filter by type, region, and difficulty.",
-    url: "https://www.trailtotides.com/map",
+    url: `${SITE_URL}/map`,
     images: [{ url: "https://images.unsplash.com/photo-1569336415962-a4bd9f69cd83?w=1200&q=90", width: 1200, height: 630, alt: "Adventure Map — Trail to Tides" }],
   },
-  alternates: { canonical: "https://www.trailtotides.com/map" },
+  alternates: { canonical: `${SITE_URL}/map` },
 };
 
 export default function MapPage() {

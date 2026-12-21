@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const flags: MedicalFlags | null = user ? await readMedicalFlags(await createAdminClient(), user) : null;
+  const flags: MedicalFlags | null = user ? await readMedicalFlags(createAdminClient(), user) : null;
   return NextResponse.json(
     { notes: deriveMedicalCautions(flags, adventure) },
     { headers: { "Cache-Control": "private, no-store" } },

@@ -1,19 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { createClient as createAdminSupabase } from "@supabase/supabase-js";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { z } from "zod";
 
 const consentSchema = z.object({
   consentedAt: z.string(),
   consentVersion: z.number().int().positive(),
 });
-
-function adminClient() {
-  return createAdminSupabase(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
-}
 
 export async function GET() {
   const supabase = await createClient();
@@ -34,7 +26,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid consent payload" }, { status: 400 });
   }
 
-  const admin = adminClient();
+  const admin = createAdminClient();
   await admin.auth.admin.updateUserById(user.id, {
     user_metadata: {
       ...user.user_metadata,

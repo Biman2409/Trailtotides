@@ -7,14 +7,13 @@ import { trekAdventures } from "@/lib/trekGuides";
 import { ACTIVITIES, ELEMENTS } from "@/lib/activityGuides";
 import { adventures } from "@/lib/data";
 import Library, { type ActivityTile, type GuideCard, type PathStep, type TrekTile } from "./Library";
-
-const SITE = "https://www.trailtotides.com";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Adventurepedia: Guides to Adventure in India",
   description: "Guides to every adventure in India, from trekking and rafting to diving and skiing, a guide to every trek, and the essentials: altitude, fitness, permits.",
-  alternates: { canonical: `${SITE}/adventurepedia` },
-  openGraph: { title: "Adventurepedia — Trail to Tides", url: `${SITE}/adventurepedia`, type: "website", images: [DEFAULT_OG_IMAGE] },
+  alternates: { canonical: `${SITE_URL}/adventurepedia` },
+  openGraph: { title: "Adventurepedia — Trail to Tides", url: `${SITE_URL}/adventurepedia`, type: "website", images: [DEFAULT_OG_IMAGE] },
 };
 
 /** The order to read things in before a first big trek, and why each one matters */
@@ -31,7 +30,7 @@ const PATH: { slug: string; why: string }[] = [
   { slug: "offline-maps", why: "Load the trail on your phone before you lose signal" },
 ];
 
-export default function Adventurepedia() {
+export default function AdventurepediaPage() {
   // Cards get only what they show; search gets each section as plain text (no markup or tables)
   const guides: GuideCard[] = GUIDES.map((g) => ({
     slug: g.slug, title: g.title, short: g.short, summary: g.summary, topic: g.topic, icon: g.icon,

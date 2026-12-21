@@ -12,6 +12,7 @@ import { mapStory, storyImage } from "@/lib/storyView";
 import { ADVENTURE_TYPE_ICONS } from "@/lib/adventureIcons";
 import StoriesBrowser from "./StoriesBrowser";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
+import { SITE_URL } from "@/lib/site";
 
 const serif = { fontFamily: "var(--font-display), Georgia, serif", fontWeight: 600 } as const;
 const script = { fontFamily: "var(--font-script), cursive", fontWeight: 600 } as const;
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Field Stories — Trail to Tides",
     description: "First-hand accounts from real adventurers across India — high-altitude treks, ocean dives, desert rides, and everything in between.",
-    url: "https://www.trailtotides.com/stories",
+    url: `${SITE_URL}/stories`,
     images: [{ url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&q=90", width: 1200, height: 630, alt: "Field Stories — Trail to Tides" }],
   },
   twitter: {
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     description: "First-hand accounts from real adventurers across India.",
     images: ["https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&q=90"],
   },
-  alternates: { canonical: "https://www.trailtotides.com/stories" },
+  alternates: { canonical: `${SITE_URL}/stories` },
 };
 
 // How a story gets from a writer to the page, shown in the "Write for us" band

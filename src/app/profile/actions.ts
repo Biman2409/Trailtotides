@@ -7,7 +7,7 @@ import { USERNAME_RE, USERNAME_RULE_TEXT } from "@/lib/username";
 
 export async function updateProfile(formData: FormData) {
   const supabase = await createClient();
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated");

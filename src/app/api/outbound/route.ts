@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const { data: { user } } = await (await createClient()).auth.getUser();
-    const admin = await createAdminClient();
+    const admin = createAdminClient();
     await admin.from("outbound_clicks").insert({
       operator,
       adventure_slug: slug ?? null,

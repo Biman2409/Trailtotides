@@ -3,11 +3,12 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import LegalText from "@/components/ui/custom/LegalText";
 import { LEGAL_UPDATED, PRIVACY_INTRO, PRIVACY_SECTIONS } from "@/lib/legal";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "How Trail to Tides collects, uses, shares and protects your data: your account, quotes to operators, Matchmaker health answers, Compass.AI and your rights.",
-  alternates: { canonical: "https://www.trailtotides.com/privacy" },
+  alternates: { canonical: `${SITE_URL}/privacy` },
   robots: { index: true, follow: true },
 };
 

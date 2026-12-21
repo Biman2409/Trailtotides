@@ -12,7 +12,7 @@ const MAX_ACCOUNTS = 2000;
 const BATCH = 8;
 
 const rarity = unstable_cache(async () => {
-  const admin = await createAdminClient();
+  const admin = createAdminClient();
   const users: User[] = [];
   for (let page = 1; users.length < MAX_ACCOUNTS; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });

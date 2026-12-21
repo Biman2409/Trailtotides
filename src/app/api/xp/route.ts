@@ -1,14 +1,10 @@
-import { createClient } from "@supabase/supabase-js";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { loadUserBadges } from "@/lib/userAchievements";
 import { NextRequest, NextResponse } from "next/server";
 import { XP_REWARDS, XP_CAPS, xpFromEvents, type XPAction } from "@/lib/xp";
 import { rateLimit } from "@/lib/rateLimit";
 
-const admin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+const admin = createAdminClient();
 
 const BUCKET = "user-data";
 const xpPath = (userId: string) => `xp/${userId}.json`;
@@ -107,7 +103,7 @@ export async function GET() {
 
   // Counts come from the same place as the badges, so the stats strip and the
   // Trophy Cabinet agree (XP for wishlist/compare is only given once)
-  const { totalXP, events, engagement } = await loadUserBadges(await createAdminClient(), user);
+  const { totalXP, events, engagement } = await loadUserBadges(createAdminClient(), user);
   return NextResponse.json({ xp: totalXP, events, engagement });
 }
 

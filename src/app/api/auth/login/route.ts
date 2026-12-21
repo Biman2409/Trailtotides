@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
   // Resolve username → email
   let email = (identifier ?? "").trim();
   if (!email.includes("@")) {
-    const adminClient = await createAdminClient();
+    const adminClient = createAdminClient();
     try {
       const match = await findUserByUsername(adminClient, email);
       if (!match?.email) {

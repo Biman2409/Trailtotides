@@ -102,12 +102,12 @@ async function listAllFiles(
 // ─── Public API ──────────────────────────────────────────────────────────────
 
 export async function getOperatorProfile(userId: string): Promise<OperatorProfile | null> {
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   return readJsonFile(adminClient, "operator-profiles", `${userId}.json`) as Promise<OperatorProfile | null>;
 }
 
 const cachedOperatorProfiles = unstable_cache(async (): Promise<OperatorProfile[]> => {
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   const files = await listAllFiles(adminClient, "operator-profiles");
   const profiles = await Promise.all(
     files.map((f) => readJsonFile(adminClient, "operator-profiles", f.name))
@@ -120,7 +120,7 @@ export async function getAllOperatorProfiles(): Promise<OperatorProfile[]> {
 }
 
 const cachedOperatorSubmissions = unstable_cache(async (): Promise<OperatorSubmission[]> => {
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   const files = await listAllFiles(adminClient, "operator-submissions");
   const subs = await Promise.all(
     files.map((f) => readJsonFile(adminClient, "operator-submissions", f.name))
@@ -159,7 +159,7 @@ export async function signUpOperator(formData: FormData) {
   const { allowed } = await rateLimitShared(`operator-signup:${await clientIp()}`, 5, 15 * 60 * 1000);
   if (!allowed) return { error: "Too many sign-ups from here. Try again in a few minutes." };
 
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   const { contact_name, company_name, email, password } = parsed.data;
   const phone = `${parsed.data.country_code}${parsed.data.phone}`;
   const website = parsed.data.website || null;
@@ -224,7 +224,7 @@ export async function submitOperatorUpdate(formData: FormData) {
   } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated." };
 
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   const profile = await getOperatorProfile(user.id);
   if (!profile) return { error: "Operator profile not found." };
 
@@ -326,7 +326,7 @@ export async function updateOperatorSubmission(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated." };
 
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   const submissionId = formData.get("submission_id") as string;
 
   const existing = (await readJsonFile(
@@ -359,7 +359,7 @@ export async function updateOperatorProfile(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated." };
 
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   const existing = await getOperatorProfile(user.id);
   if (!existing) return { error: "Operator profile not found." };
 
@@ -396,7 +396,7 @@ export async function updateOperatorProfile(formData: FormData) {
 export async function approveOperatorSubmission(submissionId: string) {
   const authError = await requireAdmin();
   if (authError) return authError;
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   const sub = (await readJsonFile(
     adminClient,
     "operator-submissions",
@@ -426,7 +426,7 @@ export async function approveOperatorSubmission(submissionId: string) {
 export async function rejectOperatorSubmission(submissionId: string) {
   const authError = await requireAdmin();
   if (authError) return authError;
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   const sub = (await readJsonFile(
     adminClient,
     "operator-submissions",

@@ -25,7 +25,7 @@ async function deliver(msg: { name: string; email: string; topic?: string; messa
   // A missing service key makes the client throw; still try the email if so
   let stored: { error: { message: string } | null };
   try {
-    const admin = await createAdminClient();
+    const admin = createAdminClient();
     stored = await admin
       .from("contact_messages")
       .insert({ name: msg.name, email: msg.email, message: msg.topic ? `[${msg.topic}] ${msg.message}` : msg.message });

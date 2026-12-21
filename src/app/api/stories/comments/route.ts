@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import { createClient as createServerClient } from "@/lib/supabase/server";
+import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { rateLimitShared, getClientIp } from "@/lib/rateLimit";
 import { z } from "zod";
 
@@ -20,10 +19,7 @@ const commentSchema = z.object({
 });
 
 const STORAGE_BUCKET = "story-comments";
-const admin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+const admin = createAdminClient();
 
 function ensureBucket() {
   return admin.storage.listBuckets().then(({ data: buckets }) => {

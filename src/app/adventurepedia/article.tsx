@@ -4,8 +4,7 @@ import { CalendarCheck, ExternalLink, Stethoscope } from "lucide-react";
 import { jsonLd } from "@/lib/jsonLd";
 import type { Source } from "@/lib/adventurepedia";
 import { Rich } from "./blocks";
-
-const SITE = "https://www.trailtotides.com";
+import { SITE_URL } from "@/lib/site";
 
 export function ShortVersion({ items }: { items: string[] }) {
   return (
@@ -67,17 +66,17 @@ export function HealthNote({ kind = "health" }: { kind?: "health" | "activity" }
 export function ArticleLd({ title, description, path, updated, crumbs }: {
   title: string; description: string; path: string; updated: string; crumbs: { name: string; path: string }[];
 }) {
-  const url = `${SITE}${path}`;
+  const url = `${SITE_URL}${path}`;
   const data = [
     {
       "@context": "https://schema.org", "@type": "Article", headline: title, description, url, mainEntityOfPage: url,
       dateModified: updated, inLanguage: "en-IN",
-      author: { "@type": "Organization", name: "Trail to Tides", url: SITE },
-      publisher: { "@type": "Organization", name: "Trail to Tides", url: SITE },
+      author: { "@type": "Organization", name: "Trail to Tides", url: SITE_URL },
+      publisher: { "@type": "Organization", name: "Trail to Tides", url: SITE_URL },
     },
     {
       "@context": "https://schema.org", "@type": "BreadcrumbList",
-      itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${SITE}${c.path}` })),
+      itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${SITE_URL}${c.path}` })),
     },
   ];
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />;

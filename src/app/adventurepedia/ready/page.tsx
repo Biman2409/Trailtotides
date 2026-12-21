@@ -6,14 +6,13 @@ import Footer from "@/components/layout/Footer";
 import { serif } from "../blocks";
 import Readiness from "./Readiness";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
-
-const SITE = "https://www.trailtotides.com";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Am I ready? A pre-trek readiness checklist",
   description: "Check you're ready for a trek or adventure in India: fitness, health, kit, paperwork and safety, with the guide to read for anything you haven't done yet.",
-  alternates: { canonical: `${SITE}/adventurepedia/ready` },
-  openGraph: { title: "Am I ready? — Adventurepedia", url: `${SITE}/adventurepedia/ready`, type: "website", images: [DEFAULT_OG_IMAGE] },
+  alternates: { canonical: `${SITE_URL}/adventurepedia/ready` },
+  openGraph: { title: "Am I ready? — Adventurepedia", url: `${SITE_URL}/adventurepedia/ready`, type: "website", images: [DEFAULT_OG_IMAGE] },
 };
 
 export default function ReadyPage() {

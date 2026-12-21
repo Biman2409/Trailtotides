@@ -9,17 +9,16 @@ import { difficultyOf } from "@/lib/ace";
 import { TRAIL_SLUGS } from "@/lib/trails";
 import TrekIndex, { type TrekCard } from "./TrekIndex";
 import { serif } from "../blocks";
-
-const SITE = "https://www.trailtotides.com";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Trek Guides: Itineraries, Seasons and Permits",
   description: "Detailed guides to Himalayan treks in India and Nepal: day-by-day itineraries, best season, how to get there, permits, packing, fitness and costs.",
-  alternates: { canonical: `${SITE}/adventurepedia/treks` },
-  openGraph: { title: "Trek guides — Adventurepedia", url: `${SITE}/adventurepedia/treks`, type: "website", images: [DEFAULT_OG_IMAGE] },
+  alternates: { canonical: `${SITE_URL}/adventurepedia/treks` },
+  openGraph: { title: "Trek guides — Adventurepedia", url: `${SITE_URL}/adventurepedia/treks`, type: "website", images: [DEFAULT_OG_IMAGE] },
 };
 
-export default function TrekGuides() {
+export default function TrekGuidesPage() {
   const mapped = new Set(TRAIL_SLUGS);
   const treks: TrekCard[] = trekAdventures().map((a) => ({
     slug: a.slug, name: a.name, tagline: a.tagline, state: a.state, difficulty: difficultyOf(a), type: a.type,

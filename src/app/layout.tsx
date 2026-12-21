@@ -11,6 +11,7 @@ import { ThemeProvider } from "next-themes";
 import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { LIVE_SOCIAL } from "@/lib/social";
+import { SITE_URL } from "@/lib/site";
 
 const greatVibes = Great_Vibes({
   variable: "--font-cursive",
@@ -47,8 +48,7 @@ const dmSans = DM_Sans({
   weight: ["300", "400", "500", "600", "700", "800", "900"],
 });
 
-const BASE_URL = "https://www.trailtotides.com";
-const OG_IMAGE = `${BASE_URL}/opengraph-image`;
+const OG_IMAGE = `${SITE_URL}/opengraph-image`;
 
 export const metadata: Metadata = {
   title: {
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   },
   description:
     "Find, compare and book adventures across India — matched to your fitness, picked by Compass.AI, then booked directly with the operators who run them.",
-  metadataBase: new URL(BASE_URL),
+  metadataBase: new URL(SITE_URL),
   keywords: [
     "adventure travel India",
     "trekking India",
@@ -96,7 +96,7 @@ export const metadata: Metadata = {
     "Compass.AI",
     "Trail to Tides",
   ],
-  authors: [{ name: "Trail to Tides", url: BASE_URL }],
+  authors: [{ name: "Trail to Tides", url: SITE_URL }],
   creator: "Trail to Tides",
   publisher: "Trail to Tides",
   category: "Travel & Adventure",
@@ -112,7 +112,7 @@ export const metadata: Metadata = {
     description:
       "Find, compare and book adventures across India — matched to your fitness, picked by Compass.AI, then booked directly with the operators who run them.",
     type: "website",
-    url: BASE_URL,
+    url: SITE_URL,
     siteName: "Trail to Tides",
     locale: "en_IN",
     images: [
@@ -184,12 +184,12 @@ export default function RootLayout({
               {
                 "@context": "https://schema.org",
                 "@type": "Organization",
-                "@id": `${BASE_URL}/#organization`,
+                "@id": `${SITE_URL}/#organization`,
                 name: "Trail to Tides",
-                url: BASE_URL,
+                url: SITE_URL,
                 logo: {
                   "@type": "ImageObject",
-                  url: `${BASE_URL}/icon`,
+                  url: `${SITE_URL}/icon`,
                   width: 512,
                   height: 512,
                 },
@@ -216,16 +216,16 @@ export default function RootLayout({
               {
                 "@context": "https://schema.org",
                 "@type": "WebSite",
-                "@id": `${BASE_URL}/#website`,
+                "@id": `${SITE_URL}/#website`,
                 name: "Trail to Tides",
-                url: BASE_URL,
-                publisher: { "@id": `${BASE_URL}/#organization` },
+                url: SITE_URL,
+                publisher: { "@id": `${SITE_URL}/#organization` },
                 inLanguage: "en-IN",
                 potentialAction: {
                   "@type": "SearchAction",
                   target: {
                     "@type": "EntryPoint",
-                    urlTemplate: `${BASE_URL}/explore?q={search_term_string}`,
+                    urlTemplate: `${SITE_URL}/explore?q={search_term_string}`,
                   },
                   "query-input": "required name=search_term_string",
                 },

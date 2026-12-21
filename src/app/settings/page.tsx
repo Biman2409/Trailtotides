@@ -30,7 +30,7 @@ export default async function SettingsPage() {
     .single();
 
   if (!profile) {
-    const adminClient = await createAdminClient();
+    const adminClient = createAdminClient();
     const { data: newProfile } = await adminClient
       .from("profiles")
       .insert({

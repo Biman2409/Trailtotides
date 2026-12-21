@@ -201,7 +201,7 @@ export default async function ExperiencePage({ params }: Props) {
 
   // The trek's own rating, from real traveller reviews only (never the seed reviews), and only
   // once there are enough of them to mean something. Until then the hero shows no rating.
-  const supabase = await createAdminClient();
+  const supabase = createAdminClient();
   const { data: dbReviews } = await supabase.from("reviews").select("id, rating").eq("adventure_slug", slug);
   const reviewRatings = (dbReviews ?? []).map((r) => r.rating as number).filter((n) => Number.isFinite(n));
   const travellerRating = reviewRatings.length >= MIN_REVIEWS_FOR_RATING

@@ -7,7 +7,7 @@ export async function GET() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   const { data } = await adminClient.storage.from("operator-profiles").download(`${user.id}.json`);
   if (!data) return NextResponse.json({ logo_url: null });
 

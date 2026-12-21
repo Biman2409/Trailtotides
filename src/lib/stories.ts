@@ -1,5 +1,4 @@
 import { createAdminClient } from "@/lib/supabase/server";
-import { createClient } from "@supabase/supabase-js";
 import { stories as staticStories, type Story } from "@/lib/data";
 
 export interface StoryDB {
@@ -25,10 +24,7 @@ export interface StoryDB {
 
 const STORAGE_BUCKET = "story-data";
 
-const admin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+const admin = createAdminClient();
 
 /** Convert a static story (from data.ts) to StoryDB shape */
 function staticToDB(s: Story): StoryDB {
@@ -118,7 +114,7 @@ export async function saveStoryToStorage(story: StoryDB): Promise<boolean> {
 export async function getPublishedStories(): Promise<StoryDB[]> {
   // 1. Try Supabase DB (stories table)
   try {
-    const supabase = await createAdminClient();
+    const supabase = createAdminClient();
     const { data } = await supabase
       .from("stories")
       .select("*")
@@ -139,7 +135,7 @@ export async function getPublishedStories(): Promise<StoryDB[]> {
 export async function getStoryBySlug(slug: string): Promise<StoryDB | null> {
   // 1. Try Supabase DB
   try {
-    const supabase = await createAdminClient();
+    const supabase = createAdminClient();
     const { data } = await supabase
       .from("stories")
       .select("*")

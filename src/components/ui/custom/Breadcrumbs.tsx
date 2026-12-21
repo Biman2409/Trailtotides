@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { jsonLd } from "@/lib/jsonLd";
 import { ChevronRight, Home } from "lucide-react";
+import { SITE_URL } from "@/lib/site";
 
 interface Crumb {
   label: string;
@@ -10,8 +11,6 @@ interface Crumb {
 interface Props {
   items: Crumb[];
 }
-
-const SITE = "https://www.trailtotides.com";
 
 /** The visible trail, plus the BreadcrumbList Google shows in place of the URL in results */
 export function breadcrumbStructuredData(items: Crumb[]) {
@@ -24,7 +23,7 @@ export function breadcrumbStructuredData(items: Crumb[]) {
       position: i + 1,
       name: c.label,
       // The last crumb is the page itself and may go without a link
-      ...(c.href ? { item: `${SITE}${c.href === "/" ? "" : c.href}` } : {}),
+      ...(c.href ? { item: `${SITE_URL}${c.href === "/" ? "" : c.href}` } : {}),
     })),
   };
 }

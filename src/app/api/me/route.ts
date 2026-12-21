@@ -13,7 +13,7 @@ export async function GET() {
 
 export async function PATCH(req: Request) {
   const supabase = await createClient();
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

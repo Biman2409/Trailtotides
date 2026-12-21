@@ -25,7 +25,7 @@ export default async function AdminPage() {
 
   if (!profile || profile.role !== "admin") redirect("/");
 
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   // Counts only: these tables can be big and the dashboard needs totals, not rows
   const count = async (table: string) => {
     const { count: n } = await adminClient.from(table).select("*", { count: "exact", head: true });

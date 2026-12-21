@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import SubmitClient from "./SubmitClient";
 import { adventures } from "@/lib/data";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Submit Your Story",
@@ -10,10 +11,10 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Submit Your Adventure Story — Trail to Tides",
     description: "Share your adventure with the Trail to Tides community.",
-    url: "https://www.trailtotides.com/stories/submit",
+    url: `${SITE_URL}/stories/submit`,
     images: [DEFAULT_OG_IMAGE],
   },
-  alternates: { canonical: "https://www.trailtotides.com/stories/submit" },
+  alternates: { canonical: `${SITE_URL}/stories/submit` },
   robots: { index: false },
 };
 

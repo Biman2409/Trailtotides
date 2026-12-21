@@ -10,6 +10,7 @@ import SectionTexture from "@/components/ui/custom/SectionTexture";
 import OperatorsClient, { OperatorCardData } from "./OperatorsClient";
 import { operatorSlug } from "@/lib/operatorPages";
 import { operatorPriceText } from "@/lib/leadPrices";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Adventure Operators",
@@ -17,15 +18,15 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Adventure Operators — Trail to Tides",
     description: "Trekking operators across India and Nepal, with the adventures each runs and which ones we've verified.",
-    url: "https://www.trailtotides.com/operators",
-    images: [{ url: "https://www.trailtotides.com/opengraph-image", width: 1200, height: 630, alt: "Adventure Operators — Trail to Tides" }],
+    url: `${SITE_URL}/operators`,
+    images: [{ url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630, alt: "Adventure Operators — Trail to Tides" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Adventure Operators — Trail to Tides",
     description: "Trekking operators across India and Nepal.",
   },
-  alternates: { canonical: "https://www.trailtotides.com/operators" },
+  alternates: { canonical: `${SITE_URL}/operators` },
 };
 
 export const dynamic = "force-dynamic";

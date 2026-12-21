@@ -6,15 +6,17 @@ import { prefsOf } from "@/lib/apiUser";
 import { searchMatches, wishlistNews, type AlertState } from "@/lib/alerts";
 import { sendAlertDigest, type AlertItem } from "@/lib/email";
 import { EMAIL_ALERTS } from "@/lib/features";
+import { SITE_URL } from "@/lib/site";
 
-// The daily alerts job (vercel.json runs it each morning). For every account it collects
+// The daily alerts job. It is off for now: EMAIL_ALERTS in src/lib/features.ts is false and
+// vercel.json has no cron. To turn it on, flip the switch, set CRON_SECRET and add a daily cron
+// for /api/cron/alerts to vercel.json. For every account it collects
 // wishlist news (season about to open, price drop) and new matches for saved map searches,
 // then sends one digest email. Nothing is sent when there's nothing new.
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-const SITE = "https://www.trailtotides.com";
 const bySlug = new Map(adventures.map((a) => [a.slug, a]));
 // Wishlists are stored as <user id>.json in the "wishlists" bucket (trip logs share it as triplog-<id>.json)
 const WISHLIST_FILE = /^([0-9a-f-]{36})\.json$/;
@@ -27,7 +29,7 @@ export async function GET(req: NextRequest) {
   if (req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!EMAIL_ALERTS) return NextResponse.json({ skipped: "Email alerts are switched off" });
 
-  const admin = await createAdminClient();
+  const admin = createAdminClient();
   const digests = new Map<string, Digest>();
   const digestFor = (id: string) => digests.get(id) ?? digests.set(id, { wishlist: [], searches: [] }).get(id)!;
   const users = new Map<string, User | null>();
@@ -67,7 +69,7 @@ export async function GET(req: NextRequest) {
     if (!fresh.length) continue;
     digestFor(s.user_id).searches.push({
       name: s.name,
-      link: `${SITE}/map?${s.query}`,
+      link: `${SITE_URL}/map?${s.query}`,
       items: fresh.map((a) => ({ name: a.name, slug: a.slug, line: `${a.type} · ${a.state}` })),
     });
     await admin.from("saved_searches")

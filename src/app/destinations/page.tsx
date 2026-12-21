@@ -7,18 +7,18 @@ import Footer from "@/components/layout/Footer";
 import ScrollToTop from "@/components/ui/custom/ScrollToTop";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
 import { DESTINATIONS, destinationFacts, inr } from "@/lib/destinations";
+import { SITE_URL } from "@/lib/site";
 
 // Every destination page, in one place: the hub search engines and people start from
 
-const SITE = "https://www.trailtotides.com";
 const ORANGE = "#ff5100";
 
 export const metadata: Metadata = {
   title: "Trekking Destinations in India & Nepal",
   description: `Treks and adventures in ${DESTINATIONS.slice(0, 4).map((d) => d.name).join(", ")} and more, compared by difficulty, days, season and price, matched to your fitness.`,
-  alternates: { canonical: `${SITE}/destinations` },
+  alternates: { canonical: `${SITE_URL}/destinations` },
   // Listing its own openGraph replaces the site default, so the share image is restated here
-  openGraph: { title: "Destinations — Trail to Tides", url: `${SITE}/destinations`, type: "website", images: [{ url: `${SITE}/opengraph-image`, width: 1200, height: 630, alt: "Trail to Tides destinations" }] },
+  openGraph: { title: "Destinations — Trail to Tides", url: `${SITE_URL}/destinations`, type: "website", images: [{ url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630, alt: "Trail to Tides destinations" }] },
 };
 
 export default function DestinationsPage() {
@@ -26,11 +26,11 @@ export default function DestinationsPage() {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: "Destinations",
-    url: `${SITE}/destinations`,
-    isPartOf: { "@id": `${SITE}/#website` },
+    url: `${SITE_URL}/destinations`,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: DESTINATIONS.map((d, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/destinations/${d.slug}`, name: d.name })),
+      itemListElement: DESTINATIONS.map((d, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/destinations/${d.slug}`, name: d.name })),
     },
   };
 

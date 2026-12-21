@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ available: false, reason: "invalid" });
   }
 
-  const supabase = await createAdminClient();
+  const supabase = createAdminClient();
 
   try {
     const match = await findUserByUsername(supabase, username);

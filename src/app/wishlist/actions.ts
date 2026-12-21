@@ -10,7 +10,7 @@ export async function loadWishlist(): Promise<string[]> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return [];
 
-  const admin = await createAdminClient();
+  const admin = createAdminClient();
   const { data, error } = await admin.storage.from(BUCKET).download(path(user.id));
   if (error || !data) return [];
   try { return JSON.parse(await data.text()) as string[]; } catch { return []; }
@@ -21,7 +21,7 @@ export async function saveWishlist(slugs: string[]): Promise<void> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
 
-  const admin = await createAdminClient();
+  const admin = createAdminClient();
   const blob = new Blob([JSON.stringify(slugs)], { type: "application/json" });
   await admin.storage.from(BUCKET).upload(path(user.id), blob, { upsert: true, contentType: "application/json" });
 }

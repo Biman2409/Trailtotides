@@ -106,7 +106,7 @@ export async function computePassportData(origin: string, demoMode?: string | nu
 
   let realUser;
   if (publicUserId) {
-    realUser = (await (await createAdminClient()).auth.admin.getUserById(publicUserId)).data.user;
+    realUser = (await (createAdminClient()).auth.admin.getUserById(publicUserId)).data.user;
   } else {
     const supabase = await createClient();
     realUser = (await supabase.auth.getUser()).data.user;
@@ -118,7 +118,7 @@ export async function computePassportData(origin: string, demoMode?: string | nu
     user_metadata: { full_name: "Demo Explorer", username: "demoexplorer", ace_profile: { stamina: 4, power: 3, strength: 3, agility: 2, water: 4, altitude: 5, focus: 3, nerve: 2 } },
   } as unknown as NonNullable<typeof realUser>;
 
-  const admin = await createAdminClient();
+  const admin = createAdminClient();
   let entries: { slug: string; date: string; note?: string }[] = [];
   if (DEBUG_DEMO) {
     const count = DEBUG_DEMO === "many" ? 24 : DEBUG_DEMO === "empty" ? 0 : 6;
@@ -277,7 +277,7 @@ export async function computePassportData(origin: string, demoMode?: string | nu
 /** The account behind /passport/<username>, if it exists and its owner made the passport public */
 export async function publicPassportUserId(username: string): Promise<string | undefined> {
   if (!/^[a-z0-9_.-]{3,20}$/i.test(username)) return undefined;
-  const admin = await createAdminClient();
+  const admin = createAdminClient();
   const match = await findUserByUsername(admin, username).catch(() => null);
   if (!match) return undefined;
   const { data } = await admin.auth.admin.getUserById(match.id);

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { createClient as createAdminSupabase } from "@supabase/supabase-js";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { z } from "zod";
 import { readMedicalFlags, saveMedicalFlags, deleteMedicalFlags } from "@/lib/aceMedicalStore";
 
@@ -19,20 +18,13 @@ const medicalFlagsSchema = z.object({
   skippedAll: z.boolean().optional(),
 });
 
-function adminClient() {
-  return createAdminSupabase(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
-}
-
 // Answers live in the private ace_medical table (see src/lib/aceMedicalStore.ts), never in the
 // login token. The browser only reads them back to prefill the questions on a retake.
 export async function GET() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ flags: null });
-  const flags = await readMedicalFlags(adminClient(), user);
+  const flags = await readMedicalFlags(createAdminClient(), user);
   return NextResponse.json({ flags }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
@@ -46,7 +38,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid medical flags" }, { status: 400 });
   }
 
-  const ok = await saveMedicalFlags(adminClient(), user, parsed.data);
+  const ok = await saveMedicalFlags(createAdminClient(), user, parsed.data);
   return ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "Could not save" }, { status: 500 });
 }
 
@@ -55,6 +47,6 @@ export async function DELETE() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
-  await deleteMedicalFlags(adminClient(), user);
+  await deleteMedicalFlags(createAdminClient(), user);
   return NextResponse.json({ ok: true });
 }

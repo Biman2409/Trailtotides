@@ -30,8 +30,8 @@ import TrekChecklist, { type ChecklistItem } from "./TrekChecklist";
 import CompareTreksButton from "./CompareTreksButton";
 import { MarkRead } from "../../readState";
 import { textOf } from "@/lib/adventureText";
+import { SITE_URL } from "@/lib/site";
 
-const SITE = "https://www.trailtotides.com";
 const fmt = (n: number) => Math.round(n).toLocaleString("en-IN");
 
 export function generateStaticParams() {
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const g = trekGuide((await params).slug);
   if (!g) return {};
   const { a } = g;
-  const url = `${SITE}${trekGuideHref(a.slug)}`;
+  const url = `${SITE_URL}${trekGuideHref(a.slug)}`;
   // The longest wording that stays within the ~160 characters search results show
   const facts = `${a.name} guide: ${a.durationDays}, ${a.distance ?? ""} to ${a.altitude ?? ""}.`.replace(/ ,/g, ",");
   const description = [" Best season, how to get there, day-by-day itinerary, permits, packing, fitness and costs.", " Season, getting there, itinerary, permits, packing and costs.", " Season, itinerary, permits and costs."]

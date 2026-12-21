@@ -15,11 +15,10 @@ import { firstBookableDate } from "@/lib/nextDeparture";
 import { getACE, computeDifficulty } from "@/lib/ace";
 import { inr } from "@/lib/operatorOffer";
 import WebsiteLink from "./WebsiteLink";
+import { SITE_URL } from "@/lib/site";
 
 // One page per operator listed on our adventures: what they run, what it costs with them,
 // and every start date they publish, on one calendar.
-
-const SITE = "https://www.trailtotides.com";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -51,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // The calendar line goes only when it fits in the ~160 characters search results show
   const withDates = `${lead}. Every start date on one calendar.`;
   const description = op.departures.length && withDates.length <= 160 ? withDates : `${lead}.`;
-  const url = `${SITE}/operators/${slug}`;
+  const url = `${SITE_URL}/operators/${slug}`;
   const image = op.treks[0]?.adventure.heroImage;
   return {
     title,
@@ -88,11 +87,11 @@ export default async function OperatorPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
     name: op.name,
-    url: `${SITE}/operators/${slug}`,
+    url: `${SITE_URL}/operators/${slug}`,
     ...(op.website ? { sameAs: [op.website] } : {}),
     makesOffer: op.treks.map((t) => ({
       "@type": "Offer",
-      itemOffered: { "@type": "TouristTrip", name: t.adventure.name, url: `${SITE}/experiences/${t.adventure.slug}` },
+      itemOffered: { "@type": "TouristTrip", name: t.adventure.name, url: `${SITE_URL}/experiences/${t.adventure.slug}` },
       ...(t.price ? { price: Math.round(t.price), priceCurrency: "INR" } : {}),
     })),
   };

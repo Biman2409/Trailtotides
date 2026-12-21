@@ -7,6 +7,7 @@ import HeroPromise from "@/components/ui/custom/HeroPromise";
 import MatchmakerHomepageSection from "@/components/ui/custom/MatchmakerHomepageSection";
 import { FadeUp, HeroOrbs, HeroHeadline, HeroCTAWrapper } from "@/components/ui/custom/HomeAnimations";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 
 // Hero headline face — loaded here rather than in the root layout so other pages don't download it
 const jakarta = Plus_Jakarta_Sans({
@@ -19,12 +20,12 @@ export const metadata: Metadata = {
   title: "Trail to Tides — Find, Compare & Book Adventures in India",
   description:
     "Find, compare and book adventures across India — matched to your fitness, picked by Compass.AI and run by verified operators.",
-  alternates: { canonical: "https://www.trailtotides.com" },
+  alternates: { canonical: `${SITE_URL}` },
   openGraph: {
     title: "Trail to Tides — Find, Compare & Book Adventures in India",
     description:
       "Find, compare and book adventures across India — matched to your fitness, picked by Compass.AI and run by verified operators.",
-    url: "https://www.trailtotides.com",
+    url: `${SITE_URL}`,
     type: "website",
   },
 };

@@ -1,14 +1,10 @@
-import { createClient } from "@supabase/supabase-js";
 import { bytesMatchType } from "@/lib/imageSniff";
-import { createClient as createServerClient } from "@/lib/supabase/server";
+import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { rateLimitShared, getClientIp } from "@/lib/rateLimit";
 
-const admin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+const admin = createAdminClient();
 
 const BUCKET = "operator-profiles";
 const MAX_SIZE = 4 * 1024 * 1024; // 4 MB

@@ -1,5 +1,6 @@
 import { adventures } from "@/lib/data";
 import { getTrail, TRAIL_SLUGS, lineBetweenKm, NO_TRACK, NO_TRACK_NOTE, TRAIL_END_NOTES, stretchPlace, trailDriveKm, trailWalkKm, type TrailStretch } from "@/lib/trails";
+import { SITE_URL } from "@/lib/site";
 
 // The trail as a GPX file, for phone map apps (Organic Maps, OsmAnd, Gaia) that navigate offline.
 // Stops are waypoints; the walking line is a track. Built at deploy time, one file per trail.
@@ -18,7 +19,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const adventure = adventures.find((a) => a.slug === slug);
   if (!trail || !adventure) return new Response("No trail for this adventure", { status: 404 });
 
-  const page = `https://www.trailtotides.com/experiences/${slug}`;
+  const page = `${SITE_URL}/experiences/${slug}`;
   const wpt = (p: { lat: number; lng: number; ele: number | null; name: string }, desc: string) =>
     `  <wpt lat="${p.lat}" lon="${p.lng}">${p.ele != null ? `<ele>${p.ele}</ele>` : ""}<name>${esc(p.name)}</name><desc>${esc(desc)}</desc></wpt>`;
 

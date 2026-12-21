@@ -21,11 +21,12 @@ import { getOperatorProfile, getSubmissionsForOperator } from "@/app/auth/operat
 import { adventures } from "@/lib/data";
 import DashboardClient from "@/app/auth/operator-dashboard/DashboardClient";
 import AccountTabs from "@/components/ui/custom/AccountTabs";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "My Profile",
   description: "Manage your Trail to Tides profile — view your ACE™ score, trip log, achievements, and adventure history.",
-  alternates: { canonical: "https://www.trailtotides.com/profile" },
+  alternates: { canonical: `${SITE_URL}/profile` },
   robots: { index: false, follow: false },
 };
 
@@ -46,7 +47,7 @@ export default async function ProfilePage() {
 
   // Create on the fly if missing
   if (!profile) {
-    const adminClient = await createAdminClient();
+    const adminClient = createAdminClient();
     const { data: newProfile, error: createError } = await adminClient
       .from("profiles")
       .insert({

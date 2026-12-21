@@ -10,11 +10,10 @@ import { BlockView, GuideIcon, TopicChip, serif } from "../blocks";
 import { ArticleLd, HealthNote, ShortVersion, Sources, Updated } from "../article";
 import { InlineContents, SideContents } from "../Contents";
 import { MarkRead } from "../readState";
+import { SITE_URL } from "@/lib/site";
 
 // Guides that give health advice without being in the health topic still carry the note
 const HEALTH_ADVICE = new Set(["getting-fit", "riding-the-high-passes", "trail-craft"]);
-
-const SITE = "https://www.trailtotides.com";
 
 // The offline maps guide has its own folder, which wins over this route
 export function generateStaticParams() {
@@ -25,7 +24,7 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const g = guideBySlug((await params).slug);
   if (!g) return {};
-  const url = `${SITE}${guideHref(g)}`;
+  const url = `${SITE_URL}${guideHref(g)}`;
   return {
     title: `${g.short}: Adventurepedia`,
     description: g.summary,

@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
   const { event, path, props } = parsed.data;
 
   try {
-    const admin = await createAdminClient();
+    const admin = createAdminClient();
     // Query strings can carry search text: keep the path only
     await admin.from("site_events").insert({ event, path: path?.split(/[?#]/)[0] ?? null, props: props ?? {} });
   } catch {

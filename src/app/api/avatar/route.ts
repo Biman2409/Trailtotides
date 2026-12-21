@@ -7,16 +7,12 @@
  * avatar_id when both are present — see useAvatarState in AvatarPicker.tsx.
  */
 
-import { createClient as createServerClient } from "@/lib/supabase/server";
-import { createClient } from "@supabase/supabase-js";
+import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimitShared } from "@/lib/rateLimit";
 import { bytesMatchType } from "@/lib/imageSniff";
 
-const admin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+const admin = createAdminClient();
 
 const BUCKET = "profile-avatars";
 const MAX_SIZE = 2 * 1024 * 1024; // 2MB — a profile photo is displayed small, no need for anything larger

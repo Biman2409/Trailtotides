@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ContactClient from "./ContactClient";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact Us: Enquiries, Operators & Press",
@@ -8,16 +9,16 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Contact — Trail to Tides",
     description: "Get in touch with Trail to Tides — for general enquiries, partnerships, press, or feedback.",
-    url: "https://www.trailtotides.com/contact",
-    images: [{ url: "https://www.trailtotides.com/opengraph-image", width: 1200, height: 630, alt: "Contact Trail to Tides" }],
+    url: `${SITE_URL}/contact`,
+    images: [{ url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630, alt: "Contact Trail to Tides" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Contact — Trail to Tides",
     description: "Get in touch — for enquiries, partnerships, press, or feedback.",
-    images: ["https://www.trailtotides.com/opengraph-image"],
+    images: [`${SITE_URL}/opengraph-image`],
   },
-  alternates: { canonical: "https://www.trailtotides.com/contact" },
+  alternates: { canonical: `${SITE_URL}/contact` },
 };
 
 export default function ContactPage() {

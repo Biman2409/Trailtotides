@@ -13,7 +13,7 @@ type Props = { params: Promise<{ code: string }> };
 
 async function load(code: string) {
   if (!SHARE_CODE_RE.test(code)) return null;
-  const admin = await createAdminClient();
+  const admin = createAdminClient();
   const { data } = await admin.from("saved_comparisons").select("name, slugs, user_id").eq("share_code", code).maybeSingle();
   if (!data) return null;
   const list = (data.slugs as string[]).map((s) => adventures.find((a) => a.slug === s)).filter((a) => !!a);

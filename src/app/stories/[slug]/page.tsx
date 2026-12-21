@@ -21,6 +21,7 @@ import StoryShareButton from "@/components/ui/custom/StoryShareButton";
 import AdventureCard from "@/components/ui/custom/AdventureCard";
 import { adventures } from "@/lib/data";
 import { storyTags, storyKeywords } from "@/lib/storyTags";
+import { SITE_URL } from "@/lib/site";
 
 // Suggest adventures whose place or activity type overlaps with the story.
 function getSuggestedAdventures(story: { region: string; tags: string[] }, limit = 3) {
@@ -74,7 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: `${s.title} — Trail to Tides`,
       description,
-      url: `https://www.trailtotides.com/stories/${slug}`,
+      url: `${SITE_URL}/stories/${slug}`,
       images: [{ url: s.heroImage, width: 1200, height: 630, alt: s.title }],
       type: "article",
       // The adventure date is free text ("July 2022"); this needs a real date
@@ -89,7 +90,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       images: [s.heroImage],
     },
-    alternates: { canonical: `https://www.trailtotides.com/stories/${slug}` },
+    alternates: { canonical: `${SITE_URL}/stories/${slug}` },
   };
 }
 
@@ -204,16 +205,16 @@ export default async function StoryPage({ params }: Props) {
       name: "Trail to Tides",
       logo: {
         "@type": "ImageObject",
-        url: "https://www.trailtotides.com/icon",
+        url: `${SITE_URL}/icon`,
       },
     },
     datePublished: dbStory.created_at,
     dateModified: dbStory.updated_at,
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": `https://www.trailtotides.com/stories/${slug}`,
+      "@id": `${SITE_URL}/stories/${slug}`,
     },
-    url: `https://www.trailtotides.com/stories/${slug}`,
+    url: `${SITE_URL}/stories/${slug}`,
     keywords: keywords.join(", "),
     ...(activity ? { articleSection: activity } : {}),
     about: [

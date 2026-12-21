@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import ExploreClient from "./ExploreClient";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Explore Adventures",
@@ -10,16 +11,16 @@ export const metadata: Metadata = {
     title: "Explore Adventures — Trail to Tides",
     description:
       "Browse and filter handpicked adventures across India — trekking, biking, climbing, kayaking, and more.",
-    url: "https://www.trailtotides.com/explore",
-    images: [{ url: "https://www.trailtotides.com/opengraph-image", width: 1200, height: 630, alt: "Explore Adventures — Trail to Tides" }],
+    url: `${SITE_URL}/explore`,
+    images: [{ url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630, alt: "Explore Adventures — Trail to Tides" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Explore Adventures — Trail to Tides",
     description: "Browse and filter handpicked adventures across India — trekking, biking, climbing, kayaking, and more.",
-    images: ["https://www.trailtotides.com/opengraph-image"],
+    images: [`${SITE_URL}/opengraph-image`],
   },
-  alternates: { canonical: "https://www.trailtotides.com/explore" },
+  alternates: { canonical: `${SITE_URL}/explore` },
 };
 
 // The page reads its filters from the address. Rendering it per request (rather than as a static

@@ -4,6 +4,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import MatchmakerClient from "./MatchmakerClient";
 import ScrollToTop from "@/components/ui/custom/ScrollToTop";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Adventure Matchmaker",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Adventure Matchmaker — Trail to Tides",
     description: "Answer a few questions and discover the toughest adventure you're genuinely ready for.",
-    url: "https://www.trailtotides.com/matchmaker",
+    url: `${SITE_URL}/matchmaker`,
     images: [{ url: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=1200&q=90", width: 1200, height: 630, alt: "Adventure Matchmaker — Trail to Tides" }],
   },
   twitter: {
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     description: "Discover the toughest adventure you're genuinely ready for.",
     images: ["https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=1200&q=90"],
   },
-  alternates: { canonical: "https://www.trailtotides.com/matchmaker" },
+  alternates: { canonical: `${SITE_URL}/matchmaker` },
 };
 
 export default function MatchmakerPage() {

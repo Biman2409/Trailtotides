@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { createClient as createAdminSupabase } from "@supabase/supabase-js";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { z } from "zod";
 
 const aceAxesSchema = z.object({
@@ -26,13 +25,6 @@ const aceProfileSchema = z.object({
     .refine((a) => Object.keys(a).length <= 40)
     .optional().catch(undefined), // a malformed extra never blocks saving the profile itself
 });
-
-function adminClient() {
-  return createAdminSupabase(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
-}
 
 // GET — load ACE profile for the logged-in user
 export async function GET() {
@@ -66,7 +58,7 @@ export async function POST(req: NextRequest) {
   // user could reset their system clock and make a stale profile look fresh.
   const updatedAt = new Date().toISOString();
 
-  const admin = adminClient();
+  const admin = createAdminClient();
   await admin.auth.admin.updateUserById(user.id, {
     user_metadata: {
       ...user.user_metadata,
@@ -90,7 +82,7 @@ export async function DELETE() {
   // Supabase's updateUserById merges user_metadata rather than replacing it
   // — omitting a key from the payload leaves it untouched server-side, so
   // clearing a field requires setting it to null explicitly, not omitting it.
-  const admin = adminClient();
+  const admin = createAdminClient();
   await admin.auth.admin.updateUserById(user.id, {
     user_metadata: {
       ...user.user_metadata,

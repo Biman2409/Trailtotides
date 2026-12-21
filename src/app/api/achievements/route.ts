@@ -10,7 +10,7 @@ export async function GET() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { totalXP, engagement, earned } = await loadUserBadges(await createAdminClient(), user);
+  const { totalXP, engagement, earned } = await loadUserBadges(createAdminClient(), user);
   return NextResponse.json({ totalXP, engagement, earnedIds: earned.map((b) => b.id) });
 }
 
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   const known = Array.isArray(body?.known) ? (body.known as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 100) : undefined;
 
-  const admin = await createAdminClient();
+  const admin = createAdminClient();
   const { earned } = await loadUserBadges(admin, user);
   const fresh = await claimNewBadges(admin, user.id, earned.map((b) => b.id), known);
   return NextResponse.json({ newIds: fresh });

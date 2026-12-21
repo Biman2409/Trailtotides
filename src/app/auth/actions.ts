@@ -19,7 +19,7 @@ async function emailLimit(kind: string) {
 }
 
 export async function signUp(formData: FormData): Promise<ActionResult> {
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
 
   const full_name = formData.get("full_name") as string;
   const username = (formData.get("username") as string).toLowerCase().trim();
@@ -90,7 +90,7 @@ export async function resendVerification(email: string, next?: string) {
   const generic = { success: "If that account still needs verifying, a new link is on its way." };
   if (!email || !(await emailLimit("verify"))) return generic;
 
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   // A magic link for an unverified account verifies it when opened
   const { data, error } = await adminClient.auth.admin.generateLink({ type: "magiclink", email });
   if (error || !data?.properties?.hashed_token || data.user.email_confirmed_at) return generic;
@@ -111,7 +111,7 @@ export async function resetPassword(formData: FormData): Promise<ActionResult> {
   if (!email) return { error: "Enter your email." };
   if (!(await emailLimit("reset"))) return { error: "Too many requests. Try again in a few minutes." };
 
-  const adminClient = await createAdminClient();
+  const adminClient = createAdminClient();
   const { data, error } = await adminClient.auth.admin.generateLink({ type: "recovery", email });
   if (error || !data?.properties?.hashed_token) return success;
 
