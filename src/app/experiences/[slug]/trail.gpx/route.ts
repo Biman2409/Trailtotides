@@ -34,8 +34,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     if (seg.length < 2) return [];
     const note = `${NO_TRACK} (${where(u)}). ${NO_TRACK_NOTE}`;
     return [
-      wpt({ lat: seg[0][0], lng: seg[0][1], ele: null, name: `No tracking data from here (km ${u.fromKm.toFixed(1)})` }, note),
-      wpt({ lat: seg[seg.length - 1][0], lng: seg[seg.length - 1][1], ele: null, name: `Tracking data resumes (km ${u.toKm.toFixed(1)})` }, note),
+      wpt({ lat: seg[0][0], lng: seg[0][1], ele: null, name: `Verified GPS data missing from here (km ${u.fromKm.toFixed(1)})` }, note),
+      wpt({ lat: seg[seg.length - 1][0], lng: seg[seg.length - 1][1], ele: null, name: `Verified GPS data resumes (km ${u.toKm.toFixed(1)})` }, note),
     ];
   });
   const sideTrks = (trail.sideTrips ?? []).map((s) => `  <trk>

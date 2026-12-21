@@ -160,7 +160,7 @@ export default function PinCard({
           <div className="tm-panel flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-[10px] grid place-items-center shrink-0 bg-white/5 text-white/40"><Route className="w-4 h-4" /></span>
             <p className="min-w-0 flex-1 text-[12px] leading-snug text-white/55">
-              <span className="block font-semibold text-white/75">Route not mapped yet</span>
+              <span className="block font-semibold text-white/75">{a.type === "Trekking" ? "Verified GPS data missing" : "Route not mapped yet"}</span>
               The pin shows the area it’s in. <Link href={`/experiences/${a.slug}`} className="font-semibold underline underline-offset-2 hover:text-white">See the plan</Link>
             </p>
           </div>

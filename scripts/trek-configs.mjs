@@ -712,7 +712,7 @@ export const TREKS = {
     stops: [{ name: "Yulla Khas", q: "Yula", at: [31.54743, 78.137] }, { name: "Yulla Kanda", at: [31.5906, 78.1408] }],
     camps: { "Yulla Kanda camp": ["Yulla Khas", "Yulla Kanda", 0.6, ["Yulla Kanda base"]] },
     days: [
-      { to: "Yulla Kanda camp", note: "Up from Yulla Khas through pine and birch to the meadows" },
+      { to: "Yulla Kanda camp", note: "Up from Yulla Khas through pine and birch to the meadows. Verified GPS data missing: the camp spot is estimated" },
       { to: "Yulla Khas", via: ["Yulla Kanda"], note: "Up to the lake and its Krishna temple, then all the way down to the village" },
     ],
   },
@@ -1094,7 +1094,7 @@ export const TREKS = {
       // The Chandranahan lakes aren't in OpenStreetMap and published coordinates are too rough to place
       // them (31.37, 78.10 is beside Litham, the lakes are ~700 m higher): an acclimatisation day, the
       // walk named but not drawn
-      { rest: "Acclimatisation day at Litham: an optional walk up to the Chandranahan lakes (about 4,260 m) at the source of the Pabbar, and back. Not drawn on the map" },
+      { rest: "Acclimatisation day at Litham: an optional walk up to the Chandranahan lakes (about 4,260 m) at the source of the Pabbar, and back. Verified GPS data missing, so not drawn on the map" },
       { to: "Dhunda", note: "A steep climb to the snowy camp below the pass" },
       { to: "Munirang", via: ["Buran Ghati"], note: "Up to the pass at 4,570 m, then a roped rappel down the snow wall on the far side" },
       { to: "Barua", note: "Down through forest and apple orchards into Kinnaur" },
