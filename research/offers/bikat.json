@@ -89,6 +89,22 @@
     "offloading": 3000
    },
    "addOnsPlusGst": false,
+   "spotTransport": {
+    "legs": [
+     {
+      "route": "New Jalpaiguri to Jaubhari",
+      "fare": 4500
+     },
+     {
+      "route": "Sepi to New Jalpaiguri",
+      "fare": 7000
+     }
+    ],
+    "sharedBy": [
+     5,
+     6
+    ]
+   },
    "included": [
     "Veg Food as per menu on trekking days. Three Meals a day",
     "Forest Permits/Camping Charges/Permits, Trek Permit Fee/IMF Permission (Upto the amount charged for Indian nationals)",
@@ -172,6 +188,22 @@
     "singleTent": 1200
    },
    "addOnsPlusGst": false,
+   "spotTransport": {
+    "legs": [
+     {
+      "route": "Dehradun to Lohajung",
+      "fare": 8000
+     },
+     {
+      "route": "Lohajung to Dehradun",
+      "fare": 8000
+     }
+    ],
+    "sharedBy": [
+     5,
+     6
+    ]
+   },
    "included": [
     "Meals starting dinner on Day 1 till Dinner on Day 5",
     "Forest Permits/Camping Charges , if any (Upto the amount charged for Indian nationals)",
@@ -545,7 +577,6 @@
     "Mar 2027"
    ],
    "departures": [
-    "2027-01-09",
     "2027-01-23",
     "2027-01-30",
     "2027-02-06",
@@ -610,6 +641,22 @@
     "singleTent": 1500
    },
    "addOnsPlusGst": false,
+   "spotTransport": {
+    "legs": [
+     {
+      "route": "Dehradun to Raithal",
+      "fare": 6500
+     },
+     {
+      "route": "Raithal to Dehradun",
+      "fare": 6500
+     }
+    ],
+    "sharedBy": [
+     5,
+     6
+    ]
+   },
    "included": [
     "Food as per menu .Dinner on Day 1 till lunch on Day 5.",
     "Forest Permits/Camping Charges, if any (upto the amount charged for Indian nationals)",
@@ -649,6 +696,22 @@
     "insurance": 206
    },
    "addOnsPlusGst": false,
+   "spotTransport": {
+    "legs": [
+     {
+      "route": "Dehradun to Sari",
+      "fare": 9000
+     },
+     {
+      "route": "Baniyakund to Dehradun",
+      "fare": 11000
+     }
+    ],
+    "sharedBy": [
+     5,
+     6
+    ]
+   },
    "included": [
     "Meals (Veg/Eggs) during the trek starting dinner on Day 1 till morning tea on Day 5",
     "Forest Permits/Camping Charges. Included only upto amount charged for Indian Nationals",
@@ -755,6 +818,22 @@
     "singleTent": 2500
    },
    "addOnsPlusGst": false,
+   "spotTransport": {
+    "legs": [
+     {
+      "route": "Dehradun to Gangotri",
+      "fare": 9000
+     },
+     {
+      "route": "Gangotri to Dehradun",
+      "fare": 9000
+     }
+    ],
+    "sharedBy": [
+     5,
+     6
+    ]
+   },
    "included": [
     "Camping during the trek",
     "Veg Meals as per menu on all trek days",
@@ -799,7 +878,7 @@
    ],
    "seats": {
     "2027-03-20": 6,
-    "2027-03-27": 11,
+    "2027-03-27": 9,
     "2027-04-03": 14,
     "2027-04-10": 13,
     "2027-04-17": 9
@@ -812,6 +891,22 @@
     "singleTent": 5400
    },
    "addOnsPlusGst": false,
+   "spotTransport": {
+    "legs": [
+     {
+      "route": "New Jalpaiguri to Yuksom",
+      "fare": 8000
+     },
+     {
+      "route": "Yuksom to New Jalpaiguri",
+      "fare": 8000
+     }
+    ],
+    "sharedBy": [
+     5,
+     6
+    ]
+   },
    "included": [
     "Meals during the trek (Starting Dinner on Day 1 till Dinner on Day 9)",
     "Forest Permits/Camping Charges , if any (Upto the amount charged for Indian nationals)",
@@ -1025,6 +1120,22 @@
     "insurance": 289
    },
    "addOnsPlusGst": false,
+   "spotTransport": {
+    "legs": [
+     {
+      "route": "Dehradun to Gangotri",
+      "fare": 9000
+     },
+     {
+      "route": "Gangotri to Dehradun",
+      "fare": 9000
+     }
+    ],
+    "sharedBy": [
+     5,
+     6
+    ]
+   },
    "included": [
     "Meals during the trek (Starting lunch on Day 3 till lunch on Day 6)",
     "Forest Permits/Camping Charges (Upto the amount charged for Indian nationals)",
@@ -1182,6 +1293,22 @@
     "offloading": 7854
    },
    "addOnsPlusGst": false,
+   "spotTransport": {
+    "legs": [
+     {
+      "route": "Bhuntar to Barsheni",
+      "fare": 3500
+     },
+     {
+      "route": "Kaza to Manali",
+      "fare": 11000
+     }
+    ],
+    "sharedBy": [
+     5,
+     6
+    ]
+   },
    "included": [
     "Veg Food (Starting Dinner on Day 1 till lunch on Day 10).Three Meals a day",
     "Gamow Bag (HAPO Chamber) - 1 per batch",
@@ -1516,7 +1643,7 @@
     "2027-04-25"
    ],
    "seats": {
-    "2027-03-13": 10,
+    "2027-03-13": 9,
     "2027-03-20": 6,
     "2027-03-21": 10,
     "2027-03-27": 13
@@ -1610,6 +1737,22 @@
     "singleTent": 1050
    },
    "addOnsPlusGst": false,
+   "spotTransport": {
+    "legs": [
+     {
+      "route": "Dehradun to Sankri",
+      "fare": 7500
+     },
+     {
+      "route": "Sankri to Dehradun",
+      "fare": 7500
+     }
+    ],
+    "sharedBy": [
+     5,
+     6
+    ]
+   },
    "included": [
     "Food as per menu on the trek",
     "Forest Permits/Camping Charges",
@@ -1825,6 +1968,22 @@
     "insurance": 550
    },
    "addOnsPlusGst": false,
+   "spotTransport": {
+    "legs": [
+     {
+      "route": "Dehradun to Joshimath",
+      "fare": 8000
+     },
+     {
+      "route": "Joshimath to Dehradun",
+      "fare": 8000
+     }
+    ],
+    "sharedBy": [
+     5,
+     6
+    ]
+   },
    "included": [
     "Food as per menu on the trek (Lunch on Day 2 till Lunch on Day 7)",
     "Forest Permits/Camping Charges, if any (upto the amount charged for Indian nationals)",
