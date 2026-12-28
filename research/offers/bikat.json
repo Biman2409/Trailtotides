@@ -2,7 +2,7 @@
  "operator": "Bikat Adventures",
  "offers": {
   "kedarkantha-trek": {
-   "listedAs": "Kedarkantha Trek",
+   "listedAs": "Kedarkantha Trek 2026-27 Best Winter Trek in India",
    "days": 5,
    "maxAltM": 3810,
    "distanceKm": 23,
@@ -11,19 +11,12 @@
    "gstRate": 0.05,
    "feeTotal": 9975,
    "batches": [
-    "Dec 2026",
     "Jan 2027",
     "Feb 2027",
     "Mar 2027"
    ],
    "departures": [
-    "2026-12-05",
-    "2026-12-12",
-    "2026-12-19",
-    "2026-12-26",
-    "2027-01-02",
     "2027-01-09",
-    "2027-01-16",
     "2027-01-23",
     "2027-01-30",
     "2027-02-06",
@@ -35,6 +28,10 @@
     "2027-03-20",
     "2027-03-27"
    ],
+   "seats": {
+    "2027-01-09": 9,
+    "2027-01-23": 12
+   },
    "startEnd": "Sankri to Sankri",
    "groupSize": 15,
    "addOns": {
@@ -71,10 +68,10 @@
     "Any expense not specified in the inclusion list."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/kedarkantha-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "sandakphu-phalut-trek": {
-   "listedAs": "Sandakphu Phalut Trek",
+   "listedAs": "Sandakphu - Phalut Trek -2026 A complete Hiking Guide - Bikat Adventures",
    "days": 7,
    "maxAltM": 3627,
    "distanceKm": 81,
@@ -84,6 +81,7 @@
    "feeTotal": 14070,
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Jaubhari to Sepi",
    "groupSize": 15,
    "addOns": {
@@ -110,10 +108,10 @@
     "Additional Forest/Camping charges for foreign nationals. Approx INR 2000/- to be paid extra by the foreign nationals."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/sandakphu-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "tarsar-marsar-trek": {
-   "listedAs": "Tarsar Marsar Trek",
+   "listedAs": "Tarsar Marsar Trek 2026 Itinerary: Journey Through Paradise",
    "days": 7,
    "maxAltM": 4024,
    "distanceKm": 46,
@@ -123,6 +121,7 @@
    "feeTotal": 18113,
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Aru to Aru",
    "groupSize": 15,
    "addOns": {
@@ -151,10 +150,10 @@
     "Transportation to and from Srinagar"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/tarsar-marsar-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "ali-bedni-bugyal": {
-   "listedAs": "Ali Bedni Bugyal Trek",
+   "listedAs": "Ali Bedni Bugyal Trek 2026-2027 Itinerary, Cost, Packing List",
    "days": 6,
    "maxAltM": 3535,
    "distanceKm": 30,
@@ -162,14 +161,9 @@
    "feeBase": 11250,
    "gstRate": 0.05,
    "feeTotal": 11813,
-   "batches": [
-    "Dec 2026"
-   ],
-   "departures": [
-    "2026-12-19",
-    "2026-12-24",
-    "2026-12-26"
-   ],
+   "batches": [],
+   "departures": [],
+   "seats": {},
    "startEnd": "Lohajung to Lohajung",
    "groupSize": 15,
    "addOns": {
@@ -194,10 +188,10 @@
     "Transportation to & from Lohajung."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/ali-bedni-bugyal-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "annapurna-base-camp": {
-   "listedAs": "Annapurna Base Camp Trek",
+   "listedAs": "Annapurna Base Camp Trek 2026 - Trekking In Nepal",
    "days": 9,
    "maxAltM": 4130,
    "distanceKm": 85,
@@ -207,19 +201,10 @@
    "feeTotal": 41475,
    "priceNote": "Other paid extras: Mandatory Add On for Non Indians /OCI Card Holders: ₹10,000",
    "batches": [
-    "Nov 2026",
-    "Dec 2026",
     "Mar 2027",
     "Apr 2027"
    ],
    "departures": [
-    "2026-11-21",
-    "2026-11-28",
-    "2026-12-05",
-    "2026-12-10",
-    "2026-12-12",
-    "2026-12-19",
-    "2026-12-26",
     "2027-03-06",
     "2027-03-13",
     "2027-03-20",
@@ -229,6 +214,9 @@
     "2027-04-17",
     "2027-04-24"
    ],
+   "seats": {
+    "2027-03-06": 11
+   },
    "startEnd": "Pokhara to Pokhara",
    "groupSize": 15,
    "addOns": {},
@@ -255,10 +243,10 @@
     "Mandatory Summit Bonus of INR 2500 as tip for Guide, Porters & Support Staff and optional for non summit participants"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Annapurna-Base-Camp-Trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "annapurna-circuit": {
-   "listedAs": "Annapurna Circuit Trek with Tilicho Lake",
+   "listedAs": "Annapurna Circuit Trek with Tilicho Lake 2026 - Bikat Adventures",
    "days": 15,
    "maxAltM": 5418,
    "distanceKm": 145,
@@ -269,6 +257,7 @@
    "priceNote": "Other paid extras: Mandatory Add On for Non Indians /OCI Card Holders: ₹35,000",
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Kathmandu to Pokhara",
    "groupSize": 15,
    "addOns": {},
@@ -296,10 +285,10 @@
     "Mandatory Summit Bonus of INR 3000 as tip for Guide, Porters & Support Staff and optional for non summit participants"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Annapurna-Circuit-Trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "bali-pass": {
-   "listedAs": "Bali Pass Trek",
+   "listedAs": "Bali Pass Trek 2027 - 8-Day Himalayan Trekking Adventure",
    "days": 8,
    "maxAltM": 4950,
    "distanceKm": 56,
@@ -333,6 +322,18 @@
     "2027-10-02",
     "2027-10-09"
    ],
+   "seats": {
+    "2027-05-08": 10,
+    "2027-05-15": 10,
+    "2027-05-16": 14,
+    "2027-05-22": 10,
+    "2027-05-23": 11,
+    "2027-05-29": 12,
+    "2027-06-05": 8,
+    "2027-06-12": 13,
+    "2027-09-18": 13,
+    "2027-10-09": 14
+   },
    "startEnd": "Sankri to Janki Chatti",
    "groupSize": 15,
    "addOns": {
@@ -361,10 +362,10 @@
     "Hotel Stay in Dehradun"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/bali-pass-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "buran-ghati": {
-   "listedAs": "Buran Ghati Trek",
+   "listedAs": "Buran Ghati Trek - 2027 Pabbar Valley Himachal - Bikat Adventures",
    "days": 8,
    "maxAltM": 4575,
    "distanceKm": 40,
@@ -398,6 +399,7 @@
     "2027-10-02",
     "2027-10-09"
    ],
+   "seats": {},
    "startEnd": "Janglik to Barua",
    "groupSize": 15,
    "addOns": {
@@ -424,10 +426,10 @@
     "Meals during road journeys"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/buran-ghati-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "beas-kund": {
-   "listedAs": "Beas Kund Trek",
+   "listedAs": "Beas Kund Trek 2027 - 3-Day Himalayan Trekking Adventure",
    "days": 3,
    "maxAltM": 3700,
    "distanceKm": 20,
@@ -448,6 +450,7 @@
     "2027-06-12",
     "2027-06-19"
    ],
+   "seats": {},
    "startEnd": "Manali to Manali",
    "groupSize": 15,
    "addOns": {
@@ -475,10 +478,10 @@
     "Meals during Hotel Stay"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Beas-kund-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "bhrigu-lake": {
-   "listedAs": "Bhrigu Lake Trek",
+   "listedAs": "Bhrigu Lake Trek - 4-Day Himalayan Trekking Adventure",
    "days": 4,
    "maxAltM": 4267,
    "distanceKm": 29,
@@ -499,6 +502,7 @@
     "2027-06-12",
     "2027-06-19"
    ],
+   "seats": {},
    "startEnd": "Manali to Manali",
    "groupSize": 15,
    "addOns": {
@@ -524,10 +528,10 @@
     "Any expense not specified in the inclusion list"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/bhrigu-lake-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "brahmatal": {
-   "listedAs": "Brahmatal Trek",
+   "listedAs": "Brahmatal Trek 2026-27 Book Your Trek Now",
    "days": 6,
    "maxAltM": 3856,
    "distanceKm": 35,
@@ -536,25 +540,12 @@
    "gstRate": 0.05,
    "feeTotal": 11025,
    "batches": [
-    "Nov 2026",
-    "Dec 2026",
     "Jan 2027",
     "Feb 2027",
     "Mar 2027"
    ],
    "departures": [
-    "2026-11-21",
-    "2026-11-28",
-    "2026-12-05",
-    "2026-12-12",
-    "2026-12-19",
-    "2026-12-20",
-    "2026-12-25",
-    "2026-12-26",
-    "2026-12-27",
-    "2027-01-02",
     "2027-01-09",
-    "2027-01-16",
     "2027-01-23",
     "2027-01-30",
     "2027-02-06",
@@ -566,6 +557,9 @@
     "2027-03-20",
     "2027-03-27"
    ],
+   "seats": {
+    "2027-01-23": 5
+   },
    "startEnd": "Lohajung to Lohajung",
    "groupSize": 15,
    "addOns": {
@@ -594,10 +588,10 @@
     "Outdoor Insurance"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/brahmatal-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "dayara-bugyal": {
-   "listedAs": "Dayara Bugyal Trek",
+   "listedAs": "Dayara Bugyal Trek 2025 - Best Winter Trek for Beginners",
    "days": 5,
    "maxAltM": 3750,
    "distanceKm": 21,
@@ -607,6 +601,7 @@
    "feeTotal": 11025,
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Raithal to Raithal",
    "groupSize": 15,
    "addOns": {
@@ -633,10 +628,10 @@
     "Transportation from Dehradun to Raithal and back to Dehradun."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Dayara-Bugyal-Trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "deoriatal-chandrashila": {
-   "listedAs": "Tungnath Chandrashila Trek (Via Deoria Tal)",
+   "listedAs": "Tungnath Chandrashila Trek from Chopta",
    "days": 5,
    "maxAltM": 3700,
    "distanceKm": 30,
@@ -646,6 +641,7 @@
    "feeTotal": 9975,
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Sari to Baniyakund",
    "groupSize": 15,
    "addOns": {
@@ -670,10 +666,10 @@
     "Any expense not specified in the inclusion list."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Chopta-chandrashila-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "everest-base-camp": {
-   "listedAs": "Everest Base Camp Trek",
+   "listedAs": "Everest Base Camp Trek 2026 - Itinerary, Trail Info & Packing List",
    "days": 14,
    "maxAltM": 5545,
    "distanceKm": 120,
@@ -683,16 +679,11 @@
    "feeTotal": 89250,
    "priceNote": "Other paid extras: Mandatory Add On for Non Indians /OCI Card Holders: ₹35,000",
    "batches": [
-    "Nov 2026",
-    "Dec 2026",
     "Mar 2027",
     "Apr 2027",
     "May 2027"
    ],
    "departures": [
-    "2026-11-21",
-    "2026-11-28",
-    "2026-12-26",
     "2027-03-13",
     "2027-03-20",
     "2027-03-27",
@@ -704,6 +695,7 @@
     "2027-05-08",
     "2027-05-15"
    ],
+   "seats": {},
    "startEnd": "Kathmandu to Kathmandu",
    "groupSize": 15,
    "addOns": {},
@@ -737,10 +729,10 @@
     "Mandatory Summit Bonus of INR 3000 as tip for Guide, Porters & Support Staff and optional for non summit participants"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Everest-Base-Camp-Trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "gaumukh-tapovan": {
-   "listedAs": "Gaumukh Tapovan Trek",
+   "listedAs": "Gaumukh Tapovan Trek 2026 Itinerary",
    "days": 8,
    "maxAltM": 4460,
    "distanceKm": 46,
@@ -748,8 +740,13 @@
    "feeBase": 17500,
    "gstRate": 0.05,
    "feeTotal": 18375,
-   "batches": [],
-   "departures": [],
+   "batches": [
+    "May 2027"
+   ],
+   "departures": [
+    "2027-05-15"
+   ],
+   "seats": {},
    "startEnd": "Gangotri to Gangotri",
    "groupSize": 15,
    "addOns": {
@@ -777,10 +774,10 @@
     "Reserve Day charges of INR 2500 per person if utilized"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/gaumukh-tapovan-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "goechala": {
-   "listedAs": "Goechala Trek",
+   "listedAs": "Goechala Trek 2026 - Trekking In Sikkim - Bikat Adventures",
    "days": 10,
    "maxAltM": 4600,
    "distanceKm": 85,
@@ -789,17 +786,10 @@
    "gstRate": 0.05,
    "feeTotal": 22575,
    "batches": [
-    "Nov 2026",
-    "Dec 2026",
     "Mar 2027",
     "Apr 2027"
    ],
    "departures": [
-    "2026-11-21",
-    "2026-11-28",
-    "2026-12-05",
-    "2026-12-12",
-    "2026-12-25",
     "2027-03-20",
     "2027-03-27",
     "2027-04-03",
@@ -807,6 +797,13 @@
     "2027-04-17",
     "2027-04-24"
    ],
+   "seats": {
+    "2027-03-20": 6,
+    "2027-03-27": 11,
+    "2027-04-03": 14,
+    "2027-04-10": 13,
+    "2027-04-17": 9
+   },
    "startEnd": "Yuksom to Yuksom",
    "groupSize": 15,
    "addOns": {
@@ -828,17 +825,17 @@
    "notIncluded": [
     "Meals during road journeys",
     "Transportation from Siliguri to Yuksom and back to Siliguri.",
-    "Additional Forest/Camping charges for foreign nationals. USD 75 per person- to be paid extra by the foreign nationals.",
+    "Additional Forest/Camping charges for foreign nationals. INR 9000/- per person- to be paid extra by the foreign nationals.",
     "Meals during Hotel/Guest House Stay other than mentioned",
     "Cost of any kind of Outdoor Insurance",
     "Any expense of personal nature",
     "Any expense not specified in the inclusion list."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/goechala-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "hampta-pass": {
-   "listedAs": "Hampta Pass Trek",
+   "listedAs": "Hampta Pass Trek: 2027 Adventure, Beauty, and Thrills with Bikat Adventures",
    "days": 5,
    "maxAltM": 4200,
    "distanceKm": 35,
@@ -855,9 +852,13 @@
    ],
    "departures": [
     "2027-06-05",
+    "2027-06-06",
     "2027-06-12",
+    "2027-06-13",
     "2027-06-19",
+    "2027-06-20",
     "2027-06-26",
+    "2027-06-27",
     "2027-07-03",
     "2027-07-10",
     "2027-07-17",
@@ -872,6 +873,9 @@
     "2027-09-25",
     "2027-10-02"
    ],
+   "seats": {
+    "2027-06-12": 9
+   },
    "startEnd": "Manali to Manali",
    "groupSize": 15,
    "addOns": {
@@ -900,10 +904,10 @@
     "Any expense not specified in the inclusion list"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Hampta-Pass-Chandratal-Lake-Trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "har-ki-dun": {
-   "listedAs": "Har ki Dun Trek",
+   "listedAs": "Har Ki Dun Trek - 2026 Trekking In Uttarakhand - Bikat Adventures",
    "days": 7,
    "maxAltM": 3500,
    "distanceKm": 50,
@@ -926,10 +930,11 @@
     "2027-05-02",
     "2027-05-09"
    ],
+   "seats": {},
    "startEnd": "Sankri to Sankri",
    "groupSize": 15,
    "addOns": {
-    "transport": 2200,
+    "transport": 2500,
     "offloading": 1750,
     "singleTent": 1400
    },
@@ -956,10 +961,10 @@
     "Transportation from Dehradun to Sankri and back to Dehradun"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Har-Ki-Dun-Trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "kashmir-great-lakes": {
-   "listedAs": "Kashmir Great Lakes Trek",
+   "listedAs": "Kashmir Great Lakes Trek 2026 - Itinerary, Route Map, Pictures & Blogs",
    "days": 8,
    "maxAltM": 4175,
    "distanceKm": 69,
@@ -969,6 +974,7 @@
    "feeTotal": 22050,
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Sonamarg to Naranag",
    "groupSize": 15,
    "addOns": {
@@ -998,10 +1004,10 @@
     "Transportation to and from Srinagar"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/kashmir-great-lakes-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "kedartal": {
-   "listedAs": "Kedartal Trek",
+   "listedAs": "Kedartal Trek - 2025 The Hidden Gem of Uttarakhand - Bikat Adventures",
    "days": 7,
    "maxAltM": 4800,
    "distanceKm": 38,
@@ -1011,6 +1017,7 @@
    "feeTotal": 18900,
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Gangotri to Gangotri",
    "groupSize": 15,
    "addOns": {
@@ -1037,10 +1044,10 @@
     "Any expense not specified in the inclusion list."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/kedar-taal-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "kuari-pass": {
-   "listedAs": "Kuari Pass Trek",
+   "listedAs": "Kuari Pass Trek 2026-27 Winter Trek in Uttarakhand - Bikat Adventures",
    "days": 5,
    "maxAltM": 3876,
    "distanceKm": 30,
@@ -1049,22 +1056,11 @@
    "gstRate": 0.05,
    "feeTotal": 9975,
    "batches": [
-    "Nov 2026",
-    "Dec 2026",
     "Jan 2027",
-    "Feb 2027"
+    "Feb 2027",
+    "Mar 2027"
    ],
    "departures": [
-    "2026-11-21",
-    "2026-11-28",
-    "2026-12-05",
-    "2026-12-12",
-    "2026-12-16",
-    "2026-12-19",
-    "2026-12-25",
-    "2026-12-26",
-    "2026-12-27",
-    "2026-12-28",
     "2027-01-02",
     "2027-01-09",
     "2027-01-16",
@@ -1074,8 +1070,18 @@
     "2027-02-06",
     "2027-02-13",
     "2027-02-20",
-    "2027-02-27"
+    "2027-02-27",
+    "2027-03-06",
+    "2027-03-13",
+    "2027-03-20",
+    "2027-03-27"
    ],
+   "seats": {
+    "2027-01-02": 11,
+    "2027-01-09": 11,
+    "2027-01-23": 4,
+    "2027-03-13": 10
+   },
    "startEnd": "Joshimath to joshimath",
    "groupSize": 15,
    "addOns": {
@@ -1105,10 +1111,10 @@
     "Medical Checkup Fee of INR 300 at Joshimath Govt. Hospital."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Kuari-pass-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "markha-valley": {
-   "listedAs": "Markha Valley Trek",
+   "listedAs": "Markha Valley Trek 2026 - Offbeat Trekking In Ladakh - Bikat Adventures",
    "days": 10,
    "maxAltM": 5200,
    "distanceKm": 65,
@@ -1118,6 +1124,7 @@
    "feeTotal": 37275,
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Leh to Leh",
    "groupSize": 15,
    "addOns": {
@@ -1145,10 +1152,10 @@
     "Inner Line Permit Fee"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/markha-valley-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "pin-parvati-pass": {
-   "listedAs": "Pin Parvati Pass Trek",
+   "listedAs": "Pin Parvati Pass Trek - 2027 A Thrilling Crossover from Manali to Spiti",
    "days": 12,
    "maxAltM": 5298,
    "distanceKm": 82,
@@ -1164,6 +1171,10 @@
     "2027-07-17",
     "2027-09-04"
    ],
+   "seats": {
+    "2027-07-17": 10,
+    "2027-09-04": 7
+   },
    "startEnd": "Barsheni to Kaza",
    "groupSize": 15,
    "addOns": {
@@ -1193,10 +1204,10 @@
     "Meals during Hotel Stay"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Pin-parwati-pass-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "rupin-pass": {
-   "listedAs": "Rupin Pass Trek",
+   "listedAs": "Rupin Pass Trek - 2027 The Best Himalayan Crossover - Bikat Adventures",
    "days": 7,
    "maxAltM": 4632,
    "distanceKm": 44,
@@ -1230,6 +1241,12 @@
     "2027-10-02",
     "2027-10-09"
    ],
+   "seats": {
+    "2027-05-09": 11,
+    "2027-05-15": 8,
+    "2027-05-16": 10,
+    "2027-05-29": 10
+   },
    "startEnd": "Jiskun to Sangla",
    "groupSize": 15,
    "addOns": {
@@ -1256,7 +1273,7 @@
     "Any Expense not specified in the inclusions list."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/rupin-pass-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "valley-of-flowers": {
    "listedAs": "Valley of Flowers Trek",
@@ -1273,10 +1290,10 @@
    "included": [],
    "notIncluded": [],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Valley-of-flowers-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "chandrakhani-pass": {
-   "listedAs": "Chandrakhani Pass Trek",
+   "listedAs": "Chandrakhani Pass Trek - Trekking Near Malana - Bikat Adventures",
    "days": 4,
    "maxAltM": 3660,
    "distanceKm": 45,
@@ -1286,6 +1303,7 @@
    "feeTotal": 9660,
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Patlikuhl to Patlikuhl",
    "groupSize": 15,
    "addOns": {
@@ -1309,10 +1327,10 @@
     "Any expense not specified in the inclusion list."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Chandrakhani-Pass-Trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "dodital-darwa-pass": {
-   "listedAs": "Dodital Darwa Pass Trek",
+   "listedAs": "Dodital Darwa Pass Trek 2026 - Trekking in Uttarkashi, Himalayas",
    "days": 6,
    "maxAltM": 4150,
    "distanceKm": 40,
@@ -1321,15 +1339,10 @@
    "gstRate": 0.05,
    "feeTotal": 12180,
    "batches": [
-    "Dec 2026",
     "Mar 2027",
     "Apr 2027"
    ],
    "departures": [
-    "2026-12-05",
-    "2026-12-12",
-    "2026-12-19",
-    "2026-12-25",
     "2027-03-20",
     "2027-03-27",
     "2027-04-03",
@@ -1337,6 +1350,7 @@
     "2027-04-17",
     "2027-04-24"
    ],
+   "seats": {},
    "startEnd": "Agoda to Agoda",
    "groupSize": 15,
    "addOns": {
@@ -1365,7 +1379,7 @@
     "Transportation of any kind."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/dodital-Trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "kareri-lake": {
    "listedAs": "Kareri Lake Trek",
@@ -1383,10 +1397,10 @@
    "included": [],
    "notIncluded": [],
    "url": "https://www.bikatadventures.com/Home/Itinerary/kareri-lake-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "khopra-danda": {
-   "listedAs": "Khopra Ridge Trek",
+   "listedAs": "Khopra Ridge Trek 2025 - Nepal's Hidden Wonder - Bikat Adventures",
    "days": 10,
    "maxAltM": 4767,
    "distanceKm": 50,
@@ -1397,6 +1411,7 @@
    "priceNote": "Other paid extras: Meal Package: ₹15,000",
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Pokhara to Pokhara",
    "groupSize": 15,
    "addOns": {},
@@ -1418,10 +1433,10 @@
     "Portage of personal backpack"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/khopra-ridge-trek-nepal",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "manaslu-circuit": {
-   "listedAs": "Manaslu Circuit Trek",
+   "listedAs": "Manaslu Circuit Trek - 2027 Trek Itinerary, Images",
    "days": 15,
    "maxAltM": 5160,
    "distanceKm": 171,
@@ -1439,6 +1454,9 @@
     "2027-04-03",
     "2027-04-17"
    ],
+   "seats": {
+    "2027-03-20": 9
+   },
    "startEnd": "Kathmandu to Kathmandu",
    "groupSize": 15,
    "addOns": {},
@@ -1466,10 +1484,10 @@
     "Mandatory Summit Bonus of INR 3000 as tip for Guide, Porters & Support Staff and optional for non summit participants"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/manaslu-circuit-trek-nepal",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "pangarchulla-peak": {
-   "listedAs": "Pangarchulla Peak Trek",
+   "listedAs": "Pangarchulla Peak Trek 2026 - An epic Himalayan Summit - Bikat",
    "days": 7,
    "maxAltM": 4592,
    "distanceKm": 47,
@@ -1478,23 +1496,10 @@
    "gstRate": 0.05,
    "feeTotal": 14070,
    "batches": [
-    "Nov 2026",
-    "Dec 2026",
     "Mar 2027",
     "Apr 2027"
    ],
    "departures": [
-    "2026-11-21",
-    "2026-11-28",
-    "2026-12-05",
-    "2026-12-12",
-    "2026-12-19",
-    "2026-12-20",
-    "2026-12-21",
-    "2026-12-22",
-    "2026-12-24",
-    "2026-12-25",
-    "2026-12-26",
     "2027-03-13",
     "2027-03-14",
     "2027-03-20",
@@ -1510,6 +1515,12 @@
     "2027-04-24",
     "2027-04-25"
    ],
+   "seats": {
+    "2027-03-13": 10,
+    "2027-03-20": 6,
+    "2027-03-21": 10,
+    "2027-03-27": 13
+   },
    "startEnd": "Ex Joshimath",
    "groupSize": 15,
    "addOns": {
@@ -1538,7 +1549,7 @@
     "Medical Checkup Fee of INR 300 at Joshimath Govt. Hospital."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/pangarchulla-peak-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "panwali-kantha": {
    "listedAs": "Panwali Kantha Trek",
@@ -1551,6 +1562,7 @@
    "feeTotal": 12075,
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Ghuttu to Ghuttu",
    "groupSize": 15,
    "addOns": {
@@ -1576,10 +1588,10 @@
     "Transportation from Dehradun to Ghuttu and back to Dehradun"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Panwali-kantha-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "phulara-ridge": {
-   "listedAs": "Phulara Ridge Trek",
+   "listedAs": "Phulara Ridge Trek - 2026 Bikat Adventures",
    "days": 6,
    "maxAltM": 3710,
    "distanceKm": 30,
@@ -1589,6 +1601,7 @@
    "feeTotal": 12075,
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Sankri to Sankri",
    "groupSize": 15,
    "addOns": {
@@ -1615,10 +1628,10 @@
     "Any expense not specified in the inclusion list."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/phulara-ridge-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "pin-bhaba-pass": {
-   "listedAs": "Pin Bhaba Pass Trek",
+   "listedAs": "Pin Bhaba Pass Trek - 2027 The Great Himalayan Crossover",
    "days": 7,
    "maxAltM": 4915,
    "distanceKm": 48,
@@ -1643,6 +1656,7 @@
     "2027-08-28",
     "2027-09-04"
    ],
+   "seats": {},
    "startEnd": "Kafnu to Kaza",
    "groupSize": 15,
    "addOns": {
@@ -1672,7 +1686,7 @@
     "Guest House Stay in Kaza on Day 7"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Pin-Bhaba-Pass-Trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "pindari-glacier": {
    "listedAs": "Pindari Glacier Trek",
@@ -1692,10 +1706,10 @@
    "included": [],
    "notIncluded": [],
    "url": "https://www.bikatadventures.com/Home/Itinerary/pindari-glacier-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "roopkund": {
-   "listedAs": "Roopkund Trek",
+   "listedAs": "Roopkund Trek Reopening Batches - 2026",
    "days": 8,
    "maxAltM": 4785,
    "distanceKm": 50,
@@ -1705,6 +1719,7 @@
    "feeTotal": 19163,
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Wan to Wan",
    "groupSize": 15,
    "addOns": {
@@ -1733,10 +1748,10 @@
     "Any expense not specified in the inclusion list."
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Roopkund-Trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "sar-pass": {
-   "listedAs": "Sar Pass Trek",
+   "listedAs": "Sar Pass Trek 2026 - A Stunning Trek From Kasol - Bikat Adventures",
    "days": 5,
    "maxAltM": 4223,
    "distanceKm": 28,
@@ -1759,6 +1774,10 @@
     "2027-06-05",
     "2027-06-12"
    ],
+   "seats": {
+    "2027-04-24": 13,
+    "2027-05-29": 12
+   },
    "startEnd": "Kasol to Kasol",
    "groupSize": 15,
    "addOns": {
@@ -1785,10 +1804,10 @@
     "Any expense not specified in the inclusion list"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/Sar-Pass-Trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "satopanth-lake": {
-   "listedAs": "Satopanth Lake Trek",
+   "listedAs": "Satopanth Lake Trek - High Altitude Lake Near Mana - Uttarakhand",
    "days": 8,
    "maxAltM": 4350,
    "distanceKm": 37,
@@ -1798,6 +1817,7 @@
    "feeTotal": 23678,
    "batches": [],
    "departures": [],
+   "seats": {},
    "startEnd": "Joshimath to joshimath",
    "groupSize": 15,
    "addOns": {
@@ -1823,7 +1843,7 @@
     "Meals during road journeys"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/satopanth-lake-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "triund": {
    "listedAs": "Triund Trek",
@@ -1840,7 +1860,7 @@
    "included": [],
    "notIncluded": [],
    "url": "https://www.bikatadventures.com/Home/Itinerary/triund-trek",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   },
   "rishikesh-river-rafting": {
    "listedAs": "Shivpuri to Rishikesh Rafting",
@@ -1863,7 +1883,7 @@
     "Anything not mentioned in inclusions"
    ],
    "url": "https://www.bikatadventures.com/Home/Itinerary/ganga-river-rafting-shivpuri-rishikesh",
-   "checkedAt": "2026-11-12"
+   "checkedAt": "2026-12-28"
   }
  }
 }
