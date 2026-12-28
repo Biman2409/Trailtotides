@@ -56,3 +56,10 @@ export function sortOps(operators: OperatorCardData[]): OperatorCardData[] {
 export function leadPrice(op: OperatorCardData): { price: string; full: boolean } {
   return knownFull(op) ? { price: inr(fullTripCost(op.offer!)!), full: true } : { price: op.priceFrom, full: false };
 }
+
+/** What the lead price covers, in a few words: "GST included, with transport from Dehradun" */
+export function priceNote(op: OperatorCardData): string {
+  const gst = op.offer?.gstRate;
+  if (!knownFull(op)) return gst ? `+${Math.round(gst * 100)}% GST` : "GST may be extra";
+  return [gst ? "GST included" : "", fullNote(op)].filter(Boolean).join(", ");
+}

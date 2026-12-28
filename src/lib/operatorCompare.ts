@@ -247,7 +247,7 @@ export function compareOperators(ops: OperatorCardData[], travellers: (Rating | 
     {
       title: "Trust and booking",
       fields: [
-        field("verified", "Verified", (op) => op.verified ? { text: "Verified", tone: "yes", sub: "listing reviewed by us" } : { text: "Not yet", tone: "missing" }),
+        field("verified", "Listing checked", (op) => op.verified ? { text: "Yes", tone: "yes", sub: "reviewed by us, not a safety certificate" } : { text: "Not yet", tone: "missing" }),
         field("checked", "Price checked", (op) => {
           const d = op.offer?.checkedAt ?? op.priceCheckedAt;
           return d ? { text: shortDate(d, true), sub: op.offer ? "on their trek page" : undefined } : missing();

@@ -316,7 +316,7 @@ export const adventures: Adventure[] = [
   slug: "sandakphu-phalut-trek",
   ert: { e: 2, r: 2, t: 1 },
   name: "Sandakphu–Phalut Trek",
-  tagline: "The only place on Earth where you can see four of the world's five highest peaks at once",
+  tagline: "Four of the world's five highest peaks in one view, from a ridge you can walk",
   region: "Himalayas",
   state: "West Bengal",
   type: "Trekking",
@@ -333,7 +333,7 @@ export const adventures: Adventure[] = [
   lat: 27.10496,
   lng: 88.00135,
   description:
-    "Sandakphu is the highest point in West Bengal at 3,636m — and on a clear day its summit shows **Everest, Kangchenjunga, Lhotse and Makalu at once**: the only place on Earth where four of the world's five highest peaks are visible together. At sunrise the Kangchenjunga massif forms **the Sleeping Buddha**, one of the most iconic mountain views in Asia. The route along **the Singalila ridge, lined with rhododendrons in bloom from March to May**, is one of India's most scenic long-distance trails.",
+    "Sandakphu is the highest point in West Bengal at 3,636m — and on a clear day its summit shows **Everest, Kangchenjunga, Lhotse and Makalu at once**, four of the world's five highest peaks. At sunrise the Kangchenjunga massif forms **the Sleeping Buddha**, one of the most iconic mountain views in Asia. The route along **the Singalila ridge, lined with rhododendrons in bloom from March to May**, is one of India's most scenic long-distance trails.",
   whoFor: "You want a lodge trek: beds and meals every night, no camping · You can walk up to 17 km a day along a ridge, for 5 days · You want Everest, Kangchenjunga, Lhotse and Makalu in view from one ridge · You'll carry ID: the trail weaves in and out of Nepal",
   ace: { stamina:3, power:2, strength:3, agility:2, water:1, altitude:3, focus:2, nerve:2 },
     operators: [

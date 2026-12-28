@@ -52,11 +52,11 @@ const OG_IMAGE = `${SITE_URL}/opengraph-image`;
 
 export const metadata: Metadata = {
   title: {
-    default: "Trail to Tides — Find, Compare & Book Adventures in India",
+    default: "Trail to Tides — Find, Compare & Plan Adventures in India & Nepal",
     template: "%s | Trail to Tides",
   },
   description:
-    "Find, compare and book adventures across India — matched to your fitness, picked by Compass.AI, then booked directly with the operators who run them.",
+    "Find and compare adventures across India and Nepal, matched to your fitness, then book directly with the operators who run them.",
   metadataBase: new URL(SITE_URL),
   keywords: [
     "adventure travel India",
@@ -90,8 +90,8 @@ export const metadata: Metadata = {
     "Ladakh trek",
     "Himachal Pradesh trek",
     "Uttarakhand trek",
-    "adventure booking India",
-    "verified adventure operators",
+    "adventure operators India",
+    "compare trek operators",
     "ACE™ adventure rating",
     "Compass.AI",
     "Trail to Tides",
@@ -108,9 +108,9 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.json",
   openGraph: {
-    title: "Trail to Tides — Find, Compare & Book Adventures in India",
+    title: "Trail to Tides — Find, Compare & Plan Adventures in India & Nepal",
     description:
-      "Find, compare and book adventures across India — matched to your fitness, picked by Compass.AI, then booked directly with the operators who run them.",
+      "Find and compare adventures across India and Nepal, matched to your fitness, then book directly with the operators who run them.",
     type: "website",
     url: SITE_URL,
     siteName: "Trail to Tides",
@@ -120,7 +120,7 @@ export const metadata: Metadata = {
         url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Trail to Tides — Find, Compare & Book Adventures in India",
+        alt: "Trail to Tides — Find, Compare & Plan Adventures in India & Nepal",
       },
     ],
   },
@@ -128,9 +128,9 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@trailtotides",
     creator: "@trailtotides",
-    title: "Trail to Tides — Find, Compare & Book Adventures in India",
+    title: "Trail to Tides — Find, Compare & Plan Adventures in India & Nepal",
     description:
-      "Find, compare and book adventures across India — matched to your fitness, picked by Compass.AI, then booked directly with the operators who run them.",
+      "Find and compare adventures across India and Nepal, matched to your fitness, then book directly with the operators who run them.",
     images: [OG_IMAGE],
   },
   robots: {
@@ -195,7 +195,7 @@ export default function RootLayout({
                 },
                 image: OG_IMAGE,
                 description:
-                  "Find, compare and book adventures across India — matched to your fitness, picked by Compass.AI, then booked directly with the operators who run them.",
+                  "Find and compare adventures across India and Nepal, matched to your fitness, then book directly with the operators who run them.",
                 email: "hello@trailtotides.com",
                 foundingDate: "2025",
                 areaServed: {

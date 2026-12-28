@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import Image from "next/image";
+import imageLoader from "@/lib/imageLoader";
 
 /** Where a photo's adventure sits between summit and seabed, for the hero's altitude gauge */
 export type HeroMark = { name: string; metres: number; href: string };
@@ -68,6 +69,9 @@ export const HERO_SLIDES: Slide[] = [
   },
 ];
 
+/** A photo behind a dark overlay, always moving: 1920px is plenty, even on a high-density screen */
+const heroLoader = (a: { src: string; width: number; quality?: number }) => imageLoader({ ...a, width: Math.min(a.width, 1920) });
+
 // Ken Burns variants — distinct pan+zoom combos so each slide moves differently
 // "from" scale must stay above ~1/(1 - 2*|translate%|) or the pan can shift the
 // image past the container edge and expose a sliver of raw background colour
@@ -99,6 +103,7 @@ export default function HeroSlider({ start = 0 }: { start?: number }) {
     const s = start % HERO_SLIDES.length;
     return [...HERO_SLIDES.slice(s), ...HERO_SLIDES.slice(0, s)];
   });
+  const [mixed, setMixed] = useState(false); // the order is final, so the next photo is worth fetching
   const [current,     setCurrent]     = useState(0);
   const [prev,        setPrev]        = useState<number | null>(null);
   const [animating,   setAnimating]   = useState(false);
@@ -112,6 +117,7 @@ export default function HeroSlider({ start = 0 }: { start?: number }) {
 
   useEffect(() => {
     setShuffled((order) => [order[0], ...shuffle(order.slice(1))]);
+    setMixed(true);
   }, []);
 
   const goTo = useCallback((index: number, byUser = false) => {
@@ -174,7 +180,7 @@ export default function HeroSlider({ start = 0 }: { start?: number }) {
         const isActive     = i === current;
         const isPrev       = i === prev;
         const next         = (current + 1) % shuffled.length;
-        const shouldRender = isActive || isPrev || i === next;
+        const shouldRender = isActive || isPrev || (mixed && i === next);
         const panIdx       = i % panVariants.length;
 
         return (
@@ -189,13 +195,15 @@ export default function HeroSlider({ start = 0 }: { start?: number }) {
               pointerEvents: "none",
             }}
           >
-              <Image
+              {/* Hidden photos aren't mounted: they still sit in view, so the browser downloaded all nine */}
+              {shouldRender && <Image
                 key={activationKey.current[i] ?? 0}
                 src={slide.src}
                 alt={slide.alt}
                 fill
                 priority={i === 0}
-                quality={75}
+                loader={heroLoader}
+                quality={65}
                 sizes="100vw"
                 className="photo-grade object-cover"
                   style={{
@@ -215,7 +223,7 @@ export default function HeroSlider({ start = 0 }: { start?: number }) {
                     animationFillMode: "forwards",
                     animationPlayState: isActive ? "running" : "paused",
                   }}
-              />
+              />}
           </div>
         );
       })}

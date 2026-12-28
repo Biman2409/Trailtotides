@@ -359,7 +359,7 @@ export default async function StoryPage({ params }: Props) {
               </div>
               <ul className="space-y-3">
                 {[
-                  { icon: Compass, t: "Compare trips and verified operators", d: "Prices, dates and reviews side by side." },
+                  { icon: Compass, t: "Compare trips and operators", d: "Prices, dates and reviews side by side." },
                   { icon: Gauge, t: "Know if you're ready", d: "ACE rates what each trip asks of your body." },
                   { icon: Heart, t: "Save, plan and log", d: "Keep a wishlist and a passport of where you've been." },
                 ].map((x) => (

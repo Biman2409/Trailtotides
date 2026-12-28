@@ -952,7 +952,7 @@ export default function MapDemo({ pins: real, tour, cta }: { pins: MapDemoPin[];
                 )}
                 <span className="flex items-center justify-between gap-2 mt-2">
                   {sel.price ? (
-                    <span className="min-w-0 text-[10px] text-white/60 whitespace-nowrap" title="Lowest price from a verified operator">
+                    <span className="min-w-0 text-[10px] text-white/60 whitespace-nowrap" title="Lowest operator price">
                       <b className="text-white text-[12px]">{inr(sel.price)}</b>
                       {sel.verified > 0 && <span className="inline-flex items-center gap-0.5 ml-1"><BadgeCheck className="w-3 h-3 text-emerald-400" />{sel.verified}</span>}
                     </span>

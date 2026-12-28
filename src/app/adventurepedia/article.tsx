@@ -2,7 +2,7 @@
 // the health note, and the structured data search engines read
 import { CalendarCheck, ExternalLink, Stethoscope } from "lucide-react";
 import { jsonLd } from "@/lib/jsonLd";
-import type { Source } from "@/lib/adventurepedia";
+import type { Guide, Source } from "@/lib/adventurepedia";
 import { Rich } from "./blocks";
 import { SITE_URL } from "@/lib/site";
 
@@ -51,12 +51,12 @@ export function Sources({ sources }: { sources?: Source[] }) {
   );
 }
 
-export function HealthNote({ kind = "health" }: { kind?: "health" | "activity" }) {
+export function HealthNote({ kind = "health", reviewer }: { kind?: "health" | "activity"; reviewer?: Guide["reviewer"] }) {
   return (
     <p className="mt-10 flex gap-2.5 text-[13px] leading-[1.6] t-text-3">
       <Stethoscope className="w-4 h-4 shrink-0 mt-0.5" />
       {kind === "health"
-        ? "This guide is general information to help you prepare, not medical advice. Talk to a doctor about your own health before a high-altitude trip, and follow your trek leader on the mountain."
+        ? `${reviewer ? `Reviewed by ${reviewer.name}, ${reviewer.role}, in ${fmtDate(reviewer.date)}.` : "No doctor has reviewed this guide yet."} This guide is general information to help you prepare, not medical advice. Talk to a doctor about your own health before a high-altitude trip, and follow your trek leader on the mountain.`
         : "This guide is general information to help you prepare, not professional instruction or medical advice. Learn from a qualified instructor, follow your guide's calls on the day, and ask a doctor if you have a health condition."}
     </p>
   );

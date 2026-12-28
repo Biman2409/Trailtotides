@@ -17,14 +17,14 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Trail to Tides — Find, Compare & Book Adventures in India",
+  title: "Trail to Tides — Find, Compare & Plan Adventures in India & Nepal",
   description:
-    "Find, compare and book adventures across India — matched to your fitness, picked by Compass.AI and run by verified operators.",
+    "Find and compare adventures across India and Nepal, matched to your fitness, then book directly with the operators who run them.",
   alternates: { canonical: `${SITE_URL}` },
   openGraph: {
-    title: "Trail to Tides — Find, Compare & Book Adventures in India",
+    title: "Trail to Tides — Find, Compare & Plan Adventures in India & Nepal",
     description:
-      "Find, compare and book adventures across India — matched to your fitness, picked by Compass.AI and run by verified operators.",
+      "Find and compare adventures across India and Nepal, matched to your fitness, then book directly with the operators who run them.",
     url: `${SITE_URL}`,
     type: "website",
   },
@@ -126,6 +126,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen" style={{ background: "var(--bg-page)" }}>
       <Navbar />
+      <main>
 
       {/* ── HERO ─────────────────────────────────────────── */}
       <section data-hide-compass className={`${jakarta.variable} hero-motion relative h-[100svh] [@media(max-height:560px)]:h-auto flex overflow-hidden`}>
@@ -313,6 +314,7 @@ export default function HomePage() {
           </div>
         </section>
 
+      </main>
       <Footer />
       <ChatBubble />
     </div>

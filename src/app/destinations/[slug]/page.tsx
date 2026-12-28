@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     close,
   ].join("");
   const description = [
-    ". Matched to your fitness, run by verified operators.",
+    ". Matched to your fitness, with operators compared side by side.",
     ". Matched to your fitness.",
     ".",
   ].map(describe).find((t) => t.length <= 160) ?? describe(".");
@@ -91,7 +91,7 @@ export default async function DestinationPage({ params }: Props) {
     },
     f.minPrice > 0 && f.cheapest && {
       q: `How much does it cost?`,
-      a: `Prices start at ${inr(f.minPrice)} (${f.cheapest.name}) with verified operators. Every adventure page compares its operators side by side.`,
+      a: `Prices start at ${inr(f.minPrice)} (${f.cheapest.name}). Every adventure page compares its operators side by side.`,
     },
   ].filter(Boolean) as { q: string; a: string }[];
 
@@ -138,7 +138,7 @@ export default async function DestinationPage({ params }: Props) {
             {f.count} {f.noun} in {d.name}, from {f.minDays === f.maxDays ? `${f.minDays}` : `${f.minDays} to ${f.maxDays}`} days
             {f.byDifficulty.length > 1 ? ` and ${f.byDifficulty[0].level.toLowerCase()} to ${f.byDifficulty[f.byDifficulty.length - 1].level.toLowerCase()}` : ""}.
             {f.highest && <> The highest, {f.highest.name}, reaches {altitudeOf(f.highest)}.</>}
-            {f.minPrice > 0 && <> Prices start at {inr(f.minPrice)}, run by verified operators.</>}
+            {f.minPrice > 0 && <> Prices start at {inr(f.minPrice)}.</>}
             {" "}Compare them by difficulty, days and season, or <Link href="/matchmaker" className="font-semibold underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>find the ones matched to your fitness</Link>.
           </p>
         </div>

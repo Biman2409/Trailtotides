@@ -1,7 +1,7 @@
 {
   "name": "Trail to Tides",
   "short_name": "Trail to Tides",
-  "description": "Find, compare and book adventures across India — matched to your fitness, picked by Compass.AI and run by verified operators.",
+  "description": "Find and compare adventures across India and Nepal, matched to your fitness, then book directly with the operators who run them.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0a",

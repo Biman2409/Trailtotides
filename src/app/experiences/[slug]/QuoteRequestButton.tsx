@@ -81,7 +81,7 @@ export default function QuoteRequestButton({ slug, name, operators }: { slug: st
             <form onSubmit={submit}>
               <DialogHeader className="mb-4">
                 <DialogTitle className="text-lg font-bold">Get quotes for {name}</DialogTitle>
-                <DialogDescription className="text-sm">One request to verified operators. They reply to you by email.</DialogDescription>
+                <DialogDescription className="text-sm">One request to several operators. They reply to you by email.</DialogDescription>
               </DialogHeader>
 
               <fieldset className="mb-4">

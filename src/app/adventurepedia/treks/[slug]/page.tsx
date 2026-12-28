@@ -155,7 +155,7 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
     `Best in **${a.bestSeason}**.`,
     start ? `Starts from **${start}**${access ? `, reached via **${access.gateway}**` : ""}.` : access ? `Most groups start from **${access.gateway}**.` : null,
     acclimVerdict,
-    price ? `Operators charge **${price.text}** per person; ${price.operators} listed, ${price.verified} verified.` : null,
+    price ? `Operators charge **${price.text}** per person; ${price.operators} listed.` : null,
   ].filter((x): x is string => !!x);
 
   const faq: [string, string][] = [
@@ -463,7 +463,7 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
                       <li key={o.name} className="flex items-center justify-between gap-3 px-4 py-3" style={{ borderTop: i ? "1px solid var(--border-subtle)" : undefined }}>
                         <span className="min-w-0 flex items-center gap-2 text-[14.5px] font-semibold t-text">
                           <span className="truncate">{o.name}</span>
-                          {o.verified && <BadgeCheck className="w-4 h-4 shrink-0" style={{ color: "var(--accent-ink)" }} aria-label="Verified" />}
+                          {o.verified && <BadgeCheck className="w-4 h-4 shrink-0" style={{ color: "var(--accent-ink)" }} aria-label="Listing checked" />}
                         </span>
                         <span className="flex items-center gap-4 shrink-0 text-[13.5px] tabular-nums">
                           {o.googleRating > 0 && <span className="inline-flex items-center gap-1 t-text-3"><Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />{o.googleRating.toFixed(1)}</span>}

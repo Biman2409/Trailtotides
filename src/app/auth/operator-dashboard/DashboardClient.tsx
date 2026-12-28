@@ -368,7 +368,7 @@ export default function DashboardClient({ profile, listings: initialListings, al
             <h2 className="text-white font-bold text-lg leading-tight">{profile.company_name}</h2>
             <span className="flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full"
               style={{ background: "rgba(16,185,129,0.12)", color: "#10b981" }}>
-              <ShieldCheck className="w-3 h-3" /> Verified Operator
+              <ShieldCheck className="w-3 h-3" /> Account approved
             </span>
           </div>
           <p className="text-white/40 text-xs mt-0.5">{profile.email}</p>

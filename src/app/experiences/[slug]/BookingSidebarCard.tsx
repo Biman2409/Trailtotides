@@ -12,6 +12,10 @@ interface Props {
   priceFrom?: string;
   /** True when priceFrom is the full trip (fee, GST and transport), not just the trek fee */
   priceIsFull?: boolean;
+  /** "GST included, transport from Dehradun" */
+  priceNote?: string;
+  /** "12 Nov 2026": when that price was read */
+  priceChecked?: string;
   operatorCount: number;
   operatorWebsite?: string;
   slug?: string;
@@ -44,7 +48,7 @@ function UrgencyNote({ urgency }: { urgency: SeasonUrgency }) {
   return null;
 }
 
-export default function BookingSidebarCard({ slug, priceFrom, priceIsFull, operatorCount, operatorWebsite, operatorName, hasVerifiedOperator, seasonUrgency, nextDeparture, quote }: Props) {
+export default function BookingSidebarCard({ slug, priceFrom, priceIsFull, priceNote, priceChecked, operatorCount, operatorWebsite, operatorName, hasVerifiedOperator, seasonUrgency, nextDeparture, quote }: Props) {
   // The primary CTA stays neutral when there's a choice: it leads to the
   // comparison, not to whichever operator happens to be cheapest. Only a
   // sole operator gets booked directly.
@@ -76,6 +80,11 @@ export default function BookingSidebarCard({ slug, priceFrom, priceIsFull, opera
           <p className="text-[13px] mt-0.5" style={{ color: "var(--text-secondary)" }}>
             {priceIsFull ? "Full trip" : "Trek fee"}{operatorName && operatorCount > 1 ? ` with ${operatorName}` : ""}
           </p>
+          {(priceNote || priceChecked) && (
+            <p className="text-[12.5px] mt-0.5 leading-snug" style={{ color: "var(--text-tertiary)" }}>
+              {[priceNote, priceChecked ? `checked ${priceChecked}` : ""].filter(Boolean).join(" · ")}
+            </p>
+          )}
         </div>
       ) : (
         <div>
@@ -89,7 +98,7 @@ export default function BookingSidebarCard({ slug, priceFrom, priceIsFull, opera
           {(operatorCount > 0 || hasVerifiedOperator) && (
             <p className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
               {operatorCount} operator{operatorCount !== 1 ? "s" : ""}
-              {hasVerifiedOperator && <> · <span style={{ color: "#3fa877" }}>verified</span></>}
+              {hasVerifiedOperator && <> · <span style={{ color: "#3fa877" }}>listing checked</span></>}
             </p>
           )}
           {nextDeparture && <p className="text-[13px]" style={{ color: "var(--text-secondary)" }}>Next departure {nextDeparture}</p>}

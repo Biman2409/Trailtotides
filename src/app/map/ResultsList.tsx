@@ -51,7 +51,7 @@ function Row({ a, fit, month, active, onPick, onHover }: {
           {(fit || v > 0 || (off && month)) && (
             <span className="flex items-center gap-2 mt-1 text-[11px] truncate">
               {fit && <span className="font-semibold" style={{ color: fit.bucket.color }}>{fit.bucket.label}</span>}
-              {v > 0 && <span className="inline-flex items-center gap-1 text-[var(--tm-mint)]/80"><BadgeCheck className="w-3 h-3 shrink-0" />{v} verified {v === 1 ? "operator" : "operators"}</span>}
+              {v > 0 && <span className="inline-flex items-center gap-1 text-[var(--tm-mint)]/80"><BadgeCheck className="w-3 h-3 shrink-0" />{v} checked {v === 1 ? "listing" : "listings"}</span>}
               {off && month && <span className="text-white/30">Off-season</span>}
             </span>
           )}

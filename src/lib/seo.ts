@@ -57,14 +57,12 @@ export function experienceTitle(a: Adventure, { year = new Date().getFullYear() 
 }
 
 /**
- * "Compare 4 verified operators and prices for [Route] (from ₹12,000)…". "Verified" only
- * when one of the operators is.
+ * "Compare 4 operators and prices for [Route] (from ₹12,000)…"
  */
 export function experienceDescription(a: Adventure, { priceFrom }: { priceFrom?: number }): string {
-  const verified = a.operators.some((o) => o.verified) ? "verified" : "local";
   const n = a.operators.length;
-  const lead = n > 1 ? `Compare ${n} ${verified} operators and prices for ${theRoute(a)}`
-    : n === 1 ? `Book ${theRoute(a)} with a ${verified} operator`
+  const lead = n > 1 ? `Compare ${n} operators and prices for ${theRoute(a)}`
+    : n === 1 ? `Prices, dates and what's included for ${theRoute(a)}`
     : `Plan ${theRoute(a)}: route, best season, difficulty and how fit you need to be`;
   const describe = (facts: boolean, close: string) => [
     lead,

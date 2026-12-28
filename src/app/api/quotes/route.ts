@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   // Only the adventure's own verified operators can be asked
   const verified = new Set(adventure.operators.filter((o) => o.verified).map((o) => o.name));
   const operators = [...new Set(q.operators)].filter((n) => verified.has(n));
-  if (!operators.length) return NextResponse.json({ error: "Pick at least one verified operator" }, { status: 400 });
+  if (!operators.length) return NextResponse.json({ error: "Pick at least one operator" }, { status: 400 });
 
   const { error } = await auth.supabase.from("quote_requests").insert({
     user_id: auth.user.id, slug: q.slug, operators, start_date: q.startDate, flexible: q.flexible, group_size: q.groupSize, message: q.message,

@@ -14,10 +14,10 @@ import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Adventure Operators",
-  description: "The trekking operators listed on Trail to Tides, with the adventures each runs, their prices, Google ratings and which ones we've verified.",
+  description: "The trekking operators listed on Trail to Tides, with the adventures each runs, their prices, Google ratings and which listings we've checked.",
   openGraph: {
     title: "Adventure Operators — Trail to Tides",
-    description: "Trekking operators across India and Nepal, with the adventures each runs and which ones we've verified.",
+    description: "Trekking operators across India and Nepal, with the adventures each runs and which listings we've checked.",
     url: `${SITE_URL}/operators`,
     images: [{ url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630, alt: "Adventure Operators — Trail to Tides" }],
   },
@@ -153,8 +153,8 @@ export default async function OperatorsPage() {
             </h1>
             <p className="text-base sm:text-[17px] mt-5 leading-relaxed" style={{ color: "var(--text-secondary)" }}>
               Companies running treks across India and Nepal. The ones marked{" "}
-              <span className="inline-flex items-center gap-1 font-semibold" style={{ color: "var(--accent-green)" }}><ShieldCheck className="w-4 h-4" />Verified</span>{" "}
-              have had their listing reviewed by our team.
+              <span className="inline-flex items-center gap-1 font-semibold" style={{ color: "var(--accent-green)" }}><ShieldCheck className="w-4 h-4" />Listing checked</span>{" "}
+              have had their listing here reviewed by our team. That isn&apos;t a safety certification.
             </p>
           </div>
           {/* Operator actions live in the "For operators" block below; this page leads with the operators */}

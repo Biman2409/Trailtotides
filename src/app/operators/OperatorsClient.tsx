@@ -118,7 +118,7 @@ export default function OperatorsClient({ cards, allTypes, allStates, stats, isO
         {/* 1px gaps over a border-coloured ground draw the dividers */}
         <dl className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-px rounded-2xl overflow-hidden" style={{ border: "1px solid var(--border-subtle)", background: "var(--border-subtle)" }}>
           {[
-            { v: stats.verified, d: 0, label: "Verified operators" },
+            { v: stats.verified, d: 0, label: "Operators with checked listings" },
             { v: stats.adventures, d: 0, label: "Adventures they run" },
             { v: stats.states, d: 0, label: "States covered" },
             { v: stats.rating, d: 1, label: "Average Google rating", star: true },
@@ -159,13 +159,13 @@ export default function OperatorsClient({ cards, allTypes, allStates, stats, isO
                   <span className="relative w-8 h-[18px] rounded-full transition-colors" style={{ background: verifiedOnly ? "var(--accent-green)" : "var(--border-default)" }}>
                     <motion.span className="absolute top-[2px] w-[14px] h-[14px] rounded-full bg-white shadow" animate={{ left: verifiedOnly ? 16 : 2 }} transition={{ type: "spring", stiffness: 500, damping: 30 }} />
                   </span>
-                  Verified only
+                  Checked listings only
                 </button>
               </div>
             </div>
             {/* What the badge does and doesn't promise, said once where people filter by it */}
             <p className="text-[12.5px] leading-snug max-w-[70ch]" style={{ color: "var(--text-tertiary)" }}>
-              <span style={{ color: "var(--accent-green)", fontWeight: 600 }}>Verified</span> means our team has reviewed the operator&apos;s listing on Trail to Tides. It isn&apos;t a safety certification: before you book, ask about their registration, insurance, leader training and safety record.
+              <span style={{ color: "var(--accent-green)", fontWeight: 600 }}>Listing checked</span> means our team has reviewed the operator&apos;s listing on Trail to Tides. It isn&apos;t a safety certification: before you book, ask about their registration, insurance, leader training and safety record.
             </p>
 
             {/* Type chips */}
@@ -241,7 +241,7 @@ export default function OperatorsClient({ cards, allTypes, allStates, stats, isO
             <p className="font-mono text-[11px] font-bold tracking-[0.24em] uppercase mb-3" style={{ color: "#ff8a4c" }}>For operators</p>
             <h2 className="text-3xl sm:text-4xl leading-tight mb-3" style={{ color: "#fff", textWrap: "balance" }}>Run adventures in India?</h2>
             <p className="text-[15px] sm:text-base leading-relaxed max-w-xl" style={{ color: "rgba(255,255,255,0.75)" }}>
-              List your company and your trips, and reach travellers looking for exactly what you run. Once our team has reviewed you, you get the Verified badge.
+              List your company and your trips, and reach travellers looking for exactly what you run. Once our team has reviewed you, it shows as Listing checked.
             </p>
           </div>
           <div className="relative flex flex-wrap gap-3">
@@ -301,7 +301,7 @@ function OperatorCard({ op }: { op: OperatorCardData }) {
         <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.35), transparent 50%)" }} />
         {op.verified && (
           <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[12px] font-bold text-white" style={{ background: "rgba(21,128,61,0.92)" }}>
-            <ShieldCheck className="w-3.5 h-3.5" /> Verified
+            <ShieldCheck className="w-3.5 h-3.5" /> Listing checked
           </span>
         )}
       </div>
@@ -321,7 +321,7 @@ function OperatorCard({ op }: { op: OperatorCardData }) {
             <span className="inline-flex items-center gap-1 font-semibold" style={{ color: "var(--text-primary)" }}>
               <Star className="w-3.5 h-3.5 fill-[#f5a524] text-[#f5a524]" />{op.rating.toFixed(1)}<span className="font-normal" style={{ color: "var(--text-tertiary)" }}>Google</span>
             </span>
-          ) : !op.verified ? <span>Not yet verified</span> : null}
+          ) : !op.verified ? <span>Listing not checked yet</span> : null}
           {op.adventureDetails.length > 0 && <span>{op.adventureDetails.length} {op.adventureDetails.length === 1 ? "adventure" : "adventures"}</span>}
           {from !== null && <span>from <strong style={{ color: "var(--text-primary)" }}>₹{from.toLocaleString("en-IN")}</strong></span>}
         </p>

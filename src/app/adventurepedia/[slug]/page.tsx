@@ -88,7 +88,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </div>
 
             <Sources sources={g.sources} />
-            {(g.topic === "health" || HEALTH_ADVICE.has(g.slug)) && <HealthNote />}
+            {(g.topic === "health" || HEALTH_ADVICE.has(g.slug)) && <HealthNote reviewer={g.reviewer} />}
 
             {/* ── Adventures it applies to ── */}
             {applies.length > 0 && (

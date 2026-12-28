@@ -54,11 +54,11 @@ function BookButton({ op, slug, solid, compact }: { op: OperatorCardData; slug: 
       type="button"
       onClick={() => { if (url) openOperator({ url, operator: op.name, source: "compare", slug }); }}
       disabled={!url}
-      aria-label={url ? `Book with ${op.name} (opens their site)` : `${op.name} has no website listed`}
+      aria-label={url ? `Visit ${op.name}'s site to book` : `${op.name} has no website listed`}
       className={`w-full ${compact ? "h-8 text-[12px]" : "h-9 text-[12.5px]"} inline-flex items-center justify-center gap-1 rounded-full font-semibold disabled:opacity-40 transition-colors ${solid ? "text-[#1c1814] bg-[#ff5100] hover:bg-[#e64900]" : "text-[#ff5100] hover:bg-[rgba(255,81,0,0.08)]"}`}
       style={solid ? undefined : { border: "1px solid rgba(255,81,0,0.55)" }}
     >
-      {url ? <>Book<ExternalLink className="w-3 h-3" aria-hidden /></> : "No site"}
+      {url ? <>Visit site<ExternalLink className="w-3 h-3" aria-hidden /></> : "No site"}
     </button>
   );
 }
@@ -202,7 +202,7 @@ export default function OperatorCompare({ all, selected, onToggle, ratings, slug
                             style={{ background: "var(--bg-surface)", boxShadow: "inset 0 -1px 0 var(--border-default)" }}>
                             <span className="flex items-center gap-1.5">
                               <span className="text-[14.5px] font-semibold leading-tight line-clamp-2" style={{ color: "var(--text-primary)" }}>{op.name}</span>
-                              {op.verified && <BadgeCheck className="w-3.5 h-3.5 shrink-0" style={{ color: GREEN }} aria-label="Verified" />}
+                              {op.verified && <BadgeCheck className="w-3.5 h-3.5 shrink-0" style={{ color: GREEN }} aria-label="Listing checked" />}
                             </span>
                             <span className="block text-[13px] mt-0.5" style={{ color: "var(--text-secondary)" }}>
                               {lead.price || "Price not listed"} <span style={muted}>{lead.full ? "full trip" : "fee"}</span>
@@ -320,7 +320,7 @@ export default function OperatorCompare({ all, selected, onToggle, ratings, slug
                 <p className="text-[12px] leading-relaxed" style={muted}>
                   Highlighted: the best value in a row, when two or more operators list one. &ldquo;Not listed&rdquo; means the operator&apos;s page doesn&apos;t say; ask them before you book.
                   {" "}&ldquo;Full trip&rdquo; is the fee with the GST each operator states, plus their transport from the pick-up city when it&apos;s a paid extra.
-                  {" "}Verified means our team has reviewed the listing; it isn&apos;t a safety certification.
+                  {" "}Listing checked means our team has reviewed the operator&apos;s listing here; it isn&apos;t a safety certification.
                   {checked ? ` Prices and inclusions were read from each operator's own page, last checked ${shortDate(checked, true)}.` : ""}
                 </p>
               </div>

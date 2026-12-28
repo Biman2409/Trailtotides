@@ -13,17 +13,17 @@ import { SITE_URL } from "@/lib/site";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Built by explorers for explorers: find, compare and book adventures across India, matched to your fitness and run by verified operators.",
+    "Built by explorers for explorers: find, compare and plan adventures across India and Nepal, matched to your fitness, then book with the operators who run them.",
   openGraph: {
     title: "About Trail to Tides",
-    description: "Built by explorers for explorers. Find, compare and book adventures across India — matched to your fitness and run by verified operators.",
+    description: "Built by explorers for explorers. Find, compare and plan adventures across India and Nepal, matched to your fitness.",
     url: `${SITE_URL}/about`,
     images: [{ url: "https://images.unsplash.com/photo-1539635278303-d4002c07eae3?w=1200&q=90", width: 1200, height: 630, alt: "About Trail to Tides" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "About Trail to Tides",
-    description: "Built by explorers for explorers. Find, compare and book adventures across India.",
+    description: "Built by explorers for explorers. Find, compare and plan adventures across India and Nepal.",
     images: ["https://images.unsplash.com/photo-1539635278303-d4002c07eae3?w=1200&q=90"],
   },
   alternates: { canonical: `${SITE_URL}/about` },
@@ -38,7 +38,7 @@ const VALUES = [
   {
     icon: Map,
     title: "Data-led, story-told",
-    description: "Real terrain data, verified operator credentials, and firsthand stories from people who've actually done the adventure.",
+    description: "Real terrain data, prices and inclusions from the operators' own pages, and firsthand stories from people who've actually done the adventure.",
   },
     {
       icon: Sparkles,
@@ -102,7 +102,7 @@ export default function AboutPage() {
               Designed by Explorers for Explorers
             </h1>
             <p className="text-white/60 text-xl leading-relaxed max-w-2xl">
-              Find, compare, and book finest adventures across Indian subcontinent — matched to fitness, guided by Compass.AI, mapped with precision and run by verified operators.
+              Find, compare and plan the finest adventures across India and Nepal, matched to your fitness, guided by Compass.AI and mapped with precision. Then book directly with the operators who run them.
             </p>
         </div>
       </section>
@@ -118,10 +118,10 @@ export default function AboutPage() {
               India has more adventure than almost anywhere on Earth. The Himalayas alone have more trekking routes than most countries have roads. The Andamans hold some of the healthiest reefs left in the Indian Ocean. The Deccan plateau hides rivers no one has kayaked. The Rann of Kutch turns into a salt desert unlike anything else in Asia.
             </p>
             <p>
-              And yet, for years, planning an adventure in India meant wading through outdated blogs, WhatsApp groups, and operator websites designed in 2009. You couldn&apos;t easily compare what was out there, couldn&apos;t verify who was safe to book with, and couldn&apos;t find a single place where someone had mapped the whole thing.
+              And yet, for years, planning an adventure in India meant wading through outdated blogs, WhatsApp groups, and operator websites designed in 2009. You couldn&apos;t easily compare what was out there, couldn&apos;t see what each operator&apos;s price included, and couldn&apos;t find a single place where someone had mapped the whole thing.
             </p>
             <p>
-              We built Trail to Tides to fix that. A platform where every adventure is described properly, every operator is checked, and every recommendation is grounded in real experience — not affiliate commissions.
+              We built Trail to Tides to fix that. A platform where every adventure is described properly, operators&apos; prices and inclusions sit side by side, and every recommendation is grounded in real experience — not affiliate commissions.
             </p>
           </div>
         </div>
@@ -206,7 +206,7 @@ export default function AboutPage() {
             Ready to find your adventure?
           </h2>
           <p className="text-base mb-8" style={{ color: "var(--text-secondary)" }}>
-            {adventures.length} adventures across India, waiting.
+            {adventures.length} adventures across India and Nepal, waiting.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link

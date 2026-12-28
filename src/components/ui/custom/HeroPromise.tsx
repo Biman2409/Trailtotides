@@ -8,7 +8,7 @@ import { CompassAIMark, MatchmakerMark } from "@/components/ui/custom/BrandMarks
 import { GENRE_GROUPS } from "@/lib/filterOptions";
 import { ADVENTURE_TYPE_ICONS } from "@/lib/adventureIcons";
 
-// The hero's promise reads as one sentence: "Find · compare · book Adventures …" and the line
+// The hero's promise reads as one sentence: "Find · compare · plan Adventures …" and the line
 // below finishes it three ways, taking turns. Each ending is lowercase so it continues the
 // sentence, and each is a way in: the fitness test, the Compass prompt bar, the operator
 // directory. Hovering pauses the turns.
@@ -18,7 +18,7 @@ type PromiseItem = { key: string; text: string; color: string; icon: ReactNode; 
 const PROMISES: PromiseItem[] = [
   { key: "fitness", text: "matched to your fitness", color: "#ffa576", icon: <MatchmakerMark className="w-4 h-4" strokeWidth={2.1} />, href: "/matchmaker" },
   { key: "ai", text: "picked by Compass.AI", color: "#ffd48a", icon: <CompassAIMark className="w-4 h-4" strokeWidth={2} /> },
-  { key: "operators", text: "run by verified operators", color: "#7cefe3", icon: <BadgeCheck className="w-4 h-4" strokeWidth={2.2} />, href: "/operators" },
+  { key: "operators", text: "with operators compared side by side", color: "#7cefe3", icon: <BadgeCheck className="w-4 h-4" strokeWidth={2.2} />, href: "/operators" },
 ];
 
 const TURN_MS = 3400;
@@ -182,7 +182,7 @@ export default function HeroPromise() {
           <span className="hp-dot" style={{ animationDelay: "0.3s" }} />
           <span className="hp-w" style={{ animationDelay: "0.35s" }}>COMPARE</span>
           <span className="hp-dot" style={{ animationDelay: "0.5s" }} />
-          <span className="hp-w hp-w-last" style={{ animationDelay: "0.55s" }}>BOOK</span>
+          <span className="hp-w hp-w-last" style={{ animationDelay: "0.55s" }}>PLAN</span>
         </p>
 
         <span className="relative block" onMouseEnter={showWords} onMouseLeave={hideWords}>

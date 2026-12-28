@@ -7,7 +7,7 @@ import OperatorCompare from "./OperatorCompare";
 import { openOperator } from "@/lib/outbound";
 import { fullTripCost } from "@/lib/operatorOffer";
 import { inr } from "@/lib/utils";
-import { totalOf, knownFull, fullNote, sortOps } from "@/lib/operatorRank";
+import { totalOf, knownFull, priceNote, sortOps } from "@/lib/operatorRank";
 import { MAX_COMPARE, shortDate, type Rating } from "@/lib/operatorCompare";
 import { firstBookableDate } from "@/lib/nextDeparture";
 import { possessive } from "@/lib/utils";
@@ -224,7 +224,7 @@ export default function OperatorsSection({ operators, slug, today }: { operators
                     {isLowest && <span className="block text-[11px] font-bold uppercase tracking-wider leading-none mb-1" style={{ color: "var(--accent-ink)" }}>{fullPrice ? "Lowest full price" : "Lowest price"}</span>}
                     <p className="flex items-center gap-1.5 text-[14.5px] font-semibold leading-tight" style={{ color: "var(--text-primary)" }}>
                       <span className="truncate">{op.name}</span>
-                      {op.verified && <BadgeCheck className="w-3.5 h-3.5 shrink-0" style={{ color: "#3fa877" }} aria-label="Verified operator" />}
+                      {op.verified && <BadgeCheck className="w-3.5 h-3.5 shrink-0" style={{ color: "#3fa877" }} aria-label="Listing checked by our team" />}
                     </p>
                     <p className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-1 text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
                       {op.googleRating ? <span className="inline-flex items-center gap-1">{star}{op.googleRating}<span style={muted}>Google</span></span> : null}
@@ -236,7 +236,8 @@ export default function OperatorsSection({ operators, slug, today }: { operators
                   <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                     <div className="sm:text-right">
                       <p className="text-[15px] font-semibold leading-tight" style={isLowest ? best : { color: "var(--text-primary)" }}>{fullPrice ? inr(fullPrice) : op.priceFrom || "On request"}</p>
-                      <p className="text-[12px] leading-tight mt-0.5 sm:max-w-[200px]" style={muted}>{fullPrice ? fullNote(op) : op.offer?.gstRate ? `fee only, +${Math.round(op.offer.gstRate * 100)}% GST` : "fee only"}</p>
+                      <p className="text-[12px] leading-tight mt-0.5 sm:max-w-[200px]" style={muted}>{fullPrice ? priceNote(op) : op.offer?.gstRate ? `fee only, +${Math.round(op.offer.gstRate * 100)}% GST` : "fee only"}</p>
+                      {(op.offer?.checkedAt ?? op.priceCheckedAt) && <p className="text-[12px] leading-tight mt-0.5" style={muted}>checked {shortDate((op.offer?.checkedAt ?? op.priceCheckedAt)!)}</p>}
                       {fullPrice && (
                         <button type="button" onClick={() => setPriced((n) => (n === op.name ? null : op.name))} aria-expanded={priced === op.name} aria-controls={breakdownId}
                           className="mt-0.5 -mb-1 py-1 inline-flex items-center gap-0.5 text-[12px] font-semibold" style={{ color: "var(--accent-ink)" }}>

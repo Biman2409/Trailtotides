@@ -342,7 +342,7 @@ function Journey() {
     { n: 1, icon: BookOpen, title: "Learn", text: "How each adventure works, where and when to go in India.", href: "#every-adventure", cta: "Every adventure" },
     { n: 2, icon: ListChecks, title: "Prepare", text: "Fitness, kit, altitude, permits and choosing an operator.", href: "#start-here", cta: "Start here" },
     { n: 3, icon: Gauge, title: "Check you're ready", text: "A readiness checklist, and the Matchmaker for your fitness.", href: "/adventurepedia/ready", cta: "Am I ready?" },
-    { n: 4, icon: Compass, title: "Explore", text: "Compare adventures and operators, and book.", href: "/explore", cta: "Find a trip" },
+    { n: 4, icon: Compass, title: "Explore", text: "Compare adventures and operators, then book with the one you pick.", href: "/explore", cta: "Find a trip" },
   ];
   return (
     <ol className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="How to use Adventurepedia">

@@ -190,7 +190,7 @@ ${opts.preheader ? `<div style="display: none; max-height: 0; overflow: hidden; 
     </td></tr>
     <tr><td align="center" class="c-muted" style="padding: 26px 20px 0; font: 400 12px/1.9 ${SANS}; color: ${C.muted};">
       ${SOCIAL.map(([name, url]) => `<a href="${url}" class="c-text" style="color: ${C.text}; text-decoration: none; font-weight: 700;">${name}</a>`).join(` &nbsp;<span style="color: ${C.orange};">&#9679;</span>&nbsp; `)}<br>
-      Find, compare and book adventures matched to your fitness.<br>
+      Find, compare and plan adventures matched to your fitness.<br>
       <a href="${SITE_URL}" class="c-body" style="color: ${C.body}; text-decoration: none; font-weight: 600;">trailtotides.com</a> &nbsp;&middot;&nbsp; <a href="${SITE_URL}/contact" class="c-body" style="color: ${C.body}; text-decoration: none;">hello@trailtotides.com</a> &nbsp;&middot;&nbsp; Mumbai, India
     </td></tr>
   </table>
@@ -295,7 +295,7 @@ function quoteCopyEmail(q: QuoteEmail) {
   return {
     subject: `Your quote request for ${q.adventure.name} is on its way`,
     html: layout('Quote request sent', 'Operators will reply to you by email',
-      `<p style="font-size: 15px; line-height: 1.6; margin: 0 0 14px;">We've sent your request to ${q.operators.length === 1 ? 'the operator' : `${q.operators.length} verified operators`}. Their replies come straight to this inbox.</p>
+      `<p style="font-size: 15px; line-height: 1.6; margin: 0 0 14px;">We've sent your request to ${q.operators.length === 1 ? 'the operator' : `${q.operators.length} operators`}. Their replies come straight to this inbox.</p>
        <table style="font-size: 14px; border-collapse: collapse;">${facts}</table>`,
       `See your requests any time on <a href="${SITE_URL}/profile" style="color: #999;">your profile</a>.`),
     text: `We've sent your request. Operators will reply to you by email.\n\n${quoteFacts(q).map(([k, v]) => `${k}: ${v}`).join('\n')}`,

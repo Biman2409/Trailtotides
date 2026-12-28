@@ -57,6 +57,8 @@ export interface Guide {
   featured?: boolean;
   /** ISO date of the last real revision; defaults to GUIDES_UPDATED */
   updated?: string;
+  /** A clinician who has read the guide, once one has. Never fill this in without their say-so */
+  reviewer?: { name: string; role: string; date: string };
   sources?: Source[];
 }
 
@@ -147,6 +149,20 @@ const CORE_GUIDES: Guide[] = [
         ],
       },
       {
+        id: "call",
+        title: "Who to call",
+        blocks: [
+          { p: "Start going down first if you can do it safely, then call, or send someone to where there's signal. Your trek leader and operator usually reach help fastest: they know the route and can arrange a stretcher, mule, vehicle or helicopter." },
+          { table: { head: ["Where", "Number", "What it is"], rows: [
+            ["India", "**112**", "All emergencies: police, fire and ambulance"],
+            ["India", "**108**", "Ambulance, in most states including Uttarakhand and Himachal Pradesh"],
+            ["Nepal", "**1144**", "Tourist police, who speak English"],
+            ["Nepal", "**102**", "Ambulance"],
+          ] } },
+          { p: "Save your operator's emergency number and your insurer's rescue line before you go: most treks have no signal, so ask how your leader calls for help from the high camps. Say where you are (camp, altitude, nearest village), the symptoms, and whether the person can walk." },
+        ],
+      },
+      {
         id: "medicines",
         title: "Medicines",
         blocks: [
@@ -159,7 +175,10 @@ const CORE_GUIDES: Guide[] = [
     ],
     related: ["first-aid-and-water", "insurance-and-emergencies", "cold-injuries"],
     appliesTo: ["Trekking", "Motorcycling", "Mountaineering"],
-    sources: [{ label: "High-altitude travel and altitude illness — CDC Yellow Book", url: "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html" }],
+    sources: [{ label: "High-altitude travel and altitude illness — CDC Yellow Book", url: "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html" },
+      { label: "112, India's emergency number: questions and answers — Government of India", url: "https://112.gov.in/faq" },
+      { label: "Emergency numbers in Nepal — UK Foreign, Commonwealth & Development Office", url: "https://www.gov.uk/foreign-travel-advice/nepal/getting-help" }],
+    updated: "2026-12-28",
   },
   {
     slug: "first-aid-and-water",
@@ -636,7 +655,7 @@ const CORE_GUIDES: Guide[] = [
         title: "Why it matters",
         blocks: [
           { p: "On a Himalayan trek your operator controls the things that keep you safe: the pace of the ascent, the quality of the leader, what happens if someone gets sick at 4,000 m. Price differences often come down to exactly these things." },
-          { p: "Trail to Tides lists operators side by side on every adventure, with prices, inclusions and ratings, and marks the ones we've checked with a Verified badge. Use the questions below to go further. See [all operators](/operators)." },
+          { p: "Trail to Tides lists operators side by side on every adventure, with prices, inclusions and ratings, and marks the listings our team has reviewed as Listing checked, which isn't a safety certification. Use the questions below to go further. See [all operators](/operators)." },
         ],
       },
       {

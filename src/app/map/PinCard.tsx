@@ -115,8 +115,8 @@ export default function PinCard({
           ) : <span className="text-[12.5px] text-white/55">Price on request</span>}
         </p>
         {verified.length > 0 && (
-          <span className="shrink-0 inline-flex items-center gap-1 text-[11.5px] font-semibold text-white/75" title={`${verified.length} verified operator${verified.length > 1 ? "s" : ""}`}>
-            <BadgeCheck className="w-3.5 h-3.5 text-[var(--tm-mint)]" />{verified.length} verified
+          <span className="shrink-0 inline-flex items-center gap-1 text-[11.5px] font-semibold text-white/75" title={`Our team has checked ${verified.length > 1 ? `${verified.length} operators' listings` : "one operator's listing"}`}>
+            <BadgeCheck className="w-3.5 h-3.5 text-[var(--tm-mint)]" />{verified.length} checked
           </span>
         )}
         {top && (
@@ -229,7 +229,7 @@ export default function PinCard({
         {/* 5. Run by verified operators */}
         <div>
           <div className="flex items-baseline justify-between">
-            <p className="tm-label">{verified.length ? "Verified operators" : "Operators"}</p>
+            <p className="tm-label">{verified.length ? "Operators, listings checked" : "Operators"}</p>
             <p className="text-[10.5px] text-white/40 -mt-1.5">Prices per person</p>
           </div>
           <ul className="space-y-1.5">
@@ -254,12 +254,12 @@ export default function PinCard({
               );
             })}
           </ul>
-          {!verified.length && <p className="mt-1.5 text-[10.5px] text-white/35">None of these operators are verified yet.</p>}
+          {!verified.length && <p className="mt-1.5 text-[10.5px] text-white/35">We haven&apos;t checked these operators&apos; listings yet.</p>}
         </div>
 
         {top?.website && (
           <p className="text-center text-[10.5px] text-white/40">
-            <span className="text-white/70 font-semibold">Book now</span> opens {top.name}, the top-rated verified operator here
+            <span className="text-white/70 font-semibold">Visit site</span> opens {top.name}, the operator here with the highest Google rating. You book with them.
           </p>
         )}
         <Link href={`/experiences/${a.slug}`} className="flex items-center justify-center gap-1 text-[12px] font-semibold text-white/55 hover:text-white transition-colors">
@@ -284,7 +284,7 @@ export default function PinCard({
             {comparing ? "In compare" : isFull ? "Compare is full" : "Add to compare"}
           </button>
           {top?.website ? (
-            <button type="button" onClick={book} className="tm-btn tm-btn-primary" title={`Opens ${possessive(top.name)} site`}>Book now <ArrowUpRight className="w-3.5 h-3.5" /></button>
+            <button type="button" onClick={book} className="tm-btn tm-btn-primary" title={`Opens ${possessive(top.name)} site`}>Visit site <ArrowUpRight className="w-3.5 h-3.5" /></button>
           ) : (
             <Link href={`/experiences/${a.slug}`} className="tm-btn tm-btn-primary">See options <ArrowRight className="w-3.5 h-3.5" /></Link>
           )}

@@ -114,7 +114,7 @@ export default function AccountExtras() {
       </Block>}
 
       {QUOTE_REQUESTS && <Block icon={<MessageSquareQuote className="w-3.5 h-3.5 text-[#ff5100]" />} title="Quote requests" count={quotes?.length ?? null}
-        empty={<>On any adventure, <b>Get quotes</b> asks its verified operators for a price. Replies come to your email.</>}>
+        empty={<>On any adventure, <b>Get quotes</b> asks its operators for a price. Replies come to your email.</>}>
         {quotes?.map((q) => (
           <li key={q.id}>
             <Link href={`/experiences/${q.slug}`} className="block text-[13px] font-semibold truncate hover:text-[#ff5100]" style={{ color: "var(--text-primary)" }}>{nameOf(q.slug)}</Link>

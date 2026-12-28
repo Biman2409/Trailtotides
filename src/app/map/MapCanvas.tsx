@@ -100,7 +100,7 @@ function peekHtml(a: Adventure) {
     <div class="tm-peek-body">
       <b>${esc(a.name)}</b>
       <span>${esc(a.type)} · ${esc(a.durationDays)} · <em style="color:${difficultyColor(diff)}">${esc(diff)}</em></span>
-      <span class="tm-peek-foot">${price !== null ? `from <strong>${inr(price)}</strong>` : ""}${v ? `<i>✓ ${v} verified</i>` : ""}</span>
+      <span class="tm-peek-foot">${price !== null ? `from <strong>${inr(price)}</strong>` : ""}${v ? `<i>✓ ${v} checked ${v === 1 ? "listing" : "listings"}</i>` : ""}</span>
     </div>
   </div>`;
 }

@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Trail to Tides — Find, Compare & Book Adventures in India";
+export const alt = "Trail to Tides — Find, Compare & Plan Adventures in India & Nepal";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -77,7 +77,7 @@ export default function OgImage() {
             lineHeight: 1.5,
           }}
         >
-          Find · compare · book adventures across India
+          Find · compare · plan adventures across India and Nepal
         </div>
 
         {/* Bottom accent line */}

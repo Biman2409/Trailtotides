@@ -36,7 +36,8 @@ import NearbyAdventuresMap from "./NearbyAdventuresMap";
 import BookingSidebarCard from "./BookingSidebarCard";
 import StickySidebar from "./StickySidebar";
 import { haversineKm } from "@/lib/geo";
-import { sortOps, leadPrice, totalOf } from "@/lib/operatorRank";
+import { shortDate } from "@/lib/operatorCompare";
+import { sortOps, leadPrice, priceNote, totalOf } from "@/lib/operatorRank";
 import { destinationFor, lowestPrice } from "@/lib/destinations";
 import { SITE_URL, absoluteUrl, routeLabel, experienceTitle, experienceDescription, experienceFaq, faqStructuredData } from "@/lib/seo";
 import { jsonLd } from "@/lib/jsonLd";
@@ -646,6 +647,8 @@ export default async function ExperiencePage({ params }: Props) {
               <BookingSidebarCard
                 priceFrom={lead?.price}
                 priceIsFull={lead?.full}
+                priceNote={featuredOp ? priceNote(featuredOp) : undefined}
+                priceChecked={featuredOp?.priceCheckedAt ? shortDate(featuredOp.priceCheckedAt, true) : undefined}
                 operatorCount={allOperators.length}
                 operatorWebsite={featuredOp?.website}
                 slug={adventure.slug}

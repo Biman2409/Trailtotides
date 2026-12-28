@@ -112,7 +112,7 @@ export default async function OperatorPage({ params }: Props) {
             Operator
             {op.verified && (
               <span className="inline-flex items-center gap-1 normal-case tracking-normal font-sans text-[12.5px]" style={{ color: "var(--accent-green)" }}>
-                <ShieldCheck className="w-4 h-4" /> Verified
+                <ShieldCheck className="w-4 h-4" /> Listing checked
               </span>
             )}
           </p>
