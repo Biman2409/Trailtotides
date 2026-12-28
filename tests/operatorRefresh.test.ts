@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { mergeRun, politeFetch, Refused, review, robotsAllows } from "../scripts/operators/collect.mjs";
 import { batchList, parse, spotTransport } from "../scripts/operators/bikat.mjs";
+import { parse as parseTth } from "../scripts/operators/tth.mjs";
 import { readFeed } from "../scripts/operators/feed.mjs";
 
 const today = "2026-12-28";
@@ -116,4 +117,17 @@ test("Bikat's pay-on-the-spot jeep table: fares by direction, and nothing guesse
   assert.equal(spotTransport(table(["NJP to Yuksom", "Sumo", "(Shared by 5-6 trekkers)", "₹8000"])), undefined);
   assert.equal(spotTransport(table(["A to B", "B to A", "Sumo", "(Shared by 5-6 trekkers)", "Tempo", "(NA)", "₹NA", "₹NA", "₹NA", "₹NA"])), undefined);
   assert.equal(spotTransport(["Add ons", "Book Now"]), undefined);
+});
+
+test("a Trek The Himalayas page: fee, GST, add-ons, and only batches still open", () => {
+  const batch = (id: number, date: string, manual: string, auto: string) => `{"departureId":${id},"startDate":"${date}T00:00:00","endDate":"x","mannualStatus":${manual},"autoStatus":${auto}}`;
+  const html = `<title>Kedarkantha Trek 2027 | TTH</title><p>+5% GST</p><p>Duration</p><p>6 days</p>
+    <script>{"offers":{"@type":"Offer","priceCurrency":"INR","price":11250}
+    {"addonName":"Transport","addonDetailsId":1,"baseAmount":"2600","totalAmount":2730,"gstAmount":130,"trekId":1,"details":"Transportation Dehradun to Sankri & return."}
+    ${batch(1, "2099-01-05", "null", '"Available"')}${batch(2, "2099-01-06", '"Full"', "null")}${batch(3, "2020-01-01", "null", "null")}</script>
+    <h4><b>Cost Inclusions</b></h4><ul><li>Meals on trek</li></ul><h4><b>Cost Exclusions</b></h4><ul><li>Insurance</li></ul><h4>x</h4>`;
+  const o = parseTth(html, "https://x.test");
+  assert.deepEqual([o.feeBase, o.gstRate, o.days, o.addOns.transport, o.addOnsPlusGst], [11250, 0.05, 6, 2600, true]);
+  assert.deepEqual(o.departures, ["2099-01-05"]);
+  assert.deepEqual([o.included, o.notIncluded], [["Meals on trek"], ["Insurance"]]);
 });
