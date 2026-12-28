@@ -8,12 +8,12 @@
  * An operator that refuses us, or whose pages look wrong as a whole, is left exactly as it was and
  * named in the report.
  *
- * Trek The Himalayas and Indiahikes turn scripts away, so they are not read here. They come in
- * through a sheet (feed-template.csv) once they agree; until then Trek The Himalayas stays the
- * by-hand tth.browser.js.
+ * Indiahikes turns scripts away, so it is not read here. It can come in through a sheet
+ * (feed-template.csv) once they agree.
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
-import { PAGES, BASE, parse } from "./bikat.mjs";
+import * as bikat from "./bikat.mjs";
+import * as tth from "./tth.mjs";
 import { readFeed } from "./feed.mjs";
 import { mergeRun, politeFetch, robotsAllows, sleep, todayInIndia, Refused } from "./collect.mjs";
 
@@ -24,7 +24,7 @@ const today = todayInIndia();
 const slugs = new Set([...readFileSync("src/lib/data.ts", "utf8").matchAll(/slug: "([^"]+)"/g)].map((m) => m[1]));
 
 /** Reads one operator's trek pages, one at a time */
-async function readSite({ base, pages, parse }) {
+async function readSite({ base, pages, parse, pause = PAUSE }) {
   const { origin } = new URL(base);
   const robots = await politeFetch(`${origin}/robots.txt`);
   if (robots.status !== 200 && robots.status !== 404) throw new Error(`robots.txt: HTTP ${robots.status}`);
@@ -34,7 +34,7 @@ async function readSite({ base, pages, parse }) {
     if (only && !only.includes(slug)) continue;
     const url = base + page;
     if (!robotsAllows(rules, new URL(url).pathname)) { out[slug] = { error: "robots.txt says not to read it" }; continue; }
-    await sleep(PAUSE);
+    await sleep(pause);
     try {
       const r = await politeFetch(url);
       out[slug] = r.status === 200 ? { offer: parse(r.text, url) } : { error: `HTTP ${r.status}` };
@@ -54,7 +54,10 @@ async function readSheet(url) {
   return only ? Object.fromEntries(Object.entries(all).filter(([s]) => only.includes(s))) : all;
 }
 
-const sources = [{ id: "bikat", operator: "Bikat Adventures", read: () => readSite({ base: BASE, pages: PAGES, parse }) }];
+const sources = [
+  { id: "bikat", operator: "Bikat Adventures", read: () => readSite({ base: bikat.BASE, pages: bikat.PAGES, parse: bikat.parse }) },
+  { id: "tth", operator: "Trek The Himalayas", read: () => readSite({ base: tth.BASE, pages: tth.PAGES, parse: tth.parse, pause: 8000 }) },
+];
 // Partner sheets: OPERATOR_FEEDS is a JSON list, [{"id":"indiahikes","operator":"Indiahikes","url":"https://…csv"}].
 // It lives in the repository's secrets because anyone with a sheet's address can read it.
 for (const f of JSON.parse(process.env.OPERATOR_FEEDS || "[]")) {
