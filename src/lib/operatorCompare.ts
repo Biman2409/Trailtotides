@@ -1,6 +1,6 @@
 import type { OperatorCardData } from "@/app/experiences/[slug]/OperatorCard";
 import { parsePrice } from "@/lib/price";
-import { SERVICE_LABELS, serviceStates, fullTripCost, finePrint, type ServiceKey, type ServiceState } from "@/lib/operatorOffer";
+import { SERVICE_LABELS, serviceStates, fullTripCost, finePrint, spotShare, type ServiceKey, type ServiceState } from "@/lib/operatorOffer";
 import { inr } from "@/lib/utils";
 import { knownFull, fullNote } from "@/lib/operatorRank";
 
@@ -127,6 +127,8 @@ function serviceCell(op: OperatorCardData, key: ServiceKey | "insurance"): Cell 
     if (state === "not-included") return { text: "Not included", tone: "no" };
     return missing();
   }
+  const share = key === "transport" ? spotShare(o) : undefined;
+  if (share) return { text: `About ${share}`, tone: "extra", sub: "your share of a jeep, paid on the spot" };
   const state = serviceStates(o)[key];
   if (state === "included") return { text: "Included", tone: "yes" };
   if (state === "extra") {

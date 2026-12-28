@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import operatorOffers from "../src/lib/operatorOffers.json";
-import { fullTripCost, priceParts, type OperatorOffer } from "../src/lib/operatorOffer";
+import { fullTripCost, priceParts, spotShare, type OperatorOffer } from "../src/lib/operatorOffer";
 import { cheapestByWeek, leaveFor, priceChange, seatsLeft, whatsappBatch } from "../src/lib/tripPlanning";
 import { snapshot, tripNews, type Offers } from "../src/lib/tripAlerts";
 
@@ -67,4 +67,14 @@ test("price moves are given as a percentage", () => {
   assert.equal(priceChange(100000, 100001), "up less than 0.1%");
   assert.equal(priceChange(9500, 9500), undefined);
   assert.equal(priceChange(undefined, 9500), undefined);
+});
+
+test("a jeep paid on the spot is shown as each trekker's share, and never added to the total", () => {
+  const jeep = { legs: [{ route: "New Jalpaiguri to Jaubhari", fare: 4500 }, { route: "Sepi to New Jalpaiguri", fare: 7000 }], sharedBy: [5, 6] as [number, number] };
+  const plain = { ...offers["sandakphu-phalut-trek"]["Bikat Adventures"], spotTransport: undefined };
+  const o: OperatorOffer = { ...plain, spotTransport: jeep };
+  assert.equal(spotShare(o), "₹1,900–2,300");
+  assert.equal(fullTripCost(o), fullTripCost(plain));
+  assert.equal(spotShare({ ...o, addOns: { transport: 2500 } }), undefined);
+  assert.equal(spotShare(plain), undefined);
 });

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { mergeRun, politeFetch, Refused, review, robotsAllows } from "../scripts/operators/collect.mjs";
-import { batchList, parse } from "../scripts/operators/bikat.mjs";
+import { batchList, parse, spotTransport } from "../scripts/operators/bikat.mjs";
 import { readFeed } from "../scripts/operators/feed.mjs";
 
 const today = "2026-12-28";
@@ -105,4 +105,15 @@ test("the live check: refused once means leave them alone; only listed treks can
   n = 0;
   assert.equal((await readLive("brahmatal", page)).status, "unavailable");
   assert.equal(n, 0);
+});
+
+test("Bikat's pay-on-the-spot jeep table: fares by direction, and nothing guessed", () => {
+  const table = (rows: string[]) => ["Add ons", "Transportation Cost", "(to be paid on the spot)", ...rows, "Book Now", "Available Batches"];
+  // Sandakphu and Deoriatal as their pages showed them on 28 Dec 2026
+  assert.deepEqual(spotTransport(table(["NJP to Jaubhari", "Sepi to NJP", "Sumo", "(Shared by 5-6 trekkers)", "Tempo", "(NA)", "₹4500", "₹NA", "₹7000", "₹NA"])),
+    { legs: [{ route: "New Jalpaiguri to Jaubhari", fare: 4500 }, { route: "Sepi to New Jalpaiguri", fare: 7000 }], sharedBy: [5, 6] });
+  assert.deepEqual(spotTransport(table(["Dehradun to Sari", "Baniyakund to Dehradun", "Sumo", "(Shared by 5-6 trekkers)", "Tempo", "(Shared by 11-12 trekkers)", "₹9000", "₹9500", "₹11000", "₹11500"]))?.legs.map((l: { fare?: number }) => l.fare), [9000, 11000]);
+  assert.equal(spotTransport(table(["NJP to Yuksom", "Sumo", "(Shared by 5-6 trekkers)", "₹8000"])), undefined);
+  assert.equal(spotTransport(table(["A to B", "B to A", "Sumo", "(Shared by 5-6 trekkers)", "Tempo", "(NA)", "₹NA", "₹NA", "₹NA", "₹NA"])), undefined);
+  assert.equal(spotTransport(["Add ons", "Book Now"]), undefined);
 });

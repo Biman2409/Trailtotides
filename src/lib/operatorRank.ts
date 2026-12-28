@@ -1,6 +1,6 @@
 import type { OperatorCardData } from "@/app/experiences/[slug]/OperatorCard";
 import { parsePrice } from "@/lib/price";
-import { serviceStates, fullTripCost, transportExtra } from "@/lib/operatorOffer";
+import { serviceStates, fullTripCost, spotShare, transportExtra } from "@/lib/operatorOffer";
 import { inr } from "@/lib/utils";
 
 // How operators are priced and ranked on an adventure page. Shared by the server-rendered page
@@ -36,6 +36,8 @@ function transportNote(op: OperatorCardData): string {
 
 /** The small line under a full-trip price: where it starts from, or why transport isn't in it */
 export function fullNote(op: OperatorCardData): string {
+  const share = op.offer && spotShare(op.offer);
+  if (share) return `shared jeep extra, about ${share}`;
   const note = op.offer && transportExtra(op.offer) === undefined ? transportNote(op) : "";
   if (note === "Own travel") return "own travel to the start";
   if (note === "Not stated") return "transport not stated";

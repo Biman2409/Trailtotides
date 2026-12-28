@@ -27,6 +27,8 @@ export type OperatorOffer = {
   /** True when the add-on prices above are before GST */
   addOnsPlusGst?: boolean;
   transportRoute?: string;
+  /** A jeep the trekkers share and pay for on the day: fares are for the whole vehicle */
+  spotTransport?: { legs: { route: string; fare: number }[]; sharedBy: [number, number] };
   /** Offloading is priced per bag per day, not for the whole trek */
   offloadingPerDay?: boolean;
   cloakroom?: boolean;
@@ -94,6 +96,16 @@ export function serviceStates(o: OperatorOffer): Record<ServiceKey, ServiceState
 export function transportExtra(o: OperatorOffer): number | undefined {
   if (serviceStates(o).transport !== "extra" || !o.addOns.transport) return undefined;
   return o.addOns.transport * (o.addOnsPlusGst ? 1 + (o.gstRate ?? 0.05) : 1);
+}
+
+/** One trekker's share of a jeep paid for on the spot, there and back: "₹1,900–2,300" */
+export function spotShare(o: OperatorOffer): string | undefined {
+  const t = o.spotTransport;
+  if (!t || o.addOns.transport || serviceStates(o).transport === "included") return undefined;
+  const all = t.legs.reduce((n, l) => n + l.fare, 0), near50 = (n: number) => (Math.round(n / 50) * 50).toLocaleString("en-IN");
+  const [few, many] = t.sharedBy;
+  const low = near50(all / many), high = near50(all / few);
+  return low === high ? `₹${low}` : `₹${low}–${high}`;
 }
 
 /** Fee with GST plus paid transport: what the trip costs from the operator's pick-up city */

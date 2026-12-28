@@ -122,6 +122,26 @@ export function batchList(lines) {
   return { open, shut, seats };
 }
 
+/**
+ * "Transportation Cost (to be paid on the spot)": a small table on treks with no transport add-on.
+ * One row per direction, one column per vehicle (jeep, then tempo), and the fare is for the whole
+ * vehicle. We keep the jeep's. Anything that isn't exactly that shape is left out, not guessed.
+ */
+export function spotTransport(lines) {
+  const start = lines.findIndex((s) => /^Transportation Cost/i.test(s));
+  if (start < 0) return undefined;
+  const block = lines.slice(start, start + 20), end = block.findIndex((s) => /^Book Now$|^Available Batches$/i.test(s));
+  const table = end < 0 ? block : block.slice(0, end), text = table.join(" ");
+  if (!/paid on the spot/i.test(text)) return undefined;
+  const routes = table.filter((s) => /^[A-Z][A-Za-z ]+ to [A-Z][A-Za-z ]+$/.test(s));
+  const fares = [...text.matchAll(/₹\s*(NA|[\d,]+)/gi)].map((m) => (/na/i.test(m[1]) ? undefined : int(m[1])));
+  const jeep = /\b(?:Sumo|Bolero)\b[^(]*\(\s*Shared by (\d+)\s*-\s*(\d+)/i.exec(text);
+  if (routes.length !== 2 || fares.length !== 4 || !jeep) return undefined;
+  const legs = routes.map((route, i) => ({ route: route.replace(/\bDDN\b/g, "Dehradun").replace(/\bNJP\b/g, "New Jalpaiguri"), fare: fares[i * 2] }));
+  if (legs.some((l) => !l.fare || l.fare < 500 || l.fare > 50000)) return undefined;
+  return { legs, sharedBy: [Number(jeep[1]), Number(jeep[2])] };
+}
+
 export function parse(html, url) {
   if (/data-trek-fee=/.test(html) && /class="top-info-card__heading"/.test(html)) return parseOld(html, url);
   const L = linesOf(html);
@@ -205,6 +225,7 @@ export function parse(html, url) {
     batches, departures, seats: list.seats,
     startEnd, groupSize: group,
     addOns, addOnsPlusGst: false, transportRoute,
+    spotTransport: addOns.transport ? undefined : spotTransport(L),
     cloakroom: cloak,
     included, notIncluded,
     url, checkedAt: todayInIndia(),
