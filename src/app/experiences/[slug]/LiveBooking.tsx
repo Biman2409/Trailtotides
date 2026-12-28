@@ -80,37 +80,38 @@ export default function LiveBooking({ operators, slug, trekName, today, bookable
     );
   }
 
-  return (
-    <div className="space-y-4">
-      {liveOperator && (
-        <div className="rounded-xl border px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2.5" style={{ borderColor: "var(--border-default)", background: "var(--bg-surface)" }}>
-          <p className="flex-1 basis-[240px] text-[13.5px] leading-[1.55]" style={{ color: "var(--text-secondary)" }} aria-live="polite">
-            {state.step === "checking" ? `Reading ${possessive(liveOperator)} page…` : line ?? (
-              <>
-                {liveOperator}{before?.offer?.checkedAt ? ` · Updated ${shortDate(before.offer.checkedAt)}` : ""}
-              </>
-            )}
-          </p>
-          {!live && (
-            <button
-              type="button"
-              onClick={check}
-              disabled={state.step === "checking"}
-              className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-4 min-h-11 text-[13.5px] font-semibold transition-colors hover:bg-[rgba(255,81,0,0.06)] disabled:opacity-60"
-              style={{ border: "1px solid rgba(255,81,0,0.55)", color: "var(--accent-ink)" }}
-            >
-              <RefreshCw className={`w-4 h-4 ${state.step === "checking" ? "motion-safe:animate-spin" : ""}`} aria-hidden />
-              {state.step === "checking" ? "Checking" : state.step === "idle" ? "Check latest price and seats" : "Try again"}
-            </button>
-          )}
-        </div>
+  // Sits inside that operator's card in the list, and above the calendar, whose seats it also updates
+  const row = liveOperator && (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+      <p className={state.step === "idle" ? "sr-only" : "flex-1 basis-[220px] text-[13px] leading-[1.5]"} style={{ color: "var(--text-secondary)" }} aria-live="polite">
+        {state.step === "checking" ? `Reading ${possessive(liveOperator)} page…` : line}
+      </p>
+      {!live && (
+        <button
+          type="button"
+          onClick={check}
+          disabled={state.step === "checking"}
+          className="shrink-0 inline-flex items-center gap-1.5 min-h-10 text-[13.5px] font-semibold disabled:opacity-60"
+          style={{ color: "var(--accent-ink)" }}
+        >
+          <RefreshCw className={`w-4 h-4 ${state.step === "checking" ? "motion-safe:animate-spin" : ""}`} aria-hidden />
+          {state.step === "checking" ? "Checking" : state.step === "idle" ? "Check latest price and seats" : "Try again"}
+        </button>
       )}
-      <BookTabs
-        operatorCount={shown.length}
-        dateCount={upcoming}
-        operators={<OperatorsSection operators={shown} slug={slug} today={today} />}
-        dates={upcoming > 0 ? <DepartureCalendar departures={departures} slug={slug} today={today} bookableFrom={bookableFrom} trekName={trekName} /> : undefined}
-      />
     </div>
+  );
+
+  return (
+    <BookTabs
+      operatorCount={shown.length}
+      dateCount={upcoming}
+      operators={<OperatorsSection operators={shown} slug={slug} today={today} live={liveOperator ? { operator: liveOperator, row } : undefined} />}
+      dates={upcoming > 0 ? (
+        <div className="space-y-4">
+          {row && <div className="rounded-xl px-4 py-2.5" style={{ border: "1px solid var(--border-default)", background: "var(--bg-surface)" }}>{row}</div>}
+          <DepartureCalendar departures={departures} slug={slug} today={today} bookableFrom={bookableFrom} trekName={trekName} />
+        </div>
+      ) : undefined}
+    />
   );
 }

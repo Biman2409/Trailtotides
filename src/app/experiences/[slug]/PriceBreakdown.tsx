@@ -2,14 +2,14 @@ import { finePrint, priceParts, spotShare, type OperatorOffer } from "@/lib/oper
 import { inr } from "@/lib/utils";
 
 /** What makes up one operator's price: the parts in the total, then what costs extra */
-export default function PriceBreakdown({ offer, id }: { offer: OperatorOffer; id: string }) {
+export default function PriceBreakdown({ offer }: { offer: OperatorOffer }) {
   const p = priceParts(offer);
   if (!p) return null;
   const row = "flex items-baseline justify-between gap-4 py-1.5";
   const notes = finePrint(offer).slice(0, 2);
   const share = spotShare(offer), jeep = offer.spotTransport;
   return (
-    <div id={id} className="rounded-xl px-3.5 py-2 text-[13.5px]" style={{ background: "var(--bg-page)", border: "1px solid var(--border-subtle)", color: "var(--text-secondary)" }}>
+    <div className="rounded-xl px-3.5 py-2 text-[13.5px]" style={{ background: "var(--bg-page)", border: "1px solid var(--border-subtle)", color: "var(--text-secondary)" }}>
       <dl>
         {p.parts.map((x) => <div key={x.label} className={row}><dt>{x.label}</dt><dd style={{ color: "var(--text-primary)" }}>{inr(x.amount)}</dd></div>)}
         <div className={`${row} font-semibold`} style={{ borderTop: "1px solid var(--border-subtle)", color: "var(--text-primary)" }}><dt>Total per person</dt><dd>{inr(p.total)}</dd></div>

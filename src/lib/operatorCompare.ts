@@ -1,6 +1,6 @@
 import type { OperatorCardData } from "@/app/experiences/[slug]/OperatorCard";
 import { parsePrice } from "@/lib/price";
-import { SERVICE_LABELS, serviceStates, fullTripCost, finePrint, spotShare, type ServiceKey, type ServiceState } from "@/lib/operatorOffer";
+import { SERVICE_LABELS, serviceStates, fullTripCost, finePrint, spotShare, transportExtra, type ServiceKey, type ServiceState } from "@/lib/operatorOffer";
 import { inr } from "@/lib/utils";
 import { knownFull, fullNote } from "@/lib/operatorRank";
 
@@ -93,13 +93,13 @@ function insuranceState(op: OperatorCardData): { state: ServiceState; note?: str
 }
 
 /** Upcoming exact start dates, soonest first */
-function upcoming(op: OperatorCardData, today: string): string[] {
+export function upcoming(op: OperatorCardData, today: string): string[] {
   const all = op.departureDates?.length ? op.departureDates : op.offer?.departures ?? [];
   return [...new Set(all.filter((d) => d >= today))].sort();
 }
 
 /** Batch months from this month on ("Nov 2026" style), in order */
-function upcomingMonths(op: OperatorCardData, today: string): string[] {
+export function upcomingMonths(op: OperatorCardData, today: string): string[] {
   const now = today.slice(0, 7);
   return (op.offer?.batches ?? [])
     .map((b) => { const [mon, yr] = b.split(" "); const m = MONTHS.indexOf(mon) + 1; return { b, key: m ? `${yr}-${String(m).padStart(2, "0")}` : "" }; })
@@ -153,6 +153,33 @@ export const INCLUSION_ROWS: { key: ServiceKey | "insurance"; label: string }[] 
   { key: "cloakroom", label: SERVICE_LABELS.cloakroom },
   { key: "insurance", label: "Trek insurance" },
 ];
+
+/** Every inclusion row for one operator, in the comparison's own words */
+export const inclusionsOf = (op: OperatorCardData) => INCLUSION_ROWS.map((r) => ({ ...r, cell: serviceCell(op, r.key) }));
+
+const GLANCE: [ServiceKey, string][] = [["meals", "Meals"], ["stay", "Stay"], ["leader", "Trek leader"], ["permits", "Permits"]];
+
+/**
+ * What the price on an operator's card covers, in a few words: the basics they state, then how
+ * transport is handled, since that moves the real cost most. Services they don't mention are left out.
+ */
+export function atAGlance(op: OperatorCardData): { key: ServiceKey; text: string; tone: Tone }[] {
+  if (!op.offer) return [];
+  const basics = GLANCE.flatMap(([key, text]): { key: ServiceKey; text: string; tone: Tone }[] => {
+    const { tone } = serviceCell(op, key);
+    return tone === "yes" ? [{ key, text, tone }] : tone === "no" ? [{ key, text: `${text} not included`, tone }] : [];
+  });
+  const note = fullNote(op), state = serviceStates(op.offer).transport;
+  // A priced transport add-on is already inside the full price the card shows
+  const tone: Tone = spotShare(op.offer) ? "extra" : state === "included" || transportExtra(op.offer) !== undefined ? "yes" : state === "not-included" ? "no" : "missing";
+  return [...basics, { key: "transport", text: note[0].toUpperCase() + note.slice(1), tone }];
+}
+
+/** "Trek The Himalayas" → "TH": stands in for a logo */
+export function initialsOf(name: string): string {
+  const words = name.split(/[^\p{L}\p{N}]+/u).filter(Boolean), main = words.filter((x) => !/^(the|and|of)$/i.test(x));
+  return (main.length ? main : words).slice(0, 2).map((x) => x[0].toUpperCase()).join("");
+}
 
 /** Marks the best cell(s) in a row: only when two or more operators have a value and they differ */
 function withBest(f: Omit<Field, "best">): Field {
@@ -208,7 +235,6 @@ export function compareOperators(ops: OperatorCardData[], travellers: (Rating | 
         }, { better: "low", hint: "soonest start highlighted" }),
         field("group", "Max group size", (op) => op.offer?.groupSize ? { text: `${op.offer.groupSize} people`, score: op.offer.groupSize } : missing(), { better: "low" }),
         field("ratio", "Guide ratio", (op) => { const r = guideRatio(op); return r ? { text: `1 ${r.who} per ${r.per}`, score: r.per } : missing(); }, { better: "low" }),
-        field("grade", "Their grade", (op) => op.offer?.difficulty ? { text: op.offer.difficulty } : missing()),
       ],
     },
     {

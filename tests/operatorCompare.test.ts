@@ -6,7 +6,7 @@ import { adventures } from "../src/lib/data";
 import operatorOffers from "../src/lib/operatorOffers.json";
 import type { OperatorOffer } from "../src/lib/operatorOffer";
 import type { OperatorCardData } from "../src/app/experiences/[slug]/OperatorCard";
-import { compareOperators, highlights, guideRatio, shortDate, NOT_LISTED, INCLUSION_ROWS } from "../src/lib/operatorCompare";
+import { compareOperators, highlights, guideRatio, atAGlance, inclusionsOf, initialsOf, shortDate, NOT_LISTED, INCLUSION_ROWS } from "../src/lib/operatorCompare";
 
 const offers = operatorOffers as Record<string, Record<string, OperatorOffer>>;
 const opsFor = (slug: string): OperatorCardData[] => {
@@ -72,4 +72,25 @@ test("guide ratios read the way operators write them", () => {
 test("dates read the same on the server and in the browser", () => {
   assert.equal(shortDate("2026-12-05"), "5 Dec");
   assert.equal(shortDate("2026-11-12", true), "12 Nov 2026");
+});
+
+test("the card's summary never contradicts the comparison", () => {
+  for (const a of adventures) for (const op of opsFor(a.slug)) {
+    const rows = new Map(inclusionsOf(op).map((x) => [x.key, x.cell]));
+    const glance = atAGlance(op);
+    if (!op.offer) { assert.deepEqual(glance, []); continue; }
+    for (const g of glance) {
+      const cell = rows.get(g.key)!;
+      if (g.key !== "transport") { assert.equal(g.tone, cell.tone, `${a.slug} ${op.name} ${g.key}`); continue; }
+      // Priced transport is inside the card's full price; everything else reads as the row does
+      const paidInPrice = cell.tone === "extra" && /^With transport/.test(g.text);
+      assert.ok(paidInPrice ? g.tone === "yes" : g.tone === (cell.tone ?? "missing"), `${a.slug} ${op.name}: "${g.text}" (${g.tone}) against "${cell.text}" (${cell.tone})`);
+    }
+  }
+});
+
+test("initials stand in for a logo", () => {
+  assert.equal(initialsOf("Trek The Himalayas"), "TH");
+  assert.equal(initialsOf("Bikat Adventures"), "BA");
+  assert.equal(initialsOf("Indiahikes"), "I");
 });
