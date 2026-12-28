@@ -27,8 +27,8 @@ export type OperatorOffer = {
   /** True when the add-on prices above are before GST */
   addOnsPlusGst?: boolean;
   transportRoute?: string;
-  /** A jeep the trekkers share and pay for on the day: fares are for the whole vehicle */
-  spotTransport?: { legs: { route: string; fare: number }[]; sharedBy: [number, number] };
+  /** A jeep the trekkers share and pay for on the day: fares are for the whole vehicle. `sharedBy` is fewest, most */
+  spotTransport?: { legs: { route: string; fare: number }[]; sharedBy: number[] };
   /** Offloading is priced per bag per day, not for the whole trek */
   offloadingPerDay?: boolean;
   cloakroom?: boolean;
