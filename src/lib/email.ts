@@ -212,11 +212,11 @@ export interface AlertItem { name: string; slug: string; line: string }
 /** The daily digest: wishlist news and new matches for saved searches, in one email */
 export type AlertSearch = { name: string; link: string; items: AlertItem[] };
 
-export async function sendAlertDigest(to: string, name: string, wishlist: AlertItem[], searches: AlertSearch[]) {
-  return send({ to, ...alertDigestEmail(name, wishlist, searches) });
+export async function sendAlertDigest(to: string, name: string, wishlist: AlertItem[], searches: AlertSearch[], trips: AlertItem[] = []) {
+  return send({ to, ...alertDigestEmail(name, wishlist, searches, trips) });
 }
 
-function alertDigestEmail(name: string, wishlist: AlertItem[], searches: AlertSearch[]) {
+function alertDigestEmail(name: string, wishlist: AlertItem[], searches: AlertSearch[], trips: AlertItem[]) {
   const row = (i: AlertItem) => `
     <li style="margin: 0 0 10px;">
       <a href="${SITE_URL}/experiences/${encodeURIComponent(i.slug)}" style="color: #ff5100; font-weight: bold; text-decoration: none;">${escapeHtml(i.name)}</a>
@@ -224,6 +224,11 @@ function alertDigestEmail(name: string, wishlist: AlertItem[], searches: AlertSe
     </li>`;
   const parts: string[] = [];
   const text: string[] = [];
+  if (trips.length) {
+    parts.push(`<h2 style="font-size: 15px; margin: 20px 0 8px;">Trips you're watching</h2><ul style="padding-left: 18px; margin: 0;">${trips.map(row).join('')}</ul>
+      <p style="margin: 8px 0 0; font-size: 13px; color: #666;">Prices and seats move fast: check the operator's page before you book travel.</p>`);
+    text.push("Trips you're watching:", ...trips.map((i) => `- ${i.name}: ${i.line} (${SITE_URL}/experiences/${i.slug})`), '');
+  }
   if (wishlist.length) {
     parts.push(`<h2 style="font-size: 15px; margin: 20px 0 8px;">On your wishlist</h2><ul style="padding-left: 18px; margin: 0;">${wishlist.map(row).join('')}</ul>`);
     text.push('On your wishlist:', ...wishlist.map((i) => `- ${i.name}: ${i.line} (${SITE_URL}/experiences/${i.slug})`));
@@ -235,12 +240,14 @@ function alertDigestEmail(name: string, wishlist: AlertItem[], searches: AlertSe
   }
   const count = wishlist.length + searches.reduce((n, s) => n + s.items.length, 0);
   return {
-    subject: wishlist.length && !searches.length
+    subject: trips.length
+      ? `${trips[0].name}: ${trips.length > 1 ? `${trips.length} changes` : 'something changed'} on your watched trips`
+      : wishlist.length && !searches.length
       ? `${wishlist[0].name}${wishlist.length > 1 ? ` and ${wishlist.length - 1} more` : ''}: news from your wishlist`
       : `${count} new ${count === 1 ? 'adventure' : 'adventures'} for your saved searches`,
     html: layout('Your adventure alerts', `Hi ${name}, here's what changed`, parts.join(''),
-      `You get this because alerts are on for your wishlist or saved searches. <a href="${SITE_URL}/settings" style="color: #999;">Change alerts</a>`),
-    text: `${text.join('\n')}\n\nChange alerts: ${SITE_URL}/settings`,
+      `You get this because alerts are on for your wishlist, saved searches or watched trips. <a href="${SITE_URL}/settings" style="color: #999;">Change alerts</a> or <a href="${SITE_URL}/profile" style="color: #999;">stop watching a trip</a>.`),
+    text: `${text.join('\n')}\n\nChange alerts: ${SITE_URL}/settings\nStop watching a trip: ${SITE_URL}/profile`,
   };
 }
 

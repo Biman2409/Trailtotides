@@ -5,6 +5,9 @@ import operatorOffers from "@/lib/operatorOffers.json";
 import { fullTripCost, type OperatorOffer } from "@/lib/operatorOffer";
 import { parsePrice } from "@/lib/price";
 import type { Departure } from "@/app/experiences/[slug]/DepartureCalendar";
+import { departuresOf } from "@/lib/departures";
+
+export { departuresOf };
 
 const OFFERS = operatorOffers as Record<string, Record<string, OperatorOffer>>;
 
@@ -14,24 +17,6 @@ export const operatorSlug = (name: string) =>
 
 /** Today's date in India (YYYY-MM-DD), where the treks and the operators are */
 export const todayInIndia = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-
-type DatedOperator = { name: string; priceFrom: string; website?: string; departureDates?: string[]; offer?: OperatorOffer };
-
-/** One operator's start dates for one adventure, one per day, priced the way the comparison prices them */
-export function departuresOf(o: DatedOperator, trek?: Pick<Adventure, "name" | "slug">): Departure[] {
-  const dates = [...new Set([...(o.departureDates ?? []), ...(o.offer?.departures ?? [])]
-    .map((d) => d.slice(0, 10))
-    .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)))];
-  const fee = (o.offer && fullTripCost(o.offer)) ?? parsePrice(o.priceFrom);
-  return dates.map((date) => ({
-    date,
-    operator: o.name,
-    url: o.offer?.url ?? o.website,
-    price: Number.isFinite(fee) && fee > 0 ? fee : undefined,
-    days: o.offer?.days,
-    ...(trek ? { trek: trek.name, trekSlug: trek.slug } : {}),
-  }));
-}
 
 export type OperatorTrek = {
   adventure: Adventure;

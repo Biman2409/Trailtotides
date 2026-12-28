@@ -3,16 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { GitCompareArrows, BookmarkPlus, MessageSquareQuote, Link2, Trash2 } from "lucide-react";
+import { GitCompareArrows, BookmarkPlus, MessageSquareQuote, Link2, Trash2, BellRing } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { adventures } from "@/lib/data";
-import { EMAIL_ALERTS, QUOTE_REQUESTS } from "@/lib/features";
+import { EMAIL_ALERTS, QUOTE_REQUESTS, TRIP_ALERTS } from "@/lib/features";
 
 // Everything an account keeps besides the wishlist and trip log: saved comparisons (with
 // share links), saved map searches (with email alerts) and quote requests sent to operators.
 
 type Comparison = { id: string; name: string; slugs: string[]; share_code: string };
 type Search = { id: string; name: string; query: string; alerts: boolean; matches: number };
+type Watch = { id: string; slug: string; start_date: string | null };
 type Quote = { id: string; slug: string; operators: string[]; start_date: string; flexible: boolean; group_size: number; created_at: string };
 
 const nameOf = (slug: string) => adventures.find((a) => a.slug === slug)?.name ?? slug;
@@ -38,11 +39,13 @@ const rowBtn = "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 tra
 export default function AccountExtras() {
   const [comparisons, setComparisons] = useState<Comparison[] | null>(null);
   const [searches, setSearches] = useState<Search[] | null>(null);
+  const [watches, setWatches] = useState<Watch[] | null>(null);
   const [quotes, setQuotes] = useState<Quote[] | null>(null);
 
   useEffect(() => {
     get<Comparison>("/api/comparisons", "comparisons").then(setComparisons);
     get<Search>("/api/saved-searches", "searches").then(setSearches);
+    if (TRIP_ALERTS) get<Watch>("/api/watches", "watches").then(setWatches);
     if (QUOTE_REQUESTS) get<Quote>("/api/quotes", "requests").then(setQuotes);
   }, []);
 
@@ -54,6 +57,10 @@ export default function AccountExtras() {
     setSearches((l) => l?.filter((s) => s.id !== id) ?? null);
     await fetch(`/api/saved-searches?id=${id}`, { method: "DELETE" });
   }
+  async function removeWatch(id: string) {
+    setWatches((l) => l?.filter((w) => w.id !== id) ?? null);
+    await fetch(`/api/watches?id=${id}`, { method: "DELETE" });
+  }
   async function setAlerts(id: string, alerts: boolean) {
     setSearches((l) => l?.map((s) => (s.id === id ? { ...s, alerts } : s)) ?? null);
     const res = await fetch("/api/saved-searches", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, alerts }) });
@@ -64,7 +71,7 @@ export default function AccountExtras() {
   }
 
   return (
-    <div className={`grid grid-cols-1 ${QUOTE_REQUESTS ? "lg:grid-cols-3" : "lg:grid-cols-2"} gap-4`}>
+    <div className={`grid grid-cols-1 ${QUOTE_REQUESTS !== TRIP_ALERTS ? "lg:grid-cols-3" : "lg:grid-cols-2"} gap-4`}>
       <Block icon={<GitCompareArrows className="w-3.5 h-3.5 text-[#ff5100]" />} title="Saved comparisons" count={comparisons?.length ?? null}
         empty={<>Compare 2 or 3 adventures, then <b>Save &amp; share</b> to keep them here with a link for friends.</>}>
         {comparisons?.map((c) => (
@@ -92,6 +99,19 @@ export default function AccountExtras() {
           </li>
         ))}
       </Block>
+
+      {TRIP_ALERTS && <Block icon={<BellRing className="w-3.5 h-3.5 text-[#ff5100]" />} title="Trips you're watching" count={watches?.length ?? null}
+        empty={<>On a trek&apos;s dates, tap <b>Email me if prices or dates change</b>. We check once a day.</>}>
+        {watches?.map((w) => (
+          <li key={w.id} className="flex items-center gap-2">
+            <Link href={`/experiences/${w.slug}${w.start_date ? `?date=${w.start_date}` : ""}#dates`} className="flex-1 min-w-0">
+              <span className="block text-[13px] font-semibold truncate hover:text-[#ff5100]" style={{ color: "var(--text-primary)" }}>{nameOf(w.slug)}</span>
+              <span className="block text-[11px]" style={{ color: "var(--text-tertiary)" }}>{w.start_date ? `Starting ${fmtDate(w.start_date)}` : "Any change in price or new dates"}</span>
+            </Link>
+            <button onClick={() => removeWatch(w.id)} aria-label="Stop watching" className={rowBtn} style={{ color: "var(--text-tertiary)" }}><Trash2 className="w-3.5 h-3.5" /></button>
+          </li>
+        ))}
+      </Block>}
 
       {QUOTE_REQUESTS && <Block icon={<MessageSquareQuote className="w-3.5 h-3.5 text-[#ff5100]" />} title="Quote requests" count={quotes?.length ?? null}
         empty={<>On any adventure, <b>Get quotes</b> asks its verified operators for a price. Replies come to your email.</>}>

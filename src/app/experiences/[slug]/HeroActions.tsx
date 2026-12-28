@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, GitCompareArrows, CheckCheck, Share2, Check } from "lucide-react";
+import { Heart, GitCompareArrows, CheckCheck, Share2, Check, WifiOff } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { useCompare } from "@/contexts/CompareContext";
@@ -12,12 +12,13 @@ import { toast } from "sonner";
 import type { Adventure } from "@/lib/data";
 import { EMAIL_ALERTS } from "@/lib/features";
 import { SITE_URL } from "@/lib/site";
+import TakeOffline from "./TakeOffline";
 
 // These buttons sit just under the fixed navbar, so their labels open below
 // them; opening upward (the default) put them behind the navbar
 const TIP_BELOW = { side: "bottom", sideOffset: 6 } as const;
 
-export default function HeroActions({ adventure }: { adventure: Adventure }) {
+export default function HeroActions({ adventure, hasTrail = false }: { adventure: Adventure; hasTrail?: boolean }) {
   const { isSaved, toggle } = useWishlist();
   const { add, remove, isSelected, isFull } = useCompare();
   const saved = isSaved(adventure.slug);
@@ -136,6 +137,14 @@ export default function HeroActions({ adventure }: { adventure: Adventure }) {
 
       {/* ── Mark as done (third) — beside Wishlist and Compare, the personal actions ── */}
       <CheckInButton slug={adventure.slug} variant="page" className={labelled} />
+
+      {/* ── Take offline: wider screens only; phones have it in the band just below the photo ── */}
+      {hasTrail && (
+        <TakeOffline slug={adventure.slug} name={adventure.name} from="hero" className={`hidden md:flex ${labelled.replace("flex ", "")}`}
+          style={{ background: "rgba(0,0,0,0.45)", color: "rgba(255,255,255,0.7)", border: "1px solid rgba(255,255,255,0.15)" }}>
+          <WifiOff className="w-4 h-4" aria-hidden /> Take offline
+        </TakeOffline>
+      )}
 
       {/* ── Share (last) — the outward action, at the edge ── */}
       <Tooltip>

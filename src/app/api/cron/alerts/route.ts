@@ -5,14 +5,17 @@ import { adventures } from "@/lib/data";
 import { prefsOf } from "@/lib/apiUser";
 import { searchMatches, wishlistNews, type AlertState } from "@/lib/alerts";
 import { sendAlertDigest, type AlertItem } from "@/lib/email";
-import { EMAIL_ALERTS } from "@/lib/features";
+import { EMAIL_ALERTS, TRIP_ALERTS } from "@/lib/features";
+import { offersFor, snapshot, tripNews, type Snapshot } from "@/lib/tripAlerts";
+import { todayInIndia } from "@/lib/operatorPages";
+import { shortDate } from "@/lib/operatorCompare";
 import { SITE_URL } from "@/lib/site";
 
-// The daily alerts job. It is off for now: EMAIL_ALERTS in src/lib/features.ts is false and
-// vercel.json has no cron. To turn it on, flip the switch, set CRON_SECRET and add a daily cron
-// for /api/cron/alerts to vercel.json. For every account it collects
-// wishlist news (season about to open, price drop) and new matches for saved map searches,
-// then sends one digest email. Nothing is sent when there's nothing new.
+// The daily alerts job (vercel.json, after the morning operator refresh). Two switches in
+// src/lib/features.ts decide what it covers, and with both off it does nothing: EMAIL_ALERTS for
+// wishlist news (season about to open, price drop) and new matches for saved map searches, and
+// TRIP_ALERTS for trips people asked to hear about. It needs CRON_SECRET, and sends one digest
+// email per person, only when there's something new.
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -21,26 +24,29 @@ const bySlug = new Map(adventures.map((a) => [a.slug, a]));
 // Wishlists are stored as <user id>.json in the "wishlists" bucket (trip logs share it as triplog-<id>.json)
 const WISHLIST_FILE = /^([0-9a-f-]{36})\.json$/;
 
-type Digest = { wishlist: AlertItem[]; searches: { name: string; link: string; items: AlertItem[] }[] };
+type Digest = { trips: AlertItem[]; wishlist: AlertItem[]; searches: { name: string; link: string; items: AlertItem[] }[] };
 
 export async function GET(req: NextRequest) {
+  if (!EMAIL_ALERTS && !TRIP_ALERTS) return NextResponse.json({ skipped: "Email alerts are switched off" });
   const secret = process.env.CRON_SECRET;
   if (!secret) return NextResponse.json({ error: "CRON_SECRET is not set" }, { status: 500 });
   if (req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if (!EMAIL_ALERTS) return NextResponse.json({ skipped: "Email alerts are switched off" });
 
   const admin = createAdminClient();
   const digests = new Map<string, Digest>();
-  const digestFor = (id: string) => digests.get(id) ?? digests.set(id, { wishlist: [], searches: [] }).get(id)!;
+  const digestFor = (id: string) => digests.get(id) ?? digests.set(id, { trips: [], wishlist: [], searches: [] }).get(id)!;
   const users = new Map<string, User | null>();
   const userFor = async (id: string) => {
     if (!users.has(id)) users.set(id, (await admin.auth.admin.getUserById(id)).data.user ?? null);
     return users.get(id)!;
   };
 
+  // ── Watched trips ──
+  const tripsChecked = TRIP_ALERTS ? await checkTrips(admin, (id, item) => digestFor(id).trips.push(item)) : 0;
+
   // ── Wishlists ──
   let wishlistsChecked = 0;
-  for (const userId of await wishlistOwners(admin)) {
+  for (const userId of EMAIL_ALERTS ? await wishlistOwners(admin) : []) {
     const user = await userFor(userId);
     if (!user || !prefsOf(user).wishlistAlerts) continue;
     const slugs = await readWishlist(admin, userId);
@@ -61,7 +67,7 @@ export async function GET(req: NextRequest) {
   }
 
   // ── Saved map searches ──
-  const { data: searches } = await admin.from("saved_searches").select("id, user_id, name, query, seen_slugs").eq("alerts", true);
+  const { data: searches } = EMAIL_ALERTS ? await admin.from("saved_searches").select("id, user_id, name, query, seen_slugs").eq("alerts", true) : { data: [] };
   for (const s of searches ?? []) {
     const matches = searchMatches(s.query);
     const seen = new Set<string>(s.seen_slugs ?? []);
@@ -80,15 +86,39 @@ export async function GET(req: NextRequest) {
   // ── One email per person ──
   let sent = 0, failed = 0;
   for (const [userId, d] of digests) {
-    if (!d.wishlist.length && !d.searches.length) continue;
+    if (!d.trips.length && !d.wishlist.length && !d.searches.length) continue;
     const user = await userFor(userId);
     if (!user?.email) continue;
     const name = String(user.user_metadata?.full_name ?? "").trim().split(/\s+/)[0] || user.user_metadata?.username || "explorer";
-    const res = await sendAlertDigest(user.email, name, d.wishlist, d.searches);
+    const res = await sendAlertDigest(user.email, name, d.wishlist, d.searches, d.trips);
     if ("error" in res) failed++; else sent++;
   }
 
-  return NextResponse.json({ wishlistsChecked, searchesChecked: searches?.length ?? 0, sent, failed });
+  return NextResponse.json({ tripsChecked, wishlistsChecked, searchesChecked: searches?.length ?? 0, sent, failed });
+}
+
+/** Compares every watched trip with what it looked like last time, and forgets dates gone by */
+async function checkTrips(admin: SupabaseClient, tell: (userId: string, item: AlertItem) => void): Promise<number> {
+  const today = todayInIndia();
+  await admin.from("trip_watches").delete().lte("start_date", today);
+  let checked = 0, after = "00000000-0000-0000-0000-000000000000";
+  for (;;) {
+    const { data } = await admin.from("trip_watches").select("id, user_id, slug, start_date, seen").gt("id", after).order("id").limit(500);
+    if (!data?.length) return checked;
+    for (const w of data) {
+      after = w.id;
+      checked++;
+      const a = bySlug.get(w.slug), offers = offersFor(w.slug);
+      // No offers at all is more likely our data than every operator stopping at once
+      if (!a || !Object.keys(offers).length) continue;
+      const next = snapshot(offers, today, w.start_date);
+      const news = tripNews(w.seen as Snapshot, next, w.start_date);
+      // Saved before the email goes: a failed save must not mean the same email every day
+      const { error } = await admin.from("trip_watches").update({ seen: next }).eq("id", w.id);
+      if (news.length && !error) tell(w.user_id, { name: w.start_date ? `${a.name}, ${shortDate(w.start_date)}` : a.name, slug: w.slug, line: news.join("; ") });
+    }
+    if (data.length < 500) return checked;
+  }
 }
 
 async function wishlistOwners(admin: SupabaseClient): Promise<string[]> {

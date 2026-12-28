@@ -1,0 +1,3 @@
+trek,trek_name,start_date,status,seats_left,fee,gst_percent,days,group_size,start_end,transport,transport_route,offloading,insurance,single_tent,add_ons_plus_gst,included,not_included,url
+kedarkantha-trek,EXAMPLE ROW: replace me,2027-02-06,open,8,10000,5,5,15,Sankri to Sankri,2500,Dehradun to Sankri and back,1500,200,1000,yes,Meals on the trek; Tents on twin sharing; Trek leader; Forest permits,Transport to base camp; Insurance,https://example.com/kedarkantha
+kedarkantha-trek,,2027-02-13,full,0,,,,,,,,,,,,,,

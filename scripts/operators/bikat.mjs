@@ -1,15 +1,11 @@
 /**
- * Usage: node scripts/operators/bikat.mjs
- *
- * Reads Bikat Adventures' own page for every adventure of ours they run and writes their offer
- * to research/offers/bikat.json. robots.txt (checked 12 Nov 2026) allows these public itinerary
- * pages; pages are read one at a time, a few seconds apart, with no login, forms or bookings.
- * Then run scripts/operators/apply-offers.mjs to put the offers on the site.
+ * Bikat Adventures: which of their pages is which adventure of ours, and how to read one.
+ * scripts/operators/refresh.mjs does the reading: public itinerary pages their robots.txt allows,
+ * one at a time, with no login, forms or bookings.
  */
-import { writeFileSync, mkdirSync } from "fs";
+import { todayInIndia } from "./collect.mjs";
 
-const OPERATOR = "Bikat Adventures";
-const BASE = "https://www.bikatadventures.com/Home/Itinerary/";
+export const BASE = "https://www.bikatadventures.com/Home/Itinerary/";
 
 // Our adventure → Bikat's itinerary page. Only the same trip: a different route or activity is left out.
 export const PAGES = {
@@ -55,8 +51,6 @@ export const PAGES = {
   "rishikesh-river-rafting": "ganga-river-rafting-shivpuri-rishikesh",
 };
 
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36";
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** The page as lines of text, in reading order */
@@ -101,8 +95,31 @@ function parseOld(html, url) {
     addOns: {}, addOnsPlusGst: false,
     cloakroom: included.some((s) => /cloak ?room/i.test(s)) ? true : undefined,
     included, notIncluded,
-    url, checkedAt: new Date().toISOString().slice(0, 10),
+    url, checkedAt: todayInIndia(),
   };
+}
+
+/**
+ * The batch list as shown: "January 2027" then "9 Jan - 13 Jan ( OPEN ) 9 Left". Says which
+ * batches are open or not, and how many seats are left where Bikat gives a number.
+ */
+export function batchList(lines) {
+  const text = lines.join(" ").replace(/\s+/g, " ");
+  const M = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*";
+  const re = new RegExp(`\\b${M} (20\\d{2})\\b|\\b(\\d{1,2}) ${M} - \\d{1,2} [A-Z][a-z]{2,8} \\( ?([A-Za-z ]+?) ?\\)(?: ?(\\d+) Left)?`, "g");
+  const open = new Set(), shut = new Set(), seats = {};
+  let head;
+  for (const m of text.matchAll(re)) {
+    if (m[2]) { head = { month: m[1], year: m[2] }; continue; }
+    // The year comes from the heading, so a batch under some other month's heading is left out
+    if (!head || head.month !== m[4]) continue;
+    const iso = `${head.year}-${String(MONTHS.indexOf(m[4]) + 1).padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+    if (!/^open$/i.test(m[5]) || m[6] === "0") { shut.add(iso); continue; }
+    open.add(iso);
+    if (m[6]) seats[iso] = Number(m[6]);
+  }
+  for (const d of shut) { open.delete(d); delete seats[d]; }
+  return { open, shut, seats };
 }
 
 export function parse(html, url) {
@@ -158,9 +175,12 @@ export function parse(html, url) {
     else if (nums.length === 1) brs = `BRS ${int(nums[0])}`;
   }
 
-  // Every batch start, from the batch picker ("05-12-2026 - 09-12-2026")
-  const departures = [...new Set(L.filter((s) => /^\d{2}-\d{2}-\d{4} - \d{2}-\d{2}-\d{4}$/.test(s))
-    .map((s) => { const [d, m, y] = s.slice(0, 10).split("-"); return `${y}-${m}-${d}`; }))].sort();
+  // Every batch start: the batch picker ("05-12-2026 - 09-12-2026") and the list that says which
+  // are open. A batch the list calls full is out, whatever the picker says
+  const picker = L.filter((s) => /^\d{2}-\d{2}-\d{4} - \d{2}-\d{2}-\d{4}$/.test(s))
+    .map((s) => { const [d, m, y] = s.slice(0, 10).split("-"); return `${y}-${m}-${d}`; });
+  const list = batchList(L);
+  const departures = [...new Set([...picker, ...list.open])].filter((d) => !list.shut.has(d)).sort();
   const batches = [...new Set(departures.map((d) => `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`))];
 
   // The lists sit between the last "What's Included" heading before "What's Not Included" (the
@@ -182,32 +202,11 @@ export function parse(html, url) {
     difficulty: [grade, brs].filter(Boolean).join(" · ") || undefined,
     feeBase, gstRate, feeTotal: feeBase ? Math.round(feeBase * (1 + (gstRate ?? 0))) : undefined,
     priceNote,
-    batches, departures,
+    batches, departures, seats: list.seats,
     startEnd, groupSize: group,
     addOns, addOnsPlusGst: false, transportRoute,
     cloakroom: cloak,
     included, notIncluded,
-    url, checkedAt: new Date().toISOString().slice(0, 10),
+    url, checkedAt: todayInIndia(),
   };
-}
-
-// Run directly (not imported for a test)
-if (process.argv[1]?.replace(/\\/g, "/").endsWith("operators/bikat.mjs")) {
-  const out = {};
-  const problems = [];
-  for (const [slug, page] of Object.entries(PAGES)) {
-    const url = BASE + page;
-    try {
-      const r = await fetch(url, { headers: { "User-Agent": UA } });
-      if (!r.ok) { problems.push(`${slug}: HTTP ${r.status}`); continue; }
-      const offer = parse(await r.text(), url);
-      if (!offer.feeBase) problems.push(`${slug}: no price found`);
-      out[slug] = offer;
-      console.log(`${slug.padEnd(24)} ${offer.days ?? "?"}d ₹${offer.feeBase ?? "?"} gst ${offer.gstRate ?? "-"} | ${offer.startEnd ?? "-"} | ${offer.departures.length} batches | inc ${offer.included.length} / not ${offer.notIncluded.length}`);
-    } catch (e) { problems.push(`${slug}: ${e.message}`); }
-    await sleep(3500);
-  }
-  mkdirSync("research/offers", { recursive: true });
-  writeFileSync("research/offers/bikat.json", JSON.stringify({ operator: OPERATOR, offers: out }, null, 1) + "\n");
-  console.log(`\n${Object.keys(out).length} offers written; problems: ${problems.length ? "\n  " + problems.join("\n  ") : "none"}`);
 }

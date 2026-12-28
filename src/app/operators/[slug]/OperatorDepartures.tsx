@@ -14,7 +14,7 @@ export default function OperatorDepartures({ operator, treks, dates, today, book
   bookableFrom: string;
 }) {
   const departures = useMemo<Departure[]>(
-    () => dates.map(([date, trekSlug, price, days]) => ({
+    () => dates.map(([date, trekSlug, price, days, seats]) => ({
       date,
       operator,
       trekSlug,
@@ -22,6 +22,8 @@ export default function OperatorDepartures({ operator, treks, dates, today, book
       url: treks[trekSlug]?.url,
       price: price ?? undefined,
       days: days ?? undefined,
+      seats: seats ?? undefined,
+      checked: treks[trekSlug]?.checked,
     })),
     [dates, operator, treks],
   );

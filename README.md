@@ -58,4 +58,5 @@ in `.env.local`:
 Optional switches: `GEMINI_MODEL` (the first model Compass.AI tries), `COMPASS_AI=off` (keyword
 search only), `NEXT_PUBLIC_GOOGLE_AUTH=off` (hides Google sign-in), `NEXT_PUBLIC_GOOGLE_CLIENT_ID`,
 `EMAIL_FROM`, `SITE_URL` (address used in email links, defaults to the www site),
-`GOOGLE_SITE_VERIFICATION`, and `CRON_SECRET` (only if the email alerts job is turned back on).
+`GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_TRIP_ALERTS=on` ("Email me if this changes" on trek pages: run the `trip_watches`
+migration and set `CRON_SECRET` first), and `CRON_SECRET` (for the daily alerts job).

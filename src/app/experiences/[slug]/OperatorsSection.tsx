@@ -11,6 +11,8 @@ import { totalOf, knownFull, fullNote, sortOps } from "@/lib/operatorRank";
 import { MAX_COMPARE, shortDate, type Rating } from "@/lib/operatorCompare";
 import { firstBookableDate } from "@/lib/nextDeparture";
 import { possessive } from "@/lib/utils";
+import { offerSeats } from "@/lib/tripPlanning";
+import PriceBreakdown from "./PriceBreakdown";
 
 /** Other parts of the page (the sidebar and the mobile Book bar) open the comparison with this event */
 export const OPEN_COMPARE_EVENT = "ttt:open-compare";
@@ -34,6 +36,12 @@ function nextDeparture(op: OperatorCardData): string | undefined {
   return months.length ? months.slice(0, 3).map((m) => m.slice(0, 3)).join(", ") : undefined;
 }
 
+/** Seats left on the operator's next open date, while the number is fresh */
+function nextSeats(op: OperatorCardData, today: string) {
+  const d = (op.offer?.departures ?? []).filter((x) => x >= firstBookableDate()).sort()[0];
+  return d ? offerSeats(op.offer, d, today) : undefined;
+}
+
 /** A tick box that reads as part of the row, with a 40px tap target */
 function CompareTick({ op, on, disabled, onToggle }: { op: OperatorCardData; on: boolean; disabled: boolean; onToggle: () => void }) {
   return (
@@ -50,12 +58,13 @@ function CompareTick({ op, on, disabled, onToggle }: { op: OperatorCardData; on:
   );
 }
 
-export default function OperatorsSection({ operators, slug }: { operators: OperatorCardData[]; slug: string }) {
+export default function OperatorsSection({ operators, slug, today }: { operators: OperatorCardData[]; slug: string; today: string }) {
   const [computedRatings, setComputedRatings] = useState<Record<string, Rating>>({});
   const [open, setOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [nudge, setNudge] = useState(false);
+  const [priced, setPriced] = useState<string | null>(null); // whose price breakdown is open
   const barRef = useRef<HTMLDivElement>(null);
   const listed = sortOps(operators);
 
@@ -123,6 +132,7 @@ export default function OperatorsSection({ operators, slug }: { operators: Opera
                   <span className="inline-flex items-center gap-1"><Star className="w-3.5 h-3.5 text-[#ff8a4c] fill-[#ff8a4c]" />{traveller.avg} Travellers ({traveller.count})</span>
                 )}
                 {op.offer?.days ? <span>{op.offer.days}-day trip</span> : null}
+                {nextSeats(op, today) && <span>{nextSeats(op, today)!.text}</span>}
               </div>
             </div>
             <div className="text-right shrink-0">
@@ -131,6 +141,7 @@ export default function OperatorsSection({ operators, slug }: { operators: Opera
               {op.offer?.gstRate ? <p className="text-[12px]" style={muted}>+{Math.round(op.offer.gstRate * 100)}% GST</p> : null}
             </div>
           </div>
+          {op.offer && knownFull(op) && <div className="mt-3"><PriceBreakdown offer={op.offer} id="price-only" /></div>}
           <div className="mt-3 flex flex-col sm:flex-row gap-2">
             <button
               onClick={startCompare}
@@ -186,6 +197,8 @@ export default function OperatorsSection({ operators, slug }: { operators: Opera
             const isLowest = totalOf(op) === lowest && (!anyKnown || knownFull(op));
             const traveller = travellerRating(op, computedRatings);
             const next = nextDeparture(op);
+            const seats = nextSeats(op, today);
+            const breakdownId = `price-${op.name.replace(/\W+/g, "-").toLowerCase()}`;
             const url = op.offer?.url ?? op.website;
             const on = selected.includes(op.name);
             const meta = [
@@ -201,7 +214,7 @@ export default function OperatorsSection({ operators, slug }: { operators: Opera
                 </li>
               )}
               {/* Phones stack the name over the price and Book; wider screens keep one row */}
-              <li className="flex items-start sm:items-center gap-3 px-4 py-3 transition-colors"
+              <li className="flex flex-wrap items-start sm:items-center gap-x-3 gap-y-2.5 px-4 py-3 transition-colors"
                 style={{ ...(i > 0 || grouped ? { borderTop: "1px solid var(--border-subtle)" } : {}), ...(on ? { background: "rgba(255,81,0,0.06)" } : {}) }}>
                 <div className="pt-0.5 sm:pt-0">
                   <CompareTick op={op} on={on} disabled={!on && full} onToggle={() => toggle(op.name)} />
@@ -217,12 +230,20 @@ export default function OperatorsSection({ operators, slug }: { operators: Opera
                       {op.googleRating ? <span className="inline-flex items-center gap-1">{star}{op.googleRating}<span style={muted}>Google</span></span> : null}
                       {traveller && <span className="inline-flex items-center gap-1">{star}{traveller.avg}<span style={muted}>Travellers ({traveller.count})</span></span>}
                       {meta && <span>{meta}</span>}
+                      {seats && <span className={seats.few ? "font-semibold" : ""} style={seats.few ? { color: "var(--accent-ink)" } : undefined}>{seats.text}</span>}
                     </p>
                   </div>
                   <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                     <div className="sm:text-right">
                       <p className="text-[15px] font-semibold leading-tight" style={isLowest ? best : { color: "var(--text-primary)" }}>{fullPrice ? inr(fullPrice) : op.priceFrom || "On request"}</p>
                       <p className="text-[12px] leading-tight mt-0.5 sm:max-w-[200px]" style={muted}>{fullPrice ? fullNote(op) : op.offer?.gstRate ? `fee only, +${Math.round(op.offer.gstRate * 100)}% GST` : "fee only"}</p>
+                      {fullPrice && (
+                        <button type="button" onClick={() => setPriced((n) => (n === op.name ? null : op.name))} aria-expanded={priced === op.name} aria-controls={breakdownId}
+                          className="mt-0.5 -mb-1 py-1 inline-flex items-center gap-0.5 text-[12px] font-semibold" style={{ color: "var(--accent-ink)" }}>
+                          {priced === op.name ? "Hide price details" : "See price details"}
+                          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${priced === op.name ? "rotate-180" : ""}`} aria-hidden />
+                        </button>
+                      )}
                     </div>
                     <button
                       onClick={() => { if (url) openOperator({ url, operator: op.name, source: "compare", slug }); }}
@@ -235,6 +256,7 @@ export default function OperatorsSection({ operators, slug }: { operators: Opera
                     </button>
                   </div>
                 </div>
+                {priced === op.name && op.offer && <div className="basis-full"><PriceBreakdown offer={op.offer} id={breakdownId} /></div>}
               </li>
               </Fragment>
             );

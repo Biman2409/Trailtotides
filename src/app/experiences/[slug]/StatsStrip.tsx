@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowRight, CalendarDays, ChevronDown, CloudSun, Mountain, Play, RotateCw } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, CloudSun, Mountain, Play, RotateCw, WifiOff } from "lucide-react";
 import FlyTrail from "@/app/map/FlyTrail";
 import { track } from "@/lib/analytics";
 import { useWeather, WeatherDetails } from "./WeatherWidget";
 import { ItineraryPanel, ElevationPanel, TrailWeather } from "./TrailPanels";
+import TakeOffline from "./TakeOffline";
 import type { Trail } from "@/lib/trails/shared";
 
 export interface Stat {
@@ -112,6 +113,20 @@ export default function StatsStrip({ stats, weather: place, trail, name, slug }:
             </span>
             <ArrowRight className="w-4 h-4 shrink-0" style={{ color: "var(--accent-ink)" }} />
           </FlyTrail>
+        )}
+        {trail && name && (
+          <TakeOffline slug={slug ?? trail.slug} name={name} from="glance"
+            className="w-full flex items-center gap-3 px-3 sm:px-3.5 py-2.5 text-left transition-colors hover:bg-[rgba(255,81,0,0.05)]"
+            style={{ borderTop: "1px solid var(--border-subtle)" }}>
+            <span className="w-9 h-9 rounded-xl grid place-items-center shrink-0" style={{ background: "rgba(255,81,0,0.1)", color: "var(--accent-ink)" }}>
+              <WifiOff className="w-4 h-4" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] font-semibold leading-tight" style={{ color: "var(--text-primary)" }}>Take this trail offline</span>
+              <span className="block text-[12px] leading-snug mt-0.5" style={{ color: "var(--text-secondary)" }}>Follow it on your phone with no signal, in 3 steps</span>
+            </span>
+            <ArrowRight className="w-4 h-4 shrink-0" style={{ color: "var(--accent-ink)" }} />
+          </TakeOffline>
         )}
       </div>
     </section>

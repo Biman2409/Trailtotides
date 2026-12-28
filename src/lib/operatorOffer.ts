@@ -19,6 +19,8 @@ export type OperatorOffer = {
   batches: string[];
   /** Start date of every listed batch (ISO), when the operator's page lists exact dates */
   departures?: string[];
+  /** Seats left per start date, where the operator gives a number */
+  seats?: Record<string, number>;
   startEnd?: string;
   groupSize?: number;
   addOns: { offloading?: number; transport?: number; insurance?: number; singleTent?: number };
@@ -107,4 +109,30 @@ export function finePrint(o: OperatorOffer): string[] {
   if (o.priceNote) out.push(o.priceNote);
   for (const l of o.notIncluded) if (/foreign national|membership|medical certificate|fitness certificate|age limit|\bage\b \d/i.test(l)) out.push(l);
   return [...new Set(out)];
+}
+
+export type PriceParts = {
+  parts: { label: string; amount: number }[];
+  total: number;
+  transport: "priced" | "included" | "own" | "unknown";
+  extras: { label: string; amount: number; plusGst: boolean }[];
+};
+
+/** fullTripCost() taken apart, and the add-ons it leaves out. The parts always add up to the total */
+export function priceParts(o: OperatorOffer): PriceParts | undefined {
+  const total = fullTripCost(o);
+  if (!total) return undefined;
+  const transport = Math.round(transportExtra(o) ?? 0), whole = Math.round(total), fee = whole - transport;
+  const base = o.feeBase && o.feeBase < fee ? o.feeBase : fee;
+  const parts = [{ label: "Trek fee", amount: base }];
+  if (fee > base) parts.push({ label: `GST${o.gstRate ? ` (${Math.round(o.gstRate * 100)}%)` : ""}`, amount: fee - base });
+  if (transport) parts.push({ label: `Transport${o.transportRoute && o.transportRoute.length < 40 ? `, ${o.transportRoute}` : ""}`, amount: transport });
+  const state = serviceStates(o).transport;
+  const plusGst = !!o.addOnsPlusGst;
+  const extras = ([
+    ["insurance", o.addOns.insurance, false],
+    [o.offloadingPerDay ? "bag carried (per day)" : "bag carried", o.addOns.offloading, plusGst],
+    ["single tent", o.addOns.singleTent, plusGst],
+  ] as const).flatMap(([label, amount, gst]) => (amount ? [{ label, amount, plusGst: gst }] : []));
+  return { parts, total: whole, transport: transport ? "priced" : state === "included" ? "included" : state === "not-included" ? "own" : "unknown", extras };
 }

@@ -1,11 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ExternalLink, CalendarPlus, X } from "lucide-react";
 import { openOperator } from "@/lib/outbound";
 import { inr } from "@/lib/utils";
 import { possessive } from "@/lib/utils";
+import { SITE_URL } from "@/lib/site";
+import { track } from "@/lib/analytics";
+import { addDays, cheapestByWeek, daysBetween, leaveFor, seatsLeft, whatsappBatch } from "@/lib/tripPlanning";
+import { WhatsAppIcon } from "@/components/ui/custom/StoryShareBar";
+import WatchButton from "./WatchButton";
 
 /** One batch: an operator starting the trek on a given day */
 export type Departure = {
@@ -16,6 +21,10 @@ export type Departure = {
   /** Per person, as the comparison shows it (fee with GST plus paid transport) */
   price?: number;
   days?: number;
+  /** Seats left when the operator's page was read */
+  seats?: number;
+  /** ISO date the operator's page was read */
+  checked?: string;
   /** The trek, when one calendar covers several (an operator's page) */
   trek?: string;
   trekSlug?: string;
@@ -29,7 +38,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const isoOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 /** Local-time date from YYYY-MM-DD, so a date never slips a day across time zones */
 const parse = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
-const addDays = (iso: string, n: number) => { const d = parse(iso); d.setDate(d.getDate() + n); return isoOf(d); };
 /** Last day on the trail: the start date when the length isn't known */
 const endOf = (d: Departure) => (d.days ? addDays(d.date, d.days - 1) : d.date);
 const monthKey = (iso: string) => iso.slice(0, 7);
@@ -37,6 +45,8 @@ const monthLabel = (key: string, long = false) =>
   parse(`${key}-01`).toLocaleDateString("en-IN", { month: long ? "long" : "short", year: long ? "numeric" : "2-digit" });
 const dayLabel = (iso: string) => parse(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 const shortLabel = (iso: string) => parse(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+/** Dates read longer ago than this say when they were read */
+const DATES_FRESH_DAYS = 7;
 /** "₹12.5k" for the month chips */
 const shortInr = (n: number) => (n >= 1000 ? `₹${(n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, "")}k` : inr(n));
 
@@ -96,19 +106,28 @@ export default function DepartureCalendar({ departures, slug, today, bookableFro
   const colour = (g: string) => (many ? "#ff5100" : COLOURS[groups.indexOf(g) % COLOURS.length]);
 
   const [hidden, setHidden] = useState<Set<string>>(new Set());
-  // "My dates": only batches that start and finish inside the visitor's leave
+  // "My leave": only batches that fit inside the visitor's leave, with the days to get there and back
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [travel, setTravel] = useState(1); // days from home to the start, each way
   const [sort, setSort] = useState<"date" | "price">("date");
   const [month, setMonth] = useState<string | undefined>();
   const [day, setDay] = useState<string | undefined>();
   // The batch being pointed at in the list: its days are shaded on the grid
   const [span, setSpan] = useState<{ start: string; end: string } | null>(null);
 
+  // A shared link (?date=2027-01-09#dates) opens on that day
+  useEffect(() => {
+    const d = new URLSearchParams(window.location.search).get("date");
+    if (d && upcoming.some((x) => x.date === d)) { setMonth(monthKey(d)); setDay(d); }
+    // Once, on arrival: later the visitor's own choice stands
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   if (upcoming.length === 0) return null;
 
-  const fits = (d: Departure) => (!from || d.date >= from) && (!to || endOf(d) <= to);
+  const fits = (d: Departure) => (!from || addDays(d.date, -travel) >= from) && (!to || addDays(endOf(d), travel) <= to);
   const shown = upcoming.filter((d) => !hidden.has(keyOf(d)) && fits(d));
   const months = [...new Set(shown.map((d) => monthKey(d.date)))];
   const activeMonth = month && months.includes(month) ? month : months[0];
@@ -123,6 +142,11 @@ export default function DepartureCalendar({ departures, slug, today, bookableFro
   const lowest = priced.length > 1 && Math.min(...priced) < Math.max(...priced) ? Math.min(...priced) : undefined;
 
   const monthIdx = activeMonth ? months.indexOf(activeMonth) : -1;
+  // Weeks side by side, like flexible dates on a flight site. Only where the prices are for one trek
+  const weeks = by === "operator" ? cheapestByWeek(shown) : [];
+  const weekLow = Math.min(...weeks.map((w) => w.best.price)), weekHigh = Math.max(...weeks.map((w) => w.best.price));
+  // Green picks out the cheap weeks; when most weeks cost the same there is nothing to pick out
+  const lowWeeks = weeks.filter((w) => w.best.price === weekLow).length;
   const go = (i: number) => { setMonth(months[i]); setDay(undefined); };
   const pickDay = (iso?: string) => {
     setDay(iso);
@@ -199,35 +223,66 @@ export default function DepartureCalendar({ departures, slug, today, bookableFro
           className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-semibold"
           style={chip(!!(from || to))}
         >
-          {from || to ? <>My dates <X className="w-3 h-3" /></> : "Fits my dates"}
+          {from || to ? <>My leave <X className="w-3 h-3" /></> : "Can I do this in my leave?"}
         </button>
       </div>
 
       {leaveOpen && (
         <div className="flex flex-wrap items-end gap-3 rounded-xl border p-3 max-w-xl" style={{ borderColor: "var(--border)" }}>
           <label className="flex flex-col gap-1 text-[12px]" style={{ color: "var(--text-tertiary)" }}>
-            Free from
+            Leave starts
             <input type="date" value={from} min={today} onChange={(e) => { setFrom(e.target.value); pickDay(undefined); }}
               className="rounded-lg border px-2.5 py-1.5 text-[13.5px]" style={{ borderColor: "var(--border)", background: "var(--bg-card)", color: "var(--text-primary)" }} />
           </label>
           <label className="flex flex-col gap-1 text-[12px]" style={{ color: "var(--text-tertiary)" }}>
-            Back by
+            Back home by
             <input type="date" value={to} min={from || today} onChange={(e) => { setTo(e.target.value); pickDay(undefined); }}
               className="rounded-lg border px-2.5 py-1.5 text-[13.5px]" style={{ borderColor: "var(--border)", background: "var(--bg-card)", color: "var(--text-primary)" }} />
           </label>
-          <p className="text-[12.5px] pb-2" style={{ color: "var(--text-secondary)" }}>
-            {from || to ? `${shown.length} ${shown.length === 1 ? "batch fits" : "batches fit"}` : "Shows only batches that start and finish inside your dates."}
+          <label className="flex flex-col gap-1 text-[12px]" style={{ color: "var(--text-tertiary)" }}>
+            Travel each way
+            <select value={travel} onChange={(e) => { setTravel(Number(e.target.value)); pickDay(undefined); }}
+              className="rounded-lg border px-2.5 py-1.5 text-[13.5px]" style={{ borderColor: "var(--border)", background: "var(--bg-card)", color: "var(--text-primary)" }}>
+              <option value={0}>No extra days</option>
+              {[1, 2, 3].map((n) => <option key={n} value={n}>{n} {n === 1 ? "day" : "days"}</option>)}
+            </select>
+          </label>
+          <p className="basis-full text-[12.5px]" style={{ color: "var(--text-secondary)" }} aria-live="polite">
+            {from || to
+              ? `${shown.length} ${shown.length === 1 ? "batch fits" : "batches fit"}${travel ? `, with ${travel} travel ${travel === 1 ? "day" : "days"} each way` : ""}.`
+              : "Counts the days from home to the trip's start and back, as well as the trip itself."}
           </p>
         </div>
       )}
 
       {shown.length === 0 ? (
         <div className="rounded-xl border p-5 text-[14px] max-w-xl" style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}>
-          No batch starts and finishes inside those dates.{" "}
+          No batch fits inside that leave{travel ? `, with ${travel} travel ${travel === 1 ? "day" : "days"} each way` : ""}.{" "}
           <button type="button" onClick={clearLeave} className="font-semibold underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>Show all dates</button>
         </div>
       ) : (
-      /* Side by side only when the section itself is wide enough for both */
+      <>
+      {weeks.length > 1 && (
+        <div>
+          <p className="text-[12px] mb-1.5" style={{ color: "var(--text-tertiary)" }}>{weekHigh > weekLow ? "Lowest price each week" : "Weeks with a start date"}</p>
+          <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 [scrollbar-width:thin]">
+            {weeks.map((w) => {
+              const on = activeDay === w.best.date, low = lowWeeks <= weeks.length / 2 && w.best.price === weekLow;
+              return (
+                <button key={w.week} type="button" aria-pressed={on}
+                  onClick={() => { setMonth(monthKey(w.best.date)); pickDay(w.best.date); setSpan({ start: w.best.date, end: endOf(w.best) }); }}
+                  aria-label={`Week of ${shortLabel(w.week)}: from ${inr(w.best.price)} with ${w.best.operator}, starting ${dayLabel(w.best.date)}`}
+                  className="shrink-0 rounded-xl px-3 py-2 text-left transition-colors hover:border-[#ff5100]"
+                  style={{ border: `1px solid ${on ? "#ff5100" : "var(--border)"}`, background: on ? "rgba(255,81,0,0.08)" : "var(--bg-surface)" }}>
+                  <span className="block text-[11.5px] whitespace-nowrap" style={{ color: "var(--text-tertiary)" }}>{shortLabel(w.week)} – {shortLabel(addDays(w.week, 6))}</span>
+                  <span className="block text-[13.5px] font-semibold" style={{ color: low ? "var(--accent-green)" : "var(--text-primary)" }}>{inr(w.best.price)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      {/* Side by side only when the section itself is wide enough for both */}
       <div className="grid grid-cols-1 @[620px]:grid-cols-[minmax(0,290px)_minmax(0,1fr)] gap-5">
         {/* Month grid */}
         <div className="rounded-xl border p-3 w-full max-w-[360px] self-start" style={{ borderColor: "var(--border)" }}>
@@ -334,12 +389,15 @@ export default function DepartureCalendar({ departures, slug, today, bookableFro
             {list.map((d) => {
               const end = endOf(d);
               const title = d.trek ?? trekName ?? "Trek";
+              const pageSlug = d.trekSlug ?? slug;
+              const seats = seatsLeft(d.seats, d.checked, today);
+              const leave = leaveOpen && d.days ? leaveFor(d.date, d.days, travel) : undefined;
               const showSpan = () => setSpan({ start: d.date, end });
               return (
-                <li key={`${d.date}-${d.operator}-${d.trek ?? ""}`} className="flex items-center gap-3 py-2.5" style={{ borderColor: "var(--border)" }}
+                <li key={`${d.date}-${d.operator}-${d.trek ?? ""}`} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5" style={{ borderColor: "var(--border)" }}
                   onMouseEnter={showSpan} onFocus={showSpan}>
                   <span className="w-2 h-2 rounded-full shrink-0" style={{ background: colour(keyOf(d)) }} aria-hidden />
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 basis-[190px]">
                     <p className="text-[13.5px] font-medium" style={{ color: "var(--text-primary)" }}>
                       {dayLabel(d.date)}
                       {end !== d.date && <span className="font-normal whitespace-nowrap" style={{ color: "var(--text-tertiary)" }}> → {shortLabel(end)}</span>}
@@ -354,8 +412,32 @@ export default function DepartureCalendar({ departures, slug, today, bookableFro
                           lowest this month
                         </span>
                       )}
+                      {seats && <> · <span className={`whitespace-nowrap ${seats.few ? "font-semibold" : ""}`} style={seats.few ? { color: "var(--accent-ink)" } : undefined}>{seats.text}</span></>}
+                      {d.checked && daysBetween(d.checked, today) > DATES_FRESH_DAYS && (
+                        <span className="whitespace-nowrap" style={{ color: "var(--text-tertiary)" }}> · last checked {shortLabel(d.checked)}</span>
+                      )}
                     </p>
+                    {leave && (
+                      <p className="text-[12px] mt-0.5" style={{ color: "var(--text-tertiary)" }}>
+                        Leave home {shortLabel(leave.leave)}, back {shortLabel(leave.back)}: {leave.weekdays} {leave.weekdays === 1 ? "weekday" : "weekdays"} off
+                      </p>
+                    )}
                   </div>
+                  <div className="flex items-center gap-1 ml-auto">
+                  {pageSlug && (
+                    <a
+                      href={whatsappBatch({ trek: title, operator: d.operator, date: d.date, days: d.days, price: d.price, seats: seats?.text, pageUrl: `${SITE_URL}/experiences/${pageSlug}` })}
+                      target="_blank"
+                      rel="noopener"
+                      onClick={() => track("batch_share", { slug: pageSlug, to: "whatsapp" })}
+                      aria-label={`Share ${dayLabel(d.date)} with ${d.operator} on WhatsApp`}
+                      title="Share on WhatsApp"
+                      className="shrink-0 p-2 rounded-full transition-colors hover:text-[#ff5100]"
+                      style={{ color: "var(--text-tertiary)" }}
+                    >
+                      <WhatsAppIcon />
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() => downloadIcs(d, title)}
@@ -377,6 +459,7 @@ export default function DepartureCalendar({ departures, slug, today, bookableFro
                       Visit site <ExternalLink className="w-3 h-3" aria-hidden />
                     </button>
                   )}
+                  </div>
                 </li>
               );
             })}
@@ -384,8 +467,10 @@ export default function DepartureCalendar({ departures, slug, today, bookableFro
           <p className="text-[11.5px] mt-2" style={{ color: "var(--text-tertiary)" }}>
             Seats and dates change: confirm on the operator&apos;s page before you book travel.
           </p>
+          {by === "operator" && slug && <div className="mt-3 empty:hidden"><WatchButton slug={slug} date={activeDay} /></div>}
         </div>
       </div>
+      </>
       )}
     </div>
   );

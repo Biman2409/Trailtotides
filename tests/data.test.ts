@@ -63,7 +63,9 @@ test("operatorFullPrices.json is up to date with the operators and their offers"
 
 test("guides and operator lists never quote a lower 'from' than the adventure page", () => {
   const k = adventures.find((a) => a.slug === "kedarkantha-trek")!;
-  assert.equal(operatorPriceOf(k.slug, k.operators.find((o) => o.name === "Bikat Adventures")!)?.price, 12475);
+  // Bikat's price here is the full trip: more than their headline fee, whatever it is today
+  const bikat = k.operators.find((o) => o.name === "Bikat Adventures")!;
+  assert.ok(operatorPriceOf(k.slug, bikat)!.price > Number(bikat.priceFrom.replace(/[^\d]/g, "")));
   for (const a of adventures) {
     const r = priceRange(a);
     if (r && fromPrice(a) !== null) assert.equal(r.lo, fromPrice(a), a.slug);

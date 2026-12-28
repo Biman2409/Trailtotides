@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { type OperatorCardData } from "./OperatorCard";
-import OperatorsSection from "./OperatorsSection";
 import { QUOTE_REQUESTS } from "@/lib/features";
 import { ArrowRight, Star } from "lucide-react";
 import GradingPill from "@/components/ui/custom/GradingPill";
@@ -51,8 +50,9 @@ import { hasTrekGuide } from "@/lib/trekGuides";
 import operatorOffers from "@/lib/operatorOffers.json";
 import type { OperatorOffer } from "@/lib/operatorOffer";
 import { departuresOf, todayInIndia } from "@/lib/operatorPages";
-import DepartureCalendar, { type Departure } from "./DepartureCalendar";
-import BookTabs from "./BookTabs";
+import type { Departure } from "./DepartureCalendar";
+import LiveBooking from "./LiveBooking";
+import { LIVE_OPERATOR } from "@/lib/liveOperator";
 import { textOf } from "@/lib/adventureText";
 
 // The page's body copy is small and calm, so its secondary and tertiary tones are
@@ -246,7 +246,6 @@ export default async function ExperiencePage({ params }: Props) {
   const todayIso = todayInIndia();
   // Departures sooner than this can't really be booked, so they aren't counted or offered
   const bookableFrom = firstBookableDate();
-  const upcomingDepartures = departures.filter((d) => d.date >= bookableFrom).length;
   // The earliest start date, with whose it is when that isn't the operator named beside the price
   const firstDeparture = departures.filter((d) => d.date >= bookableFrom).sort((a, b) => a.date.localeCompare(b.date))[0];
   const nextDate = getNextDeparture(departures.map((d) => d.date));
@@ -435,7 +434,7 @@ export default async function ExperiencePage({ params }: Props) {
             {/* The traveller rating sits as a superscript after the title, but outside the <h1>, so
                 the heading screen readers and search engines read is the adventure's name alone */}
             <div className="text-[32px] sm:text-[44px] lg:text-[52px] tracking-[-0.025em] leading-[1.02] mb-2" style={{ color: "#f7f3ee" }}>
-              <h1 className="inline text-[1em] !font-normal tracking-[inherit] leading-[inherit]">{routeLabel(adventure)}</h1>
+              <h1 className="inline text-[1em] !font-normal tracking-[inherit] leading-[inherit]" style={{ color: "inherit" }}>{routeLabel(adventure)}</h1>
               {travellerRating && (
                 <a
                   href="#community"
@@ -457,7 +456,7 @@ export default async function ExperiencePage({ params }: Props) {
         </div>
 
         {/* Top-right: Compare + Save with labels */}
-        <HeroActions adventure={adventure} />
+        <HeroActions adventure={adventure} hasTrail={!!trail} />
       </section>
 
       <SectionNav hasFaq={faqs.length > 0} />
@@ -587,13 +586,13 @@ export default async function ExperiencePage({ params }: Props) {
               {/* Where to book: the operator comparison and their start dates, one section with a switch */}
               <AccordionSection id="book-this-adventure" label="book this adventure" title="Where to book" defaultOpen>
                 <div id="operators-section">
-                  <BookTabs
-                    operatorCount={allOperators.length}
-                    dateCount={upcomingDepartures}
-                    operators={<OperatorsSection operators={allOperators} slug={adventure.slug} />}
-                    dates={upcomingDepartures > 0
-                      ? <DepartureCalendar departures={departures} slug={adventure.slug} today={todayIso} bookableFrom={bookableFrom} trekName={adventure.name} />
-                      : undefined}
+                  <LiveBooking
+                    operators={allOperators}
+                    slug={adventure.slug}
+                    trekName={adventure.name}
+                    today={todayIso}
+                    bookableFrom={bookableFrom}
+                    liveOperator={allOperators.find((o) => o.name === LIVE_OPERATOR && o.offer)?.name}
                   />
                 </div>
               </AccordionSection>

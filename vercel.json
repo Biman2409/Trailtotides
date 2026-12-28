@@ -3,5 +3,6 @@
     "deploymentEnabled": {
       "claude/*": false
     }
-  }
+  },
+  "crons": [{ "path": "/api/cron/alerts", "schedule": "30 2 * * *" }]
 }
