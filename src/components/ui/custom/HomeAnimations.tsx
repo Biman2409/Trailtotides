@@ -183,7 +183,7 @@ export function HeroHeadline() {
         </span>
       </span>
       {/* What the site does, for screen readers and search: the promise line below says it on screen */}
-      <span className="sr-only">: find, compare and plan adventures across India and Nepal</span>
+      <span className="sr-only">: find, compare and book adventures across India and Nepal</span>
     </h1>
     {/* Outside the h1 so the CSS isn't part of the heading's text */}
     <style>{`

@@ -8,7 +8,7 @@ import { CompassAIMark, MatchmakerMark } from "@/components/ui/custom/BrandMarks
 import { GENRE_GROUPS } from "@/lib/filterOptions";
 import { ADVENTURE_TYPE_ICONS } from "@/lib/adventureIcons";
 
-// The hero's promise reads as one sentence: "Find · compare · plan Adventures …" and the line
+// The hero's promise reads as one sentence: "Find · compare · book Adventures …" and the line
 // below finishes it three ways, taking turns. Each ending is lowercase so it continues the
 // sentence, and each is a way in: the fitness test, the Compass prompt bar, the operator
 // directory. Hovering pauses the turns.
@@ -182,7 +182,7 @@ export default function HeroPromise() {
           <span className="hp-dot" style={{ animationDelay: "0.3s" }} />
           <span className="hp-w" style={{ animationDelay: "0.35s" }}>COMPARE</span>
           <span className="hp-dot" style={{ animationDelay: "0.5s" }} />
-          <span className="hp-w hp-w-last" style={{ animationDelay: "0.55s" }}>PLAN</span>
+          <span className="hp-w hp-w-last" style={{ animationDelay: "0.55s" }}>BOOK</span>
         </p>
 
         <span className="relative block" onMouseEnter={showWords} onMouseLeave={hideWords}>
