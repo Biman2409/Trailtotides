@@ -5,8 +5,11 @@ import { Star, Trash2, Loader2, ChevronDown, Plus } from "lucide-react";
 import Image from "next/image";
 import { awardXP, revokeXP } from "@/lib/awardXP";
 import { useTripLog } from "@/contexts/TripLogContext";
+import { timeAgo, type CommunityCounts } from "@/lib/community";
+import CommunityBar from "./CommunityBar";
 
-interface Review {
+/** Team notes have no counts: only travellers' reviews can be liked or commented on */
+interface Review extends Partial<CommunityCounts> {
   id: string;
   username: string;
   rating: number;
@@ -94,20 +97,6 @@ function StarRating({ value, onChange, size = "md" }: { value: number; onChange?
       ))}
     </div>
   );
-}
-
-function timeAgo(dateStr: string): string {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months}mo ago`;
-  return `${Math.floor(months / 12)}y ago`;
 }
 
 export default function ReviewSection({ slug, currentUserId, adventureType, adventureName, operators = [] }: Props) {
@@ -429,6 +418,12 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
                   {/* Stars read as a traveller's rating, so team notes don't carry them */}
                   {r.member && <StarRating value={r.rating} />}
                   <p className="text-[14px] leading-[1.6]" style={{ color: "var(--text-secondary)" }}>{r.body}</p>
+                  {r.member && (
+                    <CommunityBar kind="review" id={r.id} mine={r.mine} signedIn={!!currentUserId}
+                      counts={{ likes: r.likes ?? 0, liked: r.liked ?? false, comments: r.comments ?? 0 }}
+                      onCounts={(c) => setReviews((prev) => prev.map((x) => (x.id === r.id ? { ...x, ...c } : x)))}
+                      next={`/experiences/${slug}#community`} />
+                  )}
                 </div>
               ))}
             </div>

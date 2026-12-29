@@ -7,6 +7,7 @@ import { Eye, EyeOff, ArrowLeft, Check, CheckCircle2, XCircle, Loader2, ChevronD
 import Image from "next/image";
 import Logo from "@/components/ui/custom/Logo";
 import countries from "@/lib/countries.json";
+import { MIN_PASSWORD } from "@/lib/password";
 import TermsModal from "@/components/ui/custom/TermsModal";
 import { AVATARS } from "@/lib/avatars";
 import { CheckInbox } from "@/app/auth/ResendVerification";
@@ -14,7 +15,6 @@ import AuthContextNote from "@/app/auth/AuthContextNote";
 import { USERNAME_RE, USERNAME_RULE_TEXT, checkUsernameAvailability } from "@/lib/username";
 import GoogleSignInButton from "@/components/ui/custom/GoogleSignInButton";
 
-const MIN_PASSWORD = 8;
 
 // India first, then A to Z
 const COUNTRIES = [

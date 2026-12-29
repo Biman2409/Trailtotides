@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { SEED_REVIEWS } from "@/lib/seedReviews";
 import { rateLimit } from "@/lib/rateLimit";
+import { adventures } from "@/lib/data";
+import { communityCounts, NO_COUNTS } from "@/lib/photosServer";
 import { z } from "zod";
 
 const admin = createAdminClient();
@@ -48,7 +50,8 @@ export async function GET(req: NextRequest) {
   // Who wrote it stays private: the browser gets "a member wrote this" and "you wrote this",
   // never the account id
   const { data: { user } } = await (await createServerClient()).auth.getUser();
-  const enrichedDb = dbReviews.map(({ user_id, ...r }) => ({ ...r, avatar_id: avatarMap[user_id] ?? null, member: true, mine: !!user && user.id === user_id }));
+  const counts = await communityCounts(admin, "review", dbReviews.map((r) => r.id), user?.id);
+  const enrichedDb = dbReviews.map(({ user_id, ...r }) => ({ ...r, ...(counts.get(r.id) ?? NO_COUNTS), avatar_id: avatarMap[user_id] ?? null, member: true, mine: !!user && user.id === user_id }));
 
   // Merge: real DB reviews first, then seed reviews that don't duplicate
   const dbIds = new Set(enrichedDb.map((r) => r.id));
@@ -74,6 +77,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid review" }, { status: 400 });
   }
   const { slug, rating, body } = parsed.data;
+  if (!adventures.some((a) => a.slug === slug)) return NextResponse.json({ error: "Unknown adventure" }, { status: 400 });
 
   const username =
     user.user_metadata?.username ||
@@ -108,7 +112,7 @@ export async function POST(req: NextRequest) {
   revalidatePath(`/experiences/${slug}`);
   const { user_id: _omit, ...review } = data;
   void _omit;
-  return NextResponse.json({ review: { ...review, avatar_id, member: true, mine: true } });
+  return NextResponse.json({ review: { ...review, ...NO_COUNTS, avatar_id, member: true, mine: true } });
 }
 
 // DELETE /api/reviews?id=<id>  — delete own review

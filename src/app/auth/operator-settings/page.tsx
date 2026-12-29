@@ -45,7 +45,7 @@ export default async function OperatorSettingsPage() {
             <div className="md:w-1/3 space-y-8">
               <div>
                 <div className="w-20 h-20 rounded-3xl bg-[#ff5100]/10 border border-[#ff5100]/20 flex items-center justify-center text-[#ff7d47] text-3xl font-bold shadow-2xl shadow-[#ff5100]/5">
-                  {profile.company_name[0].toUpperCase()}
+                  {(profile.company_name || profile.contact_name || "?").charAt(0).toUpperCase()}
                 </div>
               </div>
 

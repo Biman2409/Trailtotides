@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import AdminDashboardClient from "./AdminDashboardClient";
 import { usersWithMedicalFlags } from "@/lib/aceMedicalStore";
 import { getAllOperatorProfiles, getAllOperatorSubmissions } from "@/app/auth/operator-actions";
-import { adminGetAllReviews, adminGetAllPhotos, adminGetAllGroups } from "./actions";
+import { adminGetAllReviews, adminGetAllPhotos, adminGetAllComments, adminGetAllGroups } from "./actions";
 import { adventures } from "@/lib/data";
 import { DESTINATIONS } from "@/lib/destinations";
 
@@ -113,11 +113,12 @@ export default async function AdminPage() {
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   // Operator data from storage buckets
-  const [operatorProfiles, operatorSubmissions, { reviews }, { photos }, { groups }] = await Promise.all([
+  const [operatorProfiles, operatorSubmissions, { reviews }, { photos }, { comments }, { groups }] = await Promise.all([
     getAllOperatorProfiles(),
     getAllOperatorSubmissions(),
     adminGetAllReviews(),
     adminGetAllPhotos(),
+    adminGetAllComments(),
     adminGetAllGroups(),
   ]);
 
@@ -184,6 +185,7 @@ export default async function AdminPage() {
       operatorSubmissions={operatorSubmissions}
       reviews={reviews}
       photos={photos}
+      comments={comments}
       groups={groups}
       counts={{ wishlists: wishlistCount, savedSearches: savedSearchCount, adventures: adventures.length, destinations: DESTINATIONS.length, bookClicks30: clickRows?.length ?? 0, topBookOperator, events30: eventRows?.length ?? 0, topEvents }}
       adventureNames={Object.fromEntries(adventures.map((a) => [a.slug, a.name]))}

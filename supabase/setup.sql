@@ -10,7 +10,7 @@
 --   profile-avatars    (public; the avatar API also creates it on first upload)
 --   story-comments     (public)
 --   adventure-images   (public)
---   adventure-photos   (public, allowed MIME types: image/jpeg, image/png, image/webp, image/heic, max 8MB)
+--   adventure-photos   (public; the list of photos is the adventure_photos table; allowed MIME types: image/jpeg, image/png, image/webp, image/heic, max 8MB)
 --   operator-profiles  (private)
 --   operator-submissions (private)
 --   wishlists          (private)

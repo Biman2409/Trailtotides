@@ -1,4 +1,5 @@
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
+import { photosBy } from "@/lib/photosServer";
 import { loadUserBadges } from "@/lib/userAchievements";
 import { NextRequest, NextResponse } from "next/server";
 import { XP_REWARDS, XP_CAPS, xpFromEvents, type XPAction } from "@/lib/xp";
@@ -73,8 +74,7 @@ async function actionHappened(action: XPAction, slug: string, user: { id: string
     }
     case "photo": {
       if (!slug) return false;
-      const index = await readJsonFile<{ user_id?: string }[]>("adventure-photos", `${slug}/_index.json`, []);
-      return Array.isArray(index) && index.some((p) => p?.user_id === user.id);
+      return (await photosBy(admin, user.id, slug)).length > 0;
     }
     case "trip_log": {
       if (!slug) return false;

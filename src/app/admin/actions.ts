@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/authz";
 import { deleteAccountFiles } from "@/lib/deleteAccountFiles";
+import { PHOTO_BUCKET, photosBy, type PhotoRow } from "@/lib/photosServer";
 
 export async function updateUserRole(userId: string, role: string) {
   const authError = await requireAdmin();
@@ -21,6 +22,8 @@ export async function deleteUser(userId: string) {
   const authError = await requireAdmin();
   if (authError) return authError;
   const supabase = createAdminClient();
+  // Their photo list goes with the account, so note which image files to remove first
+  const photoPaths = (await photosBy(supabase, userId)).map((p) => p.path);
   const { error } = await supabase.auth.admin.deleteUser(userId);
   // "user_not_found" means the auth user is already gone (e.g. a leftover
   // orphaned profile row from a previous partial delete) — still clean up
@@ -31,7 +34,7 @@ export async function deleteUser(userId: string) {
   // deleted accounts don't leave an orphaned row behind.
   await supabase.from("profiles").delete().eq("id", userId);
   // Storage isn't linked to the account, so its files are removed here
-  await deleteAccountFiles(supabase, userId);
+  await deleteAccountFiles(supabase, userId, photoPaths);
   revalidatePath("/admin");
   return { success: true };
 }
@@ -77,6 +80,11 @@ export async function deleteMessage(messageId: string) {
   return { success: true };
 }
 
+/** Every saved page a story shows on */
+function refreshStory(slug: string) {
+  for (const path of ["/", "/stories", `/stories/${slug}`, "/sitemap.xml"]) revalidatePath(path);
+}
+
 export async function updateStoryStatus(id: string, status: "approved" | "rejected") {
   const authError = await requireAdmin();
   if (authError) return authError;
@@ -117,7 +125,7 @@ export async function updateStoryStatus(id: string, status: "approved" | "reject
   }
 
   revalidatePath("/admin");
-  revalidatePath("/stories");
+  refreshStory(data.slug);
   return { success: true };
 }
 
@@ -125,8 +133,17 @@ export async function deleteStory(id: string) {
   const authError = await requireAdmin();
   if (authError) return authError;
   const supabase = createAdminClient();
-  const { error } = await supabase.from("stories").delete().eq("id", id);
+  const { data, error } = await supabase.from("stories").delete().eq("id", id).select("slug");
   if (error) return { error: error.message };
+  for (const { slug } of data) {
+    // The backup copy goes too, or the story would come back if the database couldn't be reached
+    const { error: backupError } = await supabase.storage.from("story-data").remove([`stories/${slug}.json`]);
+    refreshStory(slug);
+    if (backupError) {
+      console.error("story backup not removed:", slug, backupError);
+      return { error: "The story is deleted, but its backup copy couldn't be removed. Reload this page and tell whoever looks after the site." };
+    }
+  }
   revalidatePath("/admin");
   return { success: true };
 }
@@ -157,65 +174,55 @@ export async function adminDeleteReview(reviewId: string) {
 
 // ── Photos ────────────────────────────────────────────────────────────────────
 
-const PHOTO_BUCKET = "adventure-photos";
-
-interface PhotoMeta {
-  id: string;
-  slug: string;
-  user_id: string;
-  username: string;
-  avatar_id: number | null;
-  caption: string;
-  url: string;
-  path: string;
-  created_at: string;
-}
-
-export async function adminGetAllPhotos(): Promise<{ photos: PhotoMeta[] }> {
+export async function adminGetAllPhotos(): Promise<{ photos: PhotoRow[] }> {
   const authError = await requireAdmin();
   if (authError) return { photos: [] };
-  const admin = createAdminClient();
-  // List all slug folders
-  const { data: folders } = await admin.storage.from(PHOTO_BUCKET).list("", { limit: 200 });
-  if (!folders) return { photos: [] };
-
-  const allPhotos: PhotoMeta[] = [];
-  await Promise.all(
-    folders.map(async (folder) => {
-      const { data } = await admin.storage.from(PHOTO_BUCKET).download(`${folder.name}/_index.json`);
-      if (!data) return;
-      try {
-        const text = await data.text();
-        const photos = JSON.parse(text) as PhotoMeta[];
-        allPhotos.push(...photos);
-      } catch {}
-    })
-  );
-  allPhotos.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-  return { photos: allPhotos };
+  const { data, error } = await createAdminClient().from("adventure_photos").select("*").order("created_at", { ascending: false });
+  if (error) console.error("admin photos:", error);
+  return { photos: (data ?? []) as PhotoRow[] };
 }
 
-export async function adminDeletePhoto(photoId: string, slug: string, path: string) {
+export async function adminDeletePhoto(photoId: string) {
   const authError = await requireAdmin();
   if (authError) return authError;
   const admin = createAdminClient();
-  // Delete the file
-  await admin.storage.from(PHOTO_BUCKET).remove([path]);
-  // Update the index
-  const { data } = await admin.storage.from(PHOTO_BUCKET).download(`${slug}/_index.json`);
-  if (data) {
-    try {
-      const text = await data.text();
-      const photos = (JSON.parse(text) as PhotoMeta[]).filter(p => p.id !== photoId);
-      const bytes = new TextEncoder().encode(JSON.stringify(photos));
-      await admin.storage.from(PHOTO_BUCKET).upload(`${slug}/_index.json`, bytes, {
-        contentType: "application/json", upsert: true,
-      });
-    } catch {}
-  }
+  // Off the list first (likes and comments go with it), then the file
+  const { data, error } = await admin.from("adventure_photos").delete().eq("id", photoId).select("path");
+  if (error) return { error: error.message };
+  await admin.storage.from(PHOTO_BUCKET).remove(data.map((p) => p.path));
   return { success: true };
 }
 
+// ── Comments on photos and reviews ────────────────────────────────────────────
+
+export interface AdminComment { id: string; username: string; body: string; created_at: string; kind: "photo" | "review"; slug: string }
+
+export async function adminGetAllComments(): Promise<{ comments: AdminComment[] }> {
+  const authError = await requireAdmin();
+  if (authError) return { comments: [] };
+  const { data, error } = await createAdminClient()
+    .from("community_comments")
+    .select("id, username, body, created_at, photo_id, adventure_photos(slug), reviews(adventure_slug)")
+    .order("created_at", { ascending: false });
+  if (error) { console.error("admin comments:", error); return { comments: [] }; }
+  // Each comment is on one photo or one review; the client types those joins as lists
+  const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? v[0] ?? null : v);
+  return {
+    comments: data.map(({ photo_id, adventure_photos, reviews, ...r }) => ({
+      ...r,
+      kind: photo_id ? "photo" as const : "review" as const,
+      slug: one(adventure_photos)?.slug ?? one(reviews)?.adventure_slug ?? "",
+    })),
+  };
+}
+
+export async function adminDeleteComment(commentId: string) {
+  const authError = await requireAdmin();
+  if (authError) return authError;
+  const { error } = await createAdminClient().from("community_comments").delete().eq("id", commentId);
+  if (error) return { error: error.message };
+  return { success: true };
+}
 
 // ── Group Match ────────────────────────────────────────────────────────────────
 // Admins see every group (the service role reads past the members-only rules) and can step in:

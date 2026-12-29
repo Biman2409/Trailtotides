@@ -5,31 +5,17 @@ import { adventures, type Adventure } from "@/lib/data";
 import { getACE, computeDifficulty } from "@/lib/ace";
 import { ALL_BADGES, getAchievements, nextBadges, badgeProgress } from "@/lib/achievements";
 import { getTier } from "@/lib/xp";
+import { photosBy, type PhotoRow } from "@/lib/photosServer";
 import { loadUserBadges } from "@/lib/userAchievements";
 import {
   RADAR_AXES, dominantDomain, deriveTripTrophies, project,
   DIFFICULTY_LEVEL, hashSeed, type TripTrophy,
 } from "@/lib/passportVisuals";
 
-const PHOTO_BUCKET = "adventure-photos";
-interface PhotoMeta { id: string; user_id: string; caption: string; url: string; created_at: string }
-async function readPhotoIndex(admin: SupabaseClient, slug: string): Promise<PhotoMeta[]> {
-  const { data, error } = await admin.storage.from(PHOTO_BUCKET).download(`${slug}/_index.json`);
-  if (error || !data) return [];
-  try { return JSON.parse(await data.text()) as PhotoMeta[]; } catch { return []; }
-}
-/** Every completed adventure's most recent photo BY THIS USER, keyed by slug — fetched in small parallel batches to avoid hammering storage. */
-async function readMyPhotosBySlug(admin: SupabaseClient, userId: string, slugs: string[]): Promise<Map<string, PhotoMeta>> {
-  const result = new Map<string, PhotoMeta>();
-  const BATCH = 8;
-  for (let i = 0; i < slugs.length; i += BATCH) {
-    const batch = slugs.slice(i, i + BATCH);
-    const lists = await Promise.all(batch.map((slug) => readPhotoIndex(admin, slug)));
-    lists.forEach((list, j) => {
-      const mine = list.find((p) => p.user_id === userId);
-      if (mine) result.set(batch[j], mine);
-    });
-  }
+/** This user's most recent photo of each adventure, keyed by slug */
+async function readMyPhotosBySlug(admin: SupabaseClient, userId: string): Promise<Map<string, PhotoRow>> {
+  const result = new Map<string, PhotoRow>();
+  for (const photo of await photosBy(admin, userId)) if (!result.has(photo.slug)) result.set(photo.slug, photo);
   return result;
 }
 
@@ -219,8 +205,8 @@ export async function computePassportData(origin: string, demoMode?: string | nu
   // finally the adventure's own tagline.
   const LOG_PAGE_CAP = 8;
   const myPhotosBySlug = DEBUG_DEMO
-    ? new Map<string, PhotoMeta>()
-    : await readMyPhotosBySlug(admin, user.id, stampsRaw.map((s) => s.adv.slug));
+    ? new Map<string, PhotoRow>()
+    : await readMyPhotosBySlug(admin, user.id);
 
   let reviewBySlug = new Map<string, string>();
   if (!DEBUG_DEMO && stampsRaw.length > 0) {

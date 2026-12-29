@@ -110,17 +110,19 @@ export async function saveStoryToStorage(story: StoryDB): Promise<boolean> {
   }
 }
 
+/** The database decides what's published. The backup copies below are only for when it can't be
+ *  reached: falling back because a story isn't there would bring deleted ones back. */
 export async function getPublishedStories(): Promise<StoryDB[]> {
   // 1. Try Supabase DB (stories table)
   try {
     const supabase = createAdminClient();
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("stories")
       .select("*")
       .eq("status", "published")
       .order("created_at", { ascending: false });
 
-    if (data && data.length > 0) return data;
+    if (!error) return data;
   } catch {}
 
   // 2. Try Supabase Storage
@@ -135,14 +137,14 @@ export async function getStoryBySlug(slug: string): Promise<StoryDB | null> {
   // 1. Try Supabase DB
   try {
     const supabase = createAdminClient();
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("stories")
       .select("*")
       .eq("slug", slug)
       .eq("status", "published")
-      .single();
+      .maybeSingle();
 
-    if (data) return data;
+    if (!error) return data;
   } catch {}
 
   // 2. Try Supabase Storage

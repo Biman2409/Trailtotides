@@ -1,9 +1,10 @@
 // The files an account leaves in Storage, removed when the account is deleted. Database rows go
 // with the account (their foreign keys cascade), but Storage has no such link, so without this a
 // deleted person's profile photo, XP history, wishlist, trip log and badges stayed behind.
-// Photos shared on adventure pages are left in place: they're listed per adventure, not per
-// account, and whether they should go too is a policy decision (the Privacy Policy doesn't say).
+// Photos shared on adventure pages go too: their rows go with the account, so the images would be
+// left with nothing pointing at them. Ask for their paths (photosBy) before deleting the account.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { PHOTO_BUCKET } from "./photosServer";
 
 function accountFiles(userId: string): { bucket: string; paths: string[] }[] {
   return [
@@ -14,9 +15,10 @@ function accountFiles(userId: string): { bucket: string; paths: string[] }[] {
 }
 
 /** Removes them; a file that was never created is simply skipped. Returns how many were removed. */
-export async function deleteAccountFiles(admin: SupabaseClient, userId: string): Promise<number> {
+export async function deleteAccountFiles(admin: SupabaseClient, userId: string, photoPaths: string[]): Promise<number> {
   let removed = 0;
-  for (const { bucket, paths } of accountFiles(userId)) {
+  for (const { bucket, paths } of [...accountFiles(userId), { bucket: PHOTO_BUCKET, paths: photoPaths }]) {
+    if (!paths.length) continue;
     const { data } = await admin.storage.from(bucket).remove(paths);
     removed += data?.length ?? 0;
   }

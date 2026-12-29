@@ -6,15 +6,8 @@ import HeroCTAs from "@/components/ui/custom/HeroCTAs";
 import HeroPromise from "@/components/ui/custom/HeroPromise";
 import MatchmakerHomepageSection from "@/components/ui/custom/MatchmakerHomepageSection";
 import { FadeUp, HeroOrbs, HeroHeadline, HeroCTAWrapper } from "@/components/ui/custom/HomeAnimations";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { jakarta } from "./fonts/hero";
 import { SITE_URL } from "@/lib/site";
-
-// Hero headline face — loaded here rather than in the root layout so other pages don't download it
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["500", "800"],
-});
 
 export const metadata: Metadata = {
   title: "Trail to Tides — Find, Compare & Plan Adventures in India & Nepal",
@@ -44,7 +37,9 @@ import PickedForYou from "@/components/ui/custom/PickedForYou";
 import EditorsPicks from "@/components/ui/custom/EditorsPicks";
 import MapDemo, { type MapDemoPin, type MapDemoTour } from "@/components/ui/custom/MapDemo";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
-import { adventures, stories } from "@/lib/data";
+import { adventures } from "@/lib/data";
+import { getPublishedStories } from "@/lib/stories";
+import { mapStory } from "@/lib/storyView";
 import { computeDifficulty, computeMatchScore, getACE } from "@/lib/ace";
 import { bucketFor } from "@/lib/fitness";
 import { getTrail } from "@/lib/trails";
@@ -56,7 +51,6 @@ export const revalidate = 21600;
 
 const featuredAdventures = pickEditorsMix(adventures, 6);
 const editorPickCount = adventures.filter((a) => a.editorChoice).length;
-const featuredStories = stories.slice(0, 3);
 // Only what the map preview draws, so the full adventure records stay off the client
 // Difficulty is the rating the site shows everywhere, not the raw data field (they differ for many)
 // Fit is for the same example profile the Matchmaker preview shows
@@ -116,7 +110,8 @@ function SeasonNote({ monthsLeft, endsIn }: { monthsLeft: number; endsIn: string
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const featuredStories = (await getPublishedStories()).slice(0, 3).map(mapStory);
   const monthIdx = currentMonthIndexIST();
   const season = inSeasonNow(adventures, monthIdx);
   const closing = season.picks.filter((p) => p.monthsLeft === 1).length;
@@ -280,7 +275,7 @@ export default function HomePage() {
         <FindByRegion />
 
         {/* ── STORIES ──────────────────────────────────────── */}
-        <section id="stories" className="py-6 lg:py-10 px-5 lg:px-8 t-bg-page topo">
+        {featuredStories.length > 0 && <section id="stories" className="py-6 lg:py-10 px-5 lg:px-8 t-bg-page topo">
           <div className="max-w-7xl mx-auto">
             <FadeUp>
               <div className="flex items-end justify-between mb-3 lg:mb-5">
@@ -312,7 +307,7 @@ export default function HomePage() {
               ))}
             </div>
           </div>
-        </section>
+        </section>}
 
       </main>
       <Footer />

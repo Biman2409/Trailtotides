@@ -6,8 +6,8 @@ import NextImage from "next/image";
 import {
   updateUserRole, deleteUser, banUser, unbanUser,
   sendPasswordReset, deleteMessage, updateStoryStatus, deleteStory,
-  adminDeleteReview, adminDeletePhoto, adminResetGroupInvite, adminRemoveGroupMember, adminDeleteGroup,
-  type AdminGroup,
+  adminDeleteReview, adminDeletePhoto, adminDeleteComment, adminResetGroupInvite, adminRemoveGroupMember, adminDeleteGroup,
+  type AdminGroup, type AdminComment,
 } from "./actions";
 import { approveOperatorSubmission, rejectOperatorSubmission, type OperatorProfile, type OperatorSubmission } from "@/app/auth/operator-actions";
 import { logout } from "@/app/auth/actions";
@@ -277,7 +277,7 @@ export default function AdminDashboardClient(props: ComponentProps<typeof Dashbo
 
 function Dashboard({
   profiles, currentUserId, messages = [], storySubmissions = [], operatorProfiles = [], operatorSubmissions = [],
-  reviews = [], photos = [], groups = [], counts, adventureNames,
+  reviews = [], photos = [], comments = [], groups = [], counts, adventureNames,
 }: {
   profiles: Profile[];
   currentUserId: string;
@@ -287,6 +287,7 @@ function Dashboard({
   operatorSubmissions?: OperatorSubmission[];
   reviews?: Review[];
   photos?: Photo[];
+  comments?: AdminComment[];
   groups?: AdminGroup[];
   counts: Counts;
   adventureNames: Record<string, string>;
@@ -299,6 +300,7 @@ function Dashboard({
   const [subs, setSubs] = useState<OperatorSubmission[]>(operatorSubmissions);
   const [reviewList, setReviewList] = useState<Review[]>(reviews);
   const [photoList, setPhotoList] = useState<Photo[]>(photos);
+  const [commentList, setCommentList] = useState<AdminComment[]>(comments);
   const [groupList, setGroupList] = useState<AdminGroup[]>(groups);
   const marks = useInboxMarks();
   const { toast, show: showToast } = useToast();
@@ -525,10 +527,12 @@ function Dashboard({
             <CommunitySection
               reviews={reviewList}
               photos={photoList}
+              comments={commentList}
+              onDeleteComment={(c) => run(c.id, () => adminDeleteComment(c.id), "Comment deleted", () => setCommentList((l) => l.filter((x) => x.id !== c.id)))}
               advName={advName}
               loadingId={loadingId}
               onDeleteReview={(r) => run(r.id, () => adminDeleteReview(r.id), "Review deleted", () => setReviewList((l) => l.filter((x) => x.id !== r.id)))}
-              onDeletePhoto={(p) => run(p.id, () => adminDeletePhoto(p.id, p.slug, p.path), "Photo deleted", () => setPhotoList((l) => l.filter((x) => x.id !== p.id)))}
+              onDeletePhoto={(p) => run(p.id, () => adminDeletePhoto(p.id), "Photo deleted", () => setPhotoList((l) => l.filter((x) => x.id !== p.id)))}
             />
           )}
           {section === "groups" && (
@@ -1021,15 +1025,17 @@ function StoriesSection({ stories, loadingId, onStatus, onDelete }: {
 
 // ── Reviews & photos ───────────────────────────────────────────────────────────
 
-function CommunitySection({ reviews, photos, advName, loadingId, onDeleteReview, onDeletePhoto }: {
+function CommunitySection({ reviews, photos, comments, advName, loadingId, onDeleteReview, onDeletePhoto, onDeleteComment }: {
+  comments: AdminComment[]; onDeleteComment: (c: AdminComment) => void;
   reviews: Review[]; photos: Photo[]; advName: (s: string) => string; loadingId: string | null;
   onDeleteReview: (r: Review) => void; onDeletePhoto: (p: Photo) => void;
 }) {
-  const [view, setView] = useState<"reviews" | "photos">("reviews");
+  const [view, setView] = useState<"reviews" | "photos" | "comments">("reviews");
   const [q, setQ] = useState("");
   const [lowOnly, setLowOnly] = useState(false);
   const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
   const rs = reviews.filter((r) => (!lowOnly || r.rating <= 2) && (!q || `${r.username} ${r.body} ${advName(r.adventure_slug)}`.toLowerCase().includes(q.toLowerCase())));
+  const cs = comments.filter((c) => !q || `${c.username} ${c.body} ${advName(c.slug)}`.toLowerCase().includes(q.toLowerCase()));
   const ps = photos.filter((p) => !q || `${p.username} ${p.caption} ${advName(p.slug)}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
@@ -1037,7 +1043,8 @@ function CommunitySection({ reviews, photos, advName, loadingId, onDeleteReview,
       <div className="flex flex-wrap items-center gap-2">
         <Chip active={view === "reviews"} onClick={() => setView("reviews")} count={reviews.length}><Star className="w-3.5 h-3.5" />Reviews</Chip>
         <Chip active={view === "photos"} onClick={() => setView("photos")} count={photos.length}><ImageIcon className="w-3.5 h-3.5" />Photos</Chip>
-        <SearchBox value={q} onChange={setQ} placeholder={view === "reviews" ? "Search reviews" : "Search photos"} />
+        <Chip active={view === "comments"} onClick={() => setView("comments")} count={comments.length}><MessageSquare className="w-3.5 h-3.5" />Comments</Chip>
+        <SearchBox value={q} onChange={setQ} placeholder={`Search ${view}`} />
         {view === "reviews" && <Chip active={lowOnly} onClick={() => setLowOnly(!lowOnly)} count={reviews.filter((r) => r.rating <= 2).length}>2★ or lower</Chip>}
         {view === "reviews" && reviews.length > 0 && <span className="ml-auto text-[12px] t-text-2">Average <b className="t-text">{avg.toFixed(1)}★</b></span>}
       </div>
@@ -1054,6 +1061,17 @@ function CommunitySection({ reviews, photos, advName, loadingId, onDeleteReview,
             <div className="mt-3"><ActionBtn icon={Trash2} tone="danger" onClick={() => onDeleteReview(r)} disabled={loadingId === r.id} confirm="Delete review?">Delete</ActionBtn></div>
           </Card>
         )) : <Card><Empty icon={Star} title="No reviews" hint="Traveller reviews posted on adventure pages appear here. Seed reviews that ship with the site aren't listed." /></Card>
+      ) : view === "comments" ? (
+        cs.length ? cs.map((c) => (
+          <Card key={c.id}>
+            <div className="flex flex-wrap items-center gap-2 mb-1.5">
+              <Link href={`/experiences/${c.slug}#community`} className="text-[13px] font-semibold t-text hover:text-[#ff5100]">{advName(c.slug)}</Link>
+              <span className="text-[12px] t-text-3">by {c.username} on a {c.kind} · {ago(c.created_at)}</span>
+            </div>
+            <p className="text-[13px] t-text-2 leading-relaxed whitespace-pre-line break-words">{c.body}</p>
+            <div className="mt-3"><ActionBtn icon={Trash2} tone="danger" onClick={() => onDeleteComment(c)} disabled={loadingId === c.id} confirm="Delete comment?">Delete</ActionBtn></div>
+          </Card>
+        )) : <Card><Empty icon={MessageSquare} title="No comments" hint="Comments on travellers' photos and reviews appear here." /></Card>
       ) : (
         ps.length ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { jsonLd } from "@/lib/jsonLd";
-import { DM_Sans, Fraunces, Great_Vibes, Caveat, Permanent_Marker } from "next/font/google";
+import { fontVariables } from "./fonts";
 import "./globals.css";
 import CompareWrapper from "@/components/ui/custom/CompareWrapper";
 import NavigationScrollReset from "@/components/ui/custom/NavigationScrollReset";
@@ -12,41 +12,6 @@ import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
 import { LIVE_SOCIAL } from "@/lib/social";
 import { SITE_URL } from "@/lib/site";
-
-const greatVibes = Great_Vibes({
-  variable: "--font-cursive",
-  subsets: ["latin"],
-  weight: ["400"],
-});
-
-// A bolder, more legible script — for small-scale personal-touch text (author
-// role labels etc.) where Great Vibes' thin strokes disappear at tiny sizes.
-const caveat = Caveat({
-  variable: "--font-script",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-});
-
-// Hand-painted marker for accent words in display headlines (hero "Trail" / "Tides").
-const permanentMarker = Permanent_Marker({
-  variable: "--font-marker",
-  subsets: ["latin"],
-  weight: ["400"],
-});
-
-// Editorial display serif for h1/h2 only; DM Sans stays for body and UI.
-const fraunces = Fraunces({
-  variable: "--font-display",
-  subsets: ["latin"],
-  // 400 is the light display weight the adventure page's calm headings use
-  weight: ["400", "600", "700", "800"],
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
-});
 
 const OG_IMAGE = `${SITE_URL}/opengraph-image`;
 
@@ -170,7 +135,7 @@ export default function RootLayout({
         <link rel="icon" type="image/svg+xml" href="/logo.svg" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-icon" />
       </head>
-        <body className={`${dmSans.variable} ${fraunces.variable} ${greatVibes.variable} ${caveat.variable} ${permanentMarker.variable} antialiased`} style={{ background: "var(--bg-page)", color: "var(--text-primary)" }}>
+        <body className={`${fontVariables} antialiased`} style={{ background: "var(--bg-page)", color: "var(--text-primary)" }}>
         {/* enableColorScheme off: next-themes would write a plain `color-scheme: light` on <html>,
             and browsers with forced dark mode (Edge, Chrome) then repaint the light theme.
             globals.css sets the colour scheme for each theme instead. */}

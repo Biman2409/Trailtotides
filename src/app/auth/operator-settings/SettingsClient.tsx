@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import { User, Mail, Phone, Globe, Building2, Save, Loader2, CheckCircle2, Lock, Eye, EyeOff } from "lucide-react";
 import { updateOperatorProfile } from "@/app/auth/operator-actions";
 import { changePassword } from "@/app/profile/actions";
+import { MIN_PASSWORD } from "@/lib/password";
 import type { OperatorProfile } from "@/app/auth/operator-actions";
 
 function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
@@ -64,7 +65,8 @@ function CompanyDetails({ profile }: { profile: OperatorProfile }) {
       if (res.notice) { setNotice(res.notice); setEmail(profile.email); }
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      console.error(err);
+      setError("Something went wrong. Please try again.");
     } finally { setLoading(false); }
   }
 
@@ -166,12 +168,14 @@ function ChangePasswordSection() {
   async function handleSubmit(formData: FormData) {
     setLoading(true); setSuccess(false); setError(null);
     try {
-      await changePassword(formData);
+      const res = await changePassword(formData);
+      if (res.error) { setError(res.error); return; }
       setSuccess(true);
       formRef.current?.reset();
       setTimeout(() => setSuccess(false), 3000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      console.error(e);
+      setError("Something went wrong. Please try again.");
     } finally { setLoading(false); }
   }
 
@@ -182,7 +186,7 @@ function ChangePasswordSection() {
       <form ref={formRef} action={handleSubmit} className="space-y-4">
         {[
           { name: "currentPassword", label: "Current Password", show: showCurrent, toggle: () => setShowCurrent(v => !v), placeholder: "Your current password" },
-          { name: "newPassword",     label: "New Password",     show: showNew,     toggle: () => setShowNew(v => !v),     placeholder: "Min. 6 characters" },
+          { name: "newPassword",     label: "New Password",     show: showNew,     toggle: () => setShowNew(v => !v),     placeholder: `Min. ${MIN_PASSWORD} characters` },
           { name: "confirmPassword", label: "Confirm New Password", show: showConfirm, toggle: () => setShowConfirm(v => !v), placeholder: "Repeat new password" },
         ].map(({ name, label, show, toggle, placeholder }) => (
           <div key={name} className="space-y-1.5">
@@ -190,7 +194,7 @@ function ChangePasswordSection() {
             <div className="relative">
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
               <input name={name} type={show ? "text" : "password"} placeholder={placeholder} required
-                minLength={name === "newPassword" ? 6 : undefined} className={pwField} />
+                minLength={name === "newPassword" ? MIN_PASSWORD : undefined} className={pwField} />
               <button type="button" onClick={toggle}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-white/20 hover:text-white/60 transition-colors">
                 {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

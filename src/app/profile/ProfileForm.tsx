@@ -7,6 +7,7 @@ import {
   Eye, EyeOff, Lock, XCircle,
 } from "lucide-react";
 import { updateProfile, changePassword } from "./actions";
+import { MIN_PASSWORD } from "@/lib/password";
 import { AVATARS } from "@/lib/avatars";
 import { AvatarPickerModal, useAvatarState, AceBadge } from "./AvatarPicker";
 import { USERNAME_RE, USERNAME_RULE_TEXT, checkUsernameAvailability } from "@/lib/username";
@@ -92,7 +93,8 @@ function AccountDetails({ profile }: { profile: Profile }) {
       setEditing(false);
       setTimeout(() => setSuccess(false), 3000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      console.error(e);
+      setError("Something went wrong. Please try again.");
     } finally { setLoading(false); }
   }
 
@@ -219,12 +221,14 @@ function ChangePasswordSection() {
   async function handleSubmit(formData: FormData) {
     setLoading(true); setSuccess(false); setError(null);
     try {
-      await changePassword(formData);
+      const res = await changePassword(formData);
+      if (res.error) { setError(res.error); return; }
       setSuccess(true);
       formRef.current?.reset();
       setTimeout(() => setSuccess(false), 3000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      console.error(e);
+      setError("Something went wrong. Please try again.");
     } finally { setLoading(false); }
   }
 
@@ -247,7 +251,7 @@ function ChangePasswordSection() {
           <label className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>New Password</label>
           <div className="relative group">
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors" style={{ color: "var(--text-muted)" }} />
-            <input name="newPassword" type={showNew ? "text" : "password"} placeholder="Min. 6 characters" minLength={6} required
+            <input name="newPassword" type={showNew ? "text" : "password"} placeholder={`Min. ${MIN_PASSWORD} characters`} minLength={MIN_PASSWORD} required
               className="w-full bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-2xl pl-11 pr-11 py-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:border-[#ff5100]/50 transition-all" />
             <button type="button" onClick={() => setShowNew(v => !v)} className="absolute right-4 top-1/2 -translate-y-1/2 transition-colors" style={{ color: "var(--text-muted)" }}>
               {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

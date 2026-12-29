@@ -364,12 +364,15 @@ export async function updateOperatorProfile(formData: FormData) {
   const existing = await getOperatorProfile(user.id);
   if (!existing) return { error: "Operator profile not found." };
 
-  const contact_name = (formData.get("contact_name") as string).trim();
-  const company_name = (formData.get("company_name") as string).trim();
+  const field = (name: string) => String(formData.get(name) ?? "").trim();
+  const contact_name = field("contact_name");
+  const company_name = field("company_name");
+  if (!contact_name || contact_name.length > 100) return { error: "Enter your name, up to 100 characters." };
+  if (!company_name || company_name.length > 100) return { error: "Enter your company name, up to 100 characters." };
   const email = parseEmail(formData.get("email"));
   if (!email) return { error: "Enter a valid email address." };
-  const phone = (formData.get("phone") as string).trim();
-  const website = (formData.get("website") as string).trim() || null;
+  const phone = field("phone");
+  const website = field("website") || null;
 
   const updated: OperatorProfile = {
     ...existing,

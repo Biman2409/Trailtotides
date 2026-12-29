@@ -1,9 +1,6 @@
 /**
- * Adventure Photos API
- *
- * Uses Supabase Storage as the data layer — no separate DB table required.
- * Each adventure slug has a folder in the "adventure-photos" bucket.
- * A `_index.json` file in each folder tracks metadata for all photos.
+ * Adventure photos API. The images are in the public "adventure-photos" bucket and the list of them
+ * is the `adventure_photos` table.
  */
 
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
@@ -11,167 +8,114 @@ import { NextRequest, NextResponse } from "next/server";
 import { rateLimitShared } from "@/lib/rateLimit";
 import { adventures } from "@/lib/data";
 import { bytesMatchType } from "@/lib/imageSniff";
+import { MAX_PHOTOS_PER_ADVENTURE, publicName, type CommunityCounts } from "@/lib/community";
+import { communityCounts, NO_COUNTS, PHOTO_BUCKET as BUCKET, type PhotoRow } from "@/lib/photosServer";
 
 const admin = createAdminClient();
 
-const BUCKET = "adventure-photos";
 const MAX_SIZE = 8 * 1024 * 1024; // 8MB
-const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/heic"];
 const EXT_FOR_TYPE: Record<string, string> = { "image/jpeg": "jpg", "image/jpg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
-
-interface PhotoMeta {
-  id: string;
-  slug: string;
-  user_id: string;
-  username: string;
-  avatar_id: number | null;
-  caption: string;
-  url: string;
-  path: string;
-  created_at: string;
-}
-
-async function ensureBucket() {
-  const { data: buckets } = await admin.storage.listBuckets();
-  if (!buckets?.find((b) => b.name === BUCKET)) {
-    await admin.storage.createBucket(BUCKET, {
-      public: true,
-      fileSizeLimit: MAX_SIZE,
-    });
-  }
-}
-
-async function readIndex(slug: string): Promise<PhotoMeta[]> {
-  const { data, error } = await admin.storage
-    .from(BUCKET)
-    .download(`${slug}/_index.json`);
-  if (error || !data) return [];
-  try {
-    const text = await data.text();
-    return JSON.parse(text) as PhotoMeta[];
-  } catch {
-    return [];
-  }
-}
+const LIMIT_MESSAGE = `You can add up to ${MAX_PHOTOS_PER_ADVENTURE} photos to one adventure. Remove one to add another.`;
+const UUID_RE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** What a visitor's browser gets: "you added this", never whose account it was */
-const shown = ({ user_id, path: _path, ...p }: PhotoMeta, viewer?: string) => { void _path; return { ...p, mine: !!viewer && viewer === user_id }; };
-
-async function writeIndex(slug: string, photos: PhotoMeta[]) {
-  const json = JSON.stringify(photos);
-  const bytes = new TextEncoder().encode(json);
-  await admin.storage
-    .from(BUCKET)
-    .upload(`${slug}/_index.json`, bytes, {
-      contentType: "application/json",
-      upsert: true,
-    });
-}
+const shown = ({ user_id, path: _path, ...p }: PhotoRow, viewer: string | undefined, counts: CommunityCounts = NO_COUNTS) => {
+  void _path;
+  return { ...p, ...counts, mine: !!viewer && viewer === user_id };
+};
 
 // GET /api/photos?slug=<slug>
 export async function GET(req: NextRequest) {
   const slug = req.nextUrl.searchParams.get("slug");
   if (!slug) return NextResponse.json({ error: "Missing slug" }, { status: 400 });
 
-  try {
-    await ensureBucket();
-    const photos = await readIndex(slug);
-    const { data: { user } } = await (await createServerClient()).auth.getUser();
-    return NextResponse.json({ photos: photos.map((p) => shown(p, user?.id)), tableReady: true });
-  } catch {
-    return NextResponse.json({ photos: [], tableReady: false });
+  const { data, error } = await admin.from("adventure_photos").select("*").eq("slug", slug)
+    .order("created_at", { ascending: false }).limit(300);
+  if (error) {
+    console.error("photos GET error:", error);
+    return NextResponse.json({ error: "Could not load photos" }, { status: 500 });
   }
+  const photos = data as PhotoRow[];
+  const { data: { user } } = await (await createServerClient()).auth.getUser();
+  const counts = await communityCounts(admin, "photo", photos.map((p) => p.id), user?.id);
+  return NextResponse.json({ photos: photos.map((p) => shown(p, user?.id, counts.get(p.id))) });
 }
 
 // POST /api/photos — upload a photo
 export async function POST(req: NextRequest) {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Log in to add a photo" }, { status: 401 });
 
   const { allowed } = await rateLimitShared(`photo-upload:${user.id}`, 20, 30 * 60_000);
   if (!allowed) return NextResponse.json({ error: "Too many uploads. Please try again later." }, { status: 429 });
 
   const form = await req.formData().catch(() => null);
-  if (!form) return NextResponse.json({ error: "Invalid upload" }, { status: 400 });
-  const file = form.get("file") as File | null;
-  const slug = form.get("slug") as string | null;
-  const caption = (form.get("caption") as string | null)?.trim() ?? "";
+  const file = form?.get("file");
+  const slug = form?.get("slug");
+  const captionField = form?.get("caption");
+  const caption = typeof captionField === "string" ? captionField.trim().slice(0, 120) : "";
 
-  if (!file || !slug) return NextResponse.json({ error: "Missing file or slug" }, { status: 400 });
+  if (!(file instanceof File) || typeof slug !== "string") return NextResponse.json({ error: "Missing file or slug" }, { status: 400 });
   // The slug becomes the storage folder: only a real adventure's slug is accepted
   if (!adventures.some((a) => a.slug === slug)) return NextResponse.json({ error: "Unknown adventure" }, { status: 400 });
   if (file.size > MAX_SIZE) return NextResponse.json({ error: "File too large (max 8MB)" }, { status: 400 });
-  if (!ALLOWED_TYPES.includes(file.type)) return NextResponse.json({ error: "Unsupported file type" }, { status: 400 });
-
-  await ensureBucket();
-
   // Extension from the checked file type, never from the uploaded file's name
-  const ext = EXT_FOR_TYPE[file.type] ?? "jpg";
-  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  const path = `${slug}/${id}.${ext}`;
+  const ext = EXT_FOR_TYPE[file.type];
+  if (!ext) return NextResponse.json({ error: "Unsupported file type" }, { status: 400 });
   const bytes = await file.arrayBuffer();
   // The declared type is the sender's claim; the first bytes say what the file really is
   if (!bytesMatchType(bytes, file.type)) return NextResponse.json({ error: "That file isn't a JPG, PNG or WebP image" }, { status: 400 });
 
-  const { error: uploadError } = await admin.storage.from(BUCKET).upload(path, bytes, {
-    contentType: file.type,
-    upsert: false,
-  });
+  // Asked before uploading, to save sending a file that can't be kept; the database has the last word
+  const { count } = await admin.from("adventure_photos").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("slug", slug);
+  if ((count ?? 0) >= MAX_PHOTOS_PER_ADVENTURE) return NextResponse.json({ error: LIMIT_MESSAGE }, { status: 409 });
+
+  const id = crypto.randomUUID();
+  const path = `${slug}/${id}.${ext}`;
+  const { error: uploadError } = await admin.storage.from(BUCKET).upload(path, bytes, { contentType: file.type, upsert: false });
   if (uploadError) {
     console.error("photos upload error:", uploadError);
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+    return NextResponse.json({ error: "Upload failed. Please try again." }, { status: 500 });
   }
 
-  const { data: { publicUrl } } = admin.storage.from(BUCKET).getPublicUrl(path);
-
-  const username =
-    user.user_metadata?.username ||
-    user.user_metadata?.full_name ||
-    user.email?.split("@")[0] ||
-    "Explorer";
-  const avatar_id: number | null = user.user_metadata?.avatar_id ?? null;
-
-  const photo: PhotoMeta = {
+  const { data: photo, error } = await admin.from("adventure_photos").insert({
     id,
     slug,
     user_id: user.id,
-    username,
-    avatar_id,
+    username: publicName(user),
+    avatar_id: user.user_metadata?.avatar_id ?? null,
     caption,
-    url: publicUrl,
+    url: admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl,
     path,
-    created_at: new Date().toISOString(),
-  };
+  }).select().single();
 
-  // Update index
-  const existing = await readIndex(slug);
-  await writeIndex(slug, [photo, ...existing]);
-
-  return NextResponse.json({ photo: shown(photo, user.id) });
+  if (error || !photo) {
+    // Not on the list means nobody would ever see it: take the file back and say so
+    await admin.storage.from(BUCKET).remove([path]);
+    if (error?.message?.includes("photo_limit")) return NextResponse.json({ error: LIMIT_MESSAGE }, { status: 409 });
+    console.error("photos insert error:", error);
+    return NextResponse.json({ error: "Upload failed. Please try again." }, { status: 500 });
+  }
+  return NextResponse.json({ photo: shown(photo as PhotoRow, user.id) });
 }
 
-// DELETE /api/photos?id=<id>&slug=<slug>
+// DELETE /api/photos?id=<id> — remove your own photo
 export async function DELETE(req: NextRequest) {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const id = req.nextUrl.searchParams.get("id");
-  const slug = req.nextUrl.searchParams.get("slug");
-  if (!id || !slug) return NextResponse.json({ error: "Missing id or slug" }, { status: 400 });
+  if (!id || !UUID_RE.test(id)) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
-  const existing = await readIndex(slug);
-  const photo = existing.find((p) => p.id === id);
-
-  if (!photo) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (photo.user_id !== user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-
-  // Delete image file
-  await admin.storage.from(BUCKET).remove([photo.path]);
-
-  // Update index
-  await writeIndex(slug, existing.filter((p) => p.id !== id));
-
+  // Off the list first (likes and comments go with it), then the file
+  const { data: gone, error } = await admin.from("adventure_photos").delete().eq("id", id).eq("user_id", user.id).select("path");
+  if (error) {
+    console.error("photos DELETE error:", error);
+    return NextResponse.json({ error: "Could not remove photo" }, { status: 500 });
+  }
+  if (!gone.length) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  await admin.storage.from(BUCKET).remove(gone.map((p) => p.path));
   return NextResponse.json({ success: true });
 }

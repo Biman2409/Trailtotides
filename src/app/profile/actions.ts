@@ -4,14 +4,17 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { findUserByUsername } from "@/lib/resolveUsername";
 import { parseEmail, requestEmailChange } from "@/lib/emailChangeRequest";
+import { MIN_PASSWORD } from "@/lib/password";
 import { USERNAME_RE, USERNAME_RULE_TEXT } from "@/lib/username";
+
+// Problems come back as { error }: Next.js replaces the message of anything thrown here on the live site
 
 export async function updateProfile(formData: FormData): Promise<{ error?: string; notice?: string }> {
   const supabase = await createClient();
   const adminClient = createAdminClient();
 
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("Not authenticated");
+  if (!user) return { error: "You've been logged out. Please log in again." };
 
   const fullName = formData.get("fullName") as string;
   const phone = formData.get("phone") as string;
@@ -23,7 +26,7 @@ export async function updateProfile(formData: FormData): Promise<{ error?: strin
   // Username availability check if changed
   if (newUsername && newUsername !== (user.user_metadata?.username ?? "")) {
     if (!USERNAME_RE.test(newUsername)) {
-      throw new Error(`${USERNAME_RULE_TEXT}.`);
+      return { error: `${USERNAME_RULE_TEXT}.` };
     }
     // Check every page of users (not just the first 1,000), and if the lookup itself fails don't
     // guess in either direction.
@@ -32,9 +35,9 @@ export async function updateProfile(formData: FormData): Promise<{ error?: strin
       match = await findUserByUsername(adminClient, newUsername);
     } catch (err) {
       console.error("profile username lookup failed:", err);
-      throw new Error("Couldn't check that username right now. Please try again.");
+      return { error: "Couldn't check that username right now. Please try again." };
     }
-    if (match && match.id !== user.id) throw new Error(`@${newUsername} is already taken.`);
+    if (match && match.id !== user.id) return { error: `@${newUsername} is already taken.` };
   }
 
   // Update auth user
@@ -65,28 +68,29 @@ export async function updateProfile(formData: FormData): Promise<{ error?: strin
   return {};
 }
 
-export async function changePassword(formData: FormData) {
+export async function changePassword(formData: FormData): Promise<{ error?: string }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("Not authenticated");
+  if (!user) return { error: "You've been logged out. Please log in again." };
 
   const currentPassword = formData.get("currentPassword") as string;
   const newPassword = formData.get("newPassword") as string;
   const confirmPassword = formData.get("confirmPassword") as string;
 
-  if (!currentPassword) throw new Error("Please enter your current password.");
-  if (newPassword.length < 6) throw new Error("New password must be at least 6 characters.");
-  if (newPassword !== confirmPassword) throw new Error("Passwords do not match.");
+  if (!currentPassword) return { error: "Please enter your current password." };
+  if (newPassword.length < MIN_PASSWORD) return { error: `New password must be at least ${MIN_PASSWORD} characters.` };
+  if (newPassword !== confirmPassword) return { error: "Passwords do not match." };
 
   // Verify current password by re-authenticating
   const { error: signInError } = await supabase.auth.signInWithPassword({
     email: user.email!,
     password: currentPassword,
   });
-  if (signInError) throw new Error("Current password is incorrect.");
+  // Only this code means a wrong password; anything else (too many tries, no connection) isn't their typing
+  if (signInError) return { error: signInError.code === "invalid_credentials" ? "Current password is incorrect." : "Couldn't check your password right now. Please try again in a few minutes." };
 
   const { error } = await supabase.auth.updateUser({ password: newPassword });
-  if (error) throw new Error(error.message);
+  if (error) return { error: error.message };
 
-  return { success: true };
+  return {};
 }
