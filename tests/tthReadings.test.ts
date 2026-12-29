@@ -24,10 +24,17 @@ test("odd readings are held until a second look, and wild ones regardless", () =
   assert.ok(read({ fee: undefined }).hold);
   assert.ok(read({ batches: [{ start: "2027-02-30", status: "Open" }] }).hold);
   assert.ok(read({ batches: undefined }).hold);
+  // A stored copy keeps its own date, and an old one is never passed off as fresh
+  assert.equal(read({ copyDate: "2026-12-28" }).offer.checkedAt, "2026-12-28");
+  assert.match(read({ copyDate: "2026-10-26", confirmed: true }).hold[0], /too old/);
 });
 
 test("the ones due: some leaving soon, the rest read longest ago, none read today", () => {
   const list = due({ brahmatal: { checkedAt: "2026-12-27", departures: ["2027-01-03"] }, "kuari-pass": { checkedAt: today, departures: ["2027-01-03"] }, goechala: { checkedAt: "2026-11-12", departures: ["2027-03-19"] } }, today, 100);
   assert.equal(list[0], "brahmatal");
   assert.equal(list.includes("kuari-pass"), false);
+  // One that was tried and couldn't be read goes behind the ones that weren't
+  const old = Object.fromEntries(["goechala", "har-ki-dun"].map((s) => [s, { checkedAt: "2026-11-12", departures: ["2027-03-19"] }]));
+  const order = due(old, today, 100, { goechala: "2026-12-28" });
+  assert.ok(order.indexOf("har-ki-dun") < order.indexOf("goechala"));
 });
