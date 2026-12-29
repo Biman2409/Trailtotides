@@ -6,6 +6,7 @@ import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/authz";
 import { callbackLink } from "@/lib/authLinks";
 import { sendVerificationEmail } from "@/lib/email";
+import { parseEmail, requestEmailChange } from "@/lib/emailChangeRequest";
 import { rateLimitShared } from "@/lib/rateLimit";
 import { operatorSignupSchema } from "@/lib/operatorSignup";
 
@@ -365,7 +366,8 @@ export async function updateOperatorProfile(formData: FormData) {
 
   const contact_name = (formData.get("contact_name") as string).trim();
   const company_name = (formData.get("company_name") as string).trim();
-  const email = (formData.get("email") as string).trim();
+  const email = parseEmail(formData.get("email"));
+  if (!email) return { error: "Enter a valid email address." };
   const phone = (formData.get("phone") as string).trim();
   const website = (formData.get("website") as string).trim() || null;
 
@@ -373,7 +375,7 @@ export async function updateOperatorProfile(formData: FormData) {
     ...existing,
     contact_name,
     company_name,
-    email,
+    // A new address waits for its confirmation link (syncOperatorEmail)
     phone,
     website,
   };
@@ -382,7 +384,6 @@ export async function updateOperatorProfile(formData: FormData) {
 
   // Keep auth user metadata in sync
   await adminClient.auth.admin.updateUserById(user.id, {
-    ...(email !== user.email ? { email, email_confirm: true } : {}),
     user_metadata: {
       ...user.user_metadata,
       full_name: contact_name,
@@ -390,7 +391,23 @@ export async function updateOperatorProfile(formData: FormData) {
     },
   });
 
+  if (email !== user.email && email !== existing.email) {
+    const asked = await requestEmailChange(user, email);
+    if ("error" in asked) return { error: `Your other details are saved. ${asked.error}` };
+    return { success: "Profile updated.", notice: asked.notice };
+  }
   return { success: "Profile updated." };
+}
+
+/** Copies the signed-in operator's confirmed address into their operator profile. Takes no address:
+ *  everything exported here can be called from a browser. */
+export async function syncOperatorEmail() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user?.email) return;
+  const existing = await getOperatorProfile(user.id);
+  if (!existing || existing.email === user.email) return;
+  await writeJsonFile(createAdminClient(), "operator-profiles", `${user.id}.json`, { ...existing, email: user.email });
 }
 
 export async function approveOperatorSubmission(submissionId: string) {

@@ -105,6 +105,20 @@ export async function sendPasswordResetEmail(email: string, link: string) {
   return send({ to: email, ...passwordResetEmail(link) });
 }
 
+/** Settings: a new address only takes effect once this link, sent to it, is confirmed */
+export async function sendEmailChangeEmail(email: string, link: string) {
+  return send({
+    to: email,
+    subject: 'Confirm your new email address',
+    html: layout('New email', 'Confirm your new address.',
+      `<p class="c-body" style="${P}">Someone asked to use this address for their Trail to Tides account. If that was you, confirm it below. Until you do, your account keeps its old email.</p>
+       ${actionButton(link, 'Confirm new email')}`,
+      `The link works once and expires in 1 hour. You'll need to be logged in to your account. Didn't ask for this? Ignore this email and nothing happens.`,
+      { preheader: 'Confirm this address for your Trail to Tides account.', link, signoff: true }),
+    text: `Confirm this address for your Trail to Tides account:\n${link}\n\nThe link works once and expires in 1 hour. You'll need to be logged in. Didn't ask for this? Ignore this email and nothing happens.\n\nTrail to Tides · ${SITE_URL}`,
+  });
+}
+
 // ── Account emails: alerts and quote requests ────────────────────────────────
 
 // Built by scripts/build-email-assets.mjs and served from the live site

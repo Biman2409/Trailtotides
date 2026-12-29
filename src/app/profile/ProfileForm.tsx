@@ -40,6 +40,7 @@ function AccountDetails({ profile }: { profile: Profile }) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const [fullName, setFullName] = useState(profile.full_name || "");
   const [username, setUsername] = useState(profile.username || "");
@@ -80,9 +81,12 @@ function AccountDetails({ profile }: { profile: Profile }) {
   }
 
   async function handleSubmit(formData: FormData) {
-    setLoading(true); setSuccess(false); setError(null);
+    setLoading(true); setSuccess(false); setError(null); setNotice(null);
     try {
-      await updateProfile(formData);
+      const res = await updateProfile(formData);
+      if (res.error) { setError(res.error); return; }
+      // The new address isn't theirs until they confirm it: show the one still in use
+      if (res.notice) { setNotice(res.notice); setEmail(profile.email || ""); }
       setSuccess(true);
       setUsernameState("unchanged");
       setEditing(false);
@@ -173,6 +177,7 @@ function AccountDetails({ profile }: { profile: Profile }) {
           <div>
             {error   && <p className="text-red-400 text-xs font-medium">{error}</p>}
             {success && <p className="text-emerald-400 text-xs font-medium flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" />Saved successfully</p>}
+            {notice  && <p role="status" className="text-xs font-medium leading-relaxed" style={{ color: "var(--text-secondary)" }}>{notice}</p>}
           </div>
           <div className="flex items-center gap-2 ml-auto">
             {!editing ? (

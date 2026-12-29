@@ -22,6 +22,13 @@ async function siteOrigin(): Promise<string> {
 /** Only same-site paths, so a link can't bounce someone to another site (lives in @/lib/safeNext) */
 export { safeNext };
 
+/** Confirms a new address (lib/emailChange.ts) */
+export async function emailChangeLink(token: string) {
+  const url = new URL("/auth/change-email", await siteOrigin());
+  url.searchParams.set("token", token);
+  return url.toString();
+}
+
 export async function callbackLink(hashedToken: string, type: EmailOtpType, next?: string) {
   const url = new URL("/auth/callback", await siteOrigin());
   url.searchParams.set("token_hash", hashedToken);

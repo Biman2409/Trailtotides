@@ -26,6 +26,7 @@ function CompanyDetails({ profile }: { profile: OperatorProfile }) {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const [contactName, setContactName] = useState(profile.contact_name);
   const [companyName, setCompanyName] = useState(profile.company_name);
@@ -52,13 +53,15 @@ function CompanyDetails({ profile }: { profile: OperatorProfile }) {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setLoading(true); setSuccess(false); setError(null);
+    setLoading(true); setSuccess(false); setError(null); setNotice(null);
     const fd = new FormData(e.currentTarget);
     try {
       const res = await updateOperatorProfile(fd);
       if (res?.error) { setError(res.error); return; }
       setSuccess(true);
       setEditing(false);
+      // The new address isn't theirs until they confirm it: show the one still in use
+      if (res.notice) { setNotice(res.notice); setEmail(profile.email); }
       setTimeout(() => setSuccess(false), 3000);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -122,6 +125,7 @@ function CompanyDetails({ profile }: { profile: OperatorProfile }) {
           <div>
             {error   && <p className="text-red-400 text-xs font-medium">{error}</p>}
             {success && <p className="text-emerald-400 text-xs font-medium flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" />Saved successfully</p>}
+            {notice  && <p role="status" className="text-xs font-medium leading-relaxed" style={{ color: "var(--text-secondary)" }}>{notice}</p>}
           </div>
           <div className="flex items-center gap-2 ml-auto">
             {!editing ? (

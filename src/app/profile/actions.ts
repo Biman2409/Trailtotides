@@ -3,9 +3,10 @@
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { findUserByUsername } from "@/lib/resolveUsername";
+import { parseEmail, requestEmailChange } from "@/lib/emailChangeRequest";
 import { USERNAME_RE, USERNAME_RULE_TEXT } from "@/lib/username";
 
-export async function updateProfile(formData: FormData) {
+export async function updateProfile(formData: FormData): Promise<{ error?: string; notice?: string }> {
   const supabase = await createClient();
   const adminClient = createAdminClient();
 
@@ -15,7 +16,9 @@ export async function updateProfile(formData: FormData) {
   const fullName = formData.get("fullName") as string;
   const phone = formData.get("phone") as string;
   const newUsername = (formData.get("username") as string)?.toLowerCase().trim();
-  const newEmail = formData.get("email") as string;
+  const typedEmail = formData.get("email");
+  const newEmail = typedEmail ? parseEmail(typedEmail) : null;
+  if (typedEmail && !newEmail) return { error: "Enter a valid email address." };
 
   // Username availability check if changed
   if (newUsername && newUsername !== (user.user_metadata?.username ?? "")) {
@@ -34,9 +37,8 @@ export async function updateProfile(formData: FormData) {
     if (match && match.id !== user.id) throw new Error(`@${newUsername} is already taken.`);
   }
 
-  // Update auth user (email + metadata)
+  // Update auth user
   await adminClient.auth.admin.updateUserById(user.id, {
-    ...(newEmail && newEmail !== user.email ? { email: newEmail, email_confirm: true } : {}),
     user_metadata: {
       ...user.user_metadata,
       full_name: fullName,
@@ -50,12 +52,17 @@ export async function updateProfile(formData: FormData) {
     full_name: fullName,
     phone,
     ...(newUsername ? { username: newUsername } : {}),
-    ...(newEmail && newEmail !== user.email ? { email: newEmail } : {}),
     updated_at: new Date().toISOString(),
   }).eq("id", user.id);
 
   revalidatePath("/profile");
-  return { success: true };
+
+  // A new address only takes effect once the link sent to it is confirmed
+  if (newEmail && newEmail !== user.email) {
+    const asked = await requestEmailChange(user, newEmail);
+    return "error" in asked ? { error: `Your other details are saved. ${asked.error}` } : asked;
+  }
+  return {};
 }
 
 export async function changePassword(formData: FormData) {

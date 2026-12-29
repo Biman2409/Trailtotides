@@ -85,3 +85,22 @@ test("the health-answers migration keeps the table private and allows the operat
   assert.doesNotMatch(sql, /CREATE POLICY/);
   assert.match(sql, /CHECK \(role IN \('user', 'admin', 'operator'\)\)/);
 });
+
+// Changing an account's email: only through a link we signed, within the hour
+import { EMAIL_CHANGE_MINUTES, makeEmailChangeToken, readEmailChangeToken } from "../src/lib/emailChange";
+
+test("an email change link carries its request, and nothing altered, expired or foreign passes", () => {
+  const change = { userId: "u1", from: "old@example.com", to: "new@example.com" };
+  const now = 1_800_000_000_000;
+  const token = makeEmailChangeToken(change, "secret", now);
+  assert.deepEqual(readEmailChangeToken(token, "secret", now + 1000), change);
+  assert.equal(readEmailChangeToken(token, "secret", now + EMAIL_CHANGE_MINUTES * 60_000), null);
+  assert.equal(readEmailChangeToken(token, "other", now), null);
+  const forged = Buffer.from(JSON.stringify({ ...change, to: "evil@example.com", exp: now + 9e9 })).toString("base64url");
+  for (const bad of ["", ".", "abc", `${forged}.${token.split(".")[1]}`, `${token}.x`, forged]) assert.equal(readEmailChangeToken(bad, "secret", now), null);
+  assert.equal(readEmailChangeToken(token, "", now), null);
+});
+
+test("no account action sets an email address directly", () => {
+  for (const f of ["src/app/profile/actions.ts", "src/app/auth/operator-actions.ts"]) assert.doesNotMatch(readFileSync(f, "utf8"), /email_confirm: true/);
+});
