@@ -1,10 +1,10 @@
-# Operator refresh, 2026-12-28
+# Operator refresh, 2026-12-29
 
 ## Bikat Adventures
 
-1 changed, 39 unchanged, 0 held, 0 failed.
+0 changed, 40 unchanged, 0 held, 0 failed.
 
-**Changes**
+## Trek The Himalayas
 
-- brahmatal: dates: 0 added, 1 closed or removed
+**They turned us away (HTTP 429).** Nothing changed. Ask them for permission or a sheet; don't work around it.
 
