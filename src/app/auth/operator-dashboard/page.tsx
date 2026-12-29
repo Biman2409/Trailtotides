@@ -44,7 +44,7 @@ export default async function OperatorDashboardPage() {
       <ScrollToTop />
       <Navbar />
 
-      <section className="pt-28 lg:pt-36 pb-24 px-5 lg:px-8">
+      <section className="auth-themed pt-28 lg:pt-36 pb-24 px-5 lg:px-8">
         <div className="max-w-2xl mx-auto">
           {/* Header */}
           <div className="mb-8">

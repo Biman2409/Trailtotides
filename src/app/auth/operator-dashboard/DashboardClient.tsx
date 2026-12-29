@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ShieldCheck, Pencil, X, Check, Plus, Minus,
-  Loader2, ArrowUpRight, CheckCircle2, AlertCircle, Clock, ArrowRight,
+  Loader2, ArrowUpRight, CheckCircle2, AlertCircle, Clock, ArrowRight, Settings,
 } from "lucide-react";
 import { updateOperatorSubmission, submitOperatorUpdate } from "@/app/auth/operator-actions";
 import type { OperatorProfile, OperatorSubmission } from "@/app/auth/operator-actions";
@@ -55,7 +55,7 @@ function BatchDates({
         <label className="text-[10px] font-bold text-white/30 uppercase tracking-[0.18em]">
           No. of Batches
         </label>
-        <div className="flex items-center gap-0 rounded-xl overflow-hidden" style={{ border: "1px solid rgba(255,255,255,0.1)" }}>
+        <div className="flex items-center gap-0 rounded-xl overflow-hidden" style={{ border: "1px solid rgba(var(--fg-rgb),0.1)" }}>
           <button
             type="button"
             onClick={() => setBatchCount(batches.length - 1)}
@@ -87,7 +87,7 @@ function BatchDates({
               onChange={e => setDate(i, e.target.value)}
               required
               className="flex-1 bg-white/[0.03] border border-white/10 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-emerald-500/40 transition-all"
-              style={{ colorScheme: "dark" }}
+              style={{ colorScheme: "inherit" }}
             />
           </div>
         ))}
@@ -133,7 +133,7 @@ function EditForm({
   }
 
   return (
-    <div className="p-5 space-y-4" style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+    <div className="p-5 space-y-4" style={{ borderTop: "1px solid rgba(var(--fg-rgb),0.06)" }}>
       <div className="flex items-center justify-between">
         <p className="text-white/60 text-xs font-semibold">Editing · {adventure.name}</p>
         <button onClick={onClose} className="text-white/25 hover:text-white/60 transition-colors">
@@ -184,7 +184,7 @@ function EditForm({
         <button
           onClick={onClose}
           className="px-4 py-2.5 rounded-xl text-sm text-white/40 hover:text-white/60 transition-colors"
-          style={{ border: "1px solid rgba(255,255,255,0.08)" }}
+          style={{ border: "1px solid rgba(var(--fg-rgb),0.08)" }}
         >
           Cancel
         </button>
@@ -257,7 +257,7 @@ function AddListingForm({
       <button
         onClick={() => setOpen(true)}
         className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-sm font-semibold transition-all hover:bg-white/[0.04]"
-        style={{ border: "1px dashed rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.35)" }}
+        style={{ border: "1px dashed rgba(var(--fg-rgb),0.1)", color: "rgba(var(--fg-rgb),0.35)" }}
       >
         <Plus className="w-4 h-4" />
         Add a new adventure listing
@@ -267,7 +267,7 @@ function AddListingForm({
 
   return (
     <div className="rounded-2xl overflow-hidden" style={{ border: "1px solid rgba(255,81,0,0.2)", background: "rgba(255,81,0,0.03)" }}>
-      <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+      <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: "1px solid rgba(var(--fg-rgb),0.06)" }}>
         <p className="text-[#ff5100] text-xs font-bold tracking-[0.18em] uppercase">New Adventure Listing</p>
         <button onClick={() => setOpen(false)} className="text-white/25 hover:text-white/60 transition-colors">
           <X className="w-4 h-4" />
@@ -283,11 +283,11 @@ function AddListingForm({
             onChange={e => setSelectedSlug(e.target.value)}
             required
             className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-[#ff5100]/40 transition-all"
-            style={{ appearance: "none", colorScheme: "dark" }}
+            style={{ appearance: "none", colorScheme: "inherit" }}
           >
-            <option value="" disabled style={{ background: "#1a1f2e" }}>Choose an adventure…</option>
+            <option value="" disabled style={{ background: "var(--bg-surface)", color: "var(--text-primary)" }}>Choose an adventure…</option>
             {available.map(a => (
-              <option key={a.slug} value={a.slug} style={{ background: "#1a1f2e" }}>{a.name}</option>
+              <option key={a.slug} value={a.slug} style={{ background: "var(--bg-surface)", color: "var(--text-primary)" }}>{a.name}</option>
             ))}
           </select>
         </div>
@@ -352,12 +352,12 @@ export default function DashboardClient({ profile, listings: initialListings, al
   }
 
   return (
-    <div className="space-y-6">
+    <div className="auth-themed space-y-6">
       {/* Profile card */}
       <div className="rounded-2xl p-5 flex items-start gap-4"
-        style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
+        style={{ background: "rgba(var(--fg-rgb),0.03)", border: "1px solid rgba(var(--fg-rgb),0.07)" }}>
         <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 flex items-center justify-center"
-          style={profile.logo_url ? { background: "#fff", border: "1px solid rgba(255,255,255,0.1)" } : { background: "rgba(255,81,0,0.1)", color: "#ff6b2b" }}>
+          style={profile.logo_url ? { background: "#fff", border: "1px solid rgba(var(--fg-rgb),0.1)" } : { background: "rgba(255,81,0,0.1)", color: "#ff6b2b" }}>
           {profile.logo_url
             ? <Image src={profile.logo_url} alt={profile.company_name} fill sizes="48px" className="object-contain p-1" />
             : <span className="text-xl font-black">{profile.company_name.charAt(0).toUpperCase()}</span>
@@ -380,10 +380,16 @@ export default function DashboardClient({ profile, listings: initialListings, al
             </a>
           )}
         </div>
-        <Link href="/operators"
-          className="shrink-0 text-xs text-white/30 hover:text-white/60 transition-colors flex items-center gap-1">
-          Public profile <ArrowUpRight className="w-3 h-3" />
-        </Link>
+        <div className="shrink-0 flex flex-col items-end gap-2">
+          <Link href="/auth/operator-settings"
+            className="text-xs font-semibold text-white/60 hover:text-white transition-colors flex items-center gap-1">
+            Settings <Settings className="w-3 h-3" />
+          </Link>
+          <Link href="/operators"
+            className="text-xs text-white/30 hover:text-white/60 transition-colors flex items-center gap-1">
+            Public profile <ArrowUpRight className="w-3 h-3" />
+          </Link>
+        </div>
       </div>
 
       {/* Listings */}
@@ -410,7 +416,7 @@ export default function DashboardClient({ profile, listings: initialListings, al
 
               return (
                 <div key={adv.slug} className="rounded-2xl overflow-hidden"
-                  style={{ border: "1px solid rgba(255,255,255,0.07)", background: "rgba(255,255,255,0.02)" }}>
+                  style={{ border: "1px solid rgba(var(--fg-rgb),0.07)", background: "rgba(var(--fg-rgb),0.02)" }}>
 
                   <div className="flex items-center gap-3 p-4">
                     <div className="relative w-14 h-14 rounded-xl shrink-0 overflow-hidden">
@@ -444,7 +450,7 @@ export default function DashboardClient({ profile, listings: initialListings, al
                       <button
                         onClick={() => setEditingId(isEditing ? null : adv.slug)}
                         className="p-2 rounded-lg transition-colors hover:bg-white/[0.06]"
-                        style={{ color: isEditing ? "#ff5100" : "rgba(255,255,255,0.3)" }}
+                        style={{ color: isEditing ? "#ff5100" : "rgba(var(--fg-rgb),0.3)" }}
                       >
                         {isEditing ? <X className="w-4 h-4" /> : <Pencil className="w-4 h-4" />}
                       </button>
@@ -475,7 +481,7 @@ export default function DashboardClient({ profile, listings: initialListings, al
 
       {/* Status legend */}
       <div className="rounded-2xl p-4 space-y-2"
-        style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)" }}>
+        style={{ background: "rgba(var(--fg-rgb),0.02)", border: "1px solid rgba(var(--fg-rgb),0.05)" }}>
         <p className="text-white/25 text-[10px] font-bold uppercase tracking-[0.15em] mb-3">Listing Status</p>
         {Object.entries(STATUS_STYLES).map(([, st]) => (
           <div key={st.label} className="flex items-center gap-2">
