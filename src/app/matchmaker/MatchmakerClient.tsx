@@ -279,17 +279,10 @@ function IntroScreen({
   return (
     <div className="relative min-h-[calc(100vh-64px)] flex items-center justify-center overflow-hidden px-5 pt-20 pb-12 sm:py-0">
       {/* Backdrop in the site's trail-to-tides theme: a warm glow behind the copy, a teal one
-          opposite, and the hero's contour lines faintly over both */}
+          opposite, and the site's contour lines faintly over both */}
       <div aria-hidden className="absolute inset-0 pointer-events-none">
         <div className="absolute inset-0" style={{ background: "radial-gradient(55% 60% at 12% 18%, rgba(255,81,0,0.16), transparent 70%), radial-gradient(50% 55% at 90% 72%, rgba(79,214,207,0.13), transparent 70%)" }} />
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: "url(/hero/trail-contours.png)", backgroundSize: "900px auto", opacity: 0.11,
-            WebkitMaskImage: "radial-gradient(75% 75% at 50% 45%, #000 30%, transparent 85%)",
-            maskImage: "radial-gradient(75% 75% at 50% 45%, #000 30%, transparent 85%)",
-          }}
-        />
+        <SectionTexture kind="trail" color="#ff5100" at="50% 45%" />
       </div>
       <div className="relative w-full max-w-2xl mx-auto">
         <div className="flex flex-col sm:flex-row items-center gap-6 sm:gap-10">
@@ -627,7 +620,7 @@ function CapabilityPanel({ axisLabels, axisDesc, axisColors, axisIcons, userAxes
 
   return (
     <div className={`${panel} p-5 sm:p-7`} style={panelStyle}>
-      <SectionTexture kind="tides" color="#3fc6bd" at="0% 100%" opacity={0.12} />
+      <SectionTexture kind="tides" color="#3fc6bd" at="0% 100%" />
       <div className="relative">
         <SectionHead eyebrow="Your ACE™ profile" title="What your body is ready for" sub="Eight ACE™ capabilities, each scored 1 to 5. Hover or tap a tile to see it on the radar." />
         <div className="grid lg:grid-cols-[minmax(0,320px)_1fr] gap-6 lg:gap-8 items-start">
@@ -716,7 +709,7 @@ function MatchedAdventures({ groups, initial }: { groups: Record<BucketKey, Enri
 
   return (
     <div id="matched-adventures" className={`${panel} p-5 sm:p-7`} style={{ ...panelStyle, scrollMarginTop: 88 }}>
-      <SectionTexture kind="trail" color="#ff5100" at="100% 0%" opacity={0.14} />
+      <SectionTexture kind="trail" color="#ff5100" at="100% 0%" />
       <div className="relative">
         <SectionHead
           eyebrow="Matched by ACE™"
@@ -806,7 +799,7 @@ function TrainingPanel({ trainingPlan, axisColors, axisIcons, axisLabels, unlock
 
   return (
     <div id="training-focus" className={`${panel} p-5 sm:p-7`} style={{ ...panelStyle, scrollMarginTop: 88 }}>
-      <SectionTexture kind="trail" color="#a78bfa" at="0% 100%" opacity={0.12} />
+      <SectionTexture kind="trail" color="#a78bfa" at="0% 100%" />
       <div className="relative">
         <SectionHead eyebrow="Raise your ACE™" title="Build these to unlock more" sub="The ACE™ capabilities that open up the most adventures, most first." />
         <div className="grid sm:grid-cols-2 gap-3">
@@ -941,7 +934,7 @@ function ResultsScreen({
       {/* ── HERO: rank, score, ladder, counts ───────────────────────────────── */}
       <FadeInSection>
         <div className={`${panel} px-5 sm:px-8 pt-6 sm:pt-8 pb-6 sm:pb-7`} style={{ ...panelStyle, borderColor: `${tier.color}40` }}>
-          <SectionTexture kind="trail" color={tier.color} at="85% 15%" opacity={0.28} />
+          <SectionTexture kind="trail" color={tier.color} at="85% 15%" />
           <div className="absolute -top-24 -right-16 w-80 h-80 rounded-full pointer-events-none soft-glow" style={{ background: tier.color, opacity: 0.16 }} />
 
           <div className="relative">

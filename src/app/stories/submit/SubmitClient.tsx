@@ -231,7 +231,7 @@ export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
 
       {/* Hero */}
       <section className="relative overflow-hidden pt-24 lg:pt-28 pb-8 sm:pb-10 px-5 lg:px-8" style={{ background: "linear-gradient(180deg, rgba(255,81,0,0.07), transparent 85%)" }}>
-        <SectionTexture kind="trail" color="#ff5100" at="85% 20%" opacity={0.08} />
+        <SectionTexture kind="trail" color="#ff5100" at="85% 20%" />
         <div className="relative max-w-6xl mx-auto">
           <Link href="/stories" className="inline-flex items-center gap-1.5 text-[13px] font-semibold mb-5 transition-colors hover:text-[#ff5100] group" style={{ color: "var(--text-tertiary)" }}>
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />

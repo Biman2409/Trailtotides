@@ -35,7 +35,7 @@ export default function PickedForYou() {
   if (!mode) return null;
 
   // Orange contours pooled top-left, so it reads apart from the teal waves of "In season" right below
-  const backdrop = <SectionTexture kind="trail" color="#ff5100" at="8% 20%" opacity={0.1} />;
+  const backdrop = <SectionTexture kind="trail" color="#ff5100" at="8% 20%" />;
 
   return mode.kind === "profile" ? (
     <AdventureRail

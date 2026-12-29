@@ -564,7 +564,7 @@ function Shell({ title, subtitle, step, children }: { title?: string; subtitle: 
   return (
     <div className="max-w-6xl mx-auto px-5 lg:px-8 pt-24 sm:pt-28 pb-16">
       <div className="relative overflow-hidden rounded-[28px] border p-6 sm:p-8" style={{ background: "linear-gradient(165deg, var(--bg-surface), var(--bg-card))", borderColor: "var(--border-subtle)" }}>
-        <SectionTexture kind="trail" color="#ff5100" at="90% 10%" opacity={0.22} />
+        <SectionTexture kind="trail" color="#ff5100" at="90% 10%" />
         <div className="relative">
           <p className="text-[#ff5100] text-xs font-semibold tracking-[0.22em] uppercase mb-2 flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5" /> Group match

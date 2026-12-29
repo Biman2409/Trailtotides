@@ -54,7 +54,7 @@ export default async function StoriesPage() {
 
       {/* ── Hero ── */}
       <section className="relative overflow-hidden pt-20 lg:pt-24 pb-10 sm:pb-14" style={{ background: "linear-gradient(180deg, rgba(255,81,0,0.07), transparent 85%)" }}>
-        <SectionTexture kind="trail" color="#ff5100" at="85% 20%" opacity={0.08} />
+        <SectionTexture kind="trail" color="#ff5100" at="85% 20%" />
         <Breadcrumbs items={[{ label: "Stories" }]} />
         <div className="relative max-w-7xl mx-auto px-5 lg:px-8 pt-4 sm:pt-8 grid lg:grid-cols-[1fr_auto] gap-8 lg:items-end">
           <div>

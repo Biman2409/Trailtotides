@@ -86,7 +86,7 @@ export default function ContactClient() {
         <Navbar />
 
         <section className="relative overflow-hidden pt-28 lg:pt-36 pb-20 lg:pb-28">
-          <SectionTexture kind="trail" color="#ff5100" at="12% 30%" opacity={0.08} />
+          <SectionTexture kind="trail" color="#ff5100" at="12% 30%" />
           <div className="relative mx-auto max-w-6xl px-5 lg:px-8 grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-12 lg:gap-14 items-start">
 
             {/* ── Left: who you're writing to ── */}

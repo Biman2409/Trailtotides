@@ -142,7 +142,7 @@ export default async function OperatorsPage() {
 
       {/* ── Header ─────────────────────────────────────────────── */}
       <section className="relative overflow-hidden pt-28 lg:pt-36 pb-10 px-5 lg:px-8">
-        <SectionTexture kind="trail" color="#ff5100" at="85% 20%" opacity={0.08} />
+        <SectionTexture kind="trail" color="#ff5100" at="85% 20%" />
         <div className="relative max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="min-w-0 max-w-2xl">
             <p className="font-mono text-[11px] font-bold tracking-[0.24em] uppercase mb-4" style={{ color: "#e04800" }}>

@@ -103,7 +103,7 @@ export default async function OperatorPage({ params }: Props) {
       <Navbar />
 
       <section className="relative overflow-hidden pt-24 lg:pt-32 pb-8 px-5 lg:px-8">
-        <SectionTexture kind="trail" color="#ff5100" at="85% 20%" opacity={0.08} />
+        <SectionTexture kind="trail" color="#ff5100" at="85% 20%" />
         <div className="relative max-w-7xl mx-auto">
           <div className="-mx-5 lg:-mx-8 mb-4">
             <Breadcrumbs items={[{ label: "Operators", href: "/operators" }, { label: op.name }]} />

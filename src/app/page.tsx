@@ -202,7 +202,7 @@ export default function HomePage() {
         <AdventureRail
           id="in-season"
           className="t-bg-page"
-          backdrop={<SectionTexture kind="tides" color="#3fc6bd" at="90% 15%" opacity={0.12} />}
+          backdrop={<SectionTexture kind="tides" color="#3fc6bd" at="90% 15%" />}
           eyebrow={<><span className="relative flex w-2 h-2"><span className="absolute inline-flex w-full h-full rounded-full bg-emerald-400 opacity-60 animate-ping" /><span className="relative inline-flex w-2 h-2 rounded-full bg-emerald-400" /></span> In season now</>}
           title={`Best in ${MONTH_NAMES[monthIdx]}`}
           subtitle={`${season.total} adventures are in their prime window right now${closing ? `, ${closing} of them in their last month` : ""}.`}

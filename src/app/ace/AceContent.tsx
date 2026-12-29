@@ -168,7 +168,7 @@ function Hero({ profiles }: { profiles: Profile[] }) {
   return (
     <section ref={ref} className="relative overflow-hidden pt-28 pb-16 lg:pt-32 lg:pb-24">
       <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: "linear-gradient(var(--ace-grid) 1px, transparent 1px), linear-gradient(90deg, var(--ace-grid) 1px, transparent 1px)", backgroundSize: "40px 40px", opacity: 0.35, WebkitMaskImage: "radial-gradient(ellipse 80% 70% at 60% 40%, #000, transparent 75%)", maskImage: "radial-gradient(ellipse 80% 70% at 60% 40%, #000, transparent 75%)" }} />
-      <SectionTexture kind="trail" color="var(--ace-accent)" at="80% 40%" opacity={0.1} />
+      <SectionTexture kind="trail" color="var(--ace-accent)" at="80% 40%" />
 
       <div className="relative mx-auto max-w-6xl px-5 lg:px-8 grid lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] gap-10 lg:gap-12 items-center">
         {/* Words */}

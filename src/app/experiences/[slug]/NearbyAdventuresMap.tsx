@@ -379,8 +379,9 @@ export default function NearbyAdventuresMap({ current, nearby, trail, compact = 
         </div>
       )}
 
-      {/* Map */}
-      <div className="relative">
+      {/* Map. Leaflet stacks its layers up to 1000; "isolate" keeps them inside this box, so they
+          never cover the bottom menu or the sticky section tabs while scrolling */}
+      <div className="relative isolate">
         <div ref={mapRef} className={`ttt-nearby-map w-full ${compact ? "h-52" : trail ? "h-72" : "h-44"}`} style={{ background: isDark ? "#0e0c0b" : "#e5e3dc" }} />
         {trail && (
           <div className="absolute top-2 left-2 z-[500] flex rounded-lg overflow-hidden text-[11px] font-semibold shadow" role="group" aria-label="Map view">

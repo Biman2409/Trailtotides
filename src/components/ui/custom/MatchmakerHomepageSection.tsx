@@ -54,7 +54,7 @@ function timeAgo(iso?: string): string | null {
 function Band({ children }: { children: React.ReactNode }) {
   return (
     <section id="matchmaker" className="relative py-5 lg:py-7 px-5 lg:px-8 overflow-hidden bg-[#faf3e8] dark:bg-[#1a1410]">
-      <SectionTexture kind="trail" color="#ff5100" at="78% 50%" opacity={0.22} />
+      <SectionTexture kind="trail" color="#ff5100" at="78% 50%" />
       <div className="absolute inset-x-0 top-0 h-24 pointer-events-none" style={{ background: "linear-gradient(to bottom, var(--bg-page), transparent)" }} />
       <div className="absolute inset-x-0 bottom-0 h-24 pointer-events-none" style={{ background: "linear-gradient(to top, var(--bg-page), transparent)" }} />
       <div className="max-w-7xl mx-auto relative z-10">{children}</div>
