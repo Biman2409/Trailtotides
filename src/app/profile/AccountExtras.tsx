@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -36,6 +37,13 @@ function Block({ icon, title, empty, children, count }: { icon: React.ReactNode;
 
 const rowBtn = "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors hover:bg-[var(--bg-surface-2)]";
 
+/** Deletes on the server; says so when it didn't work, so the row can come back */
+async function removed(url: string): Promise<boolean> {
+  const ok = await fetch(url, { method: "DELETE" }).then((r) => r.ok, () => false);
+  if (!ok) toast.error("That one won't budge. Please try deleting it again.");
+  return ok;
+}
+
 export default function AccountExtras() {
   const [comparisons, setComparisons] = useState<Comparison[] | null>(null);
   const [searches, setSearches] = useState<Search[] | null>(null);
@@ -50,24 +58,29 @@ export default function AccountExtras() {
   }, []);
 
   async function removeComparison(id: string) {
+    const before = comparisons;
     setComparisons((l) => l?.filter((c) => c.id !== id) ?? null);
-    await fetch(`/api/comparisons?id=${id}`, { method: "DELETE" });
+    if (!(await removed(`/api/comparisons?id=${id}`))) setComparisons(before);
   }
   async function removeSearch(id: string) {
+    const before = searches;
     setSearches((l) => l?.filter((s) => s.id !== id) ?? null);
-    await fetch(`/api/saved-searches?id=${id}`, { method: "DELETE" });
+    if (!(await removed(`/api/saved-searches?id=${id}`))) setSearches(before);
   }
   async function removeWatch(id: string) {
+    const before = watches;
     setWatches((l) => l?.filter((w) => w.id !== id) ?? null);
-    await fetch(`/api/watches?id=${id}`, { method: "DELETE" });
+    if (!(await removed(`/api/watches?id=${id}`))) setWatches(before);
   }
   async function setAlerts(id: string, alerts: boolean) {
     setSearches((l) => l?.map((s) => (s.id === id ? { ...s, alerts } : s)) ?? null);
-    const res = await fetch("/api/saved-searches", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, alerts }) });
-    if (!res.ok) toast.error("Couldn't change alerts. Try again.");
+    const res = await fetch("/api/saved-searches", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, alerts }) }).catch(() => null);
+    if (res?.ok) return;
+    setSearches((l) => l?.map((s) => (s.id === id ? { ...s, alerts: !alerts } : s)) ?? null);
+    toast.error("That switch didn't stick. Please try again.");
   }
   function copy(code: string) {
-    navigator.clipboard.writeText(`${window.location.origin}/compare/${code}`).then(() => toast.success("Link copied."), () => {});
+    navigator.clipboard.writeText(`${window.location.origin}/compare/${code}`).then(() => toast.success(SAY.linkCopied), () => toast.error("We couldn't copy the link. Open the comparison and copy it from the address bar."));
   }
 
   return (

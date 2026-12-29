@@ -83,8 +83,8 @@ async function failed(origin: string, type: EmailOtpType | null, next: string) {
 
   // Links work once and expire; say which, and how to get a fresh one
   const message = type === "recovery"
-    ? "That reset link has expired or was already used. Ask for a new one below."
-    : "That link has expired or was already used. Log in to get a new verification email.";
+    ? "That reset link has expired or was already used. Ask for a fresh one below."
+    : "That link has expired or was already used. Log in and we'll send you a fresh one.";
   const back = type === "recovery" ? "/auth/forgot-password" : "/auth/login";
   return NextResponse.redirect(`${origin}${back}?error=${encodeURIComponent(message)}`, 303);
 }

@@ -392,7 +392,7 @@ export default function ExploreClient() {
           </div>
         ) : list.length === 0 ? (
           <div>
-            <EmptyState icon="🗺️" heading="No adventures found" subtext="Try fewer filters or a different search." actionLabel="Clear all filters" onAction={clearAll} size="lg" />
+            <EmptyState icon="🗺️" heading="You've filtered your way off the map" subtext="No adventure fits all of that. Try fewer filters or a different search." actionLabel="Clear all filters" onAction={clearAll} size="lg" />
             {suggestions.length > 0 && (
               <p className="text-center text-sm mt-2" style={{ color: "var(--text-secondary)" }}>
                 Did you mean{" "}

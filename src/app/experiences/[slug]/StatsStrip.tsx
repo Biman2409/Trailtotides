@@ -140,7 +140,7 @@ function BaseWeather({ place }: { place: Place }) {
   return (
     <div className="p-4 sm:p-5 text-[13px] flex items-center gap-3" style={{ color: "var(--text-secondary)" }}>
       {loading ? "Loading the forecast…" : error ? (
-        <>Couldn&apos;t load the weather.
+        <>We couldn&apos;t reach the weather service.
           <button onClick={retry} className="inline-flex items-center gap-1 font-semibold text-[#ff5100]"><RotateCw className="w-3.5 h-3.5" />Try again</button>
         </>
       ) : null}

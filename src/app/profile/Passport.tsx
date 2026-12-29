@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -334,7 +335,7 @@ function LogPage({ rows, from, total, onOpenTrip }: { rows: PassportStamp[]; fro
   return (
     <PageFrame kicker={`Logbook · ${from + 1}–${from + rows.length} of ${total}`} title="Every adventure">
       {rows.length === 0 ? (
-        <p className="text-[14px]" style={{ color: "var(--pp-muted)" }}>Nothing logged yet. Mark an adventure done from its page and it&apos;s written in here.</p>
+        <p className="text-[14px]" style={{ color: "var(--pp-muted)" }}>Blank pages, for now. Mark an adventure done from its page and it&apos;s written in here.</p>
       ) : (
         <ul>
           {rows.map((s) => (
@@ -526,7 +527,7 @@ export default function Passport({ publicUsername }: { publicUsername?: string }
     setSharing(true);
     try {
       const res = await fetch(`/api/passport?page=${kind}`);
-      if (!res.ok) { toast.error("Couldn't make the image. Try again in a moment."); return; }
+      if (!res.ok) { toast.error("The image didn't develop. Please try again in a moment."); return; }
       const blob = await res.blob();
       const file = new File([blob], `adventure-passport-${kind}.png`, { type: "image/png" });
       const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
@@ -562,7 +563,7 @@ export default function Passport({ publicUsername }: { publicUsername?: string }
         )}
         {status === "error" && (
           <div className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-3 px-8 text-center text-[14px]" style={{ background: "var(--bg-surface)", color: "var(--text-secondary)" }}>
-            Couldn&apos;t load the passport.
+            Your passport is stuck at the checkpoint.
             <button type="button" onClick={() => setAttempt((n) => n + 1)} className="h-9 px-4 rounded-full text-[13px] font-semibold" style={{ color: "var(--accent-ink)", border: `1px solid ${ORANGE}` }}>
               Try again
             </button>
@@ -669,9 +670,12 @@ function PublicLink({ username }: { username: string }) {
   async function toggle() {
     const next = !on;
     setOn(next);
-    const res = await fetch("/api/account-prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ passportPublic: next }) });
-    if (!res.ok) { setOn(!next); toast.error("Couldn't change that. Try again."); return; }
-    if (next) { try { await navigator.clipboard.writeText(link); } catch {} toast.success("Your passport is public. Link copied."); }
+    const res = await fetch("/api/account-prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ passportPublic: next }) }).catch(() => null);
+    if (!res?.ok) { setOn(!next); toast.error("That switch didn't stick, so nothing has changed. Please try again."); return; }
+    if (next) {
+      const copied = await navigator.clipboard.writeText(link).then(() => true, () => false);
+      toast.success(copied ? "Your passport is public. Link copied, ready to show off." : "Your passport is public. Tap Copy link to share it.");
+    } else toast("Your passport is private again.");
   }
 
   if (on === null) return null;
@@ -685,7 +689,7 @@ function PublicLink({ username }: { username: string }) {
         Public link
       </button>
       {on && (
-        <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(link); toast.success("Link copied."); } catch {} }} className="text-[13px] underline underline-offset-2" style={{ color: "var(--text-secondary)" }}>
+        <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(link); toast.success(SAY.linkCopied); } catch {} }} className="text-[13px] underline underline-offset-2" style={{ color: "var(--text-secondary)" }}>
           Copy link
         </button>
       )}

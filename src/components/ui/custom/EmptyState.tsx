@@ -30,10 +30,10 @@ export default function EmptyState({ icon, heading, subtext, actionLabel, onActi
       } : undefined}
     >
       <div className={isLg ? "text-6xl mb-5" : "mb-3 flex justify-center"}>{icon}</div>
-      <h3 className={isLg ? "text-white text-2xl font-bold mb-2 uppercase tracking-tight" : "text-white font-bold text-sm mb-1"}>
+      <h3 className={isLg ? "t-text text-2xl font-bold mb-2 tracking-tight" : "text-white font-bold text-sm mb-1"}>
         {heading}
       </h3>
-      <p className={isLg ? "text-white/40 mb-7 max-w-xs mx-auto leading-relaxed" : "text-white/30 text-xs mb-4"}>
+      <p className={isLg ? "t-text-2 mb-7 max-w-xs mx-auto leading-relaxed" : "text-white/30 text-xs mb-4"}>
         {subtext}
       </p>
       <button

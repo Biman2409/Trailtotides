@@ -276,7 +276,7 @@ export function TrailWeather({ trail }: { trail: Trail }) {
 
       {error ? (
         <div className="flex items-center gap-3 text-[13px]" style={{ color: "var(--text-secondary)" }}>
-          Couldn&apos;t load the weather.
+          We couldn&apos;t reach the weather service.
           <button onClick={() => setNonce((n) => n + 1)} className="inline-flex items-center gap-1 font-semibold" style={{ color: "var(--accent-ink)" }}><RotateCw className="w-3.5 h-3.5" />Try again</button>
         </div>
       ) : (

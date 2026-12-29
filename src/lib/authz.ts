@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -11,7 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function requireAdmin(): Promise<{ error: string } | null> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated." };
+  if (!user) return { error: SAY.loggedOut };
 
   const { data: profile } = await supabase
     .from("profiles")

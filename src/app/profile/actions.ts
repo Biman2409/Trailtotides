@@ -1,5 +1,6 @@
 "use server";
 
+import { SAY, passwordProblem } from "@/lib/messages";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { findUserByUsername } from "@/lib/resolveUsername";
@@ -14,14 +15,14 @@ export async function updateProfile(formData: FormData): Promise<{ error?: strin
   const adminClient = createAdminClient();
 
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "You've been logged out. Please log in again." };
+  if (!user) return { error: SAY.loggedOut };
 
   const fullName = formData.get("fullName") as string;
   const phone = formData.get("phone") as string;
   const newUsername = (formData.get("username") as string)?.toLowerCase().trim();
   const typedEmail = formData.get("email");
   const newEmail = typedEmail ? parseEmail(typedEmail) : null;
-  if (typedEmail && !newEmail) return { error: "Enter a valid email address." };
+  if (typedEmail && !newEmail) return { error: SAY.emailInvalid };
 
   // Username availability check if changed
   if (newUsername && newUsername !== (user.user_metadata?.username ?? "")) {
@@ -35,13 +36,13 @@ export async function updateProfile(formData: FormData): Promise<{ error?: strin
       match = await findUserByUsername(adminClient, newUsername);
     } catch (err) {
       console.error("profile username lookup failed:", err);
-      return { error: "Couldn't check that username right now. Please try again." };
+      return { error: SAY.usernameUnchecked };
     }
-    if (match && match.id !== user.id) return { error: `@${newUsername} is already taken.` };
+    if (match && match.id !== user.id) return { error: SAY.usernameTaken(newUsername) };
   }
 
   // Update auth user
-  await adminClient.auth.admin.updateUserById(user.id, {
+  const { error: accountError } = await adminClient.auth.admin.updateUserById(user.id, {
     user_metadata: {
       ...user.user_metadata,
       full_name: fullName,
@@ -50,13 +51,22 @@ export async function updateProfile(formData: FormData): Promise<{ error?: strin
     },
   });
 
+  if (accountError) {
+    console.error("profile not saved:", accountError.message);
+    return { error: "Your changes didn't save. They're still here, so please try again in a moment." };
+  }
+
   // Update profiles table
-  await supabase.from("profiles").update({
+  const { error: profileError } = await supabase.from("profiles").update({
     full_name: fullName,
     phone,
     ...(newUsername ? { username: newUsername } : {}),
     updated_at: new Date().toISOString(),
   }).eq("id", user.id);
+  if (profileError) {
+    console.error("profile row not saved:", profileError.message);
+    return { error: "Only some of your changes saved. Please press save again in a moment." };
+  }
 
   revalidatePath("/profile");
 
@@ -71,15 +81,15 @@ export async function updateProfile(formData: FormData): Promise<{ error?: strin
 export async function changePassword(formData: FormData): Promise<{ error?: string }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "You've been logged out. Please log in again." };
+  if (!user) return { error: SAY.loggedOut };
 
   const currentPassword = formData.get("currentPassword") as string;
   const newPassword = formData.get("newPassword") as string;
   const confirmPassword = formData.get("confirmPassword") as string;
 
-  if (!currentPassword) return { error: "Please enter your current password." };
-  if (newPassword.length < MIN_PASSWORD) return { error: `New password must be at least ${MIN_PASSWORD} characters.` };
-  if (newPassword !== confirmPassword) return { error: "Passwords do not match." };
+  if (!currentPassword) return { error: "Enter your current password first, so we know it's you." };
+  if (newPassword.length < MIN_PASSWORD) return { error: SAY.passwordShort(MIN_PASSWORD) };
+  if (newPassword !== confirmPassword) return { error: "Your two new passwords don't match. One of them took a wrong turn, so check them both." };
 
   // Verify current password by re-authenticating
   const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -87,10 +97,10 @@ export async function changePassword(formData: FormData): Promise<{ error?: stri
     password: currentPassword,
   });
   // Only this code means a wrong password; anything else (too many tries, no connection) isn't their typing
-  if (signInError) return { error: signInError.code === "invalid_credentials" ? "Current password is incorrect." : "Couldn't check your password right now. Please try again in a few minutes." };
+  if (signInError) return { error: signInError.code === "invalid_credentials" ? "That's not your current password. Check Caps Lock and try again." : "We couldn't check your password just now. Please try again in a few minutes." };
 
   const { error } = await supabase.auth.updateUser({ password: newPassword });
-  if (error) return { error: error.message };
+  if (error) return { error: passwordProblem(error) };
 
   return {};
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { signUp } from "@/app/auth/actions";
 import Link from "next/link";
@@ -62,10 +63,10 @@ export default function SignUpPage() {
 
   const [password, setPassword] = useState("");
   const blocker =
-    usernameState === "checking" ? "Checking your username…"
-    : usernameState !== "available" ? "Pick an available username to continue."
-    : password.length < MIN_PASSWORD ? `Use a password of at least ${MIN_PASSWORD} characters.`
-    : !termsAccepted ? "Accept the Terms and Privacy Policy to continue."
+    usernameState === "checking" ? "Checking if your username is free…"
+    : usernameState !== "available" ? "Pick a username that's free to continue."
+    : password.length < MIN_PASSWORD ? SAY.passwordShort(MIN_PASSWORD)
+    : !termsAccepted ? "Last thing: accept the Terms and Privacy Policy."
     : null;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -75,7 +76,7 @@ export default function SignUpPage() {
     const formData = new FormData(e.currentTarget);
     // The verification link brings them back to where they were going
     if (next) formData.set("next", next);
-    const result = await signUp(formData);
+    const result: Awaited<ReturnType<typeof signUp>> = await signUp(formData).catch(() => ({ error: SAY.offline }));
 
     if (result?.error) {
       setLoading(false);
@@ -213,11 +214,11 @@ export default function SignUpPage() {
                 usernameState === "invalid" || usernameState === "error" ? "text-amber-400" :
                 "text-white/60"
               }`}>
-                {usernameState === "checking" && "Checking availability…"}
-                {usernameState === "available" && `@${username} is available`}
-                {usernameState === "taken" && `@${username} is already taken`}
+                {usernameState === "checking" && "Asking around…"}
+                {usernameState === "available" && SAY.usernameFree(username)}
+                {usernameState === "taken" && SAY.usernameTaken(username)}
                 {usernameState === "invalid" && USERNAME_RULE_TEXT}
-                {usernameState === "error" && "Couldn't check that right now. Edit the name or try again in a moment."}
+                {usernameState === "error" && SAY.usernameUnchecked}
               </p>
             </div>
 

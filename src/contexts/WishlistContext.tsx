@@ -71,8 +71,8 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
             setSaved(new Set(next));
             localStorage.removeItem(LS_KEY);
           }
-          if (waiting && next) { toast.success("Added to your wishlist"); awardXP("wishlist", waiting); }
-          else if (waiting) toast.error("Couldn't save that adventure. Please tap the heart again.");
+          if (waiting && next) { toast.success("Saved to your wishlist"); awardXP("wishlist", waiting); }
+          else if (waiting) toast.error("That one slipped off your wishlist. Tap the heart again.");
         }
       } else {
         setSaved(new Set());
@@ -107,7 +107,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     setSaved(new Set());
     if (await changeWishlist([], before).catch(() => null)) return true;
     setSaved(new Set(before));
-    toast.error("Couldn't clear your wishlist just now. Please try again.");
+    toast.error("We couldn't clear your wishlist, so it's all still there. Please try again.");
     return false;
   }, [userId, setSaved]);
 

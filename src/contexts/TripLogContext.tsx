@@ -59,9 +59,9 @@ export function TripLogProvider({ children }: { children: React.ReactNode }) {
         const next = remote && fresh.length > 0 ? await changeTripLog(fresh).catch(() => null) : remote;
         if (next) { setLog(next); localStorage.removeItem(LS_KEY); }
         if (waiting && next) {
-          toast.success("Logged as completed!");
+          toast.success("Done and dusted. It's in your log.");
           if (fresh.some(e => e.slug === waiting)) awardXP("trip_log", waiting);
-        } else if (waiting) toast.error("Couldn't log that adventure. Please tap Done again.");
+        } else if (waiting) toast.error("That one didn't make it into your log. Tap Done again.");
       } else {
         setLog(lsGet());
       }

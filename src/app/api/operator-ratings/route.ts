@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimit } from "@/lib/rateLimit";
@@ -17,7 +18,7 @@ const operatorRatingSchema = z.object({
 // { ratings: { [operatorNameNorm]: { avg: number; count: number } } }
 export async function GET(req: NextRequest) {
   const slug = req.nextUrl.searchParams.get("slug");
-  if (!slug) return NextResponse.json({ error: "Missing slug" }, { status: 400 });
+  if (!slug) return NextResponse.json({ error: SAY.stale }, { status: 400 });
 
   const { data, error } = await admin
     .from("operator_ratings")
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ ratings: {} });
     }
     console.error("operator-ratings GET error:", error);
-    return NextResponse.json({ error: "Could not load ratings" }, { status: 500 });
+    return NextResponse.json({ error: "We couldn't load the ratings. Please try again." }, { status: 500 });
   }
 
   // Aggregate by normalized operator name
@@ -54,14 +55,14 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: SAY.loggedOut }, { status: 401 });
 
   const { allowed } = rateLimit(`operator-rating-post:${user.id}`, 20, 30 * 60_000);
-  if (!allowed) return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+  if (!allowed) return NextResponse.json({ error: SAY.slowDown }, { status: 429 });
 
   const parsed = operatorRatingSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid rating" }, { status: 400 });
+    return NextResponse.json({ error: SAY.stale }, { status: 400 });
   }
   const { slug, operatorName, rating } = parsed.data;
 
@@ -82,7 +83,7 @@ export async function POST(req: NextRequest) {
 
   if (error) {
     console.error("operator-ratings POST error:", error);
-    return NextResponse.json({ error: "Could not submit rating" }, { status: 500 });
+    return NextResponse.json({ error: "Your operator rating didn't go through. Please try again." }, { status: 500 });
   }
   return NextResponse.json({ success: true });
 }

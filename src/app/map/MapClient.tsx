@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { STRETCH_MIN } from "@/lib/ace";
 import { toast } from "sonner";
@@ -162,7 +163,7 @@ export default function MapClient({ trailSlugs = [] }: { trailSlugs?: string[] }
         setGroup({ code, name: d.group.name, members: d.group.members.map((m) => ({ name: m.name, ace: m.ace })) });
         track("map_group_fit", { members: d.group.members.length });
       })
-      .catch(() => toast.error("Couldn't load that group."))
+      .catch(() => toast.error("We couldn't find that group on the map. Refresh the page to try again."))
       .finally(() => setGroupLoading(false));
   }, []);
 
@@ -404,7 +405,7 @@ export default function MapClient({ trailSlugs = [] }: { trailSlugs?: string[] }
 
   // Near me from where you are; a city can be picked instead (nearCity)
   function locateMe() {
-    if (!navigator.geolocation) { toast.error("Location isn't supported on this device. Pick a city instead."); return; }
+    if (!navigator.geolocation) { toast.error("This device can't share its location. Pick a city instead."); return; }
     setNearMeLoading(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -442,9 +443,9 @@ export default function MapClient({ trailSlugs = [] }: { trailSlugs?: string[] }
     const res = await fetch("/api/saved-searches", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: (parts.join(" · ") || "My map search").slice(0, 60), query: p.toString() }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) { toast.error(data.error ?? "Couldn't save the search."); return; }
+    }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    if (!res?.ok) { toast.error(data?.error ?? (res ? SAY.oops : SAY.offline)); return; }
     track("map_save_search", { filters: panelCount(f) });
     toast.success("Search saved", { description: EMAIL_ALERTS ? "We'll email you when new adventures match it." : "Find it on your profile any time.", action: { label: "View", onClick: () => window.location.assign("/profile") } });
   }
@@ -455,7 +456,7 @@ export default function MapClient({ trailSlugs = [] }: { trailSlugs?: string[] }
     setShotsLoading(true);
     fetch("/api/photos/mine")
       .then((r) => r.json())
-      .then((d) => { const p = d.photos ?? []; setPhotos(p); if (!p.length) toast("No trip photos yet — add some from a completed adventure's page."); })
+      .then((d) => { const p = d.photos ?? []; setPhotos(p); if (!p.length) toast("No trip photos yet. Add some from an adventure's page and they'll show up here."); })
       .catch(() => setPhotos([]))
       .finally(() => setShotsLoading(false));
   }
@@ -463,7 +464,7 @@ export default function MapClient({ trailSlugs = [] }: { trailSlugs?: string[] }
   function toggleTrail() {
     if (trailOn) { setTrailOn(false); return; }
     setTrailOn(true);
-    if (!tripLog.length) toast("No completed adventures yet — mark one done from its page to build your trail map.");
+    if (!tripLog.length) toast("Your trail map is waiting for its first line. Mark an adventure done from its page.");
   }
 
   // ── Pieces shared by the desktop panel and the phone sheet ──────────────────

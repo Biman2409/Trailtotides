@@ -32,18 +32,18 @@ export default function CheckInButton({ slug, className = "" }: Props) {
     e.preventDefault();
     e.stopPropagation();
     if (loggedIn === false) {
-      toast.error("Log in to log completed adventures.", {
+      toast.error("Log in to add this to your adventure log.", {
         description: "We'll mark this one as soon as you're in.",
         action: { label: "Log in", onClick: () => { rememberForSignIn({ kind: "done", slug }); router.push(loginHref()); } },
       });
       return;
     }
     if (!(await (done ? unmark(slug) : markDone(slug)))) {
-      toast.error("Couldn't update that just now. Please try again.");
+      toast.error("Your log didn't update. Please try again.");
     } else if (done) {
-      toast("Removed from completed adventures");
+      toast("Taken out of your log");
     } else {
-      toast.success("Logged as completed!");
+      toast.success("Done and dusted. It's in your log.");
       // XP is awarded by TripLogContext (trip_log action) — no duplicate call needed
     }
   }

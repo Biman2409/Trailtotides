@@ -182,7 +182,9 @@ export async function loadConsentFromServer(): Promise<StoredConsent | null> {
 
 // ─── Delete-all — used by the account-settings "delete my capability & health data" control ──
 
-export async function deleteAllMatchmakerData(): Promise<void> {
+/** False when either copy on the server may still be there, so nobody is told their health data is
+ *  gone when it isn't. */
+export async function deleteAllMatchmakerData(): Promise<boolean> {
   clearProfile();
   clearMedicalFlags();
   try { localStorage.removeItem(CONSENT_STORAGE_KEY); } catch {}
@@ -191,7 +193,9 @@ export async function deleteAllMatchmakerData(): Promise<void> {
   // whichever finishes last overwrites the other's change with its own
   // (now-stale) read, silently undoing it. Awaiting one before starting the
   // next means each starts from the state the previous one actually left.
-  try { await fetch("/api/ace-profile", { method: "DELETE" }); } catch {}
-  try { await fetch("/api/ace-medical", { method: "DELETE" }); } catch {}
+  const gone = (url: string) => fetch(url, { method: "DELETE" }).then((r) => r.ok, () => false);
+  const profile = await gone("/api/ace-profile");
+  const medical = await gone("/api/ace-medical");
+  return profile && medical;
 }
 

@@ -101,7 +101,7 @@ export default function AdventureCard({ adventure, size = "default", badge, fill
       toast("Removed from compare");
       revokeXP("compare", adventure.slug);
     } else if (isFull) {
-      toast.error("Remove an adventure to add another.");
+      toast.error("Three's the limit. Remove one from compare to add this.");
     } else {
       add(adventure);
       toast.success("Added to compare");

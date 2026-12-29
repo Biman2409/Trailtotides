@@ -24,11 +24,15 @@ export async function saveMedicalFlags(admin: SupabaseClient, user: User, flags:
   return true;
 }
 
-export async function deleteMedicalFlags(admin: SupabaseClient, user: User): Promise<void> {
-  await admin.from(TABLE).delete().eq("user_id", user.id);
+export async function deleteMedicalFlags(admin: SupabaseClient, user: User): Promise<boolean> {
+  const { error } = await admin.from(TABLE).delete().eq("user_id", user.id);
+  if (error) console.error("health answers not deleted:", error.message);
+  let old: { message: string } | null = null;
   if (user.user_metadata?.ace_medical != null) {
-    await admin.auth.admin.updateUserById(user.id, { user_metadata: { ace_medical: null } });
+    ({ error: old } = await admin.auth.admin.updateUserById(user.id, { user_metadata: { ace_medical: null } }));
+    if (old) console.error("old health answers not deleted:", old.message);
   }
+  return !error && !old;
 }
 
 /** Which of these accounts have answered the health questions (for the admin list; no answers shown) */

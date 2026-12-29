@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { Heart, GitCompareArrows, CheckCheck, Share2, Check, WifiOff } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSaveAdventure } from "@/lib/useSaveAdventure";
@@ -27,7 +28,7 @@ export default function HeroActions({ adventure, hasTrail = false }: { adventure
       remove(adventure.id);
       toast("Removed from compare");
     } else if (isFull) {
-      toast.error("Remove an adventure to add another.");
+      toast.error("Three's the limit. Remove one from compare to add this.");
     } else {
       add(adventure);
       // From the second one on there is something to compare
@@ -50,10 +51,10 @@ export default function HeroActions({ adventure, hasTrail = false }: { adventure
     try {
       await navigator.clipboard.writeText(url);
       setShared(true);
-      toast.success("Link copied to clipboard");
+      toast.success(SAY.linkCopied);
       setTimeout(() => setShared(false), 2000);
     } catch {
-      toast.error("Couldn't copy link — copy it from the address bar instead.");
+      toast.error(SAY.linkNotCopied);
     }
   }
 

@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { rateLimitShared, getClientIp } from "@/lib/rateLimit";
@@ -57,7 +58,7 @@ async function readComments(slug: string): Promise<Comment[]> {
 
 export async function GET(req: NextRequest) {
   const slug = req.nextUrl.searchParams.get("slug");
-  if (!slug || !/^[a-z0-9-]{1,100}$/.test(slug)) return NextResponse.json({ error: "Missing slug" }, { status: 400 });
+  if (!slug || !/^[a-z0-9-]{1,100}$/.test(slug)) return NextResponse.json({ error: SAY.stale }, { status: 400 });
 
   try {
     await ensureBucket();
@@ -70,19 +71,19 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Sign in to comment" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Log in to join the conversation." }, { status: 401 });
 
   const { allowed, retryAfterMs } = await rateLimitShared(`story-comment:${user.id}:${getClientIp(req)}`, 10, 5 * 60_000);
   if (!allowed) {
     return NextResponse.json(
-      { error: "Too many comments. Please slow down." },
+      { error: "You're on a roll. Give it a few minutes before the next comment." },
       { status: 429, headers: { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } }
     );
   }
 
   const parsed = commentSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid slug or comment" }, { status: 400 });
+    return NextResponse.json({ error: "Write something first, up to 1,000 characters." }, { status: 400 });
   }
   const { slug, body } = parsed.data;
   const name = String(user.user_metadata?.full_name || user.user_metadata?.username || user.email?.split("@")[0] || "Traveller").slice(0, 60);
@@ -101,6 +102,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(shown(newComment));
   } catch (e) {
     console.error("story comment post error:", e);
-    return NextResponse.json({ error: "Could not post comment" }, { status: 500 });
+    return NextResponse.json({ error: "Your comment didn't go through. It's still here, so please try again." }, { status: 500 });
   }
 }

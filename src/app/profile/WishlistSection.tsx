@@ -19,7 +19,7 @@ export default function WishlistSection() {
     return (
       <div className="rounded-xl px-4 py-6 text-center" style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}>
         <Heart className="w-5 h-5 mx-auto mb-2" style={{ color: "var(--text-muted)", opacity: 0.15 }} />
-        <p className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>Nothing saved yet.</p>
+        <p className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>Nothing saved yet. Tap the heart on an adventure and it&apos;ll wait for you here.</p>
       </div>
     );
   }

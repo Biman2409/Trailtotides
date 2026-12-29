@@ -1,3 +1,4 @@
+import { SAY, formProblem } from "@/lib/messages";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readJson, requireUser } from "@/lib/apiUser";
@@ -35,16 +36,16 @@ export async function POST(req: Request) {
   const auth = await requireUser();
   if ("error" in auth) return auth.error;
   const parsed = createSchema.safeParse(await readJson(req));
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid search" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: formProblem(parsed.error.issues[0]?.message) }, { status: 400 });
 
   const { count } = await auth.supabase.from("saved_searches").select("id", { count: "exact", head: true });
-  if ((count ?? 0) >= 20) return NextResponse.json({ error: "You can keep up to 20 saved searches" }, { status: 400 });
+  if ((count ?? 0) >= 20) return NextResponse.json({ error: "You've saved 20 searches, which is all the pack holds. Delete one from your profile first." }, { status: 400 });
 
   const { error } = await auth.supabase.from("saved_searches").insert({
     user_id: auth.user.id, name: parsed.data.name, query: parsed.data.query,
     seen_slugs: searchMatches(parsed.data.query).map((a) => a.slug),
   });
-  if (error) return NextResponse.json({ error: "Couldn't save the search" }, { status: 500 });
+  if (error) return NextResponse.json({ error: "We couldn't save that search. Please try again." }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
 
@@ -53,7 +54,7 @@ export async function PATCH(req: Request) {
   const auth = await requireUser();
   if ("error" in auth) return auth.error;
   const parsed = patchSchema.safeParse(await readJson(req));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid change" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: SAY.stale }, { status: 400 });
   await auth.supabase.from("saved_searches").update({ alerts: parsed.data.alerts }).eq("id", parsed.data.id);
   return NextResponse.json({ ok: true });
 }
@@ -63,7 +64,7 @@ export async function DELETE(req: Request) {
   const auth = await requireUser();
   if ("error" in auth) return auth.error;
   const id = new URL(req.url).searchParams.get("id");
-  if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
+  if (!id) return NextResponse.json({ error: SAY.stale }, { status: 400 });
   await auth.supabase.from("saved_searches").delete().eq("id", id);
   return NextResponse.json({ ok: true });
 }

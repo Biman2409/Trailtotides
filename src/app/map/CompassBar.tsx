@@ -52,7 +52,7 @@ export default function CompassBar({
       const data = await res.json();
       const picks: CompassPick[] = (data.recommendations ?? []).map((r: { slug: string; reason: string }) => ({ slug: r.slug, reason: r.reason }));
       if (!res.ok || data.rateLimited || (!data.text && !picks.length)) {
-        setError(data.error ?? "Compass.AI couldn't answer just now. Try again in a moment.");
+        setError(data.error ?? "Compass.AI has lost its bearings. Please try again in a moment.");
       } else {
         setAsked(question);
         setReply(data.text ?? "");
@@ -61,7 +61,7 @@ export default function CompassBar({
         if (!picks.length) setError("No specific picks for that one. Try naming a place, a month or how hard.");
       }
     } catch {
-      setError("Compass.AI couldn't answer just now. Try again in a moment.");
+      setError("Compass.AI has lost its bearings. Please try again in a moment.");
     } finally {
       setLoading(false);
     }

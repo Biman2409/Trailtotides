@@ -16,7 +16,7 @@ export default function StoryLikeButton({ slug }: { slug: string }) {
     e.preventDefault();
     e.stopPropagation();
     if (!setStoryLiked(slug, !liked)) {
-      toast.error("Your browser isn't letting us keep that like.");
+      toast.error("Your browser won't let us keep that like. Private browsing can do that.");
     } else if (liked) {
       toast("Removed from your liked stories");
     } else {

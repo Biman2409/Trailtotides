@@ -1,5 +1,6 @@
 "use server";
 
+import { SAY, formProblem } from "@/lib/messages";
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { headers } from "next/headers";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
@@ -74,16 +75,20 @@ async function readJsonFile(
   }
 }
 
+const NOT_SENT = "That didn't reach us for review. Your details are still here, so please try again in a moment.";
+
 async function writeJsonFile(
   adminClient: Awaited<ReturnType<typeof createAdminClient>>,
   bucket: string,
   path: string,
   obj: unknown
-): Promise<void> {
+): Promise<boolean> {
   const blob = new Blob([JSON.stringify(obj)], { type: "application/json" });
-  await adminClient.storage.from(bucket).upload(path, blob, { upsert: true });
+  const { error } = await adminClient.storage.from(bucket).upload(path, blob, { upsert: true });
+  if (error) console.error(`operator file ${bucket}/${path} not saved:`, error.message);
   // Every operator write goes through here, so the cached lists below are dropped right away
   revalidateTag(OPERATOR_DATA_TAG);
+  return !error;
 }
 
 // Operator profiles and listings are JSON files in Storage. Reading them means listing and
@@ -155,10 +160,10 @@ export async function signUpOperator(formData: FormData) {
     logo_url: field("logo_url"),
     password: field("password"),
   });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Some fields are missing or invalid." };
+  if (!parsed.success) return { error: formProblem(parsed.error.issues[0]?.message) };
 
   const { allowed } = await rateLimitShared(`operator-signup:${await clientIp()}`, 5, 15 * 60 * 1000);
-  if (!allowed) return { error: "Too many sign-ups from here. Try again in a few minutes." };
+  if (!allowed) return { error: SAY.tooManySignUps };
 
   const adminClient = createAdminClient();
   const { contact_name, company_name, email, password } = parsed.data;
@@ -176,9 +181,12 @@ export async function signUpOperator(formData: FormData) {
 
   if (signUpError || !data?.properties?.hashed_token) {
     if (signUpError && /already|registered|exists/i.test(signUpError.message)) {
-      return { error: "There's already an account with this email. Log in, or reset your password." };
+      return { error: SAY.emailTaken };
     }
-    return { error: signUpError?.message ?? "Failed to create account." };
+    if (signUpError?.code === "weak_password") return { error: SAY.passwordWeak };
+    if (signUpError?.code === "email_address_invalid" || signUpError?.code === "validation_failed") return { error: SAY.emailInvalid };
+    console.error("operator sign-up failed:", signUpError?.message);
+    return { error: "We couldn't create your account just now. Please try again in a moment." };
   }
 
   const userId = data.user.id;
@@ -187,7 +195,7 @@ export async function signUpOperator(formData: FormData) {
   if ("error" in sent) {
     console.error("operator verification email failed:", sent.error);
     await adminClient.auth.admin.deleteUser(userId);
-    return { error: "We couldn't send the verification email. Please try again in a moment." };
+    return { error: SAY.emailNotSent };
   }
 
   const profile: OperatorProfile = {
@@ -203,7 +211,11 @@ export async function signUpOperator(formData: FormData) {
     created_at: new Date().toISOString(),
   };
 
-  await writeJsonFile(adminClient, "operator-profiles", `${userId}.json`, profile);
+  if (!(await writeJsonFile(adminClient, "operator-profiles", `${userId}.json`, profile))) {
+    // Without its profile the account can't list anything: remove it so they can sign up again
+    await adminClient.auth.admin.deleteUser(userId);
+    return { error: "We couldn't set up your company profile, so nothing has been created. Ignore the email we sent and try again in a moment." };
+  }
 
   // Set role = "operator" in the profiles table
   await adminClient.from("profiles").upsert({
@@ -223,11 +235,11 @@ export async function submitOperatorUpdate(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated." };
+  if (!user) return { error: SAY.loggedOut };
 
   const adminClient = createAdminClient();
   const profile = await getOperatorProfile(user.id);
-  if (!profile) return { error: "Operator profile not found." };
+  if (!profile) return { error: "We couldn't find your operator profile. Contact us and we'll sort it out." };
 
   const adventure_slug = formData.get("adventure_slug") as string;
   const operator_name = formData.get("operator_name") as string;
@@ -263,8 +275,8 @@ export async function submitOperatorUpdate(formData: FormData) {
     created_at: new Date().toISOString(),
   };
 
-  await writeJsonFile(adminClient, "operator-submissions", `${id}.json`, submission);
-  return { success: "Update submitted for admin review." };
+  if (!(await writeJsonFile(adminClient, "operator-submissions", `${id}.json`, submission))) return { error: NOT_SENT };
+  return { success: "Sent for review. We'll check it before it goes live." };
 }
 
 export type LiveOperator = {
@@ -325,7 +337,7 @@ export async function getApprovedOperatorsForAdventure(adventureSlug: string): P
 export async function updateOperatorSubmission(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated." };
+  if (!user) return { error: SAY.loggedOut };
 
   const adminClient = createAdminClient();
   const submissionId = formData.get("submission_id") as string;
@@ -334,35 +346,36 @@ export async function updateOperatorSubmission(formData: FormData) {
     adminClient, "operator-submissions", `${submissionId}.json`
   )) as OperatorSubmission | null;
 
-  if (!existing) return { error: "Submission not found." };
-  if (existing.operator_id !== user.id) return { error: "Not authorised." };
+  if (!existing) return { error: "We can't find that listing. Refresh the page and try again." };
+  if (existing.operator_id !== user.id) return { error: "That listing belongs to another operator." };
 
   const price_from = formData.get("price_from") as string;
   const notes = (formData.get("notes") as string) || null;
   let exact_dates: string[] = [];
   try { exact_dates = JSON.parse(formData.get("exact_dates") as string); } catch { exact_dates = []; }
 
-  await writeJsonFile(adminClient, "operator-submissions", `${submissionId}.json`, {
+  const saved = await writeJsonFile(adminClient, "operator-submissions", `${submissionId}.json`, {
     ...existing,
     price_from,
     notes,
     exact_dates,
     status: "pending", // re-submit for review on any edit
   });
+  if (!saved) return { error: NOT_SENT };
   // An approved listing is hidden again until re-approved
   if (existing.status === "approved") revalidatePath(`/experiences/${existing.adventure_slug}`);
 
-  return { success: "Changes submitted for review." };
+  return { success: "Changes sent for review. We'll check them before they go live." };
 }
 
 export async function updateOperatorProfile(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Not authenticated." };
+  if (!user) return { error: SAY.loggedOut };
 
   const adminClient = createAdminClient();
   const existing = await getOperatorProfile(user.id);
-  if (!existing) return { error: "Operator profile not found." };
+  if (!existing) return { error: "We couldn't find your operator profile. Contact us and we'll sort it out." };
 
   const field = (name: string) => String(formData.get(name) ?? "").trim();
   const contact_name = field("contact_name");
@@ -370,7 +383,7 @@ export async function updateOperatorProfile(formData: FormData) {
   if (!contact_name || contact_name.length > 100) return { error: "Enter your name, up to 100 characters." };
   if (!company_name || company_name.length > 100) return { error: "Enter your company name, up to 100 characters." };
   const email = parseEmail(formData.get("email"));
-  if (!email) return { error: "Enter a valid email address." };
+  if (!email) return { error: SAY.emailInvalid };
   const phone = field("phone");
   const website = field("website") || null;
 
@@ -383,7 +396,9 @@ export async function updateOperatorProfile(formData: FormData) {
     website,
   };
 
-  await writeJsonFile(adminClient, "operator-profiles", `${user.id}.json`, updated);
+  if (!(await writeJsonFile(adminClient, "operator-profiles", `${user.id}.json`, updated))) {
+    return { error: "Your changes didn't save. They're still here, so please try again in a moment." };
+  }
 
   // Keep auth user metadata in sync
   await adminClient.auth.admin.updateUserById(user.id, {
@@ -397,9 +412,9 @@ export async function updateOperatorProfile(formData: FormData) {
   if (email !== user.email && email !== existing.email) {
     const asked = await requestEmailChange(user, email);
     if ("error" in asked) return { error: `Your other details are saved. ${asked.error}` };
-    return { success: "Profile updated.", notice: asked.notice };
+    return { success: "Saved. Looking good.", notice: asked.notice };
   }
-  return { success: "Profile updated." };
+  return { success: "Saved. Looking good." };
 }
 
 /** Copies the signed-in operator's confirmed address into their operator profile. Takes no address:
@@ -422,7 +437,7 @@ export async function approveOperatorSubmission(submissionId: string) {
     "operator-submissions",
     `${submissionId}.json`
   )) as OperatorSubmission | null;
-  if (!sub) return { error: "Submission not found." };
+  if (!sub) return { error: "We can't find that listing. Refresh the page and try again." };
 
   await writeJsonFile(adminClient, "operator-submissions", `${submissionId}.json`, {
     ...sub,
@@ -452,7 +467,7 @@ export async function rejectOperatorSubmission(submissionId: string) {
     "operator-submissions",
     `${submissionId}.json`
   )) as OperatorSubmission | null;
-  if (!sub) return { error: "Submission not found." };
+  if (!sub) return { error: "We can't find that listing. Refresh the page and try again." };
 
   await writeJsonFile(adminClient, "operator-submissions", `${submissionId}.json`, {
     ...sub,

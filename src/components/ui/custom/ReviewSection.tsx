@@ -1,5 +1,7 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
+import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 import { Star, Trash2, Loader2, ChevronDown, Plus } from "lucide-react";
 import Image from "next/image";
@@ -149,8 +151,8 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (rating === 0) { setError("Please select a rating"); return; }
-    if (!body.trim()) { setError("Please write a review"); return; }
+    if (rating === 0) { setError("How many stars? Tap a rating first."); return; }
+    if (!body.trim()) { setError("The stars are in. Now add a few words about how it went."); return; }
     setSubmitting(true);
     setError("");
     try {
@@ -160,7 +162,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
         body: JSON.stringify({ slug, rating, body }),
       });
       const data = await res.json();
-      if (!res.ok) { setError(data.error ?? "Something went wrong"); return; }
+      if (!res.ok) { setError(data.error ?? SAY.oops); return; }
       setReviews((prev) => [data.review, ...prev]);
 
       // Submit operator rating if provided
@@ -179,7 +181,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
       awardXP("review", slug);
       if (!isDone(slug)) markDone(slug);
     } catch {
-      setError("Something went wrong.");
+      setError(SAY.offline);
     } finally {
       setSubmitting(false);
     }
@@ -193,7 +195,9 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
         setReviews((prev) => prev.filter((r) => r.id !== id));
         // Review XP is once per adventure: give it back when their last review here goes
         if (!reviews.some((r) => r.id !== id && r.mine)) revokeXP("review", slug);
-      }
+      } else toast.error("We couldn't delete your review. Please try again.");
+    } catch {
+      toast.error(SAY.offline);
     } finally {
       setDeleting(null);
     }
@@ -347,7 +351,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
               {/* Submit row */}
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  {error && <p className="text-red-400 text-xs">{error}</p>}
+                  {error && <p role="alert" className="text-red-400 text-xs">{error}</p>}
                   {success && <p className="text-emerald-400 text-xs font-medium">Posted!</p>}
                 </div>
                 <div className="flex items-center gap-2">
@@ -386,7 +390,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
             <Loader2 className="w-5 h-5 animate-spin" style={{ color: "var(--text-muted)" }} />
           </div>
         ) : reviews.length === 0 ? (
-          <p className="text-xs text-center py-6" style={{ color: "var(--text-tertiary)" }}>No reviews yet. Be the first to share your experience!</p>
+          <p className="text-xs text-center py-6" style={{ color: "var(--text-tertiary)" }}>No reviews yet. Been here? Plant the first flag.</p>
         ) : (
           <>
             <div

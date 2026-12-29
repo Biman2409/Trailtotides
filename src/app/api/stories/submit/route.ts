@@ -1,3 +1,4 @@
+import { formProblem } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { saveStoryToStorage } from "@/lib/stories";
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
   const { allowed, retryAfterMs } = await rateLimitShared(`story-submit:${getClientIp(req)}`, 5, 30 * 60_000);
   if (!allowed) {
     return NextResponse.json(
-      { error: "Too many submissions. Please try again later." },
+      { error: "That's a lot of stories in one sitting. Your draft is saved, so try again in half an hour." },
       { status: 429, headers: { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } }
     );
   }
@@ -53,7 +54,7 @@ export async function POST(req: NextRequest) {
   try {
     const parsed = storySubmitSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
-      return NextResponse.json({ error: parsed.error.issues[0]?.message || "Some fields are missing or invalid." }, { status: 400 });
+      return NextResponse.json({ error: formProblem(parsed.error.issues[0]?.message) }, { status: 400 });
     }
     const {
       title,
@@ -131,15 +132,15 @@ export async function POST(req: NextRequest) {
     if (error.message?.includes("Could not find the table")) {
       const saved = await saveStoryToStorage(storyRecord);
       if (!saved) {
-        return NextResponse.json({ error: "Could not save story. Please try again." }, { status: 500 });
+        return NextResponse.json({ error: "We couldn't save your story. Your draft is still on this device, so please try again." }, { status: 500 });
       }
       return NextResponse.json({ success: true });
     }
 
     console.error("story submission db error:", error);
-    return NextResponse.json({ error: "Could not save story. Please try again." }, { status: 500 });
+    return NextResponse.json({ error: "We couldn't save your story. Your draft is still on this device, so please try again." }, { status: 500 });
   } catch (err) {
     console.error("story submit route error:", err);
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+    return NextResponse.json({ error: "We couldn't save your story. Your draft is still on this device, so please try again." }, { status: 500 });
   }
 }

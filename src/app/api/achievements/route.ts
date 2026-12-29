@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { loadUserBadges, claimNewBadges } from "@/lib/userAchievements";
@@ -8,7 +9,7 @@ import { rateLimit } from "@/lib/rateLimit";
 export async function GET() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: SAY.loggedOut }, { status: 401 });
 
   const { totalXP, engagement, earned } = await loadUserBadges(createAdminClient(), user);
   return NextResponse.json({ totalXP, engagement, earnedIds: earned.map((b) => b.id) });
@@ -19,10 +20,10 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: SAY.loggedOut }, { status: 401 });
 
   const { allowed } = rateLimit(`achievements:${user.id}`, 40, 5 * 60_000);
-  if (!allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  if (!allowed) return NextResponse.json({ error: SAY.slowDown }, { status: 429 });
 
   const body = await req.json().catch(() => ({}));
   const known = Array.isArray(body?.known) ? (body.known as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 100) : undefined;

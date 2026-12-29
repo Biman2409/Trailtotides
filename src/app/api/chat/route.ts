@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { adventures } from "@/lib/data";
@@ -692,14 +693,14 @@ export async function POST(req: NextRequest) {
   const { allowed, retryAfterMs } = await rateLimitShared(`chat:${getClientIp(req)}`, 20, 5 * 60_000);
   if (!allowed) {
     return NextResponse.json(
-      { error: "Too many messages. Please slow down and try again shortly." },
+      { error: "Compass.AI needs to catch its breath. Try again in a few minutes." },
       { status: 429, headers: { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } }
     );
   }
 
   try {
     const body = await req.json().catch(() => null);
-    if (!body || typeof body !== "object") return NextResponse.json({ error: "Send JSON with a messages list" }, { status: 400 });
+    if (!body || typeof body !== "object") return NextResponse.json({ error: SAY.stale }, { status: 400 });
     const { recommendationRounds, ace: rawAce } = body;
     const userAce = parseAce(rawAce);
     // Only the visitor's and Compass's own turns, the recent ones, each kept short: the browser
@@ -712,7 +713,7 @@ export async function POST(req: NextRequest) {
           .map((m: { role: string; content: string }) => ({ role: m.role as "user" | "assistant", content: m.content.slice(0, MAX_CHARS) }))
       : [];
     if (messages.length === 0 || messages[messages.length - 1].role !== "user") {
-      return NextResponse.json({ error: "No messages provided" }, { status: 400 });
+      return NextResponse.json({ error: "Ask a question first, like “an easy snow trek in December”." }, { status: 400 });
     }
 
     const serverDetectedIndecision = detectIndecision(messages);
@@ -893,6 +894,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (err: unknown) {
     console.error("Compass.AI error:", err);
-    return NextResponse.json({ error: "Compass.AI is unavailable right now" }, { status: 500 });
+    return NextResponse.json({ error: "Compass.AI has lost its bearings. Please try again in a moment." }, { status: 500 });
   }
 }

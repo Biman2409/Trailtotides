@@ -34,12 +34,12 @@ export default function WatchButton({ slug, date }: { slug: string; date?: strin
         const r = await fetch("/api/watches", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, date: date ?? null }) });
         if (r.status === 401) { toast.error("Log in to get an email when this changes.", { action: { label: "Log in", onClick: () => router.push(loginHref()) } }); return; }
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) { toast.error(d.error ?? "Couldn't save that. Try again."); return; }
+        if (!r.ok) { toast.error(d.error ?? "We couldn't set that alert. Please try again."); return; }
         toast.success(`We'll email you if ${date ? `the ${what} batches change` : `${what} change`}.`, { description: "We check once a day." });
         track("trip_watch", { slug, dated: !!date });
       }
       await load();
-    } catch { toast.error("Couldn't save that. Try again."); } finally { setBusy(false); }
+    } catch { toast.error("We couldn't set that alert. Please try again."); } finally { setBusy(false); }
   }
 
   const Icon = mine ? BellRing : Bell;

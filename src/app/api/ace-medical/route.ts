@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { z } from "zod";
@@ -31,22 +32,22 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: SAY.loggedOut }, { status: 401 });
 
   const parsed = medicalFlagsSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid medical flags" }, { status: 400 });
+    return NextResponse.json({ error: SAY.stale }, { status: 400 });
   }
 
   const ok = await saveMedicalFlags(createAdminClient(), user, parsed.data);
-  return ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "Could not save" }, { status: 500 });
+  return ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "We couldn't save your health answers. Please try again." }, { status: 500 });
 }
 
 export async function DELETE() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: SAY.loggedOut }, { status: 401 });
 
-  await deleteMedicalFlags(createAdminClient(), user);
-  return NextResponse.json({ ok: true });
+  const gone = await deleteMedicalFlags(createAdminClient(), user);
+  return gone ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "We couldn't delete your health answers. Please try again." }, { status: 500 });
 }

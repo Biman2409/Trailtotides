@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { bytesMatchType } from "@/lib/imageSniff";
 import { rateLimitShared, getClientIp } from "@/lib/rateLimit";
@@ -13,7 +14,7 @@ export async function POST(req: NextRequest) {
   const { allowed, retryAfterMs } = await rateLimitShared(`story-upload:${getClientIp(req)}`, 15, 30 * 60_000);
   if (!allowed) {
     return NextResponse.json(
-      { error: "Too many uploads. Please try again later." },
+      { error: SAY.photoTooMany },
       { status: 429, headers: { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } }
     );
   }
@@ -23,15 +24,15 @@ export async function POST(req: NextRequest) {
     const file = form.get("file") as File | null;
 
     if (!file) {
-      return NextResponse.json({ error: "No file provided" }, { status: 400 });
+      return NextResponse.json({ error: SAY.photoMissing }, { status: 400 });
     }
 
     if (file.size > MAX_SIZE) {
-      return NextResponse.json({ error: "File too large (max 8MB)" }, { status: 400 });
+      return NextResponse.json({ error: SAY.photoTooBig(8) }, { status: 400 });
     }
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-      return NextResponse.json({ error: "Unsupported file type. Use JPEG, PNG, or WebP." }, { status: 400 });
+      return NextResponse.json({ error: SAY.photoType }, { status: 400 });
     }
 
     // Extension from the checked file type, never from the uploaded file's name
@@ -40,7 +41,7 @@ export async function POST(req: NextRequest) {
     const path = `${id}.${ext}`;
     const bytes = await file.arrayBuffer();
     // The declared type is the sender's claim; the first bytes say what the file really is
-    if (!bytesMatchType(bytes, file.type)) return NextResponse.json({ error: "That file isn't a JPG, PNG or WebP image" }, { status: 400 });
+    if (!bytesMatchType(bytes, file.type)) return NextResponse.json({ error: SAY.photoFake }, { status: 400 });
 
     let { error: uploadError } = await admin.storage.from(BUCKET).upload(path, bytes, {
       contentType: file.type,
@@ -59,7 +60,7 @@ export async function POST(req: NextRequest) {
 
     if (uploadError) {
       console.error("story upload storage error:", uploadError);
-      return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+      return NextResponse.json({ error: SAY.photoFailed }, { status: 500 });
     }
 
     const { data: { publicUrl } } = admin.storage.from(BUCKET).getPublicUrl(path);
@@ -67,6 +68,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ url: publicUrl });
   } catch (err) {
     console.error("story upload error:", err);
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+    return NextResponse.json({ error: SAY.photoFailed }, { status: 500 });
   }
 }

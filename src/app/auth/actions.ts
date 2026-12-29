@@ -1,5 +1,7 @@
 "use server";
 
+import { MIN_PASSWORD } from "@/lib/password";
+import { SAY, passwordProblem } from "@/lib/messages";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -33,8 +35,8 @@ export async function signUp(formData: FormData): Promise<ActionResult> {
   const avatar_id = avatar_id_raw ? Number(avatar_id_raw) : null;
 
   // Same rule as a password reset
-  if (!password || password.length < 8) {
-    return { error: "Use a password of at least 8 characters." };
+  if (!password || password.length < MIN_PASSWORD) {
+    return { error: SAY.passwordShort(MIN_PASSWORD) };
   }
 
   // Same rule the availability check and the profile page use
@@ -48,13 +50,13 @@ export async function signUp(formData: FormData): Promise<ActionResult> {
     taken = (await findUserByUsername(adminClient, username)) !== null;
   } catch (err) {
     console.error("signup username lookup failed:", err);
-    return { error: "Couldn't check that username right now. Please try again." };
+    return { error: SAY.usernameUnchecked };
   }
   if (taken) {
-    return { error: `The username @${username} is already taken. Please choose another.` };
+    return { error: SAY.usernameTaken(username) };
   }
 
-  if (!(await emailLimit("signup"))) return { error: "Too many sign-ups from here. Try again in a few minutes." };
+  if (!(await emailLimit("signup"))) return { error: SAY.tooManySignUps };
   const next = safeNext(formData.get("next") as string | null, "/");
 
   // Creates the account unconfirmed and gives us its one-time verification token. Login is
@@ -68,9 +70,12 @@ export async function signUp(formData: FormData): Promise<ActionResult> {
 
   if (signUpError || !data?.properties?.hashed_token) {
     if (signUpError && /already|registered|exists/i.test(signUpError.message)) {
-      return { error: "There's already an account with this email. Log in, or reset your password." };
+      return { error: SAY.emailTaken };
     }
-    return { error: signUpError?.message ?? "Couldn't create the account. Please try again." };
+    if (signUpError?.code === "weak_password") return { error: SAY.passwordWeak };
+    if (signUpError?.code === "email_address_invalid" || signUpError?.code === "validation_failed") return { error: SAY.emailInvalid };
+    console.error("sign-up failed:", signUpError?.message);
+    return { error: "We couldn't create your account just now. Please try again in a moment." };
   }
 
   const link = await callbackLink(data.properties.hashed_token, "signup", next);
@@ -79,7 +84,7 @@ export async function signUp(formData: FormData): Promise<ActionResult> {
     // Don't leave an account nobody can verify: remove it so they can simply try again
     console.error("verification email failed:", sent.error);
     await adminClient.auth.admin.deleteUser(data.user.id);
-    return { error: "We couldn't send the verification email. Please try again in a moment." };
+    return { error: SAY.emailNotSent };
   }
 
   return { success: "Check your inbox", email };
@@ -107,9 +112,9 @@ type ActionResult = { success?: string; error?: string; expired?: boolean; email
 export async function resetPassword(formData: FormData): Promise<ActionResult> {
   const email = String(formData.get("email") ?? "").trim();
   // Same answer whether or not there's an account, so the form can't be used to check emails
-  const success = { success: "If there's an account for that email, a reset link is on its way. It works for 1 hour." };
-  if (!email) return { error: "Enter your email." };
-  if (!(await emailLimit("reset"))) return { error: "Too many requests. Try again in a few minutes." };
+  const success = { success: "If there's an account for that email, a reset link is on its way. It works for 1 hour, so there's time for a chai first." };
+  if (!email) return { error: "Enter your email, so we know where to send the link." };
+  if (!(await emailLimit("reset"))) return { error: SAY.slowDown };
 
   const adminClient = createAdminClient();
   const { data, error } = await adminClient.auth.admin.generateLink({ type: "recovery", email });
@@ -119,7 +124,7 @@ export async function resetPassword(formData: FormData): Promise<ActionResult> {
   const sent = await sendPasswordResetEmail(email, link);
   if ("error" in sent) {
     console.error("password reset email failed:", sent.error);
-    return { error: "We couldn't send the email right now. Please try again in a moment." };
+    return { error: "We couldn't send the reset email just now. Please try again in a moment." };
   }
   return success;
 }
@@ -128,18 +133,18 @@ export async function updatePassword(formData: FormData): Promise<ActionResult> 
   const supabase = await createClient();
   const password = formData.get("password") as string;
 
-  if (!password || password.length < 8) return { error: "Use at least 8 characters." };
+  if (!password || password.length < MIN_PASSWORD) return { error: SAY.passwordShort(MIN_PASSWORD) };
 
   // The reset link signed them in; without that session the link was old or already used
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "This reset link has expired or was already used. Ask for a new one.", expired: true };
+  if (!user) return { error: "This reset link has expired or was already used. Ask for a fresh one.", expired: true };
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
-    return { error: /different from the old/i.test(error.message) ? "Pick a password you haven't used here before." : error.message };
+    return { error: passwordProblem(error) };
   }
 
-  return { success: "Password updated. You're signed in." };
+  return { success: "New password saved, and you're logged in." };
 }
 
 export async function logout() {

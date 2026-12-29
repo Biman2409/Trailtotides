@@ -7,6 +7,7 @@
  * avatar_id when both are present — see useAvatarState in AvatarPicker.tsx.
  */
 
+import { SAY } from "@/lib/messages";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 import { rateLimitShared } from "@/lib/rateLimit";
@@ -28,17 +29,17 @@ async function ensureBucket() {
 export async function POST(req: NextRequest) {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: SAY.loggedOut }, { status: 401 });
 
   const { allowed } = await rateLimitShared(`avatar-upload:${user.id}`, 10, 30 * 60_000);
-  if (!allowed) return NextResponse.json({ error: "Too many uploads. Please try again later." }, { status: 429 });
+  if (!allowed) return NextResponse.json({ error: SAY.photoTooMany }, { status: 429 });
 
   const form = await req.formData().catch(() => null);
-  if (!form) return NextResponse.json({ error: "Invalid upload" }, { status: 400 });
+  if (!form) return NextResponse.json({ error: SAY.photoMissing }, { status: 400 });
   const file = form.get("file") as File | null;
-  if (!file) return NextResponse.json({ error: "Missing file" }, { status: 400 });
-  if (file.size > MAX_SIZE) return NextResponse.json({ error: "File too large (max 2MB)" }, { status: 400 });
-  if (!ALLOWED_TYPES.includes(file.type)) return NextResponse.json({ error: "Unsupported file type — use JPG, PNG, or WebP" }, { status: 400 });
+  if (!file) return NextResponse.json({ error: SAY.photoMissing }, { status: 400 });
+  if (file.size > MAX_SIZE) return NextResponse.json({ error: SAY.photoTooBig(2) }, { status: 400 });
+  if (!ALLOWED_TYPES.includes(file.type)) return NextResponse.json({ error: SAY.photoType }, { status: 400 });
 
   await ensureBucket();
 
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest) {
   const path = `${user.id}.${ext}`;
   const bytes = await file.arrayBuffer();
   // The declared type is the sender's claim; the first bytes say what the file really is
-  if (!bytesMatchType(bytes, file.type)) return NextResponse.json({ error: "That file isn't a JPG, PNG or WebP image" }, { status: 400 });
+  if (!bytesMatchType(bytes, file.type)) return NextResponse.json({ error: SAY.photoFake }, { status: 400 });
 
   // Clear any previous upload under a different extension so switching
   // JPG → PNG (etc.) doesn't leave an orphaned file behind.
@@ -59,7 +60,7 @@ export async function POST(req: NextRequest) {
   });
   if (uploadError) {
     console.error("avatar upload error:", uploadError);
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+    return NextResponse.json({ error: SAY.photoFailed }, { status: 500 });
   }
 
   const { data: { publicUrl } } = admin.storage.from(BUCKET).getPublicUrl(path);
@@ -76,7 +77,7 @@ export async function POST(req: NextRequest) {
 export async function DELETE() {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: SAY.loggedOut }, { status: 401 });
 
   // Extension is unknown at this point (not stored separately from the
   // metadata URL), so just try removing all three we ever upload as —

@@ -9,11 +9,14 @@ export default function DeleteAceDataButton() {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   async function handleDelete() {
     setDeleting(true);
-    await deleteAllMatchmakerData();
+    setFailed(false);
+    const gone = await deleteAllMatchmakerData();
     setDeleting(false);
+    if (!gone) { setFailed(true); return; }
     setDone(true);
     setConfirming(false);
   }
@@ -36,6 +39,11 @@ export default function DeleteAceDataButton() {
             <p className="text-xs mt-1 mb-4 leading-relaxed" style={{ color: "var(--text-tertiary)" }}>
               Permanently removes your ACE<sup className="tm">™</sup> capability profile and any health information you shared in the Adventure Matchmaker, on this device and from our servers. This doesn&apos;t delete your account.
             </p>
+            {failed && (
+              <p role="alert" className="text-xs mb-3 leading-relaxed font-medium" style={{ color: "#ef4444" }}>
+                Some of your data is still on our servers, because the delete didn&apos;t go through. Please try again. If it keeps happening, contact us and we&apos;ll delete it for you.
+              </p>
+            )}
             {!confirming ? (
               <button
                 onClick={() => setConfirming(true)}

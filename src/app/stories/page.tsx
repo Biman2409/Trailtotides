@@ -115,7 +115,7 @@ export default async function StoriesPage() {
         <section className="px-5 lg:px-8 pb-16">
           <div className="max-w-7xl mx-auto rounded-2xl px-6 py-14 text-center" style={{ background: "var(--bg-card)", border: "1px dashed var(--border-default)" }}>
             <p className="text-xl t-text" style={serif}>No stories yet</p>
-            <p className="text-sm mt-2" style={{ color: "var(--text-tertiary)" }}>Be the first to write one.</p>
+            <p className="text-sm mt-2" style={{ color: "var(--text-tertiary)" }}>Someone has to go first. Might as well be you.</p>
           </div>
         </section>
       )}

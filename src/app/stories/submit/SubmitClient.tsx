@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
@@ -160,18 +161,18 @@ export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > 8 * 1024 * 1024) { setUpload({ status: "error", msg: "That photo is over 8 MB. Try a smaller one." }); return; }
+    if (file.size > 8 * 1024 * 1024) { setUpload({ status: "error", msg: SAY.photoTooBig(8) }); return; }
     setUpload({ status: "uploading" });
     try {
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/stories/upload", { method: "POST", body: fd });
       const data = await res.json();
-      if (!res.ok || data.error) { setUpload({ status: "error", msg: data.error || "Upload failed. Try again." }); return; }
+      if (!res.ok || data.error) { setUpload({ status: "error", msg: data.error || SAY.photoFailed }); return; }
       setUpload({ status: "idle" });
       set("heroImageUrl", data.url);
     } catch {
-      setUpload({ status: "error", msg: "Upload failed. Check your connection and try again." });
+      setUpload({ status: "error", msg: SAY.offline });
     }
   }
 
@@ -197,7 +198,7 @@ export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
         body: JSON.stringify(form),
       });
       const data = await res.json();
-      if (!res.ok || data.error) { setServerError(data.error || "Something went wrong. Please try again."); return; }
+      if (!res.ok || data.error) { setServerError(data.error || SAY.oops); return; }
       try { localStorage.removeItem(DRAFT_KEY); } catch {}
       setSubmitted(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -215,7 +216,7 @@ export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
   }
 
   function discardDraft() {
-    if (!confirm("Clear everything you've written here?")) return;
+    if (!confirm("Clear everything you've written here? This can't be undone.")) return;
     try { localStorage.removeItem(DRAFT_KEY); } catch {}
     setForm(INITIAL); setConsent(false); setTried(false); setErrors({}); setDraftSaved(false);
   }

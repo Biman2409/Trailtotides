@@ -204,7 +204,7 @@ export default function OperatorsClient({ cards, allTypes, allStates, stats, isO
           {/* Cards */}
           {shown.length === 0 ? (
             <div className="text-center py-20 rounded-2xl" style={{ border: "1px dashed var(--border-default)" }}>
-              <p className="text-lg font-semibold" style={{ color: "var(--text-primary)" }}>No operators match that</p>
+              <p className="text-lg font-semibold" style={{ color: "var(--text-primary)" }}>Nobody runs quite that</p>
               <p className="text-[14px] mt-1" style={{ color: "var(--text-tertiary)" }}>Try another adventure type or location.</p>
               <button type="button" onClick={clearAll} className="mt-5 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-[14px] font-semibold text-[#1c1814]" style={{ background: "#ff5100" }}>
                 Show all operators

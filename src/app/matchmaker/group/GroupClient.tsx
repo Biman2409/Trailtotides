@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -43,7 +44,7 @@ async function api(url: string, method: string, body?: unknown) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error || "Something went wrong — try again.");
+  if (!res.ok) throw new Error(json.error || SAY.oops);
   return json;
 }
 
@@ -74,7 +75,7 @@ export default function GroupClient({ viewer, view }: { viewer: { id: string; na
   async function run(fn: () => Promise<void>) {
     setBusy(true);
     setError(null);
-    try { await fn(); } catch (e) { setError(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
+    try { await fn(); } catch (e) { setError(e instanceof TypeError ? SAY.offline : e instanceof Error ? e.message : SAY.oops); } finally { setBusy(false); }
   }
 
   function quizThenReturn() {
@@ -801,7 +802,7 @@ function useGroupPicks(code: string, viewerId: string) {
     if (before) setList(guess(before));
     return api(url + query, method, body)
       .then((d: { picks: GroupPick[] }) => setList(d.picks))
-      .catch((e) => { setList(before); setError(e instanceof Error ? e.message : String(e)); });
+      .catch((e) => { setList(before); setError(e instanceof TypeError ? SAY.offline : e instanceof Error ? e.message : SAY.oops); });
   };
   const withVote = (p: GroupPick, vote: 1 | -1 | 0): GroupPick => {
     const votes = { ...p.votes };

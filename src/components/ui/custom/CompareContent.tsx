@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import Image from "next/image";
 import { fromPrice } from "@/lib/leadPrices";
 import { loginHref } from "@/lib/loginHref";
@@ -370,14 +371,14 @@ function SaveComparison({ selected, loggedIn }: { selected: Adventure[]; loggedI
     const res = await fetch("/api/comparisons", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: name.trim() || defaultName, slugs: selected.map((a) => a.slug) }),
-    });
+    }).catch(() => null);
     setBusy(false);
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.code) { toast.error(data.error ?? "Couldn't save the comparison."); return; }
+    const data = await res?.json().catch(() => null);
+    if (!res?.ok || !data?.code) { toast.error(data?.error ?? (res ? SAY.oops : SAY.offline)); return; }
     const link = `${location.origin}/compare/${data.code}`;
-    try { await navigator.clipboard.writeText(link); } catch {}
+    const copied = await navigator.clipboard.writeText(link).then(() => true, () => false);
     setNaming(false);
-    toast.success("Saved. Share link copied.", { description: "Find it any time on your profile.", action: { label: "Open", onClick: () => window.open(link, "_blank") } });
+    toast.success(copied ? "Saved. Share link copied." : "Comparison saved.", { description: "Find it any time on your profile.", action: { label: "Open", onClick: () => window.open(link, "_blank") } });
   }
 
   return (

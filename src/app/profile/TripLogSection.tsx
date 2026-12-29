@@ -20,7 +20,7 @@ export default function TripLogSection() {
     return (
       <div className="rounded-xl px-4 py-6 text-center" style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}>
         <Mountain className="w-5 h-5 mx-auto mb-2" style={{ color: "var(--text-muted)", opacity: 0.15 }} />
-        <p className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>No completed adventures yet.</p>
+        <p className="text-[13px]" style={{ color: "var(--text-tertiary)" }}>No adventures logged yet. Been on one? Tap Done on its page.</p>
       </div>
     );
   }

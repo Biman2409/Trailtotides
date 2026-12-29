@@ -18,8 +18,8 @@ export default function AlertPrefs({ initial, username }: { initial: AccountPref
   async function set(key: keyof AccountPrefs, on: boolean) {
     const before = prefs;
     setPrefs({ ...prefs, [key]: on });
-    const res = await fetch("/api/account-prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ [key]: on }) });
-    if (!res.ok) { setPrefs(before); toast.error("Couldn't save that. Try again."); }
+    const res = await fetch("/api/account-prefs", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ [key]: on }) }).catch(() => null);
+    if (!res?.ok) { setPrefs(before); toast.error("That switch didn't stick. Please try again."); }
   }
 
   return (

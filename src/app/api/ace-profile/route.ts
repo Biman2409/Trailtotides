@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { z } from "zod";
@@ -47,11 +48,11 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: SAY.loggedOut }, { status: 401 });
 
   const parsed = aceProfileSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid ACE profile" }, { status: 400 });
+    return NextResponse.json({ error: SAY.stale }, { status: 400 });
   }
 
   // Server-stamped, never trusts a client-supplied timestamp — otherwise a
@@ -77,19 +78,23 @@ export async function POST(req: NextRequest) {
 export async function DELETE() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: SAY.loggedOut }, { status: 401 });
 
   // Supabase's updateUserById merges user_metadata rather than replacing it
   // — omitting a key from the payload leaves it untouched server-side, so
   // clearing a field requires setting it to null explicitly, not omitting it.
   const admin = createAdminClient();
-  await admin.auth.admin.updateUserById(user.id, {
+  const { error } = await admin.auth.admin.updateUserById(user.id, {
     user_metadata: {
       ...user.user_metadata,
       ace_profile: null, ace_profile_updated_at: null,
       ace_profile_mode: null, ace_profile_raw: null, ace_profile_answers: null,
     },
   });
+  if (error) {
+    console.error("ACE profile not deleted:", error.message);
+    return NextResponse.json({ error: "We couldn't delete your capability profile. Please try again." }, { status: 500 });
+  }
 
   return NextResponse.json({ ok: true });
 }

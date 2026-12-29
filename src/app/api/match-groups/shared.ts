@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -20,12 +21,12 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 export async function requireUser() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: NextResponse.json({ error: "Not authenticated" }, { status: 401 }) } as const;
+  if (!user) return { error: NextResponse.json({ error: SAY.loggedOut }, { status: 401 }) } as const;
   return { supabase, user } as const;
 }
 
 export function badCode(code: string) {
-  return INVITE_CODE_RE.test(code) ? null : NextResponse.json({ error: "Group not found" }, { status: 404 });
+  return INVITE_CODE_RE.test(code) ? null : NextResponse.json({ error: "We can't find that group. The link may have been reset, so ask your friend for a new one." }, { status: 404 });
 }
 
 /** The group behind a code — only found when the caller is a member (RLS). */

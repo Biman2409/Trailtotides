@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { findUserByUsername } from "@/lib/resolveUsername";
@@ -10,7 +11,7 @@ export async function GET(req: NextRequest) {
   const { allowed, retryAfterMs } = rateLimit(`check-username:${getClientIp(req)}`, 30, 60_000);
   if (!allowed) {
     return NextResponse.json(
-      { available: false, reason: "rate_limited", error: "Too many requests" },
+      { available: false, reason: "rate_limited", error: SAY.slowDown },
       { status: 429, headers: { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } }
     );
   }
@@ -33,7 +34,7 @@ export async function GET(req: NextRequest) {
     // Fail closed: if we can't verify uniqueness, don't claim it's available, and don't claim
     // it's taken either.
     return NextResponse.json(
-      { available: false, reason: "error", error: "Could not verify username" },
+      { available: false, reason: "error", error: SAY.usernameUnchecked },
       { status: 500 }
     );
   }

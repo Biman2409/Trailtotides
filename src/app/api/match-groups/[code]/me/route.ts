@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { aceSchema, badCode, displayNameSchema, groupIdFor, readJson, requireUser } from "../../shared";
@@ -18,10 +19,10 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if ("error" in auth) return auth.error;
 
   const parsed = updateSchema.safeParse(await readJson(req));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid update" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: SAY.stale }, { status: 400 });
 
   const group = await groupIdFor(auth.supabase, code);
-  if (!group) return NextResponse.json({ error: "Group not found" }, { status: 404 });
+  if (!group) return NextResponse.json({ error: "We can't find that group. The link may have been reset, so ask your friend for a new one." }, { status: 404 });
 
   const { data, error } = await auth.supabase
     .from("match_group_members")
@@ -33,8 +34,8 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
     .eq("group_id", group.id)
     .eq("user_id", auth.user.id)
     .select("user_id");
-  if (error) return NextResponse.json({ error: "Couldn't update your levels" }, { status: 500 });
-  if (!data?.length) return NextResponse.json({ error: "You're not in this group" }, { status: 404 });
+  if (error) return NextResponse.json({ error: "Your levels didn't update. Please try again." }, { status: 500 });
+  if (!data?.length) return NextResponse.json({ error: "You're not in this group any more. Ask for the invite link to rejoin." }, { status: 404 });
   return NextResponse.json({ ok: true });
 }
 
@@ -47,9 +48,9 @@ export async function DELETE(_req: NextRequest, { params }: Ctx) {
   if ("error" in auth) return auth.error;
 
   const group = await groupIdFor(auth.supabase, code);
-  if (!group) return NextResponse.json({ error: "Group not found" }, { status: 404 });
+  if (!group) return NextResponse.json({ error: "We can't find that group. The link may have been reset, so ask your friend for a new one." }, { status: 404 });
 
   const { error } = await auth.supabase.from("match_group_members").delete().eq("group_id", group.id).eq("user_id", auth.user.id);
-  if (error) return NextResponse.json({ error: "Couldn't leave the group" }, { status: 500 });
+  if (error) return NextResponse.json({ error: "You're still in the group, because that didn't go through. Please try again." }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

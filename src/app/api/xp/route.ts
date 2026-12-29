@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { photosBy } from "@/lib/photosServer";
 import { loadUserBadges } from "@/lib/userAchievements";
@@ -112,10 +113,10 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: SAY.loggedOut }, { status: 401 });
 
   const { allowed } = rateLimit(`xp-award:${user.id}`, 40, 5 * 60_000);
-  if (!allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  if (!allowed) return NextResponse.json({ error: SAY.slowDown }, { status: 429 });
 
   const body = await req.json().catch(() => null);
   const action = body?.action as XPAction;
@@ -123,7 +124,7 @@ export async function POST(req: NextRequest) {
 
   // hasOwn, not "in": "in" would also accept inherited names such as "constructor"
   if (typeof action !== "string" || !Object.hasOwn(XP_REWARDS, action)) {
-    return NextResponse.json({ error: "Invalid action" }, { status: 400 });
+    return NextResponse.json({ error: SAY.stale }, { status: 400 });
   }
 
   // XP is earned for something that exists on the account, not for the browser saying so: without
@@ -177,7 +178,7 @@ export async function POST(req: NextRequest) {
 
   const updated = [...events, newEvent];
   const ok = await writeEvents(user.id, updated);
-  if (!ok) return NextResponse.json({ error: "Failed to save XP" }, { status: 500 });
+  if (!ok) return NextResponse.json({ error: SAY.oops }, { status: 500 });
 
   const newTotal = xpFromEvents(updated);
   return NextResponse.json({ awarded: true, xp, newTotal });
@@ -188,10 +189,10 @@ export async function POST(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user) return NextResponse.json({ error: SAY.loggedOut }, { status: 401 });
 
   const { allowed } = rateLimit(`xp-revoke:${user.id}`, 40, 5 * 60_000);
-  if (!allowed) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  if (!allowed) return NextResponse.json({ error: SAY.slowDown }, { status: 429 });
 
   const body = await req.json().catch(() => null);
   const action = body?.action as XPAction;
@@ -199,7 +200,7 @@ export async function DELETE(req: NextRequest) {
 
   // hasOwn, not "in": "in" would also accept inherited names such as "constructor"
   if (typeof action !== "string" || !Object.hasOwn(XP_REWARDS, action)) {
-    return NextResponse.json({ error: "Invalid action" }, { status: 400 });
+    return NextResponse.json({ error: SAY.stale }, { status: 400 });
   }
 
   const events = await readEvents(user.id);

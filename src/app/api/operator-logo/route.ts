@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { bytesMatchType } from "@/lib/imageSniff";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
   const { allowed, retryAfterMs } = await rateLimitShared(`operator-logo:${getClientIp(req)}`, 10, 30 * 60_000);
   if (!allowed) {
     return NextResponse.json(
-      { error: "Too many uploads. Please try again later." },
+      { error: SAY.photoTooMany },
       { status: 429, headers: { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } }
     );
   }
@@ -34,13 +35,13 @@ export async function POST(req: NextRequest) {
     const file = form.get("file") as File | null;
 
     if (!file) {
-      return NextResponse.json({ error: "Missing file" }, { status: 400 });
+      return NextResponse.json({ error: SAY.photoMissing }, { status: 400 });
     }
     if (file.size > MAX_SIZE) {
-      return NextResponse.json({ error: "File too large (max 4 MB)" }, { status: 400 });
+      return NextResponse.json({ error: SAY.photoTooBig(4) }, { status: 400 });
     }
     if (!ALLOWED_TYPES.includes(file.type)) {
-      return NextResponse.json({ error: "Unsupported file type" }, { status: 400 });
+      return NextResponse.json({ error: SAY.photoType }, { status: 400 });
     }
 
     // Ignore any client-supplied id — use the authenticated session's user id when one
@@ -57,14 +58,14 @@ export async function POST(req: NextRequest) {
 
     const arrayBuffer = await file.arrayBuffer();
     // The declared type is the sender's claim; the first bytes say what the file really is
-    if (!bytesMatchType(arrayBuffer, file.type)) return NextResponse.json({ error: "That file isn't a JPG, PNG or WebP image" }, { status: 400 });
+    if (!bytesMatchType(arrayBuffer, file.type)) return NextResponse.json({ error: SAY.photoFake }, { status: 400 });
     const { error: uploadError } = await admin.storage
       .from(BUCKET)
       .upload(path, arrayBuffer, { contentType: file.type, upsert: true });
 
     if (uploadError) {
       console.error("operator-logo upload failed:", uploadError);
-      return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+      return NextResponse.json({ error: SAY.photoFailed }, { status: 500 });
     }
 
     const { data: { publicUrl } } = admin.storage.from(BUCKET).getPublicUrl(path);
@@ -72,6 +73,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ url: publicUrl });
   } catch (err) {
     console.error("operator-logo route error:", err);
-    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+    return NextResponse.json({ error: SAY.photoFailed }, { status: 500 });
   }
 }

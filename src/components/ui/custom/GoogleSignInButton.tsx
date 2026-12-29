@@ -78,7 +78,7 @@ export default function GoogleSignInButton({ next = "/", label = "Continue with 
             const { error: err } = await createClient().auth.signInWithIdToken({ provider: "google", token: res.credential, nonce: raw });
             if (err) {
               console.error("Google sign-in failed:", err.message);
-              setError("Google sign-in didn't go through. Try again, or use your email.");
+              setError("Google didn't let us through. Try again, or log in with your email.");
               setBusy(false);
               return;
             }

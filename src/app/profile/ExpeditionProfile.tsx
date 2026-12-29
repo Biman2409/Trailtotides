@@ -55,7 +55,7 @@ export default function ExpeditionProfile() {
   if (error) {
     return (
       <div className={`${card} flex flex-col items-center gap-3 text-center`} style={cardStyle}>
-        <p className="text-[14px]" style={{ color: "var(--text-secondary)" }}>Couldn&apos;t load your level.</p>
+        <p className="text-[14px]" style={{ color: "var(--text-secondary)" }}>We couldn&apos;t load your level. Your XP is safe.</p>
         <button onClick={fetchXP} className="h-9 px-4 rounded-full text-[13px] font-semibold" style={{ color: "var(--accent-ink)", border: `1px solid ${ORANGE}` }}>
           Try again
         </button>

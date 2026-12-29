@@ -8,7 +8,7 @@ export default function VerifiedToast() {
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.get("welcome") !== "1") return;
-    toast.success("Email verified. Welcome to Trail to Tides!");
+    toast.success("Email verified. Boots on, welcome to Trail to Tides!");
     url.searchParams.delete("welcome");
     window.history.replaceState(window.history.state, "", url);
   }, []);

@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useEffect, useRef, useState } from "react";
 import { Camera, ChevronLeft, ChevronRight, Heart, Loader2, MessageCircle, Trash2, X, ZoomIn, Upload } from "lucide-react";
 import Image from "next/image";
@@ -88,8 +89,8 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
 
   function handleFileChange(f: File | null) {
     if (!f) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) { setError("Choose a JPG, PNG or WebP photo."); return; }
-    if (f.size > 8 * 1024 * 1024) { setError("That photo is over 8MB. Choose a smaller one."); return; }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) { setError(SAY.photoType); return; }
+    if (f.size > 8 * 1024 * 1024) { setError(SAY.photoTooBig(8)); return; }
     setFile(f);
     setError("");
     const reader = new FileReader();
@@ -114,17 +115,17 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
       form.append("caption", caption);
       const res = await fetch("/api/photos", { method: "POST", body: form });
       const data = await res.json();
-      if (!res.ok) { setError(data.error ?? "Upload failed"); return; }
+      if (!res.ok) { setError(data.error ?? SAY.photoFailed); return; }
       setPhotos((prev) => [data.photo, ...prev]);
       setFile(null);
       setPreview(null);
       setCaption("");
       if (mineCount + 1 >= MAX_PHOTOS_PER_ADVENTURE) setUploadOpen(false);
-      toast.success("Photo shared!", { description: "Your shot is live on the trail.", duration: 3000 });
+      toast.success("Nice shot. It's up.", { description: "Other trekkers can now like it and leave a comment.", duration: 3000 });
       awardXP("photo", slug);
       if (!isDone(slug)) markDone(slug);
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(SAY.offline);
     } finally {
       setUploading(false);
     }
@@ -142,7 +143,7 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
       const mineLeft = photos.filter((p) => p.mine && p.id !== id).length;
       if (mineLeft < 3) revokeXP("photo", slug);
     } catch {
-      toast.error("Couldn't remove that photo just now. Please try again.");
+      toast.error("That photo is clinging on. Please try removing it again.");
     } finally {
       setDeleting(null);
     }
@@ -227,7 +228,7 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
                   style={{ borderColor: "rgba(var(--fg-rgb),0.1)" }}
                 />
                 <div className="flex items-center justify-between gap-3">
-                  {error && <p className="text-red-400 text-xs">{error}</p>}
+                  {error && <p role="alert" className="text-red-400 text-xs">{error}</p>}
                   <div className="flex gap-2 ml-auto">
                     <button
                       onClick={() => { setPreview(null); setFile(null); setCaption(""); setError(""); }}
@@ -364,7 +365,7 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
               <span className="text-white/60 text-xs shrink-0">{timeAgo(lightbox.created_at)}</span>
               {lightbox.mine && (
                 <button
-                  onClick={() => { if (confirm("Remove this photo?")) handleDelete(lightbox.id); }}
+                  onClick={() => { if (confirm("Remove this photo? Its likes and comments go with it, and this can't be undone.")) handleDelete(lightbox.id); }}
                   disabled={deleting === lightbox.id}
                   className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold text-white/80 hover:text-red-400 transition-colors disabled:opacity-50"
                   style={{ background: "rgba(255,255,255,0.1)" }}

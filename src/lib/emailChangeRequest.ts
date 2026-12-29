@@ -13,7 +13,7 @@ export const parseEmail = (raw: unknown): string | null => emailSchema.safeParse
 /** Emails a confirmation link to the new address. The account's own address doesn't change here. */
 export async function requestEmailChange(user: User, to: string): Promise<{ notice: string } | { error: string }> {
   const { allowed } = await rateLimitShared(`email-change:${user.id}`, 5, 15 * 60 * 1000);
-  if (!allowed) return { error: "Too many email changes. Try again in a few minutes." };
+  if (!allowed) return { error: "That's a lot of email changes in a row. Please try again in a few minutes." };
 
   const token = makeEmailChangeToken({ userId: user.id, from: user.email ?? "", to }, process.env.SUPABASE_SERVICE_ROLE_KEY!);
   const sent = await sendEmailChangeEmail(to, await emailChangeLink(token));

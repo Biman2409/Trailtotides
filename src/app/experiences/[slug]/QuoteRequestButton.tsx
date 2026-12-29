@@ -52,10 +52,10 @@ export default function QuoteRequestButton({ slug, name, operators }: { slug: st
     const res = await fetch("/api/quotes", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ slug, operators: picked, startDate, flexible, groupSize, message }),
-    });
+    }).catch(() => null);
     setBusy(false);
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) { toast.error(data.error ?? "Couldn't send the request."); return; }
+    const data = await res?.json().catch(() => null);
+    if (!res?.ok) { toast.error(data?.error ?? "We couldn't send your request, so no operator has seen it. Please try again."); return; }
     setSentTo(picked.length);
   }
 

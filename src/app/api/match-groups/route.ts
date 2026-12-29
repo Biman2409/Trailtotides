@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { listMyGroups } from "@/lib/matchGroupsServer";
@@ -22,13 +23,13 @@ export async function POST(req: NextRequest) {
   if ("error" in auth) return auth.error;
 
   const parsed = createSchema.safeParse(await readJson(req));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid group" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: SAY.stale }, { status: 400 });
 
   const { data: code, error } = await auth.supabase.rpc("create_match_group", {
     p_name: parsed.data.name ?? "Our group",
     p_display_name: parsed.data.displayName,
     p_ace: parsed.data.ace,
   });
-  if (error || typeof code !== "string") return NextResponse.json({ error: "Couldn't create the group" }, { status: 500 });
+  if (error || typeof code !== "string") return NextResponse.json({ error: "We couldn't set up your group. Please try again." }, { status: 500 });
   return NextResponse.json({ code });
 }

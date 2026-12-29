@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useEffect, useState } from "react";
 import { resetPassword } from "@/app/auth/actions";
 import Link from "next/link";
@@ -20,13 +21,14 @@ export default function ForgotPasswordPage() {
     setLoading(true);
     setMessage(null);
     const formData = new FormData(e.currentTarget);
-    const result = await resetPassword(formData);
-    
+    const form = e.currentTarget;
+    const result: { error?: string; success?: string } = await resetPassword(formData).catch(() => ({ error: SAY.offline }));
+
     if (result?.error) {
       setMessage({ type: "error", text: result.error });
     } else if (result?.success) {
       setMessage({ type: "success", text: result.success });
-      (e.target as HTMLFormElement).reset();
+      form.reset();
     }
     setLoading(false);
   }
@@ -80,7 +82,7 @@ export default function ForgotPasswordPage() {
 
           <div className="mb-8">
             <h1 className="text-4xl font-black text-white mb-2 tracking-tight">Forgot password</h1>
-            <p className="text-white/40 font-medium">No worries, it happens to the best of us.</p>
+            <p className="text-white/40 font-medium">It happens to the best of us. Enter your email and we&apos;ll send you a way back in.</p>
           </div>
 
             {message && (

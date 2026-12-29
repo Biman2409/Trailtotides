@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useState, useRef, useCallback } from "react";
 import Image from "next/image";
 import {
@@ -94,7 +95,7 @@ function AccountDetails({ profile }: { profile: Profile }) {
       setTimeout(() => setSuccess(false), 3000);
     } catch (e) {
       console.error(e);
-      setError("Something went wrong. Please try again.");
+      setError(SAY.offline);
     } finally { setLoading(false); }
   }
 
@@ -146,11 +147,11 @@ function AccountDetails({ profile }: { profile: Profile }) {
               usernameState === "taken" ? "text-red-400" :
               usernameState === "checking" ? "text-[var(--text-tertiary)]" : "text-amber-400"
             }`}>
-              {usernameState === "checking"  && "Checking availability…"}
-              {usernameState === "available" && `@${username} is available`}
-              {usernameState === "taken"     && `@${username} is already taken`}
+              {usernameState === "checking"  && "Asking around…"}
+              {usernameState === "available" && SAY.usernameFree(username)}
+              {usernameState === "taken"     && SAY.usernameTaken(username)}
               {usernameState === "invalid"   && USERNAME_RULE_TEXT}
-              {usernameState === "error"     && "Couldn't check that right now. Edit the name or try again in a moment."}
+              {usernameState === "error"     && SAY.usernameUnchecked}
             </p>
           )}
         </div>
@@ -175,10 +176,10 @@ function AccountDetails({ profile }: { profile: Profile }) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2 gap-3">
-          <div>
-            {error   && <p className="text-red-400 text-xs font-medium">{error}</p>}
-            {success && <p className="text-emerald-400 text-xs font-medium flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" />Saved successfully</p>}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-2 gap-3">
+          <div className="empty:hidden">
+            {error   && <p role="alert" className="text-red-400 text-xs font-medium">{error}</p>}
+            {success && <p className="text-emerald-400 text-xs font-medium flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" />Saved. Looking good.</p>}
             {notice  && <p role="status" className="text-xs font-medium leading-relaxed" style={{ color: "var(--text-secondary)" }}>{notice}</p>}
           </div>
           <div className="flex items-center gap-2 ml-auto">
@@ -218,7 +219,10 @@ function ChangePasswordSection() {
   const [showConfirm, setShowConfirm] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
-  async function handleSubmit(formData: FormData) {
+  // onSubmit, not a form action: an action empties the boxes even when the password was refused
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
     setLoading(true); setSuccess(false); setError(null);
     try {
       const res = await changePassword(formData);
@@ -228,13 +232,13 @@ function ChangePasswordSection() {
       setTimeout(() => setSuccess(false), 3000);
     } catch (e) {
       console.error(e);
-      setError("Something went wrong. Please try again.");
+      setError(SAY.offline);
     } finally { setLoading(false); }
   }
 
   return (
     <Section title="Change Password" subtitle="Verify your current password before setting a new one.">
-      <form ref={formRef} action={handleSubmit} className="space-y-4">
+      <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
           <label className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>Current Password</label>
           <div className="relative group">
@@ -271,13 +275,13 @@ function ChangePasswordSection() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2 gap-4">
-          <div>
-            {error   && <p className="text-red-400 text-xs font-medium">{error}</p>}
-            {success && <p className="text-emerald-400 text-xs font-medium flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" />Password updated</p>}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pt-2 gap-3">
+          <div className="empty:hidden">
+            {error   && <p role="alert" className="text-red-400 text-xs font-medium">{error}</p>}
+            {success && <p className="text-emerald-400 text-xs font-medium flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" />New password saved</p>}
           </div>
           <button type="submit" disabled={loading}
-            className="flex items-center gap-2 bg-[#ff5100] hover:bg-[#ff7d47] disabled:opacity-40 text-[#1c1814] px-6 py-2.5 rounded-xl text-sm font-bold transition-all active:scale-95">
+            className="self-end sm:self-auto shrink-0 flex items-center gap-2 bg-[#ff5100] hover:bg-[#ff7d47] disabled:opacity-40 text-[#1c1814] px-6 py-2.5 rounded-xl text-sm font-bold transition-all active:scale-95">
             {loading ? <><Loader2 className="w-4 h-4 animate-spin" />Updating…</> : <><Lock className="w-4 h-4" />Update Password</>}
           </button>
         </div>

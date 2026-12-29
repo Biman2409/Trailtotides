@@ -15,7 +15,7 @@ const RESULTS: Record<string, { title: string; body: string }> = {
   done: { title: "Email changed", body: "Your new address is confirmed. Use it the next time you log in." },
   taken: { title: "That email is in use", body: "Another account already uses this address, so yours hasn't changed." },
   failed: { title: "That didn't work", body: "Your email hasn't changed. Please try again in a moment." },
-  expired: { title: "This link has expired", body: "It was already used, or it's more than an hour old. Change your email again from your settings to get a new one." },
+  expired: { title: "This link has expired", body: "It was already used, or it's more than an hour old. Change your email again from your settings to get a fresh one." },
 };
 
 const BUTTON = "block text-center w-full bg-[#ff5100] hover:bg-[#ff7d47] text-[#1c1814] font-bold py-3.5 rounded-2xl transition-colors shadow-lg shadow-[#ff5100]/20";

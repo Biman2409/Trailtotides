@@ -114,14 +114,14 @@ export default function ResultsList({
         ) : matches > 0 ? (
           // Matches exist, just not here: say so and take them there
           <div className="py-6 text-center">
-            <p className="text-[12.5px] text-white/55">Nothing in this part of the map.</p>
+            <p className="text-[12.5px] text-white/55">Nothing on this patch of the map.</p>
             <button type="button" onClick={onShowAll} className="mt-3 tm-btn px-4 mx-auto">
               <MapPinned className="w-3.5 h-3.5" /> Show all {matches} match{matches > 1 ? "es" : ""}
             </button>
           </div>
         ) : (
           <div className="py-6 text-center">
-            <p className="text-[12.5px] text-white/55">No adventures match these filters.</p>
+            <p className="text-[12.5px] text-white/55">No trail fits all of that. Try fewer filters.</p>
             <button type="button" onClick={onClear} className="mt-3 tm-btn px-4 mx-auto">Clear filters</button>
           </div>
         )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useState, useRef } from "react";
 import { signUpOperator } from "@/app/auth/operator-actions";
 import Link from "next/link";
@@ -66,16 +67,16 @@ export default function OperatorSignupPage() {
         if (data.url) {
           formData.set("logo_url", data.url);
         } else {
-          setLogoError(data.error ?? "Logo upload failed");
+          setLogoError(data.error ?? SAY.photoFailed);
         }
       } catch {
-        setLogoError("Logo upload failed");
+        setLogoError(SAY.photoFailed);
       } finally {
         setLogoUploading(false);
       }
     }
 
-    const result = await signUpOperator(formData);
+    const result: { error?: string; success?: string } = await signUpOperator(formData).catch(() => ({ error: SAY.offline }));
     setLoading(false);
 
     if (result?.error) {

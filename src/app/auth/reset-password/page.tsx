@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useState } from "react";
 import { updatePassword } from "@/app/auth/actions";
 import Link from "next/link";
@@ -16,13 +17,14 @@ export default function ResetPasswordPage() {
     setLoading(true);
     setMessage(null);
     const formData = new FormData(e.currentTarget);
-    const result = await updatePassword(formData);
-    
+    const form = e.currentTarget;
+    const result: { error?: string; success?: string; expired?: boolean } = await updatePassword(formData).catch(() => ({ error: SAY.offline }));
+
     if (result?.error) {
       setMessage({ type: "error", text: result.error, expired: result.expired });
     } else if (result?.success) {
       setMessage({ type: "success", text: result.success });
-      (e.target as HTMLFormElement).reset();
+      form.reset();
     }
     setLoading(false);
   }
@@ -76,7 +78,7 @@ export default function ResetPasswordPage() {
 
           <div className="mb-8">
             <h1 className="text-4xl font-black text-white mb-2 tracking-tight">New password</h1>
-            <p className="text-white/40 font-medium">Please enter a new password for your account.</p>
+            <p className="text-white/40 font-medium">Choose one you&apos;ll remember this time. No judgement.</p>
           </div>
 
             {message && (

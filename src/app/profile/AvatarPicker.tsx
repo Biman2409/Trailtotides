@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { X, Check, Crown, Upload, Loader2, Trash2 } from "lucide-react";
@@ -79,9 +80,9 @@ export function useAvatarState() {
 
   const uploadPhoto = async (file: File) => {
     setUploadError("");
-    if (file.size > MAX_AVATAR_BYTES) { setUploadError("File too large — max 2MB"); return; }
+    if (file.size > MAX_AVATAR_BYTES) { setUploadError(SAY.photoTooBig(2)); return; }
     if (!["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(file.type)) {
-      setUploadError("Use a JPG, PNG, or WebP image"); return;
+      setUploadError(SAY.photoType); return;
     }
     setUploading(true);
     try {
@@ -89,12 +90,12 @@ export function useAvatarState() {
       form.append("file", file);
       const res = await fetch("/api/avatar", { method: "POST", body: form });
       const data = await res.json();
-      if (!res.ok) { setUploadError(data.error ?? "Upload failed"); return; }
+      if (!res.ok) { setUploadError(data.error ?? SAY.photoFailed); return; }
       setAvatarUrl(data.avatar_url);
       setSelectedId(null);
       localStorage.removeItem(LS_KEY);
     } catch {
-      setUploadError("Something went wrong — try again");
+      setUploadError(SAY.offline);
     } finally {
       setUploading(false);
     }

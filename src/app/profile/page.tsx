@@ -229,7 +229,7 @@ export default async function ProfilePage() {
                   style={{ background: "rgba(16,185,129,0.06)", border: "1px solid rgba(16,185,129,0.15)" }}
                 >
                   <Package className="w-8 h-8 text-emerald-400/40" />
-                  <p className="text-sm" style={{ color: "var(--text-secondary)" }}>No operator profile found.</p>
+                  <p className="text-sm" style={{ color: "var(--text-secondary)" }}>We couldn&apos;t find your operator profile. Set one up and you&apos;re in business.</p>
                   <a
                     href="/auth/operator-signup"
                     className="text-xs font-semibold px-4 py-2 rounded-xl transition-all hover:brightness-110"

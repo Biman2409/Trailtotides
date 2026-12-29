@@ -191,7 +191,7 @@ export default function ContactClient() {
                     <div className="w-14 h-14 rounded-full mx-auto mb-5 flex items-center justify-center" style={{ background: "var(--accent-green-soft)", color: "var(--accent-green)" }}>
                       <Check className="w-7 h-7" strokeWidth={2.5} />
                     </div>
-                    <h2 className="text-3xl mb-2" style={{ color: "var(--text-primary)" }}>Sent. We&apos;ve got it.</h2>
+                    <h2 className="text-3xl mb-2" style={{ color: "var(--text-primary)" }}>Postcard received.</h2>
                     <p className="text-[15px] max-w-sm mx-auto leading-relaxed" style={{ color: "var(--text-secondary)" }}>
                       We&apos;ll reply to <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{form.email}</span> within 1–2 working days.
                     </p>

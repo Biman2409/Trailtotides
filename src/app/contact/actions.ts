@@ -58,9 +58,9 @@ export async function sendContactMessage(input: {
   const message = (input.message ?? "").trim().slice(0, 5000);
   const topic = CONTACT_TOPICS.find((t) => t === input.topic);
 
-  if (!name) return { ok: false, error: "Please add your name.", field: "name" };
-  if (!EMAIL_RE.test(email)) return { ok: false, error: "That email doesn't look right.", field: "email" };
-  if (message.length < 10) return { ok: false, error: "Please write a little more so we can help.", field: "message" };
+  if (!name) return { ok: false, error: "Who's writing? Add your name so we know what to call you.", field: "name" };
+  if (!EMAIL_RE.test(email)) return { ok: false, error: "That email doesn't look right. Check it, or our reply will get lost.", field: "email" };
+  if (message.length < 10) return { ok: false, error: "A little more, please. A sentence or two helps us help you.", field: "message" };
 
   // Bots fill the hidden field or submit instantly: pretend it worked and drop it
   if (input.company || (input.startedAt && Date.now() - input.startedAt < 2500)) return { ok: true };

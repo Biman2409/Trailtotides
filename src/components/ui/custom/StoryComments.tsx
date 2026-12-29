@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useState, useEffect, useCallback } from "react";
 import { loginHref } from "@/lib/loginHref";
 import { useRouter } from "next/navigation";
@@ -89,14 +90,14 @@ export default function StoryComments({ slug }: Props) {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Failed to post");
+        throw new Error(data.error || SAY.oops);
       }
 
       const newComment: Comment = await res.json();
       setComments((prev) => [newComment, ...prev]);
       setBody("");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
+      setError(e instanceof TypeError ? SAY.offline : e instanceof Error ? e.message : SAY.oops);
     } finally {
       setSubmitting(false);
     }
@@ -184,7 +185,7 @@ export default function StoryComments({ slug }: Props) {
             </button>
           </div>
           {error && (
-            <p className="text-xs" style={{ color: "#ff4444" }}>{error}</p>
+            <p role="alert" className="text-xs" style={{ color: "#ff4444" }}>{error}</p>
           )}
         </div>
       )}
@@ -192,7 +193,7 @@ export default function StoryComments({ slug }: Props) {
       {/* Comments list */}
       {comments.length === 0 ? (
         <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-          No comments yet. Be the first to share your thoughts.
+          No comments yet. Break the ice.
         </p>
       ) : (
         <div className="space-y-4">

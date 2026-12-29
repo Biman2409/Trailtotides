@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { adventures } from "@/lib/data";
 import { getPublishedStories } from "@/lib/stories";
@@ -32,7 +33,7 @@ export async function GET(req: NextRequest) {
   const { allowed, retryAfterMs } = rateLimit(`search:${getClientIp(req)}`, 60, 60_000);
   if (!allowed) {
     return NextResponse.json(
-      { error: "Too many requests" },
+      { error: SAY.slowDown },
       { status: 429, headers: { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } }
     );
   }

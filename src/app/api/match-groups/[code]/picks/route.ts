@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { adventures } from "@/lib/data";
@@ -20,7 +21,7 @@ async function setup(code: string) {
   const auth = await requireUser();
   if ("error" in auth) return { error: auth.error } as const;
   const group = await groupIdFor(auth.supabase, code);
-  if (!group) return { error: NextResponse.json({ error: "Group not found" }, { status: 404 }) } as const;
+  if (!group) return { error: NextResponse.json({ error: "We can't find that group. The link may have been reset, so ask your friend for a new one." }, { status: 404 }) } as const;
   return { ...auth, group } as const;
 }
 
@@ -53,14 +54,14 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   const s = await setup((await params).code);
   if ("error" in s) return s.error;
   const parsed = addSchema.safeParse(await readJson(req));
-  if (!parsed.success) return NextResponse.json({ error: "Pick an adventure" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: SAY.noAdventure }, { status: 400 });
 
   const { count } = await s.supabase.from("match_group_picks").select("slug", { count: "exact", head: true }).eq("group_id", s.group.id);
-  if ((count ?? 0) >= MAX_PICKS) return NextResponse.json({ error: `The group wishlist holds up to ${MAX_PICKS} adventures` }, { status: 400 });
+  if ((count ?? 0) >= MAX_PICKS) return NextResponse.json({ error: `The group wishlist holds ${MAX_PICKS} adventures and it's full. Remove one to make room.` }, { status: 400 });
 
   const { error } = await s.supabase.from("match_group_picks")
     .upsert({ group_id: s.group.id, slug: parsed.data.slug, added_by: s.user.id }, { onConflict: "group_id,slug", ignoreDuplicates: true });
-  if (error) return NextResponse.json({ error: "Couldn't add it" }, { status: 500 });
+  if (error) return NextResponse.json({ error: "That didn't make it onto the wishlist. Please try again." }, { status: 500 });
   await s.supabase.from("match_group_votes")
     .upsert({ group_id: s.group.id, slug: parsed.data.slug, user_id: s.user.id, vote: 1, updated_at: new Date().toISOString() });
   return NextResponse.json({ picks: await listPicks(s) });
@@ -71,13 +72,13 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   const s = await setup((await params).code);
   if ("error" in s) return s.error;
   const parsed = voteSchema.safeParse(await readJson(req));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid vote" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: SAY.stale }, { status: 400 });
 
   const { slug, vote } = parsed.data;
   const { error } = vote === 0
     ? await s.supabase.from("match_group_votes").delete().eq("group_id", s.group.id).eq("slug", slug).eq("user_id", s.user.id)
     : await s.supabase.from("match_group_votes").upsert({ group_id: s.group.id, slug, user_id: s.user.id, vote, updated_at: new Date().toISOString() });
-  if (error) return NextResponse.json({ error: "Couldn't save your vote" }, { status: 500 });
+  if (error) return NextResponse.json({ error: "Your vote didn't count this time. Please try again." }, { status: 500 });
   return NextResponse.json({ picks: await listPicks(s) });
 }
 
@@ -86,8 +87,8 @@ export async function DELETE(req: NextRequest, { params }: Ctx) {
   const s = await setup((await params).code);
   if ("error" in s) return s.error;
   const slug = new URL(req.url).searchParams.get("slug");
-  if (!slug) return NextResponse.json({ error: "Missing adventure" }, { status: 400 });
+  if (!slug) return NextResponse.json({ error: SAY.stale }, { status: 400 });
   const { error } = await s.supabase.from("match_group_picks").delete().eq("group_id", s.group.id).eq("slug", slug);
-  if (error) return NextResponse.json({ error: "Couldn't remove it" }, { status: 500 });
+  if (error) return NextResponse.json({ error: "We couldn't take that off the wishlist. Please try again." }, { status: 500 });
   return NextResponse.json({ picks: await listPicks(s) });
 }

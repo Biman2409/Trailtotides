@@ -397,7 +397,7 @@ export default function ChatBubble({ alwaysVisible = false }: { alwaysVisible?: 
                       <div className="flex-1 min-w-0 space-y-2.5 pt-0.5">
                         {msg.failed ? (
                           <p className="text-[13.5px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-                            I couldn&apos;t get an answer just now. Try again, or name a place and a kind of trip.
+                            I&apos;ve lost my bearings for a moment. Try again, or name a place and a kind of trip.
                           </p>
                         ) : msg.content ? (
                           <p className="text-[13.5px] leading-relaxed whitespace-pre-line" style={{ color: "var(--text-primary)" }}>

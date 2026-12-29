@@ -1,3 +1,4 @@
+import { SAY, formProblem } from "@/lib/messages";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { adventures } from "@/lib/data";
@@ -13,7 +14,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const createSchema = z.object({
   slug: z.string(),
   operators: z.array(z.string()).min(1).max(5),
-  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => d >= today(), "Pick a date from today on"),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => d >= today(), "That date has already gone. Pick one from today on."),
   flexible: z.boolean(),
   groupSize: z.number().int().min(1).max(50),
   message: z.string().max(1000).transform((s) => s.trim()),
@@ -30,7 +31,7 @@ export async function GET() {
 
 // POST — send a quote request to some of the adventure's verified operators
 export async function POST(req: Request) {
-  if (!QUOTE_REQUESTS) return NextResponse.json({ error: "Quote requests aren't available yet" }, { status: 404 });
+  if (!QUOTE_REQUESTS) return NextResponse.json({ error: "Quote requests aren't available yet." }, { status: 404 });
   const auth = await requireUser();
   if ("error" in auth) return auth.error;
   if (!rateLimit(`quote:${auth.user.id}`, 5, 60 * 60 * 1000).allowed) {
@@ -38,19 +39,19 @@ export async function POST(req: Request) {
   }
 
   const parsed = createSchema.safeParse(await readJson(req));
-  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Check the form" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: formProblem(parsed.error.issues[0]?.message) }, { status: 400 });
   const q = parsed.data;
   const adventure = adventures.find((a) => a.slug === q.slug);
-  if (!adventure) return NextResponse.json({ error: "Adventure not found" }, { status: 404 });
+  if (!adventure) return NextResponse.json({ error: SAY.noAdventure }, { status: 404 });
   // Only the adventure's own verified operators can be asked
   const verified = new Set(adventure.operators.filter((o) => o.verified).map((o) => o.name));
   const operators = [...new Set(q.operators)].filter((n) => verified.has(n));
-  if (!operators.length) return NextResponse.json({ error: "Pick at least one operator" }, { status: 400 });
+  if (!operators.length) return NextResponse.json({ error: "Pick at least one operator." }, { status: 400 });
 
   const { error } = await auth.supabase.from("quote_requests").insert({
     user_id: auth.user.id, slug: q.slug, operators, start_date: q.startDate, flexible: q.flexible, group_size: q.groupSize, message: q.message,
   });
-  if (error) return NextResponse.json({ error: "Couldn't send the request" }, { status: 500 });
+  if (error) return NextResponse.json({ error: "We couldn't send your request, so no operator has seen it. Please try again." }, { status: 500 });
 
   // Operators who run their profile on the platform get it directly; our inbox gets every
   // request and forwards it to the ones who aren't on the platform yet.

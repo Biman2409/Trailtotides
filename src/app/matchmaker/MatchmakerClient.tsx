@@ -749,7 +749,7 @@ function MatchedAdventures({ groups, initial }: { groups: Record<BucketKey, Enri
 
         {shown.length === 0 ? (
           <div className="rounded-2xl px-4 py-8 text-center text-[13px]" style={{ background: "var(--bg-card)", border: "1px dashed var(--border-default)", color: "var(--text-tertiary)" }}>
-            Nothing here right now.
+            Nothing in this group right now. Try the next tab.
           </div>
         ) : (
           <div key={tab} className="mx-fade flex sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory no-scrollbar -mx-5 px-5 scroll-px-5 sm:mx-0 sm:px-0 pb-2 sm:pb-0">

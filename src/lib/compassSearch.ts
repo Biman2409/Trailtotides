@@ -109,10 +109,10 @@ export function useCompassSearch({ ace, source, autoAsk = true }: { ace?: ACE | 
       const picks: CompassPick[] = (data.recommendations ?? []).map((r: { slug: string; name: string; reason: string }) => ({ ...r, card: cards.find((a) => a.slug === r.slug) }));
       if (c.signal.aborted) return;
       if (!res.ok || data.rateLimited || (!data.text && !picks.length)) {
-        setAnswer({ status: "error", question, text: "", picks: [], error: data.error ?? "Compass.AI couldn't answer just now. The matches below still work; try again in a moment." });
+        setAnswer({ status: "error", question, text: "", picks: [], error: data.error ?? "Compass.AI has lost its bearings. The matches below still work, so try it again in a moment." });
       } else setAnswer({ status: "done", question, text: data.text ?? "", picks });
     } catch {
-      if (!c.signal.aborted) setAnswer({ status: "error", question, text: "", picks: [], error: "Compass.AI couldn't answer just now. The matches below still work; try again in a moment." });
+      if (!c.signal.aborted) setAnswer({ status: "error", question, text: "", picks: [], error: "Compass.AI has lost its bearings. The matches below still work, so try it again in a moment." });
     }
   }, [ace, source]);
 

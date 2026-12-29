@@ -294,7 +294,7 @@ export function WeatherDetails({ weather, lat, lng, locationName, altitude, isBa
 
         {dateError && (
           <div className="px-4 py-3" style={{ borderTop: "1px solid var(--border-subtle)" }}>
-            <p className="text-red-500/80 dark:text-red-400/60 text-xs">No data available for this date.</p>
+            <p className="text-red-500/80 dark:text-red-400/60 text-xs">No weather on record for this date. Try another one.</p>
           </div>
         )}
 

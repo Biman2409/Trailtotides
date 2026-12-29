@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -46,7 +47,7 @@ function LoginForm() {
       const data = await res.json();
 
       if (!res.ok || data.error) {
-        setError(data.error || "Invalid credentials");
+        setError(data.error || SAY.oops);
         if (data.unverified && data.email) setUnverified(data.email);
         setPending(false);
         return;
@@ -56,7 +57,7 @@ function LoginForm() {
       // same-site path (e.g. Matchmaker results), otherwise the homepage.
       window.location.replace(safeNext(next));
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(SAY.offline);
       setPending(false);
     }
   }

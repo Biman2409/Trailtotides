@@ -25,14 +25,14 @@ export function useSaveAdventure(slug: string) {
       return;
     }
     if (!(await toggle(slug))) {
-      toast.error(saved ? "Couldn't remove it just now. Please try again." : "Couldn't save it just now. Please try again.");
+      toast.error(saved ? "It won't let go. Please try removing it again." : "That one slipped off your wishlist. Please try again.");
       return;
     }
     if (saved) {
-      toast("Removed from wishlist");
+      toast("Removed from your wishlist");
       revokeXP("wishlist", slug);
     } else {
-      toast.success("Added to your wishlist", EMAIL_ALERTS ? { description: "We'll email you when its season opens or the price drops." } : undefined);
+      toast.success("Saved to your wishlist", EMAIL_ALERTS ? { description: "We'll email you when its season opens or the price drops." } : undefined);
       awardXP("wishlist", slug);
     }
   }

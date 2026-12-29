@@ -1,3 +1,4 @@
+import { SAY } from "@/lib/messages";
 import { NextResponse } from "next/server";
 import { randomBytes } from "crypto";
 import type { User } from "@supabase/supabase-js";
@@ -9,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function requireUser() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: NextResponse.json({ error: "Not authenticated" }, { status: 401 }) } as const;
+  if (!user) return { error: NextResponse.json({ error: SAY.loggedOut }, { status: 401 }) } as const;
   return { supabase, user } as const;
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -126,7 +127,7 @@ function EditForm({
     fd.set("price_from", price);
     fd.set("notes", notes);
     fd.set("exact_dates", JSON.stringify(batches));
-    const res = await updateOperatorSubmission(fd);
+    const res: { error?: string } = await updateOperatorSubmission(fd).catch(() => ({ error: SAY.offline }));
     setSaving(false);
     if (res?.error) { setError(res.error); return; }
     onSaved({ ...submission, price_from: price, notes, exact_dates: batches, status: "pending" });
@@ -170,7 +171,7 @@ function EditForm({
         />
       </div>
 
-      {error && <p className="text-red-400 text-xs">{error}</p>}
+      {error && <p role="alert" className="text-red-400 text-xs">{error}</p>}
 
       <div className="flex gap-2">
         <button
@@ -227,7 +228,7 @@ function AddListingForm({
     fd.set("price_from", price);
     fd.set("notes", notes);
     fd.set("exact_dates", JSON.stringify(batches));
-    const res = await submitOperatorUpdate(fd);
+    const res: { error?: string } = await submitOperatorUpdate(fd).catch(() => ({ error: SAY.offline }));
     setSaving(false);
     if (res?.error) { setError(res.error); return; }
     const adv = allAdventures.find(a => a.slug === selectedSlug)!;
@@ -317,7 +318,7 @@ function AddListingForm({
           />
         </div>
 
-        {error && <p className="text-red-400 text-xs">{error}</p>}
+        {error && <p role="alert" className="text-red-400 text-xs">{error}</p>}
 
         <button
           type="submit"

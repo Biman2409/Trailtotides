@@ -1,5 +1,6 @@
 "use client";
 
+import { SAY } from "@/lib/messages";
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Heart, Loader2, MessageCircle, Send, Trash2 } from "lucide-react";
@@ -12,10 +13,10 @@ async function send<T>(url: string, method: string, body?: unknown): Promise<T> 
   const res = await fetch(url, { method, ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) })
     .catch(() => null);
   const data = await res?.json().catch(() => null);
-  if (!res?.ok) throw new Error(data?.error ?? "Something went wrong. Please try again.");
+  if (!res?.ok) throw new Error(data?.error ?? (res ? SAY.oops : SAY.offline));
   return data as T;
 }
-const words = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong. Please try again.");
+const words = (e: unknown) => (e instanceof Error ? e.message : SAY.oops);
 
 const PILL = "inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3 rounded-full text-[13px] font-medium transition-colors disabled:cursor-default";
 
@@ -97,7 +98,7 @@ export default function CommunityBar({ kind, id, mine, signedIn, counts, onCount
   }
 
   async function remove(commentId: string) {
-    if (!confirm("Delete this comment?")) return;
+    if (!confirm("Delete this comment? This can't be undone.")) return;
     setRemoving(commentId);
     try {
       await send(`/api/community/comments?id=${commentId}`, "DELETE");
@@ -135,7 +136,7 @@ export default function CommunityBar({ kind, id, mine, signedIn, counts, onCount
         ) : !list ? (
           <Loader2 aria-label="Loading comments" className="w-4 h-4 animate-spin" style={{ color: "var(--text-secondary)" }} />
         ) : list.length === 0 ? (
-          <p className="text-[13px]" style={{ color: "var(--text-secondary)" }}>No comments yet.</p>
+          <p className="text-[13px]" style={{ color: "var(--text-secondary)" }}>Quiet up here. Say something nice.</p>
         ) : (
           <ul className="space-y-3 max-h-64 overflow-y-auto">
             {list.map((c) => (

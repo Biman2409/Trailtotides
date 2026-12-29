@@ -6,12 +6,18 @@ import { requireAdmin } from "@/lib/authz";
 import { deleteAccountFiles } from "@/lib/deleteAccountFiles";
 import { PHOTO_BUCKET, photosBy, type PhotoRow } from "@/lib/photosServer";
 
+/** What the admin page shows when the database refuses; the technical reason goes to the log */
+function notDone(error: { message: string }) {
+  console.error("admin action failed:", error.message);
+  return "That didn't go through. Reload the page to see where things stand, then try again.";
+}
+
 export async function updateUserRole(userId: string, role: string) {
   const authError = await requireAdmin();
   if (authError) return authError;
   const supabase = createAdminClient();
   const { data, error } = await supabase.from("profiles").update({ role }).eq("id", userId).select("id");
-  if (error) return { error: error.message };
+  if (error) return { error: notDone(error) };
   // Roles live on the profile row; an account without one has nothing to update
   if (!data?.length) return { error: "This account has no profile row, so its role can't be changed here." };
   revalidatePath("/admin");
@@ -29,7 +35,7 @@ export async function deleteUser(userId: string) {
   // orphaned profile row from a previous partial delete) — still clean up
   // the profile row in that case so deletes are idempotent. Any other error
   // is a real failure, so bail out without touching profiles.
-  if (error && error.code !== "user_not_found") return { error: error.message };
+  if (error && error.code !== "user_not_found") return { error: notDone(error) };
   // auth.users has no cascade into profiles — clean it up explicitly so
   // deleted accounts don't leave an orphaned row behind.
   await supabase.from("profiles").delete().eq("id", userId);
@@ -44,7 +50,7 @@ export async function banUser(userId: string) {
   if (authError) return authError;
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876600h" }); // ~100 years
-  if (error) return { error: error.message };
+  if (error) return { error: notDone(error) };
   revalidatePath("/admin");
   return { success: true };
 }
@@ -54,7 +60,7 @@ export async function unbanUser(userId: string) {
   if (authError) return authError;
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.updateUserById(userId, { ban_duration: "none" });
-  if (error) return { error: error.message };
+  if (error) return { error: notDone(error) };
   revalidatePath("/admin");
   return { success: true };
 }
@@ -66,7 +72,7 @@ export async function sendPasswordReset(email: string) {
   const { error } = await admin.auth.resetPasswordForEmail(email, {
     redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/auth/reset-password`,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: notDone(error) };
   return { success: true };
 }
 
@@ -75,7 +81,7 @@ export async function deleteMessage(messageId: string) {
   if (authError) return authError;
   const supabase = createAdminClient();
   const { error } = await supabase.from("contact_messages").delete().eq("id", messageId);
-  if (error) return { error: error.message };
+  if (error) return { error: notDone(error) };
   revalidatePath("/admin");
   return { success: true };
 }
@@ -99,7 +105,7 @@ export async function updateStoryStatus(id: string, status: "approved" | "reject
     .eq("id", id)
     .select()
     .single();
-  if (error) return { error: error.message };
+  if (error) return { error: notDone(error) };
 
   // Best-effort mirror to story-data bucket, purely as an extra fallback for
   // getPublishedStories() if the DB table is ever unreachable — the DB row
@@ -134,7 +140,7 @@ export async function deleteStory(id: string) {
   if (authError) return authError;
   const supabase = createAdminClient();
   const { data, error } = await supabase.from("stories").delete().eq("id", id).select("slug");
-  if (error) return { error: error.message };
+  if (error) return { error: notDone(error) };
   for (const { slug } of data) {
     // The backup copy goes too, or the story would come back if the database couldn't be reached
     const { error: backupError } = await supabase.storage.from("story-data").remove([`stories/${slug}.json`]);
@@ -158,7 +164,7 @@ export async function adminGetAllReviews() {
     .from("reviews")
     .select("id, adventure_slug, username, rating, body, created_at, user_id")
     .order("created_at", { ascending: false });
-  if (error) return { reviews: [], error: error.message };
+  if (error) return { reviews: [], error: notDone(error) };
   return { reviews: data ?? [] };
 }
 
@@ -167,7 +173,7 @@ export async function adminDeleteReview(reviewId: string) {
   if (authError) return authError;
   const admin = createAdminClient();
   const { data: deleted, error } = await admin.from("reviews").delete().eq("id", reviewId).select("adventure_slug");
-  if (error) return { error: error.message };
+  if (error) return { error: notDone(error) };
   deleted?.forEach((r) => revalidatePath(`/experiences/${r.adventure_slug}`));
   return { success: true };
 }
@@ -188,7 +194,7 @@ export async function adminDeletePhoto(photoId: string) {
   const admin = createAdminClient();
   // Off the list first (likes and comments go with it), then the file
   const { data, error } = await admin.from("adventure_photos").delete().eq("id", photoId).select("path");
-  if (error) return { error: error.message };
+  if (error) return { error: notDone(error) };
   await admin.storage.from(PHOTO_BUCKET).remove(data.map((p) => p.path));
   return { success: true };
 }
@@ -220,7 +226,7 @@ export async function adminDeleteComment(commentId: string) {
   const authError = await requireAdmin();
   if (authError) return authError;
   const { error } = await createAdminClient().from("community_comments").delete().eq("id", commentId);
-  if (error) return { error: error.message };
+  if (error) return { error: notDone(error) };
   return { success: true };
 }
 
@@ -281,7 +287,7 @@ export async function adminResetGroupInvite(groupId: string) {
   const code = randomBytes(6).toString("hex");
   const supabase = createAdminClient();
   const { data, error } = await supabase.from("match_groups").update({ invite_code: code }).eq("id", groupId).select("id");
-  if (error) return { error: error.message };
+  if (error) return { error: notDone(error) };
   if (!data?.length) return { error: "Group not found." };
   revalidatePath("/admin");
   return { success: true, code };
@@ -295,7 +301,7 @@ export async function adminRemoveGroupMember(groupId: string, userId: string) {
   if (!UUID_RE.test(groupId) || !UUID_RE.test(userId)) return { error: "Member not found." };
   const supabase = createAdminClient();
   const { data, error } = await supabase.from("match_group_members").delete().eq("group_id", groupId).eq("user_id", userId).select("user_id");
-  if (error) return { error: error.message };
+  if (error) return { error: notDone(error) };
   if (!data?.length) return { error: "Member not found." };
   revalidatePath("/admin");
   return { success: true };
@@ -308,7 +314,7 @@ export async function adminDeleteGroup(groupId: string) {
   if (!UUID_RE.test(groupId)) return { error: "Group not found." };
   const supabase = createAdminClient();
   const { data, error } = await supabase.from("match_groups").delete().eq("id", groupId).select("id");
-  if (error) return { error: error.message };
+  if (error) return { error: notDone(error) };
   if (!data?.length) return { error: "Group not found." };
   revalidatePath("/admin");
   return { success: true };
