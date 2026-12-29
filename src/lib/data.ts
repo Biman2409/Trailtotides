@@ -145,7 +145,6 @@ export interface Story {
   region: string; // free-text place name (e.g. "Ladakh", "Nepal"), not the Adventure Region taxonomy
   adventureDate: string;
   submittedBy?: string; // user ID of the TTT member who submitted the story
-  baseLikes?: number;    // starting like count (defaults to 50)
 }
 
 /** Cheapest operator price for an adventure, or null if none parse. */
@@ -1655,7 +1654,6 @@ export const stories: Story[] = [
     pillTags: ["Motorcycling"],
     heroImage: "https://eylgddhfxzxwovcodihx.supabase.co/storage/v1/object/public/story-submissions/photi-la.jpeg",
     tags: ["Featured", "TTT Original"],
-    baseLikes: 68,
     region: "Ladakh",
     adventureDate: "July 2023",
     submittedBy: "95cc4754-9271-4337-a79f-25a4a34536d0",

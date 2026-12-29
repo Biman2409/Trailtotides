@@ -97,8 +97,8 @@ export default function StoryCard({ story, featuredBadge = true }: { story: Stor
           </div>
 
           <div className="relative z-10 flex items-center gap-1.5 shrink-0">
-            <StoryLikeButton slug={story.slug} baseLikes={story.baseLikes} pill muted />
-            <StoryShareButton title={story.title} slug={story.slug} muted />
+            <StoryLikeButton slug={story.slug} />
+            <StoryShareButton title={story.title} slug={story.slug} />
           </div>
         </div>
       </div>

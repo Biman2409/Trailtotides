@@ -54,6 +54,9 @@ async function readIndex(slug: string): Promise<PhotoMeta[]> {
   }
 }
 
+/** What a visitor's browser gets: "you added this", never whose account it was */
+const shown = ({ user_id, path: _path, ...p }: PhotoMeta, viewer?: string) => { void _path; return { ...p, mine: !!viewer && viewer === user_id }; };
+
 async function writeIndex(slug: string, photos: PhotoMeta[]) {
   const json = JSON.stringify(photos);
   const bytes = new TextEncoder().encode(json);
@@ -73,7 +76,8 @@ export async function GET(req: NextRequest) {
   try {
     await ensureBucket();
     const photos = await readIndex(slug);
-    return NextResponse.json({ photos, tableReady: true });
+    const { data: { user } } = await (await createServerClient()).auth.getUser();
+    return NextResponse.json({ photos: photos.map((p) => shown(p, user?.id)), tableReady: true });
   } catch {
     return NextResponse.json({ photos: [], tableReady: false });
   }
@@ -144,7 +148,7 @@ export async function POST(req: NextRequest) {
   const existing = await readIndex(slug);
   await writeIndex(slug, [photo, ...existing]);
 
-  return NextResponse.json({ photo });
+  return NextResponse.json({ photo: shown(photo, user.id) });
 }
 
 // DELETE /api/photos?id=<id>&slug=<slug>

@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Share2, Check, Link2 } from "lucide-react";
+import { toast } from "sonner";
 
 const FB_ICON = (
   <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="currentColor">
@@ -28,7 +29,7 @@ const WA_ICON = (
   </svg>
 );
 
-export default function StoryShareButton({ title, slug, muted = false }: { title: string; slug: string; muted?: boolean }) {
+export default function StoryShareButton({ title, slug }: { title: string; slug: string }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [popupStyle, setPopupStyle] = useState<React.CSSProperties>({});
@@ -50,8 +51,18 @@ export default function StoryShareButton({ title, slug, muted = false }: { title
         if (!popup) setOpen(false);
       }
     }
-    if (open) document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    if (!open) return;
+    // The menu is pinned to the screen, so it closes rather than drift away from its button
+    const close = () => setOpen(false);
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btnRef.current?.focus(); } };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", close, { passive: true });
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", close);
+    };
   }, [open]);
 
   function toggleOpen(e: React.MouseEvent) {
@@ -73,9 +84,16 @@ export default function StoryShareButton({ title, slug, muted = false }: { title
     setOpen(false);
   }
 
-  function shareInstagram() {
-    navigator.clipboard.writeText(url);
+  async function copy(done: string) {
     setOpen(false);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+      toast.success(done);
+    } catch {
+      toast.error("Couldn't copy the link. Open the story and copy it from the address bar.");
+    }
   }
 
   function shareX() {
@@ -88,25 +106,15 @@ export default function StoryShareButton({ title, slug, muted = false }: { title
     setOpen(false);
   }
 
-  function copyLink() {
-    navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-    setOpen(false);
-  }
-
   return (
     <div className="relative" ref={menuRef}>
       <button
         ref={btnRef}
         onClick={toggleOpen}
         aria-label="Share this story"
-        className={
-          muted
-            ? "flex items-center justify-center w-9 h-9 rounded-full transition-all active:scale-90"
-            : "flex items-center justify-center w-9 h-9 bg-white/15 backdrop-blur-sm border border-white/20 text-white/80 hover:text-white hover:bg-white/25 rounded-full transition-all active:scale-90"
-        }
-        style={muted ? { background: "var(--bg-surface-2)", border: "1px solid var(--border-subtle)", color: "var(--text-tertiary)" } : undefined}
+        aria-expanded={open}
+        className="flex items-center justify-center w-9 h-9 rounded-full transition-all active:scale-90"
+        style={{ background: "var(--bg-surface-2)", border: "1px solid var(--border-subtle)", color: "var(--text-tertiary)" }}
       >
         {copied ? (
           <Check className="w-4 h-4 text-emerald-400" />
@@ -131,7 +139,7 @@ export default function StoryShareButton({ title, slug, muted = false }: { title
           <button onClick={shareFacebook} className="flex items-center justify-center w-8 h-8 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-all" title="Facebook">
             {FB_ICON}
           </button>
-          <button onClick={shareInstagram} className="flex items-center justify-center w-8 h-8 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-all" title="Instagram">
+          <button onClick={() => copy("Link copied. Paste it into your Instagram story or message.")} className="flex items-center justify-center w-8 h-8 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-all" title="Instagram">
             {IG_ICON}
           </button>
           <button onClick={shareX} className="flex items-center justify-center w-8 h-8 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-all" title="X">
@@ -141,7 +149,7 @@ export default function StoryShareButton({ title, slug, muted = false }: { title
             {WA_ICON}
           </button>
           <div className="w-px h-5 bg-white/10 mx-0.5" />
-          <button onClick={copyLink} className="flex items-center justify-center w-8 h-8 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-all" title="Copy link">
+          <button onClick={() => copy("Link copied")} className="flex items-center justify-center w-8 h-8 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-all" title="Copy link">
             <Link2 className="w-3.5 h-3.5" />
           </button>
         </div>,

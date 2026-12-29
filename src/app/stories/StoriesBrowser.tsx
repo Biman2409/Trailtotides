@@ -2,14 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { PenLine } from "lucide-react";
+import { Heart, PenLine } from "lucide-react";
 import StoryCard from "@/components/ui/custom/StoryCard";
 import { ADVENTURE_TYPE_ICONS } from "@/lib/adventureIcons";
 import type { StoryView } from "@/lib/storyView";
+import { useLikedStories } from "@/lib/storyLikes";
+
+/** The chip for stories liked in this browser; not an activity, so it can't clash with one */
+const LIKED = "liked";
 
 /** Activity chips over the story grid. The choice lives in ?activity= so a filtered list can be shared. */
 export default function StoriesBrowser({ stories, featuredSlug }: { stories: StoryView[]; featuredSlug?: string }) {
   const [activity, setActivity] = useState("all");
+  const likedSlugs = useLikedStories();
+  const liked = stories.filter((s) => likedSlugs.includes(s.slug));
 
   const activities = useMemo(() => {
     const counts = new Map<string, number>();
@@ -19,7 +25,7 @@ export default function StoriesBrowser({ stories, featuredSlug }: { stories: Sto
 
   useEffect(() => {
     const a = new URLSearchParams(window.location.search).get("activity");
-    if (a && activities.some(([name]) => name === a)) setActivity(a);
+    if (a && (a === LIKED || activities.some(([name]) => name === a))) setActivity(a);
   }, [activities]);
 
   function choose(a: string) {
@@ -31,7 +37,7 @@ export default function StoriesBrowser({ stories, featuredSlug }: { stories: Sto
   }
 
   // The featured story already leads the page, so "All" leaves it out; a filter still includes it
-  const shown = activity === "all" ? stories.filter((s) => s.slug !== featuredSlug) : stories.filter((s) => s.pillTags?.[0] === activity);
+  const shown = activity === LIKED ? liked : activity === "all" ? stories.filter((s) => s.slug !== featuredSlug) : stories.filter((s) => s.pillTags?.[0] === activity);
 
   const chip = (key: string, label: React.ReactNode, count: number) => {
     const on = activity === key;
@@ -54,9 +60,10 @@ export default function StoriesBrowser({ stories, featuredSlug }: { stories: Sto
 
   return (
     <>
-      {activities.length > 1 && (
+      {(activities.length > 1 || liked.length > 0 || activity === LIKED) && (
         <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0 sm:flex-wrap mb-7 lg:mb-9" role="group" aria-label="Filter stories by activity">
           {chip("all", "All stories", stories.length)}
+          {(liked.length > 0 || activity === LIKED) && chip(LIKED, <><Heart className="w-3.5 h-3.5" /> Liked</>, liked.length)}
           {activities.map(([name, count]) => chip(name, <>{ADVENTURE_TYPE_ICONS[name]?.(13)}{name}</>, count))}
         </div>
       )}
@@ -64,6 +71,14 @@ export default function StoriesBrowser({ stories, featuredSlug }: { stories: Sto
       {shown.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
           {shown.map((story) => <StoryCard key={story.id} story={story} />)}
+        </div>
+      ) : activity === LIKED ? (
+        <div className="rounded-2xl px-6 py-12 text-center" style={{ background: "var(--bg-card)", border: "1px dashed var(--border-default)" }}>
+          <p className="text-[15px] font-semibold" style={{ color: "var(--text-primary)" }}>No liked stories yet</p>
+          <p className="text-sm mt-1 mb-5" style={{ color: "var(--text-tertiary)" }}>Tap the heart on a story and it will be kept here, in this browser.</p>
+          <button type="button" onClick={() => choose("all")} className="text-sm font-semibold px-4 py-2.5 rounded-xl" style={{ color: "var(--text-primary)", border: "1px solid var(--border-default)" }}>
+            See all stories
+          </button>
         </div>
       ) : (
         <div className="rounded-2xl px-6 py-12 text-center" style={{ background: "var(--bg-card)", border: "1px dashed var(--border-default)" }}>

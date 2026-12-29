@@ -280,8 +280,8 @@ export default async function StoryPage({ params }: Props) {
             <p className="text-[15px] font-semibold truncate" style={{ color: "var(--text-primary)" }}>{story.author}</p>
             {story.authorRole && <p className="text-[16px] truncate leading-tight" style={{ ...script, color: "var(--text-tertiary)" }}>{story.authorRole}</p>}
           </div>
-          <StoryLikeButton slug={story.slug} baseLikes={story.baseLikes} pill muted />
-          <StoryShareButton title={story.title} slug={story.slug} muted />
+          <StoryLikeButton slug={story.slug} />
+          <StoryShareButton title={story.title} slug={story.slug} />
         </div>
       </div>
 

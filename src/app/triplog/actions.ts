@@ -1,6 +1,7 @@
 "use server";
 
 import { createAdminClient, createClient } from "@/lib/supabase/server";
+import { listFrom } from "@/lib/userLists";
 
 const BUCKET = "wishlists"; // reuse same bucket, different file
 
@@ -12,19 +13,28 @@ async function getAuthUserId(): Promise<string | null> {
 
 export type TripEntry = { slug: string; date: string; note?: string };
 
-export async function loadTripLog(): Promise<TripEntry[]> {
+/** null when it couldn't be read, which is not the same as no trips */
+export async function loadTripLog(): Promise<TripEntry[] | null> {
   const userId = await getAuthUserId();
   if (!userId) return [];
-  const admin = createAdminClient();
-  const { data, error } = await admin.storage.from(BUCKET).download(`triplog-${userId}.json`);
-  if (error || !data) return [];
-  try { return JSON.parse(await data.text()) as TripEntry[]; } catch { return []; }
+  return listFrom<TripEntry>(await createAdminClient().storage.from(BUCKET).download(`triplog-${userId}.json`));
 }
 
-export async function saveTripLog(entries: TripEntry[]): Promise<void> {
+/**
+ * Adds (or updates) and removes trips against the saved log, never replacing it with the browser's
+ * copy: a stale tab or a failed load can't wipe it. Returns the new log, or null if not saved.
+ */
+export async function changeTripLog(set: TripEntry[], remove: string[] = []): Promise<TripEntry[] | null> {
   const userId = await getAuthUserId();
-  if (!userId) return;
-  const admin = createAdminClient();
-  const blob = new Blob([JSON.stringify(entries)], { type: "application/json" });
-  await admin.storage.from(BUCKET).upload(`triplog-${userId}.json`, blob, { upsert: true, contentType: "application/json" });
+  if (!userId) return null;
+  const current = await loadTripLog();
+  if (!current) return null;
+  const changed = new Map(set.filter((e) => typeof e?.slug === "string").map((e) => [e.slug, e]));
+  const next = [
+    ...current.filter((e) => !remove.includes(e.slug)).map((e) => changed.get(e.slug) ?? e),
+    ...[...changed.values()].filter((e) => !current.some((c) => c.slug === e.slug)),
+  ];
+  const blob = new Blob([JSON.stringify(next)], { type: "application/json" });
+  const { error } = await createAdminClient().storage.from(BUCKET).upload(`triplog-${userId}.json`, blob, { upsert: true, contentType: "application/json" });
+  return error ? null : next;
 }

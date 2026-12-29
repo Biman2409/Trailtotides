@@ -193,7 +193,7 @@ export default function AdventureCard({ adventure, size = "default", fromPage, b
 
         {/* Top-right: save and compare, as twin round buttons */}
         <div className="absolute top-3 right-3 z-20 flex items-center gap-2.5">
-          <SaveButton slug={adventure.slug} variant="card" className={HIT_AREA} />
+          <SaveButton slug={adventure.slug} className={HIT_AREA} />
           <Tooltip>
             <TooltipTrigger asChild>
               <button

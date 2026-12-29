@@ -233,7 +233,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
         {/* Logged out: one quiet prompt that comes back to this page after login */}
         {!currentUserId && (
           <a
-            href={`/auth/login?next=${encodeURIComponent(`/experiences/${slug}`)}`}
+            href={`/auth/login?next=${encodeURIComponent(`/experiences/${slug}#community`)}`}
             className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl mb-4 text-xs transition-all hover:brightness-110"
             style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)", color: "var(--text-tertiary)" }}
           >

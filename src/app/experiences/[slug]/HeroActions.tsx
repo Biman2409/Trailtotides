@@ -2,15 +2,12 @@
 
 import { Heart, GitCompareArrows, CheckCheck, Share2, Check, WifiOff } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useWishlist } from "@/contexts/WishlistContext";
+import { useSaveAdventure } from "@/lib/useSaveAdventure";
 import { useCompare } from "@/contexts/CompareContext";
 import CheckInButton from "@/components/ui/custom/CheckInButton";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import type { Adventure } from "@/lib/data";
-import { EMAIL_ALERTS } from "@/lib/features";
 import { SITE_URL } from "@/lib/site";
 import TakeOffline from "./TakeOffline";
 
@@ -19,20 +16,10 @@ import TakeOffline from "./TakeOffline";
 const TIP_BELOW = { side: "bottom", sideOffset: 6 } as const;
 
 export default function HeroActions({ adventure, hasTrail = false }: { adventure: Adventure; hasTrail?: boolean }) {
-  const { isSaved, toggle } = useWishlist();
-  const { add, remove, isSelected, isFull } = useCompare();
-  const saved = isSaved(adventure.slug);
+  const { saved, save } = useSaveAdventure(adventure.slug);
+  const { add, remove, isSelected, isFull, selected, openDrawer } = useCompare();
   const inCompare = isSelected(adventure.id);
-  const router = useRouter();
-  const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   const [shared, setShared] = useState(false);
-
-  useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getSession().then(({ data: { session } }) => setLoggedIn(!!session?.user));
-    const { data: listener } = supabase.auth.onAuthStateChange((_, session) => setLoggedIn(!!session?.user));
-    return () => listener.subscription.unsubscribe();
-  }, []);
 
   // Compare is open to everyone; only the wishlist needs an account
   function handleCompare() {
@@ -43,23 +30,10 @@ export default function HeroActions({ adventure, hasTrail = false }: { adventure
       toast.error("Remove an adventure to add another.");
     } else {
       add(adventure);
-      toast.success("Added to compare");
-    }
-  }
-
-  async function handleSave() {
-    if (loggedIn === false) {
-      toast.error("Log in to wishlist this adventure.", {
-        action: { label: "Log in", onClick: () => router.push(`/auth/login?next=${encodeURIComponent(`/experiences/${adventure.slug}`)}`) },
-      });
-      return;
-    }
-    const wasSaved = saved;
-    await toggle(adventure.slug);
-    if (wasSaved) {
-      toast("Removed from wishlist");
-    } else {
-      toast.success("Added to your wishlist", EMAIL_ALERTS ? { description: "We'll email you when its season opens or the price drops." } : undefined);
+      // From the second one on there is something to compare
+      toast.success("Added to compare", selected.length > 0
+        ? { action: { label: "Compare now", onClick: openDrawer } }
+        : { description: "Add one or two more to see them side by side." });
     }
   }
 
@@ -97,7 +71,7 @@ export default function HeroActions({ adventure, hasTrail = false }: { adventure
       <Tooltip>
         <TooltipTrigger asChild>
           <button
-            onClick={handleSave}
+            onClick={save}
             aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
             className={labelled}
             style={saved
@@ -136,7 +110,7 @@ export default function HeroActions({ adventure, hasTrail = false }: { adventure
       </Tooltip>
 
       {/* ── Mark as done (third) — beside Wishlist and Compare, the personal actions ── */}
-      <CheckInButton slug={adventure.slug} variant="page" className={labelled} />
+      <CheckInButton slug={adventure.slug} className={labelled} />
 
       {/* ── Take offline: wider screens only; phones have it in the band just below the photo ── */}
       {hasTrail && (

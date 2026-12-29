@@ -1,4 +1,4 @@
-import { Users, PenLine, Compass } from "lucide-react";
+import { Users, PenLine, Compass, Mountain, BookOpen } from "lucide-react";
 
 // Where someone was headed when they were asked to sign in, told back to them in one line, so a
 // friend arriving from a group invite knows what this page is for and what happens next.
@@ -19,6 +19,12 @@ export function intentFor(next: string | null | undefined): Intent | null {
   }
   if (next.startsWith("/stories/submit")) {
     return { icon: PenLine, title: "Share your story", body: "Sign in so your story shows on your profile with your avatar." };
+  }
+  if (next.startsWith("/experiences/")) {
+    return { icon: Mountain, title: "Save it, log it, review it", body: "Sign in or create a free account and we'll bring you straight back to the adventure." };
+  }
+  if (next.startsWith("/stories/")) {
+    return { icon: BookOpen, title: "Join the conversation", body: "Sign in or create a free account to comment. We'll bring you straight back to the story." };
   }
   return null;
 }

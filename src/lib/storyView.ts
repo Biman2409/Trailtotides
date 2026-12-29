@@ -81,6 +81,5 @@ export function mapStory(s: StoryDB): StoryView {
     date: s.date,
     adventureDate: s.date,
     submittedBy: s.submitted_by || undefined,
-    baseLikes: s.baseLikes ?? 50,
   };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, Loader2, Trash2, X, ZoomIn, Upload } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Loader2, Trash2, X, ZoomIn, Upload } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
 import { awardXP, revokeXP } from "@/lib/awardXP";
@@ -10,7 +10,8 @@ import { useTripLog } from "@/contexts/TripLogContext";
 interface Photo {
   id: string;
   slug: string;
-  user_id: string;
+  /** You added it, so you can remove it */
+  mine: boolean;
   username: string;
   avatar_id?: number | null;
   caption: string;
@@ -40,6 +41,8 @@ function timeAgo(dateStr: string): string {
   return `${Math.floor(months / 12)}y ago`;
 }
 
+const VIEWER_BUTTON = "absolute z-10 w-11 h-11 rounded-full flex items-center justify-center bg-black/60 border border-white/25 text-white/90 hover:text-white transition-colors";
+
 export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
   const { markDone, isDone } = useTripLog();
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -51,7 +54,10 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [lightbox, setLightbox] = useState<Photo | null>(null);
+  // The photo open full screen, by its place in the list
+  const [openAt, setOpenAt] = useState<number | null>(null);
+  const lightbox = openAt === null ? null : photos[openAt] ?? null;
+  const closeRef = useRef<HTMLButtonElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const dropRef = useRef<HTMLDivElement>(null);
 
@@ -66,6 +72,24 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
   useEffect(() => {
     if (!loading) onCount?.(photos.length);
   }, [loading, photos.length, onCount]);
+
+  // While a photo is open: Escape closes it, the arrows move through the set, the page stays put
+  const viewing = lightbox !== null;
+  const count = photos.length;
+  useEffect(() => {
+    if (!viewing) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenAt(null);
+      if (e.key === "ArrowRight") setOpenAt((i) => (i === null ? i : (i + 1) % count));
+      if (e.key === "ArrowLeft") setOpenAt((i) => (i === null ? i : (i - 1 + count) % count));
+    };
+    document.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = overflow; document.removeEventListener("keydown", onKey); opener?.focus(); };
+  }, [viewing, count]);
 
   function handleFileChange(f: File | null) {
     if (!f) return;
@@ -112,12 +136,15 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
     setDeleting(id);
     try {
       const res = await fetch(`/api/photos?id=${id}&slug=${encodeURIComponent(slug)}`, { method: "DELETE" });
-      if (res.ok) {
-        setPhotos((prev) => prev.filter((p) => p.id !== id));
-        // XP counts up to 3 photos per adventure — give one back only once fewer than that remain
-        const mineLeft = photos.filter((p) => p.user_id === currentUserId && p.id !== id).length;
-        if (mineLeft < 3) revokeXP("photo", slug);
-      }
+      if (!res.ok) throw new Error("delete failed");
+      setOpenAt(null);
+      setPhotos((prev) => prev.filter((p) => p.id !== id));
+      toast("Photo removed");
+      // XP counts up to 3 photos per adventure — give one back only once fewer than that remain
+      const mineLeft = photos.filter((p) => p.mine && p.id !== id).length;
+      if (mineLeft < 3) revokeXP("photo", slug);
+    } catch {
+      toast.error("Couldn't remove that photo just now. Please try again.");
     } finally {
       setDeleting(null);
     }
@@ -157,7 +184,7 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
                 <input
                   ref={fileRef}
                   type="file"
-                  accept="image/jpeg,image/png,image/webp,image/heic"
+                  accept="image/jpeg,image/png,image/webp"
                   className="hidden"
                   onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
                 />
@@ -235,11 +262,13 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
         <>
         <div className="overflow-y-auto no-scrollbar" style={{ maxHeight: "340px" }}>
         <div className="columns-2 gap-2 space-y-2">
-          {photos.map((photo) => (
-            <div
+          {photos.map((photo, i) => (
+            <button
+              type="button"
               key={photo.id}
-              className="break-inside-avoid relative rounded-xl overflow-hidden group cursor-pointer"
-              onClick={() => setLightbox(photo)}
+              aria-label={`Open photo by ${photo.username}${photo.caption ? `: ${photo.caption}` : ""}`}
+              className="block w-full text-left break-inside-avoid relative rounded-xl overflow-hidden group cursor-pointer"
+              onClick={() => setOpenAt(i)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- traveller photos from storage, shown at their own size */}
               <img
@@ -259,26 +288,13 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
                     </div>
                     <span className="text-white text-[11.5px] font-semibold leading-none truncate max-w-[80px]">{photo.username}</span>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <ZoomIn className="w-3.5 h-3.5 text-white/60" />
-                    {currentUserId === photo.user_id && (
-                      <button
-                        onClick={(e) => { e.stopPropagation(); handleDelete(photo.id); }}
-                        disabled={deleting === photo.id}
-                        className="text-white/60 hover:text-red-400 transition-colors"
-                      >
-                        {deleting === photo.id
-                          ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          : <Trash2 className="w-3.5 h-3.5" />}
-                      </button>
-                    )}
-                  </div>
+                  <ZoomIn className="w-3.5 h-3.5 text-white/60" />
                 </div>
                 {photo.caption && (
                   <p className="text-white/70 text-[11.5px] mt-1 leading-snug line-clamp-2">{photo.caption}</p>
                 )}
               </div>
-            </div>
+            </button>
           ))}
         </div>
         </div>
@@ -291,17 +307,27 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
       {/* Lightbox */}
       {lightbox && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Photo ${(openAt ?? 0) + 1} of ${count}`}
           className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
           style={{ background: "rgba(0,0,0,0.92)" }}
-          onClick={() => setLightbox(null)}
+          onClick={() => setOpenAt(null)}
         >
           <button
-            className="absolute top-5 right-5 w-9 h-9 rounded-full flex items-center justify-center text-white/60 hover:text-white transition-colors"
-            style={{ background: "rgba(var(--fg-rgb),0.08)" }}
-            onClick={() => setLightbox(null)}
+            ref={closeRef}
+            aria-label="Close photo"
+            className={`${VIEWER_BUTTON} top-4 right-4`}
+            onClick={() => setOpenAt(null)}
           >
             <X className="w-5 h-5" />
           </button>
+          {count > 1 && ([[-1, "Previous photo", "left-3", ChevronLeft], [1, "Next photo", "right-3", ChevronRight]] as const).map(([step, text, side, Icon]) => (
+            <button key={text} aria-label={text} className={`${VIEWER_BUTTON} top-1/2 -translate-y-1/2 ${side}`}
+              onClick={(e) => { e.stopPropagation(); setOpenAt((i) => (i === null ? i : (i + step + count) % count)); }}>
+              <Icon className="w-5 h-5" />
+            </button>
+          ))}
           <div className="max-w-4xl w-full max-h-[90vh] flex flex-col rounded-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
             {/* eslint-disable-next-line @next/next/no-img-element -- traveller photos from storage, shown at their own size */}
             <img
@@ -320,7 +346,17 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
                 <p className="text-white/70 text-xs font-semibold">{lightbox.username}</p>
                 {lightbox.caption && <p className="text-white/45 text-xs mt-0.5 truncate">{lightbox.caption}</p>}
               </div>
-              <span className="text-white/25 text-xs shrink-0">{timeAgo(lightbox.created_at)}</span>
+              <span className="text-white/60 text-xs shrink-0">{timeAgo(lightbox.created_at)}</span>
+              {lightbox.mine && (
+                <button
+                  onClick={() => { if (confirm("Remove this photo?")) handleDelete(lightbox.id); }}
+                  disabled={deleting === lightbox.id}
+                  className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-semibold text-white/80 hover:text-red-400 transition-colors disabled:opacity-50"
+                  style={{ background: "rgba(255,255,255,0.1)" }}
+                >
+                  {deleting === lightbox.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />} Remove
+                </button>
+              )}
             </div>
           </div>
         </div>

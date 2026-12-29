@@ -106,7 +106,7 @@ export default async function StoriesPage() {
           {/* ── Every story ── */}
           <section className="px-5 lg:px-8 pb-16 lg:pb-24">
             <div className="max-w-7xl mx-auto">
-              <h2 className="text-2xl lg:text-3xl t-text mb-5" style={serif}>All stories</h2>
+              <h2 id="all-stories" className="text-2xl lg:text-3xl t-text mb-5 scroll-mt-24" style={serif}>All stories</h2>
               <StoriesBrowser stories={stories} featuredSlug={featured.slug} />
             </div>
           </section>
@@ -197,8 +197,8 @@ function FeaturedStory({ story }: { story: ReturnType<typeof mapStory> }) {
             {story.authorRole && <p className="text-[16px] truncate leading-tight" style={{ ...script, color: "var(--text-tertiary)" }}>{story.authorRole}</p>}
           </div>
           <div className="relative z-10 flex items-center gap-2">
-            <StoryLikeButton slug={story.slug} baseLikes={story.baseLikes} pill muted />
-            <StoryShareButton title={story.title} slug={story.slug} muted />
+            <StoryLikeButton slug={story.slug} />
+            <StoryShareButton title={story.title} slug={story.slug} />
           </div>
         </div>
         <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold transition-all group-hover:gap-2.5" style={{ color: "var(--accent-ink)" }}>

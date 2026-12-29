@@ -103,7 +103,7 @@ export default function StoryComments({ slug }: Props) {
   }, [slug, userName, body]);
 
   return (
-    <div className="mt-10 pt-8 border-t" style={{ borderColor: "var(--border-subtle)" }}>
+    <div id="comments" className="mt-10 pt-8 border-t scroll-mt-20" style={{ borderColor: "var(--border-subtle)" }}>
       <div className="flex items-center gap-2 mb-6">
         <MessageSquare className="w-4 h-4" style={{ color: "var(--text-secondary)" }} />
         <h3 className="text-base font-bold" style={{ color: "var(--text-primary)" }}>
@@ -136,7 +136,7 @@ export default function StoryComments({ slug }: Props) {
             </p>
           </div>
           <button
-            onClick={() => router.push(loginHref())}
+            onClick={() => router.push(loginHref(`/stories/${slug}#comments`))}
             className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-full transition-all hover:brightness-110 shrink-0"
             style={{ background: "#ff5100", color: "#1c1814" }}
           >
@@ -157,6 +157,8 @@ export default function StoryComments({ slug }: Props) {
           </div>
           <div className="relative">
             <textarea
+              aria-label="Your comment"
+              maxLength={1000}
               placeholder="Share your thoughts..."
               value={body}
               onChange={(e) => setBody(e.target.value)}
@@ -170,6 +172,7 @@ export default function StoryComments({ slug }: Props) {
             />
             <button
               onClick={submit}
+              aria-label="Post comment"
               disabled={submitting || !body.trim()}
               className="absolute bottom-3 right-3 p-1.5 rounded-lg transition-all disabled:opacity-30"
               style={{

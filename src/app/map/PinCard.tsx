@@ -1,15 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { loginHref } from "@/lib/loginHref";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import { Heart, BadgeCheck, Star, ArrowRight, ArrowUpRight, GitCompareArrows, Check, Users, Route, Mountain, Waves, CalendarDays, MapPin, ChevronRight, Loader2, Play } from "lucide-react";
 import { CompassAIMark, MatchmakerMark } from "@/components/ui/custom/BrandMarks";
 import type { Adventure, Month } from "@/lib/data";
 import { useCompare } from "@/contexts/CompareContext";
-import { useWishlist } from "@/contexts/WishlistContext";
+import { useSaveAdventure } from "@/lib/useSaveAdventure";
 import { operatorPriceText } from "@/lib/leadPrices";
 import { AXIS_LABEL } from "@/lib/fitness";
 import { MONTHS } from "@/lib/homeCuration";
@@ -56,8 +53,6 @@ export default function PinCard({
   onClose?: () => void;
 }) {
   const { isSelected, add, remove, isFull, openDrawer, selected } = useCompare();
-  const { isSaved, toggle, signedIn } = useWishlist();
-  const router = useRouter();
   const g = genreOf(a.type);
   const diff = difficultyOf(a);
   const verified = verifiedOperators(a).sort((x, y) => y.googleRating - x.googleRating);
@@ -65,18 +60,7 @@ export default function PinCard({
   const price = priceFrom(a);
   const top = verified[0];
   const comparing = isSelected(a.id);
-  const saved = isSaved(a.slug);
-
-  // The wishlist needs an account, same as everywhere else on the site
-  function save() {
-    if (!signedIn) {
-      toast.error("Log in to wishlist this adventure.", {
-        action: { label: "Log in", onClick: () => router.push(loginHref()) },
-      });
-      return;
-    }
-    toggle(a.slug);
-  }
+  const { saved, save } = useSaveAdventure(a.slug);
 
   function book() {
     track("map_book_click", { slug: a.slug, operator: top?.name ?? "" });

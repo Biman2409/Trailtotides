@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { loginHref } from "@/lib/loginHref";
+import { rememberForSignIn } from "@/lib/afterSignIn";
 import { CheckCircle2 } from "lucide-react";
 import { useTripLog } from "@/contexts/TripLogContext";
 import { createClient } from "@/lib/supabase/client";
@@ -11,11 +12,10 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip
 
 interface Props {
   slug: string;
-  variant?: "card" | "page";
   className?: string;
 }
 
-export default function CheckInButton({ slug, variant = "card", className = "" }: Props) {
+export default function CheckInButton({ slug, className = "" }: Props) {
   const { isDone, markDone, unmark } = useTripLog();
   const done = isDone(slug);
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
@@ -33,42 +33,19 @@ export default function CheckInButton({ slug, variant = "card", className = "" }
     e.stopPropagation();
     if (loggedIn === false) {
       toast.error("Log in to log completed adventures.", {
-        action: { label: "Log in", onClick: () => router.push(loginHref()) },
+        description: "We'll mark this one as soon as you're in.",
+        action: { label: "Log in", onClick: () => { rememberForSignIn({ kind: "done", slug }); router.push(loginHref()); } },
       });
       return;
     }
-    if (done) {
-      await unmark(slug);
+    if (!(await (done ? unmark(slug) : markDone(slug)))) {
+      toast.error("Couldn't update that just now. Please try again.");
+    } else if (done) {
       toast("Removed from completed adventures");
     } else {
-      await markDone(slug);
       toast.success("Logged as completed!");
       // XP is awarded by TripLogContext (trip_log action) — no duplicate call needed
     }
-  }
-
-  if (variant === "page") {
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            onClick={handleToggle}
-            aria-label={done ? "Remove from completed" : "Mark as done"}
-            className={`active:scale-95 ${className}`}
-            style={done
-              ? { background: "rgba(74,222,128,0.18)", color: "#4ade80", border: "1px solid rgba(74,222,128,0.35)", boxShadow: "0 0 10px rgba(74,222,128,0.15)" }
-              : { background: "rgba(0,0,0,0.45)", color: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,255,255,0.15)" }
-            }
-          >
-            <CheckCircle2 className={`w-4 h-4 ${done ? "fill-[#4ade80]/20" : ""}`} aria-hidden />
-            {/* Named in words: a bare tick doesn't say what it records */}
-            <span>{done ? "Done" : "Done it?"}</span>
-          </button>
-        </TooltipTrigger>
-        {/* Below, like the other hero buttons: above would sit behind the navbar */}
-        <TooltipContent side="bottom" sideOffset={6}>{done ? "Completed" : "Mark as done"}</TooltipContent>
-      </Tooltip>
-    );
   }
 
   return (
@@ -77,16 +54,19 @@ export default function CheckInButton({ slug, variant = "card", className = "" }
         <button
           onClick={handleToggle}
           aria-label={done ? "Remove from completed" : "Mark as done"}
-          className={`w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 backdrop-blur-sm ${className}`}
+          className={`active:scale-95 ${className}`}
           style={done
-            ? { background: "rgba(74,222,128,0.9)", color: "#0d2818", boxShadow: "0 0 0 1px rgba(74,222,128,0.5), 0 0 10px rgba(74,222,128,0.25)" }
-            : { background: "rgba(0,0,0,0.5)", color: "rgba(255,255,255,0.45)", boxShadow: "0 0 0 1px rgba(255,255,255,0.1)" }
+            ? { background: "rgba(74,222,128,0.18)", color: "#4ade80", border: "1px solid rgba(74,222,128,0.35)", boxShadow: "0 0 10px rgba(74,222,128,0.15)" }
+            : { background: "rgba(0,0,0,0.45)", color: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,255,255,0.15)" }
           }
         >
-          <CheckCircle2 className="w-3.5 h-3.5" />
+          <CheckCircle2 className={`w-4 h-4 ${done ? "fill-[#4ade80]/20" : ""}`} aria-hidden />
+          {/* Named in words: a bare tick doesn't say what it records */}
+          <span>{done ? "Done" : "Done it?"}</span>
         </button>
       </TooltipTrigger>
-      <TooltipContent>{done ? "Completed" : "Mark as done"}</TooltipContent>
+      {/* Below, like the other hero buttons: above would sit behind the navbar */}
+      <TooltipContent side="bottom" sideOffset={6}>{done ? "Completed" : "Mark as done"}</TooltipContent>
     </Tooltip>
   );
 }
