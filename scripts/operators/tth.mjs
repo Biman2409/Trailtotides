@@ -4,7 +4,8 @@
  * a time, slowly, with no login, forms or bookings. If their server turns us away we stop there.
  *
  * Everything is read from the page's own data: the fee from its schema.org offer, GST from the
- * price line, add-ons with their GST, every open batch, and the cost terms (inclusions/exclusions).
+ * price line, add-ons with their GST, and the cost terms (inclusions/exclusions). Start dates and
+ * seats come from the calendar visitors see, checked against the batch list in the page's data.
  */
 import { todayInIndia } from "./collect.mjs";
 
@@ -34,6 +35,39 @@ const txt = (h) => h.replace(/<br\s*\/?>/g, "\n").replace(/<\/(p|div|li|h\d|span
 const items = (h) => txt(h).split("\n").map((s) => s.trim()).filter((s) => s.length > 2 && !/^\d+\.?$/.test(s));
 const cap = (s) => s.replace(/\s+/g, " ").trim().replace(/\.$/, "").replace(/^\w/, (c) => c.toUpperCase());
 
+/**
+ * The calendar on the page: a heading per month ("January-2027"), then each batch with its state,
+ * such as "Jan 4 – Jan 9 10 Seats Left • Filling Fast", "Jan 13 – Jan 18 Open" or "Full". Some are
+ * for one group ("Open Senior Citizen Only", "Open Family With Kids"); those aren't open to
+ * everyone, so they're left out. A state we don't know counts as not open.
+ */
+export function calendar(text) {
+  const M = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*";
+  const flat = text.replace(/\s+/g, " ");
+  const marks = [...flat.matchAll(new RegExp(`\\b${M} ?- ?(20\\d{2})(?!\\d)|\\b${M} (\\d{1,2}) ?[–—-] ?${M} \\d{1,2}(?!\\d)`, "g"))];
+  const GROUP = /^[\s•(|-]*(?:family|senior|women|ladies|girls|kids|private|corporate|school|[a-z ]{0,30}\bonly\b)/i;
+  const open = new Set(), listed = new Set(), seats = {};
+  let head;
+  marks.forEach((m, k) => {
+    if (m[2]) { head = { month: m[1], year: m[2] }; return; }
+    // The year comes from the heading, so a batch under another month's heading is left out
+    if (!head || head.month !== m[3]) return;
+    const rest = flat.slice(m.index + m[0].length, marks[k + 1]?.index).trim();
+    const state = /^(?:(Open)|(\d+) ?Seats? Left|Full|Closed|Cancelled|Sold Out|Wait ?list\w*)(?: ?• ?Filling Fast)?/i.exec(rest);
+    if (GROUP.test(state ? rest.slice(state[0].length) : rest)) return;
+    const d = `${head.year}-${String(MONTHS.indexOf(head.month) + 1).padStart(2, "0")}-${m[4].padStart(2, "0")}`;
+    listed.add(d);
+    const left = Number(state?.[2] ?? 0);
+    if (!state?.[1] && !left) return;
+    // The same day again is the list repeated, or a second batch: keep the roomier answer
+    if (!open.has(d)) { if (left) seats[d] = left; }
+    else if (!left) delete seats[d];
+    else if (seats[d] !== undefined) seats[d] = Math.max(seats[d], left);
+    open.add(d);
+  });
+  return { open, listed, seats };
+}
+
 export function parse(raw, url) {
   const today = todayInIndia();
   const u = dec(raw);
@@ -52,14 +86,21 @@ export function parse(raw, url) {
     else if (/single/i.test(name)) addOns.singleTent = base;
     else extras.push(`${name}: ₹${base?.toLocaleString("en-IN")} + GST`);
   }
-  // Every batch still open (full, closed and cancelled ones left out), from today on
+  // Every batch in the page's data still open (full, closed and cancelled ones left out), from today on
   const seen = new Set(), dep = new Set();
   for (const m of u.matchAll(/"departureId":(\d+),"startDate":"(\d{4}-\d{2}-\d{2})T[^"]*","endDate":"[^"]*"[\s\S]{0,700}?"mannualStatus":(null|"[^"]*")[\s\S]{0,200}?"autoStatus":(null|"[^"]*")/g)) {
     if (seen.has(m[1])) continue; seen.add(m[1]);
     if (/full|closed|cancel/i.test(m[3] + m[4]) || m[2] < today) continue;
     dep.add(m[2]);
   }
-  const departures = [...dep].sort();
+  // What visitors see decides; the data stands in when the calendar isn't in the page we're sent
+  const cal = calendar(T.replace(/\n/g, " "));
+  const shown = [...cal.open].filter((d) => d >= today);
+  const departures = (cal.listed.size ? shown : [...dep]).sort();
+  const seats = Object.fromEntries(Object.entries(cal.seats).filter(([d]) => d >= today).sort());
+  // The two disagreeing means one of them is being misread: hold it for a person (collect.mjs, review)
+  const odd = cal.listed.size && dep.size ? shown.filter((d) => !dep.has(d)).length + [...dep].filter((d) => !cal.open.has(d)).length : 0;
+  const doubt = odd > Math.max(3, 0.3 * Math.max(shown.length, dep.size)) ? `the calendar shows ${shown.length} open dates and the page's data ${dep.size}, with ${odd} not matching` : undefined;
   // Cost terms: the "…Inclusion(s)" and "Exclusion(s)" headings, however the page words them
   const inc = /<h4[^>]*>\s*<(b|strong)>[^<]*Inclusions?\s*<\/\1>\s*<\/h4>/i.exec(u);
   const exc = /<h4[^>]*>\s*<(b|strong)>[^<]*Exclusions?\s*<\/\1>\s*<\/h4>/i.exec(u);
@@ -82,7 +123,7 @@ export function parse(raw, url) {
     days: num(fact("Duration", /(\d+)\s*days?/)), maxAltM: altFt ? Math.round(altFt * 0.3048) : undefined,
     distanceKm: num(fact("Trekking km", /([\d.]+)\s*km/)), difficulty: /"grade":"([^"]+)"/.exec(u)?.[1],
     feeBase, gstRate, feeTotal: feeBase ? Math.round(feeBase * (1 + (gstRate ?? 0))) : undefined, priceNote,
-    batches: [...new Set(departures.map((d) => `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`))], departures,
+    batches: [...new Set(departures.map((d) => `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`))], departures, seats, doubt,
     startEnd, addOns, addOnsPlusGst: true, transportRoute,
     cloakroom: included.some((s) => /cloak ?room/i.test(s)) || /Complimentary cloakroom/i.test(T) ? true : undefined,
     included, notIncluded, url, checkedAt: today,

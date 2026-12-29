@@ -84,6 +84,7 @@ export function review(prev, next, today) {
   if (next.feeBase !== undefined && (!Number.isInteger(next.feeBase) || next.feeBase < 300 || next.feeBase > 1_000_000)) hold.push(`fee ${next.feeBase} is not believable`);
   if (next.gstRate !== undefined && ![0, 0.05, 0.12, 0.18].includes(next.gstRate)) hold.push(`GST ${next.gstRate * 100}% is not a normal rate`);
   if ((next.departures ?? []).some((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d) || Number.isNaN(Date.parse(d)))) hold.push("a start date can't be read");
+  if (next.doubt) hold.push(next.doubt);
   if (prev?.feeBase) {
     if (!next.feeBase) hold.push(`the fee has gone (was ${rupees(prev.feeBase)})`);
     else if (Math.abs(next.feeBase - prev.feeBase) / prev.feeBase > MAX_FEE_CHANGE) hold.push(`fee moved from ${rupees(prev.feeBase)} to ${rupees(next.feeBase)}`);

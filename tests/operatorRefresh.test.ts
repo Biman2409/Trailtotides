@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { mergeRun, politeFetch, Refused, review, robotsAllows } from "../scripts/operators/collect.mjs";
 import { batchList, parse, spotTransport } from "../scripts/operators/bikat.mjs";
-import { parse as parseTth } from "../scripts/operators/tth.mjs";
+import { calendar, parse as parseTth } from "../scripts/operators/tth.mjs";
 import { readFeed } from "../scripts/operators/feed.mjs";
 
 const today = "2026-12-28";
@@ -130,4 +130,29 @@ test("a Trek The Himalayas page: fee, GST, add-ons, and only batches still open"
   assert.deepEqual([o.feeBase, o.gstRate, o.days, o.addOns.transport, o.addOnsPlusGst], [11250, 0.05, 6, 2600, true]);
   assert.deepEqual(o.departures, ["2099-01-05"]);
   assert.deepEqual([o.included, o.notIncluded], [["Meals on trek"], ["Insurance"]]);
+});
+
+test("Trek The Himalayas' calendar: seats, full batches, and ones kept for a group", () => {
+  // Kedarkantha and Dayara as their pages showed them on 29 Dec 2026
+  const c = calendar(`January-2027▾ Jan 4 – Jan 9 10 Seats Left • Filling Fast Jan 5 – Jan 10 7 Seats Left Jan 7 – Jan 12 Full Jan 13 – Jan 18 Open Jan 29 – Feb 3 Open
+    March-2027▾ Mar 27 – Mar 31 Open Mar 27 – Mar 31 Open Family With Kids May-2027▾ May 1 – May 5 Open Senior Citizen Only May 2 – May 6 Open May 3 – May 7 On Request
+    Filters Jan 13 – Jan 18 OpenFamily With Kids December-2027▾ Dec 1 – Dec 6 Open`);
+  assert.deepEqual([...c.open], ["2027-01-04", "2027-01-05", "2027-01-13", "2027-01-29", "2027-03-27", "2027-05-02", "2027-12-01"]);
+  assert.deepEqual(c.seats, { "2027-01-04": 10, "2027-01-05": 7 });
+  assert.equal(c.listed.has("2027-01-07"), true);
+  // The whole list printed twice changes nothing
+  const twice = "January-2099 Jan 4 – Jan 9 3 Seats Left Jan 5 – Jan 10 Open ";
+  assert.deepEqual(calendar(twice + twice), calendar(twice));
+});
+
+test("Trek The Himalayas: the calendar decides, and a big mismatch with the page's data is held", () => {
+  const data = (days: number[]) => days.map((d) => `{"departureId":${d},"startDate":"2099-01-${String(d).padStart(2, "0")}T00:00:00","endDate":"x","mannualStatus":null,"autoStatus":null}`).join("");
+  const shown = (days: number[]) => `<h3>January-2099<!-- -->▾</h3>${days.map((d) => `<div><p>Jan ${d} – Jan ${d + 5}</p><span>${d === 1 ? "4<!-- --> Seats Left" : "Open"}</span></div>`).join("")}`;
+  const page = (a: number[], b: number[]) => parseTth(`<script>{"offers":{"@type":"Offer","priceCurrency":"INR","price":9500}</script><p>+5% GST</p>${shown(a)}<script>${data(b)}</script>`, "https://x.test");
+  const good = page([1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual([good.departures.length, good.seats, good.doubt], [6, { "2099-01-01": 4 }, undefined]);
+  const bad = page([1, 2, 3, 4, 5, 6], [10, 11, 12, 13, 14, 15]);
+  const r = run({ x: offer({ included: [] }) }, { x: { offer: bad } });
+  assert.match(r.report.held[0], /not matching/);
+  assert.equal(r.offers.x.feeBase, 9500);
 });
