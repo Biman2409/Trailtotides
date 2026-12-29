@@ -92,13 +92,6 @@ export default function TermsModal({ onAccept, onClose }: Props) {
           <div className="h-4" />
         </div>
 
-        {/* Scroll hint — fades out once at bottom */}
-        {!hasScrolledToBottom && (
-          <div className="absolute bottom-[72px] left-0 right-0 h-16 bg-gradient-to-t from-[var(--bg-surface)] to-transparent pointer-events-none flex items-end justify-center pb-2">
-            <p className="text-[10px] font-medium tracking-wide animate-pulse" style={{ color: "var(--text-tertiary)" }}>Scroll to the bottom to agree</p>
-          </div>
-        )}
-
         {/* Footer / Accept button */}
         <div className="px-6 py-4 shrink-0" style={{ borderTop: "1px solid var(--border-subtle)", background: "var(--bg-surface)" }}>
           <button
@@ -110,8 +103,8 @@ export default function TermsModal({ onAccept, onClose }: Props) {
             I have read and agree to the Terms & Privacy Policy
           </button>
           {!hasScrolledToBottom && (
-            <p className="text-center text-[10px] mt-2" style={{ color: "var(--text-muted)" }}>
-              Read to the end to enable this button
+            <p className="text-center text-[12px] mt-2" style={{ color: "var(--text-tertiary)" }}>
+              Scroll to the end to enable this button
             </p>
           )}
         </div>
