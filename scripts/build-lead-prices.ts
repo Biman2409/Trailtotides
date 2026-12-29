@@ -4,7 +4,7 @@
 // filter and Compass.AI read this small file instead of the 260 KB offers file.
 // Also writes src/lib/operatorFullPrices.json: each operator's price on each adventure, priced the
 // same way, for the guide pages, the operators directory and the map's pin card.
-// Run after import-operator-offers or any operator change:
+// Run after apply-offers.mjs or any operator change:
 //   node --import ./tests/register.mjs scripts/build-lead-prices.ts
 // tests/data.test.ts fails when either file is out of date.
 import { writeFileSync } from "node:fs";

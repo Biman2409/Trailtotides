@@ -1580,7 +1580,7 @@ const SHOWN_OPERATORS = new Set(["bikat adventures", "trek the himalayas"]);
 // Runs once when this module loads, so every page (cards, comparison, directory, map) sees the
 // same price and rating for an operator.
 (function syncOperators() {
-  // Operators added from the research sheet where they run the trek (scripts/import-operator-offers.ts)
+  // Operators added from the research sheet where they run the trek (scripts/operators/apply-offers.mjs)
   // An operator listed by hand elsewhere keeps its verified badge on the treks it's added to
   const extra = operatorListings as Record<string, Operator[]>;
   const handListed = new Map<string, Operator>();
@@ -1598,7 +1598,7 @@ const SHOWN_OPERATORS = new Set(["bikat adventures", "trek the himalayas"]);
   // Only treks have researched operators so far. Every other adventure (rides, cycling, rafting,
   // climbs) gets none until its real operator data arrives, so nothing auto-generated is shown
   for (const a of adventures) if (a.type !== "Trekking") a.operators = [];
-  // The latest fee read from the operator's own page (scripts/import-operator-offers.ts)
+  // The latest fee read from the operator's own page (scripts/operators/apply-offers.mjs)
   // replaces the hand-entered one
   const latest = operatorPrices as Record<string, Record<string, { priceFrom: string; checkedAt?: string }>>;
   for (const a of adventures) {

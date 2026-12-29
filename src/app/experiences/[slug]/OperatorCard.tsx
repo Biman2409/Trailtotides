@@ -15,6 +15,6 @@ export type OperatorCardData = {
   cloakroom_charge?: string | null;
   offloading?: boolean;
   offloading_charge?: string | null;
-  /** Everything read from the operator's own page for this trek (scripts/import-operator-offers.ts) */
+  /** Everything read from the operator's own page for this trek (scripts/operators/) */
   offer?: OperatorOffer;
 };

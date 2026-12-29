@@ -1,5 +1,5 @@
 // One operator's offer for one adventure, as collected from the operator's own trek page.
-// Written by scripts/import-operator-offers.ts; every field is optional because operators
+// Written by scripts/operators/apply-offers.mjs; every field is optional because operators
 // publish different things. The comparison shows a row only when someone has a value for it.
 export type OperatorOffer = {
   listedAs: string;

@@ -22,9 +22,10 @@ Then open http://localhost:3000. Secrets live in `.env.local` (not committed).
 | `src/app/map/` | The Adventure Map (Leaflet with MapLibre styles, satellite from Esri) and the 3D "Fly the trail" view (Mapbox GL JS when a token is set) |
 | `src/lib/email.ts` | Transactional emails (sent through Resend) |
 | `supabase/` | Database schema: `setup.sql` for a fresh project, then `migrations/` in order |
+| `scripts/operators/` | The daily crawler for operators' fees, dates and seats (Bikat, Trek The Himalayas), signed as TrailToTidesBot |
 | `scripts/` | Trail builder and checks, email images, the hero contour image, image upload |
-| `research/` | Trail check reports and research notes |
-| `.github/workflows/` | Trail builds and research jobs run on GitHub's runners |
+| `research/` | Trail check reports, and each operator's latest offers (`offers/`) |
+| `.github/workflows/` | Trail builds (by hand) and the operator refresh (daily) |
 
 ## Trails
 
@@ -54,6 +55,7 @@ in `.env.local`:
 | `RESEND_API_KEY` | Sending email |
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | Satellite and terrain in "Fly the trail" (optional: falls back to open tiles) |
 | `NEXT_PUBLIC_SITE_URL` | Password-reset links sent from the admin page |
+| `BOT_SIGNING_KEY` | The operator crawler's signature. The same value goes in GitHub's Actions secrets |
 
 Optional switches: `GEMINI_MODEL` (the first model Compass.AI tries), `COMPASS_AI=off` (keyword
 search only), `NEXT_PUBLIC_GOOGLE_AUTH=off` (hides Google sign-in), `NEXT_PUBLIC_GOOGLE_CLIENT_ID`,
