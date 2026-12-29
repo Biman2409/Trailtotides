@@ -38,6 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(ABOUT_PAGE_LIVE ? [{ url: `${SITE_URL}/about`, priority: 0.6 }] : []),
     { url: `${SITE_URL}/contact`, priority: 0.5 },
     { url: `${SITE_URL}/privacy`, priority: 0.2 },
+    { url: `${SITE_URL}/bot`, priority: 0.1 },
     { url: `${SITE_URL}/terms`, priority: 0.2 },
   ];
 

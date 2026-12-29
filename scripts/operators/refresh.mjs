@@ -8,14 +8,14 @@
  * An operator that refuses us, or whose pages look wrong as a whole, is left exactly as it was and
  * named in the report.
  *
- * Indiahikes turns scripts away, so it is not read here. It can come in through a sheet
- * (feed-template.csv) once they agree.
+ * Indiahikes (behind Cloudflare) turns away bots it can't verify, so it is not read here yet. Once
+ * Cloudflare lists our signed bot (src/lib/botIdentity.mjs) it can be added like the others.
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import * as bikat from "./bikat.mjs";
 import * as tth from "./tth.mjs";
 import { readFeed } from "./feed.mjs";
-import { mergeRun, politeFetch, robotsAllows, sleep, todayInIndia, Refused } from "./collect.mjs";
+import { crawlDelay, mergeRun, politeFetch, robotsAllows, sleep, todayInIndia, Refused } from "./collect.mjs";
 
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split("=")[1]?.split(",").map((s) => s.trim()).filter(Boolean);
 const dry = process.argv.includes("--dry-run"), only = arg("only"), accept = arg("accept") ?? [];
@@ -29,12 +29,15 @@ async function readSite({ base, pages, parse, pause = PAUSE }) {
   const robots = await politeFetch(`${origin}/robots.txt`);
   if (robots.status !== 200 && robots.status !== 404) throw new Error(`robots.txt: HTTP ${robots.status}`);
   const rules = robots.status === 200 ? robots.text : "";
+  // A site asking for more than five minutes between pages is really asking us not to
+  const gap = Math.max(pause, crawlDelay(rules));
+  if (gap > 300_000) throw new Error("robots.txt asks for too long a gap between pages");
   const out = {};
   for (const [slug, page] of Object.entries(pages)) {
     if (only && !only.includes(slug)) continue;
     const url = base + page;
     if (!robotsAllows(rules, new URL(url).pathname)) { out[slug] = { error: "robots.txt says not to read it" }; continue; }
-    await sleep(pause);
+    await sleep(gap);
     try {
       const r = await politeFetch(url);
       out[slug] = r.status === 200 ? { offer: parse(r.text, url) } : { error: `HTTP ${r.status}` };

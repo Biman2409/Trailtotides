@@ -6,12 +6,17 @@
  * told to; and a bad reading never replaces a good one.
  */
 
+import { signingKey, signRequest } from "../../src/lib/botIdentity.mjs";
+
 /** The name operators see in their logs, and can block in robots.txt */
 export const BOT = "TrailToTidesBot";
 export const USER_AGENT = `${BOT}/1.0`;
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const todayInIndia = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
+/** The gap in milliseconds this robots.txt asks for between pages (the longest Crawl-delay in it), or 0 */
+export const crawlDelay = (txt) => Math.max(0, ...[...txt.matchAll(/^\s*crawl-delay\s*:\s*(\d+(?:\.\d+)?)/gim)].map((m) => Number(m[1]) * 1000));
 
 /** Does this robots.txt let `agent` read `path`? The longest matching rule wins, Allow on a tie */
 export function robotsAllows(txt, path, agent = BOT) {
@@ -48,10 +53,11 @@ export class Refused extends Error {}
 /** One page. Retries a server error or timeout; a refusal (401, 403, 429) is final */
 export async function politeFetch(url, { fetchImpl = fetch, tries = 3, wait = 5000, timeout = 30_000 } = {}) {
   let last;
+  const key = signingKey();
   for (let i = 0; i < tries; i++) {
     if (i) await sleep(wait * i);
     try {
-      const r = await fetchImpl(url, { headers: { "User-Agent": USER_AGENT, "Accept-Language": "en-IN,en" }, signal: AbortSignal.timeout(timeout) });
+      const r = await fetchImpl(url, { headers: { "User-Agent": USER_AGENT, "Accept-Language": "en-IN,en", ...(key ? signRequest(url, key) : {}) }, signal: AbortSignal.timeout(timeout) });
       if ([401, 403, 429].includes(r.status)) throw new Refused(`HTTP ${r.status}`);
       if (r.status < 500) return { status: r.status, text: await r.text() };
       last = new Error(`HTTP ${r.status}`);

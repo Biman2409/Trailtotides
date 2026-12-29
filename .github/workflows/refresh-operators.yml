@@ -40,6 +40,7 @@ jobs:
         id: read
         env:
           OPERATOR_FEEDS: ${{ secrets.OPERATOR_FEEDS }}
+          BOT_SIGNING_KEY: ${{ secrets.BOT_SIGNING_KEY }}
           ACCEPT: ${{ inputs.accept }}
         run: |
           node scripts/operators/refresh.mjs "--accept=$ACCEPT"
