@@ -76,12 +76,13 @@ LANGUAGE plpgsql
 SECURITY DEFINER SET search_path = ''
 AS $$
 BEGIN
-  INSERT INTO public.profiles (id, full_name, email, username, public_id)
+  INSERT INTO public.profiles (id, full_name, email, username, phone, public_id)
   VALUES (
     new.id,
     new.raw_user_meta_data ->> 'full_name',
     new.email,
     new.raw_user_meta_data ->> 'username',
+    nullif(trim(new.raw_user_meta_data ->> 'phone'), ''),
     lpad(nextval('public.user_public_id_seq')::text, 4, '0')
   );
   RETURN new;

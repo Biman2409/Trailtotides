@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { ArrowRight, Mountain, Map, Sparkles, BadgeCheck, Users } from "lucide-react";
+import { ArrowRight, Mountain, Map, Sparkles, BadgeCheck, Users, Mail } from "lucide-react";
 import { adventures } from "@/lib/data";
 import FadeInSection from "@/components/ui/custom/FadeInSection";
 import { notFound } from "next/navigation";
@@ -58,18 +58,21 @@ const TEAM = [
     role: "Founder · Motorcyclist & Mountaineer",
     bio: "A rider and a climber in equal measure, Biman has spent years exploring India on two wheels, returning again and again to the high roads of Ladakh. On foot, he has trekked and climbed across the Himalaya, from remote valleys to high passes. He founded Trail to Tides to share that experience and help every explorer go further, better prepared.",
     initial: "B",
+    email: "biman@trailtotides.com",
   },
   {
     name: "Rohit Panikar",
     role: "Co-founder · Motorcyclist & Ocean Explorer",
     bio: "Rohit is as much at home on the open road as he is out on the ocean. He has ridden the Himalayan passes of Ladakh and Nepal, explored coral reefs as a scuba diver and chased waves as a surfer. At Trail to Tides, he brings that love of land and sea to every journey, from mountain roads to open water.",
     initial: "R",
+    email: "rohit@trailtotides.com",
   },
   {
     name: "Aditya Yadav",
     role: "Co-founder · Skier & Mountaineer",
     bio: "Driven by a passion bordering on obsession, Aditya lives for the edge and refuses to accept limits. He drops into high-alpine couloirs on skis, hammers across punishing terrain on two wheels and keeps climbing ever higher. At Trail to Tides, he brings that relentless drive to every journey, inspiring explorers to push past what they thought possible.",
     initial: "A",
+    email: "aditya@trailtotides.com",
   },
 ];
 
@@ -166,13 +169,20 @@ export default function AboutPage() {
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {TEAM.map((member) => (
-              <div key={member.name} className="rounded-2xl p-7" style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}>
+              <div key={member.name} className="rounded-2xl p-7 flex flex-col" style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}>
                 <div className="w-14 h-14 rounded-2xl bg-[#ff5100]/20 flex items-center justify-center text-2xl font-bold text-[#ff5100] mb-5">
                   {member.initial}
                 </div>
                 <h3 className="font-semibold text-lg mb-1" style={{ color: "var(--text-primary)" }}>{member.name}</h3>
                 <p className="text-[#ff5100] text-xs font-medium mb-4">{member.role}</p>
                 <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>{member.bio}</p>
+                <a
+                  href={`mailto:${member.email}`}
+                  className="mt-auto pt-5 inline-flex items-center gap-2 self-start text-sm font-medium break-all text-[var(--text-primary)] transition-colors hover:text-[#ff5100]"
+                >
+                  <Mail className="w-4 h-4 shrink-0 text-[#ff5100]" aria-hidden="true" />
+                  {member.email}
+                </a>
               </div>
             ))}
           </div>
