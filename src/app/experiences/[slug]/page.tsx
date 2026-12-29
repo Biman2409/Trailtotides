@@ -177,10 +177,6 @@ export default async function ExperiencePage({ params }: Props) {
   const offers = (operatorOffers as Record<string, Record<string, OperatorOffer>>)[slug] ?? {};
   const allOperators: OperatorCardData[] = [...adventure.operators, ...newOps].map((o) => (offers[o.name] ? { ...o, offer: offers[o.name] } : o));
 
-  const PAGE_SIZE = 12;
-  const adventureIndex = adventures.findIndex((a) => a.slug === slug);
-  const fallbackPage = adventureIndex >= 0 ? Math.ceil((adventureIndex + 1) / PAGE_SIZE) : 1;
-
   const ace = getACE(adventure);
   const difficulty = computeDifficulty(ace);
   const altM = adventure.altitude ? parseFloat(adventure.altitude.replace(/[^0-9.]/g, "")) : 0;
@@ -424,7 +420,7 @@ export default async function ExperiencePage({ params }: Props) {
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/45 to-transparent" />
 
         {/* Back button */}
-        <ExploreBackLink slug={slug} fallbackPage={fallbackPage} />
+        <ExploreBackLink slug={slug} />
 
         {/* Hero text */}
         <div className="relative z-10 max-w-7xl mx-auto px-5 lg:px-8 pb-6 md:pb-8 w-full">

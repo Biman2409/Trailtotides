@@ -23,7 +23,6 @@ import { useClientMonth } from "@/lib/useClientMonth";
 interface AdventureCardProps {
   adventure: Adventure;
   size?: "default" | "large";
-  fromPage?: number;
   /** What sits in the slot above the card: omitted → Editor's Choice badge when applicable,
    *  false → no slot at all, a node → that instead (e.g. a "season ends Nov" note). */
   badge?: React.ReactNode | false;
@@ -74,7 +73,7 @@ const CATEGORY_CLASS: Partial<Record<Adventure["type"], string>> = {
   Caving: "cat-forest", "Urban Adventure": "cat-forest",
 };
 
-export default function AdventureCard({ adventure, size = "default", fromPage, badge, fill = false, priority = false, season }: AdventureCardProps) {
+export default function AdventureCard({ adventure, size = "default", badge, fill = false, priority = false, season }: AdventureCardProps) {
   const isLarge = size === "large";
   const difficulty = computeDifficulty(getACE(adventure));
   const stat = keyStat(adventure);
@@ -153,7 +152,7 @@ export default function AdventureCard({ adventure, size = "default", fromPage, b
       {/* Image area — kept calm: difficulty and save on the photo, everything else below it */}
       {/* Dark base under the photo: while it loads, the card reads as a card and the white title stays legible */}
       <div className={`relative w-full overflow-hidden block group bg-[#2a2420] ${fill ? "aspect-video sm:aspect-auto sm:flex-1 sm:min-h-[260px]" : isLarge ? "aspect-video" : "aspect-video sm:aspect-[4/3]"}`}>
-        <Link href={`/experiences/${adventure.slug}${fromPage && fromPage > 1 ? `?from=${fromPage}` : ""}`} aria-label={adventure.name} className="absolute inset-0 z-10" />
+        <Link href={`/experiences/${adventure.slug}`} aria-label={adventure.name} className="absolute inset-0 z-10" />
         <Image
           src={adventure.heroImage}
           alt={adventure.name}

@@ -1,7 +1,7 @@
 // The adventure catalogue, its operators and prices, and the Explore/Map filters, run on the real data.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adventures, allListedOperators } from "../src/lib/data";
+import { adventures, getLowestPrice, allListedOperators } from "../src/lib/data";
 import { difficultyOf } from "../src/lib/ace";
 import { computeLeadPrices, computeOperatorPrices } from "../src/lib/leadPricesCompute";
 import operatorFullPrices from "../src/lib/operatorFullPrices.json";
@@ -73,8 +73,19 @@ test("guides and operator lists never quote a lower 'from' than the adventure pa
 });
 
 test("Explore's price sort follows the price each card shows", () => {
-  const sorted = sortAdventures(adventures, "price", { monthIdx: 0 }).map((a) => fromPrice(a) ?? Infinity);
+  const sorted = sortAdventures(adventures, "price").map((a) => fromPrice(a) ?? Infinity);
   for (let i = 1; i < sorted.length; i++) assert.ok(sorted[i - 1] <= sorted[i], `out of order at ${i}: ${sorted[i - 1]} > ${sorted[i]}`);
+});
+
+test("Explore's order is fixed: every sort gives one order, however the data is listed", () => {
+  const slugs = (list: typeof adventures) => list.map((a) => a.slug).join();
+  const shuffled = adventures.map((a, i) => ({ a, k: (i * 7919) % 1009 })).sort((x, y) => x.k - y.k).map((x) => x.a);
+  for (const key of ["recommended", "price", "shortest", "highest", "az"] as const) {
+    assert.equal(slugs(sortAdventures(shuffled, key)), slugs(sortAdventures(adventures, key)), key);
+  }
+  // Recommended: nothing you can't book sits above something you can
+  const bookable = sortAdventures(adventures, "recommended").map((a) => getLowestPrice(a) !== null);
+  assert.equal(bookable.lastIndexOf(true) < (bookable.indexOf(false) + 1 || Infinity), true);
 });
 
 test("one 'from' price: cards, filter, map, destination pages all read the page's lead price", () => {

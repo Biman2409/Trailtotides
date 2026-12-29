@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { noteHistoryMove } from "@/lib/explorePlace";
 
 /**
  * Scrolls to top on every page navigation, UNLESS the URL asks for a place on the page: a #section,
@@ -15,7 +16,7 @@ export default function NavigationScrollReset() {
   const wentBack = useRef(false);
 
   useEffect(() => {
-    const onPop = () => { wentBack.current = true; };
+    const onPop = (e: PopStateEvent) => { wentBack.current = true; noteHistoryMove(e.state); };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);

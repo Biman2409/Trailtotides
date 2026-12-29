@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
 import { fromPrice } from "@/lib/leadPrices";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
@@ -29,6 +29,7 @@ import {
   NO_FILTERS, filtersFromParams, writeFilterParams, filterAdventures, anyFilter,
   CategoryBar, FilterPanel, type AdventureFilterState,
 } from "@/components/ui/custom/AdventureFilters";
+import { placeToRestore, savePlace, screenTop, type ExplorePlace } from "@/lib/explorePlace";
 import { useCompassSearch, looksLikeTrip } from "@/lib/compassSearch";
 import { CompassPicks } from "@/components/ui/custom/CompassSearch";
 import { CompassAIMark } from "@/components/ui/custom/BrandMarks";
@@ -36,6 +37,11 @@ import { CompassAIMark } from "@/components/ui/custom/BrandMarks";
 type View = "grid" | "list";
 
 const PAGE = 24;
+
+const sortFrom = (p: URLSearchParams): SortKey | null => {
+  const s = p.get("sort");
+  return s && Object.hasOwn(SORT_LABELS, s) ? (s as SortKey) : null;
+};
 
 export default function ExploreClient() {
   const router = useRouter();
@@ -46,53 +52,44 @@ export default function ExploreClient() {
   // ── State, initialised from the link (old single-value params still work) ──
   // Filters are shared with the Map (components/ui/custom/AdventureFilters)
   const [f, setF] = useState<AdventureFilterState>(() => filtersFromParams(new URLSearchParams(searchParams.toString())));
-  const set = (patch: Partial<AdventureFilterState>) => setF((cur) => ({ ...cur, ...patch }));
-  const [sort, setSort] = useState<SortKey | null>(() => (searchParams.get("sort") as SortKey) || null);
+  // New filters or a new sort start from the top of the list again
+  const set = (patch: Partial<AdventureFilterState>) => { setF((cur) => ({ ...cur, ...patch })); setShown(PAGE); };
+  const [sort, setSortKey] = useState<SortKey | null>(() => sortFrom(new URLSearchParams(searchParams.toString())));
+  const setSort = (k: SortKey) => { setSortKey(k); setShown(PAGE); };
   const [view, setView] = useState<View>(() => (searchParams.get("view") === "list" ? "list" : "grid"));
   // ?show= is where "Show more" links to, so crawlers can reach every card
   const [shown, setShown] = useState(() => Math.max(PAGE, Number(searchParams.get("show")) || 0));
   const [filtersOpen, setFiltersOpen] = useState(false);
   const region = searchParams.get("region"); // from the home page's region cards
 
-  // Default sort: best match when there's a profile, otherwise recommended
-  const sortKey: SortKey = sort ?? (fitAce ? "match" : "recommended");
+  // The same fixed order for everyone; "Best match for me" is there to pick, once there's a profile
+  const sortKey: SortKey = sort === "match" && !fitAce ? "recommended" : sort ?? "recommended";
+
+  // The filters, sort and view as they're written in the address
+  const query = useMemo(() => {
+    const p = new URLSearchParams();
+    writeFilterParams(p, f);
+    if (region) p.set("region", region);
+    if (sort) p.set("sort", sort);
+    if (view === "list") p.set("view", "list");
+    return p.toString();
+  }, [f, region, sort, view]);
 
   // ── Keep the link in sync so filtered views can be shared, bookmarked and "back"-ed ──
   const firstSync = useRef(true);
   useEffect(() => {
     if (firstSync.current) { firstSync.current = false; return; }
-    const t = setTimeout(() => {
-      const p = new URLSearchParams();
-      writeFilterParams(p, f);
-      if (region) p.set("region", region);
-      if (sort) p.set("sort", sort);
-      if (view === "list") p.set("view", "list");
-      const qs = p.toString();
-      router.replace(qs ? `/explore?${qs}` : "/explore", { scroll: false });
-    }, 300);
+    const t = setTimeout(() => router.replace(query ? `/explore?${query}` : "/explore", { scroll: false }), 300);
     return () => clearTimeout(t);
-  }, [f, region, sort, view, router]);
-
-  // Arriving from an adventure page's "back to results" — scroll that card into view
-  const scrollToSlug = searchParams.get("scroll");
-  useEffect(() => {
-    if (scrollToSlug) document.getElementById(`card-${scrollToSlug}`)?.scrollIntoView({ behavior: "instant", block: "center" });
-  }, [scrollToSlug]);
+  }, [query, router]);
 
   const score = (a: Adventure) => (fitAce ? computeMatchScore(fitAce, getACE(a)) : 0);
 
   const results = useMemo(() => {
     const filtered = filterAdventures(adventures, f, { region, score: fitAce ? score : undefined });
-    return sortAdventures(filtered, sortKey, { monthIdx, score: fitAce ? score : undefined });
+    return sortAdventures(filtered, sortKey, { score: fitAce ? score : undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [f, region, fitAce, sortKey, monthIdx]);
-
-  // New filters start from the top of the list again (but not on arrival, which keeps ?show=)
-  const firstReset = useRef(true);
-  useEffect(() => {
-    if (firstReset.current) { firstReset.current = false; return; }
-    setShown(PAGE);
-  }, [f, region, sortKey]);
+  }, [f, region, fitAce, sortKey]);
 
   // The Filters badge counts only what's inside the panel; Type and Region show on their own buttons
   const extraCount = f.diffs.length + f.durs.length + f.months.length + (f.maxPrice ? 1 : 0) + (f.fit ? 1 : 0) + (f.editorOnly ? 1 : 0);
@@ -118,17 +115,89 @@ export default function ExploreClient() {
     if (results.length > 0 || !search || comingSoonFor(search)) return null;
     for (const term of suggestions) {
       const filtered = filterAdventures(adventures, { ...f, search: term }, { region, score: fitAce ? score : undefined });
-      if (filtered.length) return { term, list: sortAdventures(filtered, sortKey, { monthIdx, score: fitAce ? score : undefined }) };
+      if (filtered.length) return { term, list: sortAdventures(filtered, sortKey, { score: fitAce ? score : undefined }) };
     }
     return null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [results.length, search, suggestions.join("|"), f, region, fitAce, sortKey, monthIdx]);
+  }, [results.length, search, suggestions.join("|"), f, region, fitAce, sortKey]);
   const list = corrected?.list ?? results;
+
+  // ── Coming back lands where they left: the same cards open, the same one at the same height ──
+  const rootRef = useRef<HTMLDivElement>(null);
+  // undefined: not looked yet; null: nothing (left) to restore
+  const [place, setPlace] = useState<Partial<ExplorePlace> | null | undefined>(undefined);
+  const looked = useRef(false);
+  useLayoutEffect(() => {
+    if (looked.current) return;
+    looked.current = true;
+    const back = placeToRestore();
+    // ?scroll= is a link to one card, from an adventure page they reached some other way
+    const slug = searchParams.get("scroll");
+    if (back) {
+      setShown((n) => Math.max(n, back.shown));
+      // They left before the address caught up with their last filter change
+      if (back.query !== query) {
+        const p = new URLSearchParams(back.query);
+        setF(filtersFromParams(p));
+        setSortKey(sortFrom(p));
+        setView(p.get("view") === "list" ? "list" : "grid");
+      }
+    }
+    setPlace(back ?? (slug ? { slug } : null));
+    // Only on arrival
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Sorting or filtering by fitness needs the profile, which is read just after the page opens
+  const orderReady = profileReady || (sort !== "match" && !f.fit);
+  useLayoutEffect(() => {
+    if (!place || !orderReady) return;
+    const idx = list.findIndex((a) => a.slug === place.slug);
+    if (idx >= shown) { setShown(Math.ceil((idx + 1) / PAGE) * PAGE); return; }
+    const go = () => {
+      const card = idx >= 0 ? document.getElementById(`card-${place.slug}`) : null;
+      if (card && place.top !== undefined) window.scrollBy({ top: screenTop(card) - place.top, behavior: "instant" });
+      else if (card) card.scrollIntoView({ behavior: "instant", block: "center" });
+      else if (place.y !== undefined) window.scrollTo({ top: place.y, behavior: "instant" });
+    };
+    go();
+    // Once more after the browser's own attempt, which may have run while the list was short
+    const id = requestAnimationFrame(() => { go(); setPlace(null); });
+    return () => cancelAnimationFrame(id);
+  }, [place, orderReady, list, shown]);
+
+  // Note the place as they scroll, and exactly as they leave through a link
+  useEffect(() => {
+    if (place !== null) return;
+    const root = rootRef.current;
+    const note = (card?: HTMLElement | null) => {
+      // No card clicked: the first one showing below the toolbar
+      const at = card ?? [...document.querySelectorAll<HTMLElement>('[id^="card-"]')].find((c) => c.getBoundingClientRect().bottom > 200);
+      savePlace({ query, shown, slug: at?.id.slice(5) ?? null, top: at ? screenTop(at) : 0, y: window.scrollY });
+    };
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => { clearTimeout(t); t = setTimeout(() => note(), 250); };
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element).closest("a[href]");
+      if (link) { clearTimeout(t); note(link.closest<HTMLElement>('[id^="card-"]')); }
+    };
+    const onHide = () => note();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pagehide", onHide);
+    root?.addEventListener("click", onClick, true);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pagehide", onHide);
+      root?.removeEventListener("click", onClick, true);
+    };
+  }, [place, query, shown]);
+
   // Places and activities we don't run yet get an honest "coming soon" instead of a bare "nothing"
   const comingSoon = list.length === 0 && search ? comingSoonFor(search) : null;
 
   function clearAll() {
-    setF(NO_FILTERS);
+    set(NO_FILTERS);
     if (region) router.replace("/explore", { scroll: false });
   }
 
@@ -139,7 +208,7 @@ export default function ExploreClient() {
   }, [searchParams]);
 
   return (
-    <div className="min-h-screen">
+    <div ref={rootRef} className="min-h-screen">
       <Navbar />
 
       {/* ── Compact header ── */}
@@ -313,7 +382,7 @@ export default function ExploreClient() {
                   Ask Compass.AI
                 </button>
               )}
-              <Link href={`/explore?month=${MONTHS[monthIdx]}`} onClick={() => setF({ ...NO_FILTERS, months: [MONTHS[monthIdx]] })} className="h-10 px-4 inline-flex items-center rounded-full text-sm font-semibold" style={{ border: "1px solid var(--border-default)", color: "var(--text-primary)" }}>
+              <Link href={`/explore?month=${MONTHS[monthIdx]}`} onClick={() => set({ ...NO_FILTERS, months: [MONTHS[monthIdx]] })} className="h-10 px-4 inline-flex items-center rounded-full text-sm font-semibold" style={{ border: "1px solid var(--border-default)", color: "var(--text-primary)" }}>
                 In season now
               </Link>
               <button onClick={clearAll} className="h-10 px-4 rounded-full text-sm font-semibold" style={{ border: "1px solid var(--border-default)", color: "var(--text-secondary)" }}>

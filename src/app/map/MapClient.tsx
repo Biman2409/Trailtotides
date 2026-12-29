@@ -18,7 +18,6 @@ import { adventures, type Adventure, type Month } from "@/lib/data";
 import type { GroupMember } from "@/lib/fitness";
 import type { GroupSummary, StoredGroup } from "@/lib/matchGroups";
 import { track } from "@/lib/analytics";
-import { currentMonthIndexIST } from "@/lib/homeCuration";
 import { SORT_LABELS, sortAdventures, type SortKey } from "@/lib/exploreHelpers";
 import {
   NO_FILTERS, filtersFromParams, writeFilterParams, filterAdventures, panelCount, anyFilter,
@@ -70,7 +69,6 @@ export default function MapClient({ trailSlugs = [] }: { trailSlugs?: string[] }
   const set = useCallback((patch: Partial<AdventureFilterState>) => setF((cur) => ({ ...cur, ...patch })), []);
   const [sort, setSort] = useState<SortKey | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const monthIdx = currentMonthIndexIST();
   // A single month picked under Filters is outlined on cards and rows
   const month: Month | null = f.months.length === 1 ? f.months[0] : null;
   // Near me's search radius in km (null: any distance, nearest first); 300 km to start
@@ -226,11 +224,11 @@ export default function MapClient({ trailSlugs = [] }: { trailSlugs?: string[] }
   // hidden, so the list is every match
   const sheetCoversMap = !desktop && sheet === "full";
   const listed = useMemo(() => {
-    const rows = sortAdventures(sheetCoversMap ? shown : shown.filter((a) => inView.has(a.slug)), sortKey, { monthIdx, score });
+    const rows = sortAdventures(sheetCoversMap ? shown : shown.filter((a) => inView.has(a.slug)), sortKey, { score });
     if (!nearMe) return rows;
     const dist = (a: Adventure) => haversineKm(nearMe.lat, nearMe.lng, a.lat, a.lng);
     return [...rows].sort((x, y) => dist(x) - dist(y));
-  }, [shown, inView, sortKey, monthIdx, score, nearMe, sheetCoversMap]);
+  }, [shown, inView, sortKey, score, nearMe, sheetCoversMap]);
 
   const pickAdventures = useMemo(() => picks.map((p) => adventures.find((a) => a.slug === p.slug)).filter((a): a is Adventure => !!a), [picks]);
   const selectedAdv = selected ? adventures.find((a) => a.slug === selected) ?? null : null;
@@ -498,7 +496,7 @@ export default function MapClient({ trailSlugs = [] }: { trailSlugs?: string[] }
       <div className="ml-auto flex items-center gap-2 text-[11.5px] shrink-0">
         {/* The order, said and changeable where the list is, not only inside Filters */}
         {!nearMe && (
-          <label className="inline-flex items-center gap-1 text-white/50" title={sortKey === "recommended" ? "Bookable and in season first, then easier before harder" : undefined}>
+          <label className="inline-flex items-center gap-1 text-white/50" title={sortKey === "recommended" ? "Bookable first, then easier before harder" : undefined}>
             <span className="sr-only sm:not-sr-only">Sort</span>
             <select value={sortKey} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort the list"
               className="bg-transparent font-semibold text-white/75 hover:text-white py-1.5 pr-1 cursor-pointer outline-none [&>option]:text-black">

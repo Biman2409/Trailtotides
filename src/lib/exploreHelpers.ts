@@ -85,13 +85,22 @@ export const SORT_LABELS: Record<SortKey, string> = {
 };
 
 /**
- * "Recommended": bookable first (an operator and a price, so the list never opens on a trek
- * nobody runs), then in season now, then easier before harder (so the list doesn't open on a
- * wall of Extreme treks), then Editor's Choice, then the most bookable (more operators).
+ * "Recommended" is one fixed order, the same for everyone on any day: bookable first (an operator
+ * and a price, so the list never opens on a trek nobody runs), then easier before harder (so it
+ * doesn't open on a wall of Extreme treks), then Editor's Choice, then the most operators, then
+ * A–Z. Ties in every other sort fall back to this order, so no list depends on chance.
  */
-export function sortAdventures(list: Adventure[], key: SortKey, opts: { monthIdx: number; score?: (a: Adventure) => number }): Adventure[] {
-  const out = [...list];
-  const month = MONTHS[opts.monthIdx];
+function recommendedOrder(x: Adventure, y: Adventure): number {
+  return Number(getLowestPrice(y) !== null) - Number(getLowestPrice(x) !== null) ||
+    difficultyLevel(x) - difficultyLevel(y) ||
+    Number(!!y.editorChoice) - Number(!!x.editorChoice) ||
+    (y.operators?.length ?? 0) - (x.operators?.length ?? 0) ||
+    x.name.localeCompare(y.name, "en");
+}
+
+export function sortAdventures(list: Adventure[], key: SortKey, opts: { score?: (a: Adventure) => number } = {}): Adventure[] {
+  // Sorting keeps ties in the order they came in, so starting from the fixed order settles them
+  const out = [...list].sort(recommendedOrder);
   // The price the card shows (the full trip when known), so the order matches what people read
   const price = (a: Adventure) => fromPrice(a) ?? Number.MAX_SAFE_INTEGER;
   switch (key) {
@@ -106,15 +115,8 @@ export function sortAdventures(list: Adventure[], key: SortKey, opts: { monthIdx
     case "price": return out.sort((x, y) => price(x) - price(y));
     case "shortest": return out.sort((x, y) => days(x) - days(y));
     case "highest": return out.sort((x, y) => (maxAltitudeM(y) ?? 0) - (maxAltitudeM(x) ?? 0));
-    case "az": return out.sort((x, y) => x.name.localeCompare(y.name));
-    default:
-      return out.sort((x, y) =>
-        Number(getLowestPrice(y) !== null) - Number(getLowestPrice(x) !== null) ||
-        Number(y.bestMonths.includes(month)) - Number(x.bestMonths.includes(month)) ||
-        difficultyLevel(x) - difficultyLevel(y) ||
-        Number(!!y.editorChoice) - Number(!!x.editorChoice) ||
-        (y.operators?.length ?? 0) - (x.operators?.length ?? 0)
-      );
+    case "az": return out.sort((x, y) => x.name.localeCompare(y.name, "en"));
+    default: return out;
   }
 }
 
