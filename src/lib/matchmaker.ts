@@ -47,7 +47,7 @@ export function loadProfile(): StoredProfile | null {
   } catch { return null; }
 }
 
-export function clearProfile(): void {
+function clearProfile(): void {
   try { localStorage.removeItem(STORAGE_KEY); } catch {}
   announceProfileChange();
 }

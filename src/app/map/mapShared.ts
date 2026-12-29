@@ -271,7 +271,7 @@ export function loadMapLibre(leaflet: typeof L): Promise<void> {
 
 export type GenreKey = "Earth" | "Snow" | "Air" | "Water";
 
-export const GENRES: { key: GenreKey; label: string; color: string; glow: string; types: AdventureType[] }[] = (
+const GENRES: { key: GenreKey; label: string; color: string; glow: string; types: AdventureType[] }[] = (
   [
     { key: "Earth", label: "Earth", color: "#ff9a66", glow: "rgba(255,154,102,0.45)" },
     { key: "Snow", label: "Snow", color: "#b9c3ff", glow: "rgba(185,195,255,0.45)" },

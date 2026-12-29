@@ -11,7 +11,6 @@ import { AXIS_LABEL } from "@/lib/fitness";
 import { EXTRA_GUIDES } from "@/lib/guidesExtra";
 import { blockText, plain } from "@/lib/guideText";
 
-export { blockText, plain };
 
 /** An activity's name, linked to its primer page */
 const act = (a: (typeof ACTIVITIES)[number]) => `[${a.type}](/adventurepedia/activities/${a.slug})`;

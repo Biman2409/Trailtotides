@@ -1062,7 +1062,6 @@ export default function MapDemo({ pins: real, tour, cta }: { pins: MapDemoPin[];
         .md-region { color: rgba(255,255,255,0.16); text-shadow: 0 0 30px rgba(0,0,0,0.4); transition: opacity .5s ease;
                      animation: mdRegion 0.9s cubic-bezier(0.22,1,0.36,1) both; }
         @keyframes mdRegion { from { letter-spacing: 0.6em; opacity: 0; } to { letter-spacing: 0.28em; } }
-        .md-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mdDraw 1.4s 0.2s cubic-bezier(0.6,0,0.2,1) forwards; }
         @keyframes mdDraw { to { stroke-dashoffset: 0; } }
         /* The trail view grows in once the camera has flown to the trek */
         .md-trail { animation: mdTrailIn 0.7s 0.55s cubic-bezier(0.22,1,0.36,1) both; }
@@ -1091,7 +1090,7 @@ export default function MapDemo({ pins: real, tour, cta }: { pins: MapDemoPin[];
         @media (prefers-reduced-motion: reduce) {
           .md-cursor { transition-duration: 0.01ms; }
           .md-ripple, .md-sea, .md-scan, .md-region, .md-cta[data-hot], .md-caret { animation: none; }
-          .md-draw, .md-line { animation: none; stroke-dashoffset: 0; }
+          .md-line { animation: none; stroke-dashoffset: 0; }
           .md-trail, .md-stop { animation: none; opacity: 1; }
         }
       `}</style>

@@ -9,7 +9,7 @@ export const addDays = (iso: string, n: number) => new Date(utc(iso) + n * DAY).
 export const daysBetween = (from: string, to: string) => Math.round((utc(to) - utc(from)) / DAY);
 
 /** A seat count is only worth showing for a day or two after we read it */
-export const SEATS_FRESH_DAYS = 2;
+const SEATS_FRESH_DAYS = 2;
 export const FEW_SEATS = 5;
 
 /** "Only 3 seats left", "9 seats left", or nothing when the number is missing or old */

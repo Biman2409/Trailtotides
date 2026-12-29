@@ -18,7 +18,7 @@ import { DIFFICULTY_CONFIG } from "@/components/ui/custom/DifficultyMeter";
 import { panelCount } from "@/lib/adventureFilterState";
 import { inr } from "@/lib/utils";
 
-export type { FitFilter, AdventureFilterState } from "@/lib/adventureFilterState";
+export type { AdventureFilterState } from "@/lib/adventureFilterState";
 export { NO_FILTERS, filtersFromParams, writeFilterParams, panelCount, anyFilter, filterAdventures } from "@/lib/adventureFilterState";
 import type { AdventureFilterState } from "@/lib/adventureFilterState";
 

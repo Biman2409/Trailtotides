@@ -10,8 +10,7 @@
  */
 import { createHash, createPrivateKey, createPublicKey, randomBytes, sign } from "node:crypto";
 
-export const BOT_HOME = "https://www.trailtotides.com";
-export const DIRECTORY_PATH = "/.well-known/http-message-signatures-directory";
+const BOT_HOME = "https://www.trailtotides.com";
 const MINUTE = 60;
 
 /** The private key from its environment variable (PKCS#8, base64), or undefined when there is none */

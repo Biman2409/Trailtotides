@@ -2,9 +2,7 @@
 // supabase/migrations/20261016000000_create_match_groups.sql). Shapes shared by the API
 // routes, the group pages and GroupClient. Pure — safe on server and client.
 import type { ACE } from "@/lib/ace";
-import { AXES, MAX_GROUP } from "@/lib/fitness";
-
-export { MAX_GROUP };
+import { AXES } from "@/lib/fitness";
 
 /** /matchmaker/group/<code> — 12 hex digits */
 export const INVITE_CODE_RE = /^[0-9a-f]{12}$/;

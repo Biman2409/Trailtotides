@@ -5,7 +5,7 @@
  */
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export function parseCsv(text) {
+function parseCsv(text) {
   const rows = [];
   let row = [], cell = "", q = false;
   const s = text.replace(/^\uFEFF/, "");

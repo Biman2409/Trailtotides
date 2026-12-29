@@ -12,7 +12,7 @@ export const INK = "#241a12";
 export const PAPER = "#f5ecd6";
 export const GOLD = "#c9a24d";
 
-export const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 export function fmtDate(d: Date) { return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; }
 export function parseISODate(s: string) { const [y, m, d] = s.split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); }
 export function fmtNumber(n: number) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
@@ -315,7 +315,7 @@ export function ImmigrationStamp({
 // used in lib/achievements.ts, drawn the same way as the type icons above ───
 
 type BadgeIconDef = { paths?: string[]; circles?: { cx: number; cy: number; r: number }[]; lines?: { x1: number; y1: number; x2: number; y2: number }[] };
-export const BADGE_ICON_DEFS: Record<string, BadgeIconDef> = {
+const BADGE_ICON_DEFS: Record<string, BadgeIconDef> = {
   Timer: { lines: [{ x1: 10, y1: 2, x2: 14, y2: 2 }, { x1: 12, y1: 14, x2: 15, y2: 11 }], circles: [{ cx: 12, cy: 14, r: 8 }] },
   Dumbbell: { paths: [
     "M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z",

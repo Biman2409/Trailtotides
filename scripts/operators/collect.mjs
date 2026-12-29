@@ -9,8 +9,8 @@
 import { signingKey, signRequest } from "../../src/lib/botIdentity.mjs";
 
 /** The name operators see in their logs, and can block in robots.txt */
-export const BOT = "TrailToTidesBot";
-export const USER_AGENT = `${BOT}/1.0`;
+const BOT = "TrailToTidesBot";
+const USER_AGENT = `${BOT}/1.0`;
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const todayInIndia = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -73,7 +73,7 @@ const future = (o, today) => (o?.departures ?? []).filter((d) => d >= today);
 const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 
 /** A fee may move this much between readings before a person has to look at it */
-export const MAX_FEE_CHANGE = 0.3;
+const MAX_FEE_CHANGE = 0.3;
 
 /**
  * Is a new reading fit to publish? `hold` reasons keep the previous offer; `notes` are published

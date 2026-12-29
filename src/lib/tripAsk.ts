@@ -19,7 +19,7 @@ const SEASON_WORDS: [RegExp, Month[], string][] = [
 ];
 
 /** Where people start from; the map's "Near me" uses the same cities */
-export const CITIES: [string, number, number, RegExp][] = [
+const CITIES: [string, number, number, RegExp][] = [
   ["Delhi", 28.6139, 77.209, /\b(delhi|new delhi|ncr|gurgaon|gurugram|noida)\b/],
   ["Mumbai", 19.076, 72.8777, /\b(mumbai|bombay)\b/],
   ["Bengaluru", 12.9716, 77.5946, /\b(bengaluru|bangalore)\b/],

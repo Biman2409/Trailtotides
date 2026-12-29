@@ -26,7 +26,7 @@ export const COMPASS_PROMPTS = [
 
 // The index, fetched once per page and shared by every search box on it
 let indexPromise: Promise<SearchResult[]> | null = null;
-export function loadIndex(): Promise<SearchResult[]> {
+function loadIndex(): Promise<SearchResult[]> {
   indexPromise ??= fetch("/api/search")
     .then((r) => (r.ok ? r.json() : { results: [] }))
     .then((d) => (d.results ?? []) as SearchResult[])

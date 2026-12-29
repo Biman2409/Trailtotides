@@ -2,7 +2,7 @@
 
 import { TIER_LIST } from "@/lib/tiers";
 
-export const RANKS = TIER_LIST;
+const RANKS = TIER_LIST;
 
 const N    = RANKS.length;
 const SEGW = 100 / (N - 1); // 20% per segment
