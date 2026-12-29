@@ -6,7 +6,7 @@ name: Refresh operators
 
 on:
   schedule:
-    - cron: "47 23 * * *" # 5:17 am in India
+    - cron: "50 22 * * *" # 4:20 am in India (GitHub can start it late)
   workflow_dispatch:
     inputs:
       publish:
