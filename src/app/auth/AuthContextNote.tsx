@@ -1,4 +1,4 @@
-import { Users, PenLine, Compass, Mountain, BookOpen } from "lucide-react";
+import { Users, UserPlus, PenLine, Compass, Mountain, BookOpen } from "lucide-react";
 
 // Where someone was headed when they were asked to sign in, told back to them in one line, so a
 // friend arriving from a group invite knows what this page is for and what happens next.
@@ -7,6 +7,16 @@ type Intent = { icon: typeof Users; title: string; body: string };
 
 export function intentFor(next: string | null | undefined): Intent | null {
   if (!next) return null;
+  if (next.startsWith("/trail-mates/invite/")) {
+    return {
+      icon: UserPlus,
+      title: "Your friend wants you as a Trail Mate",
+      body: "Sign in or create a free account and we'll bring you back to their invite. One tap and you're mates.",
+    };
+  }
+  if (next.startsWith("/trail-mates")) {
+    return { icon: Users, title: "Your Trail Mates are in here", body: "Sign in to see your mates, groups and chats." };
+  }
   if (next.startsWith("/matchmaker/group")) {
     return {
       icon: Users,
