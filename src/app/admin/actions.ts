@@ -4,8 +4,8 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/authz";
 import { logAdmin } from "@/lib/adminLog";
-import { deleteAccountFiles } from "@/lib/deleteAccountFiles";
-import { PHOTO_BUCKET, photosBy, type PhotoRow } from "@/lib/photosServer";
+import { deleteAccount } from "@/lib/deleteAccount";
+import { PHOTO_BUCKET, type PhotoRow } from "@/lib/photosServer";
 
 /** What the admin page shows when the database refuses; the technical reason goes to the log */
 function notDone(error: { message: string }) {
@@ -29,22 +29,15 @@ export async function updateUserRole(userId: string, role: string) {
 export async function deleteUser(userId: string) {
   const authError = await requireAdmin();
   if (authError) return authError;
-  const supabase = createAdminClient();
-  // Their photo list goes with the account, so note which image files to remove first
-  const photoPaths = (await photosBy(supabase, userId)).map((p) => p.path);
-  const { error } = await supabase.auth.admin.deleteUser(userId);
-  // "user_not_found" means the auth user is already gone (e.g. a leftover
-  // orphaned profile row from a previous partial delete) — still clean up
-  // the profile row in that case so deletes are idempotent. Any other error
-  // is a real failure, so bail out without touching profiles.
-  if (error && error.code !== "user_not_found") return { error: notDone(error) };
-  // auth.users has no cascade into profiles — clean it up explicitly so
-  // deleted accounts don't leave an orphaned row behind.
-  await supabase.from("profiles").delete().eq("id", userId);
-  // Storage isn't linked to the account, so its files are removed here
-  await deleteAccountFiles(supabase, userId, photoPaths);
-  revalidatePath("/admin");
+  let gone;
+  try {
+    gone = await deleteAccount(createAdminClient(), userId);
+  } catch (e) {
+    return { error: notDone(e as { message: string }) };
+  }
+  for (const page of ["/admin", ...gone.pages]) revalidatePath(page);
   await logAdmin("Deleted an account", "");
+  if (gone.leftovers) return { error: "The account is deleted, but some of its files or posts couldn't be removed. Reload this page and tell whoever looks after the site." };
   return { success: true };
 }
 

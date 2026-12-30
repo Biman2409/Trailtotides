@@ -11,7 +11,7 @@ import { hasSession } from "@/lib/signedIn";
 import { loginHref } from "@/lib/loginHref";
 import { SAY } from "@/lib/messages";
 
-const WHAT: Record<ReportKind, string> = { profile: "this person", request: "this request", photo: "this photo", review: "this review", comment: "this comment" };
+const WHAT: Record<ReportKind, string> = { profile: "this person", request: "this request", photo: "this photo", review: "this review", comment: "this comment", message: "this message", company: "this post" };
 
 interface DialogProps { kind: ReportKind; target: string; open: boolean; onClose: (sent: { blocked: boolean } | null) => void }
 

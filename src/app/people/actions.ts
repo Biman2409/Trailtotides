@@ -7,6 +7,7 @@ import type { User } from "@supabase/supabase-js";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { rateLimitShared } from "@/lib/rateLimit";
 import { ADULTS_ONLY, askOutcome, isAdult, MAX_NOTE, MAX_REPORT, REPORT_REASONS, type Visibility } from "@/lib/people";
+import { notify } from "@/lib/matesServer";
 import { accountByUsername, blockedBetween, mateRow, personFor, privacyOf } from "@/lib/peopleServer";
 
 // Problems come back as { error }: Next.js replaces the message of anything thrown here on the live site
@@ -93,6 +94,7 @@ export async function askToBeMates(input: { username: string; note?: string; ope
       if (error) return { error: error.code === "23505" ? "They just asked you too. Refresh the page to answer." : /blocked/.test(error.message) ? NOT_THERE : SAY.oops };
     } else if (outcome === "accept") {
       throwIf((await admin.from("trail_mates").update({ status: "accepted", responded_at: now }).eq("id", row!.id).eq("status", "pending")).error);
+      await notify(admin, { user: person.user.id, actor: id, kind: "accepted", ref: row!.id });
     } else if (outcome === "restart") {
       throwIf((await admin.from("trail_mates").update({ requester_id: id, addressee_id: person.user.id, status: "pending", withdrawn: false, note, created_at: now, responded_at: null }).eq("id", row!.id).neq("status", "accepted")).error);
     } else if (outcome === "quiet") {
@@ -108,9 +110,10 @@ export async function answerRequest(requestId: string, accept: boolean): Promise
   return act(async (id, admin) => {
     const { data, error } = await admin.from("trail_mates")
       .update({ status: accept ? "accepted" : "declined", responded_at: new Date().toISOString() })
-      .eq("id", requestId).eq("addressee_id", id).eq("status", "pending").select("id");
+      .eq("id", requestId).eq("addressee_id", id).eq("status", "pending").select("id, requester_id");
     throwIf(error);
     if (!data?.length) return { error: "That request has been taken back." };
+    if (accept) await notify(admin, { user: data[0].requester_id, actor: id, kind: "accepted", ref: data[0].id });
     revalidatePath("/trail-mates");
     return {};
   });
@@ -140,6 +143,13 @@ async function block(admin: ReturnType<typeof createAdminClient>, id: string, ot
   // The database ends the friendship when a block is added; this covers a block that was already there
   const row = await mateRow(admin, id, other);
   if (row) throwIf((await admin.from("trail_mates").delete().eq("id", row.id)).error);
+  // Nothing of theirs should keep a dot on the menu, and shared stamps come down for both
+  const now = new Date().toISOString();
+  for (const { error: e } of await Promise.all([
+    admin.from("mate_messages").update({ read_at: now }).eq("recipient_id", id).eq("sender_id", other).is("read_at", null),
+    admin.from("notifications").delete().in("user_id", [id, other]).in("actor_id", [id, other]),
+    admin.from("done_together").delete().in("asker_id", [id, other]).in("other_id", [id, other]),
+  ])) if (e) console.error("clearing up after a block:", e.message);
 }
 
 export async function setBlocked(name: string, on: boolean): Promise<Result> {
@@ -155,7 +165,7 @@ export async function setBlocked(name: string, on: boolean): Promise<Result> {
 }
 
 const reportSchema = z.object({
-  kind: z.enum(["profile", "request", "photo", "review", "comment"]),
+  kind: z.enum(["profile", "request", "photo", "review", "comment", "message", "company"]),
   /** A username for a profile, otherwise the id of the post or request */
   target: z.string().trim().min(3).max(40),
   reason: z.enum(REPORT_REASONS.map((r) => r.key) as [string, ...string[]]),
@@ -177,6 +187,13 @@ export async function sendReport(input: z.input<typeof reportSchema>): Promise<R
     } else if (kind === "request") {
       const { data } = await admin.from("trail_mates").select("requester_id, note").eq("id", target).eq("addressee_id", id).maybeSingle();
       owner = data?.requester_id; snapshot = data?.note ?? "";
+    } else if (kind === "message") {
+      // Only something sent to you
+      const { data } = await admin.from("mate_messages").select("sender_id, body, kind, ref").eq("id", target).eq("recipient_id", id).maybeSingle();
+      owner = data?.sender_id; snapshot = data ? data.body || `(${data.kind === "group" ? "a group invite" : `shared ${data.ref}`})` : "";
+    } else if (kind === "company") {
+      const { data } = await admin.from("company_posts").select("user_id, note, slug").eq("id", target).maybeSingle();
+      owner = data?.user_id; snapshot = data ? `Looking for company on ${data.slug}. ${data.note}`.trim() : "";
     } else if (kind === "photo") {
       const { data } = await admin.from("adventure_photos").select("user_id, caption, url").eq("id", target).maybeSingle();
       owner = data?.user_id; snapshot = data ? `${data.caption}\n${data.url}`.trim() : "";

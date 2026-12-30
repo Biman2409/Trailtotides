@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Ban, Check, Clock, Flag, Loader2, UserMinus, UserPlus, X } from "lucide-react";
+import { Ban, Check, Clock, Flag, Loader2, MessageCircle, UserMinus, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { answerRequest, askToBeMates, endMates, setBlocked } from "@/app/people/actions";
 import { ADULTS_ONLY, MAX_NOTE, type Relation } from "@/lib/people";
+import { chatHref } from "@/lib/mates";
 import { SAY } from "@/lib/messages";
 import AdultTick from "./AdultTick";
 import { ReportDialog } from "./ReportButton";
@@ -15,14 +17,16 @@ const quiet = "inline-flex items-center gap-1.5 h-10 px-3 rounded-full text-[13p
 const line = { border: "1px solid var(--border-default)", color: "var(--text-secondary)" };
 
 /** Ask, answer, or part ways with someone, and block or report them */
-export default function PersonActions({ username, name, relation, mateId, note, myProfilePrivate, adult }: {
+export default function PersonActions({ username, name, relation, mateId, note, myProfilePrivate, adult, opener = "" }: {
   username: string; name: string; relation: Relation; mateId: string | null; note: string; myProfilePrivate: boolean;
   /** They've already said they're 18 or over */
   adult: boolean;
+  /** Words to start a request with, when they came here to ask about an adventure */
+  opener?: string;
 }) {
   const router = useRouter();
-  const [asking, setAsking] = useState(false);
-  const [text, setText] = useState("");
+  const [asking, setAsking] = useState(!!opener);
+  const [text, setText] = useState(opener);
   const [over18, setOver18] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<"end" | "block" | null>(null);
@@ -79,6 +83,7 @@ export default function PersonActions({ username, name, relation, mateId, note, 
         </div>
       )}
       {relation === "mates" && <span className={main} style={{ background: "rgba(255,81,0,0.12)", color: "var(--accent-ink)" }}><Check className="w-4 h-4" />Trail Mates</span>}
+      {relation === "mates" && <Link href={chatHref(username)} className={`${main} ml-2 text-[#1c1814]`} style={{ background: "#ff5100" }}><MessageCircle className="w-4 h-4" />Message</Link>}
 
       {confirming ? (
         <div role="alertdialog" aria-label="Are you sure?" className="flex flex-wrap items-center gap-2 text-[13.5px]" style={{ color: "var(--text-primary)" }}>

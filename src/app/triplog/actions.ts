@@ -1,6 +1,7 @@
 "use server";
 
 import { createAdminClient, createClient } from "@/lib/supabase/server";
+import { isAdventure } from "@/lib/matesServer";
 import { listFrom } from "@/lib/userLists";
 
 const BUCKET = "wishlists"; // reuse same bucket, different file
@@ -20,6 +21,22 @@ export async function loadTripLog(): Promise<TripEntry[] | null> {
   return listFrom<TripEntry>(await createAdminClient().storage.from(BUCKET).download(`triplog-${userId}.json`));
 }
 
+/** New trips become moments at the Campfire; taking one off the log takes its traces with it. The
+ *  log is what matters, so a problem here is only noted. */
+async function toCampfire(userId: string, added: string[], removed: string[]) {
+  const admin = createAdminClient();
+  const jobs = [];
+  const real = added.filter(isAdventure).map((slug) => ({ user_id: userId, slug }));
+  // One at a time: a trip that has its moment already mustn't stop the others
+  for (const moment of real) jobs.push(admin.from("trail_moments").insert(moment));
+  const gone = removed.filter(isAdventure);
+  if (gone.length) {
+    for (const table of ["trail_moments", "ask_me"]) jobs.push(admin.from(table).delete().eq("user_id", userId).in("slug", gone));
+    jobs.push(admin.from("done_together").delete().or(`asker_id.eq.${userId},other_id.eq.${userId}`).in("slug", gone));
+  }
+  for (const { error } of await Promise.all(jobs)) if (error && error.code !== "23505") console.error("campfire moment:", error.message);
+}
+
 /**
  * Adds (or updates) and removes trips against the saved log, never replacing it with the browser's
  * copy: a stale tab or a failed load can't wipe it. Returns the new log, or null if not saved.
@@ -36,5 +53,7 @@ export async function changeTripLog(set: TripEntry[], remove: string[] = []): Pr
   ];
   const blob = new Blob([JSON.stringify(next)], { type: "application/json" });
   const { error } = await createAdminClient().storage.from(BUCKET).upload(`triplog-${userId}.json`, blob, { upsert: true, contentType: "application/json" });
-  return error ? null : next;
+  if (error) return null;
+  await toCampfire(userId, [...changed.keys()].filter((s) => !current.some((c) => c.slug === s)), remove);
+  return next;
 }

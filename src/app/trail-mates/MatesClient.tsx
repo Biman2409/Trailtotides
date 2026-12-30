@@ -3,11 +3,12 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, UsersRound, X } from "lucide-react";
+import { Check, MessageCircle, UsersRound, X } from "lucide-react";
 import { toast } from "sonner";
 import PersonFace from "@/components/people/PersonFace";
 import ReportButton from "@/components/people/ReportButton";
 import { answerRequest, endMates, setBlocked } from "@/app/people/actions";
+import { chatHref } from "@/lib/mates";
 import { personHref } from "@/lib/people";
 import type { MateCard, MateLists } from "@/lib/peopleServer";
 import { timeAgo } from "@/lib/community";
@@ -63,7 +64,12 @@ export default function MatesClient({ lists, isPrivate }: { lists: MateLists; is
                 <button type="button" disabled={busy === p.id} onClick={() => run(p.id, () => endMates(p.id), `${p.name} is no longer a Trail Mate.`)} className={`${btn} bg-red-600 text-white`}>Remove {p.name.split(/\s+/)[0]}</button>
                 <button type="button" onClick={() => setRemoving(null)} className={btn} style={line}>Keep</button>
               </div>
-            ) : <button type="button" onClick={() => setRemoving(p.id)} className={btn} style={line}>Remove</button>}
+            ) : (
+              <div className="flex gap-2">
+                {p.username && <Link href={chatHref(p.username)} className={`${btn} text-[#1c1814]`} style={{ background: "#ff5100" }}><MessageCircle className="w-4 h-4" />Message</Link>}
+                <button type="button" onClick={() => setRemoving(p.id)} className={btn} style={line}>Remove</button>
+              </div>
+            )}
           </Row>
         )) : (
           <div className="rounded-2xl p-8 text-center" style={card}>

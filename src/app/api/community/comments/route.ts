@@ -5,6 +5,7 @@ import { createClient as createServerClient, createAdminClient } from "@/lib/sup
 import { rateLimitShared } from "@/lib/rateLimit";
 import { MAX_COMMENT, publicName, type CommunityComment } from "@/lib/community";
 import { peopleLinks } from "@/lib/peopleServer";
+import { notify, slugOf } from "@/lib/matesServer";
 import { column, ownerOf, targetSchema } from "../target";
 
 const admin = createAdminClient();
@@ -42,7 +43,8 @@ export async function POST(req: NextRequest) {
   if (!allowed) return NextResponse.json({ error: "You're on a roll. Give it a few minutes before the next comment." }, { status: 429 });
 
   const { kind, id, body } = parsed.data;
-  if (!(await ownerOf(admin, kind, id))) return NextResponse.json({ error: `This ${kind} has been taken down, so there's nothing left to reply to.` }, { status: 404 });
+  const owner = await ownerOf(admin, kind, id);
+  if (!owner) return NextResponse.json({ error: `This ${kind} has been taken down, so there's nothing left to reply to.` }, { status: 404 });
 
   const { data, error } = await admin.from("community_comments")
     .insert({ [column(kind)]: id, user_id: user.id, username: publicName(user), body }).select(FIELDS).single();
@@ -50,6 +52,7 @@ export async function POST(req: NextRequest) {
     console.error("community comments POST error:", error);
     return NextResponse.json({ error: "Your comment didn't go through. It's still here, so please try again." }, { status: 500 });
   }
+  await notify(admin, { user: owner, actor: user.id, kind: `${kind}_comment`, ref: data.id, slug: await slugOf(admin, kind, id) });
   return NextResponse.json({ comment: shown(data, user.id) });
 }
 

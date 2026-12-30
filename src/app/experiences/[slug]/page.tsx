@@ -22,6 +22,7 @@ import type { Adventure } from "@/lib/data";
 import { getApprovedOperatorsForAdventure } from "@/app/auth/operator-actions";
 import MobileBookBar from "./MobileBookBar";
 import AccordionSection from "./AccordionSection";
+import TrailCompany from "./TrailCompany";
 import StatsStrip from "./StatsStrip";
 import CommunityCards from "./CommunityCards";
 import PackingList from "./PackingList";
@@ -601,6 +602,13 @@ export default async function ExperiencePage({ params }: Props) {
                   : "Reviews and photos from travellers. Been here? Share how it went"}</Peek>
               }>
                 <CommunityCards slug={adventure.slug} adventureType={adventure.type} adventureName={adventure.name} operators={allOperators} />
+              </AccordionSection>
+
+              {/* People: who can tell you about it, and who wants to go */}
+              <AccordionSection id="company" label="company" title="Go with someone" peek={
+                <Peek>Ask someone who&apos;s done it, or find people to go with</Peek>
+              }>
+                <TrailCompany slug={adventure.slug} name={adventure.name} />
               </AccordionSection>
 
               {/* FAQ — the questions people search, answered from the facts above

@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/apiUser";
-import { waitingRequests } from "@/lib/peopleServer";
+import { mateCounts } from "@/lib/matesServer";
 
-// GET — how many Trail Mate requests are waiting for the caller, for the dot in the menu
+// GET — what's waiting for the caller at Trail Mates (requests, unread messages, news), for the menu
 export async function GET() {
   const auth = await requireUser();
   if ("error" in auth) return auth.error;
-  return NextResponse.json({ waiting: await waitingRequests(createAdminClient(), auth.user.id) });
+  const counts = await mateCounts(createAdminClient(), auth.user.id);
+  return NextResponse.json({ ...counts, waiting: counts.requests + counts.chats + counts.news });
 }

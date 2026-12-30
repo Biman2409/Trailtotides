@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { rateLimitShared } from "@/lib/rateLimit";
 import { communityCounts, NO_COUNTS } from "@/lib/photosServer";
+import { notify, slugOf } from "@/lib/matesServer";
 import { column, ownerOf, targetSchema } from "../target";
 
 const admin = createAdminClient();
@@ -34,6 +35,7 @@ export async function POST(req: NextRequest) {
     console.error("community like error:", error);
     return NextResponse.json({ error: "Your like didn't stick. Please try again." }, { status: 500 });
   }
+  if (on && !error) await notify(admin, { user: owner, actor: user.id, kind: `${kind}_like`, ref: id, slug: await slugOf(admin, kind, id) });
   const counts = (await communityCounts(admin, kind, [id], user.id)).get(id) ?? NO_COUNTS;
   return NextResponse.json({ likes: counts.likes, liked: on });
 }

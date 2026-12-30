@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Lock, Star } from "lucide-react";
+import { Lock, Stamp, Star } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ScrollToTop from "@/components/ui/custom/ScrollToTop";
@@ -13,6 +13,8 @@ import PersonActions from "@/components/people/PersonActions";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { personFor, privacyOf } from "@/lib/peopleServer";
 import { personPosts } from "@/lib/personPage";
+import { adventureCard, circleOf, togetherOf } from "@/lib/matesServer";
+import { AskTogether, RemoveTogether } from "@/components/people/TogetherButton";
 import { isAdult, personHref, VISIBILITY } from "@/lib/people";
 import { AXES, AXIS_LABEL } from "@/lib/fitness";
 import { getTier, getTierLabel } from "@/lib/tiers";
@@ -26,7 +28,7 @@ export const metadata: Metadata = { title: "Member profile", robots: { index: fa
 
 const card = { background: "var(--bg-card)", border: "1px solid var(--border-subtle)" };
 
-export default async function PersonPage({ params }: { params: Promise<{ username: string }> }) {
+export default async function PersonPage({ params, searchParams }: { params: Promise<{ username: string }>; searchParams: Promise<{ done?: string; company?: string }> }) {
   const { username } = await params;
   const { data: { user } } = await (await createClient()).auth.getUser();
   if (!user) redirect(`/auth/login?next=${encodeURIComponent(personHref(username))}`);
@@ -36,9 +38,13 @@ export default async function PersonPage({ params }: { params: Promise<{ usernam
   if (!person) notFound();
 
   const self = person.relation === "self", full = person.access === "full";
-  const [posts, mine] = await Promise.all([
+  // They came from "Ask about it" or "Say you're interested" on an adventure
+  const { done, company } = await searchParams, about = adventureCard(done ?? company);
+  const opener = !about ? "" : done ? `Hi! I saw you've done ${about.name}. Could I ask you a few things about it?` : `Hi! I saw you're looking for company on ${about.name}. I'd love to hear more.`;
+  const [posts, mine, together] = await Promise.all([
     full ? personPosts(admin, person, { id: user.id, meta: user.user_metadata }) : null,
     self ? person.privacy : privacyOf(admin, user.id),
+    full ? circleOf(admin, user.id).then((c) => togetherOf(admin, person.user.id, c)).catch((e) => { console.error("done together:", e); return []; }) : [],
   ]);
   const first = person.name.split(/\s+/)[0];
   const total = posts?.ace ? AXES.reduce((n, ax) => n + posts.ace![ax], 0) : 0;
@@ -66,7 +72,7 @@ export default async function PersonPage({ params }: { params: Promise<{ usernam
                 <Link href="/settings#privacy" className="font-semibold underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>Change who can see it</Link>
               </p>
             ) : (
-              <PersonActions username={person.username} name={person.name} relation={person.relation} mateId={person.mate?.id ?? null} note={person.relation === "received" ? person.mate?.note ?? "" : ""} myProfilePrivate={mine.visibility === "private"} adult={isAdult(user)} />
+              <PersonActions username={person.username} name={person.name} relation={person.relation} mateId={person.mate?.id ?? null} note={person.relation === "received" ? person.mate?.note ?? "" : ""} myProfilePrivate={mine.visibility === "private"} adult={isAdult(user)} opener={opener} />
             )}
           </div>
         </header>
@@ -85,7 +91,29 @@ export default async function PersonPage({ params }: { params: Promise<{ usernam
                   <Shared label="You've both done" list={common.done} />
                   <Shared label="On both your wishlists" list={common.wished} />
                   <Shared label="You're both ready for" list={common.ready} />
+                  {person.relation === "mates" && common.done.some((a) => !together.some((t) => t.slug === a.slug && t.with === "you")) && (
+                    <div className="flex flex-wrap gap-2">
+                      {common.done.filter((a) => !together.some((t) => t.slug === a.slug && t.with === "you")).slice(0, 6).map((a) => <AskTogether key={a.slug} username={person.username} slug={a.slug} adventure={a.name} first={first} />)}
+                    </div>
+                  )}
                 </div>
+              </Block>
+            )}
+
+            {together.length > 0 && (
+              <Block title="Done together" count={together.length}>
+                <ul className="grid sm:grid-cols-2 gap-2.5">
+                  {together.map((t) => (
+                    <li key={t.id} className="rounded-2xl p-4 flex items-center gap-3" style={{ border: "2px dashed rgba(255,81,0,0.35)", background: "var(--bg-card)" }}>
+                      <Stamp className="w-6 h-6 shrink-0" style={{ color: "var(--accent-ink)" }} />
+                      <div className="min-w-0 flex-1">
+                        <Link href={`/experiences/${t.slug}`} className="block font-semibold text-[14.5px] hover:text-[#ff5100]" style={{ color: "var(--text-primary)" }}>{t.name}</Link>
+                        <p className="text-[13px]" style={{ color: "var(--text-secondary)" }}>with {t.handle ? <Link href={personHref(t.handle)} className="underline decoration-[#ff5100]/40 underline-offset-[3px]">{t.with}</Link> : t.with}</p>
+                      </div>
+                      {(self || t.with === "you") && <RemoveTogether id={t.id} adventure={t.name} />}
+                    </li>
+                  ))}
+                </ul>
               </Block>
             )}
 

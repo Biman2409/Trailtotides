@@ -62,7 +62,7 @@ export default function Navbar() {
   }, [saved.size, allAdventures]);
   const savedList = (allAdventures ?? []).filter(a => saved.has(a.slug));
 
-  // Trail Mate requests waiting for an answer, for the dot on the menu
+  // Requests, unread messages and news at Trail Mates, for the dot on the menu
   const [waiting, setWaiting] = useState(0);
   const asksFor = user && user.role !== "operator" ? user.email : null;
   useEffect(() => {
@@ -70,8 +70,11 @@ export default function Navbar() {
     let live = true;
     const load = () => fetch("/api/people/waiting").then((r) => (r.ok ? r.json() : null)).then((d) => { if (live && d) setWaiting(d.waiting); }).catch(() => {});
     load();
+    // Coming back to the tab is when someone wants to know
+    const back = () => { if (!document.hidden) load(); };
     window.addEventListener("ttt:mates", load);
-    return () => { live = false; window.removeEventListener("ttt:mates", load); };
+    document.addEventListener("visibilitychange", back);
+    return () => { live = false; window.removeEventListener("ttt:mates", load); document.removeEventListener("visibilitychange", back); };
   }, [asksFor]);
 
   // Auth state

@@ -6,6 +6,8 @@ import Footer from "@/components/layout/Footer";
 import ScrollToTop from "@/components/ui/custom/ScrollToTop";
 import ProfileForm from "@/app/profile/ProfileForm";
 import DeleteAceDataButton from "./DeleteAceDataButton";
+import DeleteAccount from "./DeleteAccount";
+import { deletableBy } from "@/lib/deleteAccountRules";
 import AlertPrefs from "./AlertPrefs";
 import PrivacySettings from "./PrivacySettings";
 import { isAdult } from "@/lib/people";
@@ -96,6 +98,10 @@ export default async function SettingsPage() {
 
           <div className="mt-8">
             <DeleteAceDataButton />
+          </div>
+
+          <div className="mt-8">
+            <DeleteAccount rule={deletableBy(profile.role, user.identities)} />
           </div>
         </div>
       </section>

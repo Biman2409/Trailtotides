@@ -15,7 +15,7 @@ export const VISIBILITY: { key: Visibility; title: string; body: string }[] = [
   { key: "public", title: "Members", body: "Anyone logged in to Trail to Tides can open your profile from your name." },
 ];
 
-export type ReportKind = "profile" | "request" | "photo" | "review" | "comment";
+export type ReportKind = "profile" | "request" | "photo" | "review" | "comment" | "message" | "company";
 export const REPORT_REASONS = [
   { key: "harassment", label: "Harassment or bullying" },
   { key: "safety", label: "Someone could get hurt" },
