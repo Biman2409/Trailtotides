@@ -281,8 +281,8 @@ const inGroup = (...g: XPGroup[]) => maxOf((a) => g.includes(XP[a].group));
 test("XP: tiers ascend, caps hold, and there are many ways to the top but no single one", () => {
   for (let i = 1; i < XP_TIERS.length; i++) assert.ok(XP_TIERS[i].minXP > XP_TIERS[i - 1].minXP);
   assert.equal(maxOf(() => true), ALL_XP);
-  assert.equal(xpFor({ review: 50 }), 2000);
-  assert.equal(xpFor({ mate: 2, story: 1 }), 450);
+  assert.equal(xpFor({ review: 50 }), 2250);
+  assert.equal(xpFor({ mate: 2, story: 1 }), 600);
   assert.equal(xpFor({}), 0);
   const expeditioner = XP_TIERS[4].minXP;
   assert.ok(maxOf((a) => a === "trip_log") < expeditioner, "ticking trips");
@@ -294,21 +294,50 @@ test("XP: tiers ascend, caps hold, and there are many ways to the top but no sin
   assert.equal(getProgressPct(TOP_XP + 500), 100);
 });
 
-test("XP: levels never got harder than they were, and no old reward shrank", () => {
-  [0, 300, 1000, 2000, 3500, 5500, 7500, 9000].forEach((old, i) => assert.ok(XP_TIERS[i].minXP <= old, XP_TIERS[i].name));
-  const old = { ace_complete: 300, story: 200, trip_log: 150, review: 100, photo: 50, wishlist: 100, compare: 100 };
-  for (const [a, xp] of Object.entries(old)) assert.ok(XP[a as keyof typeof old].xp >= xp, a);
+test("XP: levels never got harder, and nobody has less than under the scale before, however much they've done", () => {
+  [0, 300, 800, 1800, 3500, 5200, 7000, 9000].forEach((old, i) => assert.ok(XP_TIERS[i].minXP <= old, XP_TIERS[i].name));
+  // [xp, cap] on 30 December 2026, before the scale went up
+  const old = { ace_complete: [300, 1], wishlist: [100, 1], trip_log: [150, 20], review: [100, 20], photo: [50, 30], full_story: [50, 15], story: [250, 6],
+    mate: [100, 10], invite: [150, 5], together: [100, 10], group_trip: [100, 5], challenge: [50, 4], ask_me: [25, 4], comment: [10, 30], cheer: [10, 50] };
+  for (const [a, [xp, cap]] of Object.entries(old)) for (let n = 0; n <= 60; n++) assert.ok(xpFor({ [a]: n }) >= Math.min(n, cap) * xp, `${a} × ${n}`);
+});
+
+test("XP: the top level is about ten well-documented trips, two stories and some company", () => {
+  const trips = (n: number) => ({ trip_log: n, review: n, photo: n * 3, full_story: n });
+  const start = { ace_complete: 1, wishlist: 1 };
+  assert.equal(getXpTier(xpFor({ ...start, ...trips(1) })).name, "Rover");
+  assert.equal(getXpTier(xpFor({ ...start, ...trips(5), story: 1, mate: 3, comment: 10, cheer: 10 })).name, "Expeditioner");
+  assert.ok(xpFor({ ...start, ...trips(10), story: 2, mate: 5, together: 1, comment: 10, cheer: 15 }) >= TOP_XP);
+  assert.ok(xpFor({ ...start, ...trips(12), story: 2 }) >= TOP_XP, "on your own");
+  assert.ok(xpFor({ ...start, ...trips(6), story: 1, mate: 5 }) < TOP_XP, "still something to climb");
+});
+
+test("badges: every one can be earned today, except those waiting for more water adventures", () => {
+  const waiting = ["avatar-state", "little-mermaid", "one-above-all"];
+  const every = getAchievements(TOP_XP, {
+    completed: 64, reviews: 64, photos: 200, stories: 9, wishlisted: 20, full: 64, mates: 20, together: 9, groupTrips: 5, challenges: 5, invites: 9, cheers: 200, comments: 50, asks: 9,
+    trips: adventures.map((a, i) => ({ slug: a.slug, date: `2015-0${1 + (i % 2) * 6}-15` })), wishlist: [adventures[0].slug], loggedAt: ["2026-01-01T20:00:00Z"],
+  }).map((b) => b.id);
+  assert.deepEqual(ALL_BADGES.map((b) => b.id).filter((id) => !every.includes(id) && !waiting.includes(id)), []);
+  for (const b of ALL_BADGES) assert.ok(b.id === "little-mermaid" || !badgeProgress(b.id)!.hint.includes("coming soon"), b.name);
+});
+
+test("wishlist badges stay when the list empties, and the others don't come from having been given", () => {
+  const ids = (given: string[]) => getAchievements(0, { wishlisted: 0, given }).map((b) => b.id).sort();
+  assert.deepEqual(ids(["window-shopper"]), ["window-shopper"]);
+  assert.deepEqual(ids(["dream-collector", "groundhog-day"]), ["dream-collector", "groundhog-day", "window-shopper"]);
+  assert.deepEqual(ids(["first-blood", "indiana-jones"]), []);
 });
 
 test("XP news: only what's new, only up to the cap, and nothing for something taken away", () => {
-  assert.deepEqual(gainsSince({ mate: 1 }, { mate: 3, review: 1 }), [{ action: "review", n: 1, xp: 100 }, { action: "mate", n: 2, xp: 200 }]);
+  assert.deepEqual(gainsSince({ mate: 1 }, { mate: 3, review: 1 }), [{ action: "review", n: 1, xp: 150 }, { action: "mate", n: 2, xp: 200 }]);
   assert.deepEqual(gainsSince({ mate: 10 }, { mate: 12 }), []);
   assert.deepEqual(gainsSince({ photo: 3 }, { photo: 1 }), []);
 });
 
 test("next steps: first steps first, nothing that needs a trip before there is one, nothing finished", () => {
-  assert.deepEqual(nextWays({}), ["ace_complete", "wishlist", "compare"]);
-  const fresh = nextWays({ ace_complete: 1, wishlist: 1, compare: 1 }, 20);
+  assert.deepEqual(nextWays({}), ["ace_complete", "wishlist", "story"]);
+  const fresh = nextWays({ ace_complete: 1, wishlist: 1 }, 20);
   for (const a of ["review", "photo", "ask_me", "together", "cheer"]) assert.ok(!fresh.includes(a as never), a);
   assert.ok(nextWays({ trip_log: 1 }, 20).includes("review"));
   assert.ok(!nextWays({ mate: 10 }, 20).includes("mate"));
@@ -329,7 +358,7 @@ test("getting likes: badges at 1, 10, 25 and 100, and a next step once there's s
   assert.deepEqual(has(10), ["first-fan", "warm-reception"]);
   assert.deepEqual(has(25), ["crowd-favourite", "first-fan", "warm-reception"]);
   assert.deepEqual(has(100), ["crowd-favourite", "first-fan", "trail-famous", "warm-reception"]);
-  const done = { ace_complete: 1, wishlist: 1, compare: 1 };
+  const done = { ace_complete: 1, wishlist: 1 };
   assert.ok(!nextWays({ ...done, trip_log: 1 }, 20).includes("cheer"));
   for (const a of ["photo", "review", "story"]) assert.ok(nextWays({ ...done, [a]: 1 }, 20).includes("cheer"), a);
   assert.ok(!nextWays({ ...done, photo: 1, cheer: XP.cheer.cap }, 20).includes("cheer"));

@@ -46,12 +46,14 @@ const AXIS_NAME: Record<keyof ACE, string> = {
 
 // ─── Single-skill badges (Tier 3) ────────────────────────────────────────────
 
-const skill = (id: string, name: string, axis: keyof ACE, icon: string, description: string): Achievement =>
-  ({ id, name, icon, description, tier: "tier3", rule: { kind: "skill", axis, need: 5 } });
+// Five trips each, three for power, which few trips ask for. River Born waits for more water
+// adventures and says so. Never raise a need: that would take the badge from people who have it.
+const skill = (id: string, name: string, axis: keyof ACE, icon: string, description: string, need = 5): Achievement =>
+  ({ id, name, icon, description, tier: "tier3", rule: { kind: "skill", axis, need } });
 
 const SKILL_BADGES: Achievement[] = [
   skill("run-forrest-run",    "Long Hauler",  "stamina",  "Timer",        "Five long-haul adventures logged. Built for back-to-back days in the field."),
-  skill("rhino-beetle",       "Load Bearer",        "power",    "Dumbbell",     "Five adventures that demand raw power. Carries impossible loads without breaking stride."),
+  skill("rhino-beetle",       "Load Bearer",        "power",    "Dumbbell",     "Three adventures that demand raw power. Carries impossible loads without breaking stride.", 3),
   skill("t-800",              "Iron Legs",           "strength", "BicepsFlexed", "Five adventures of sustained physical grind. Never quits."),
   skill("spidey-sense",       "Sure-Footed",        "agility",  "Footprints",   "Five adventures over rock, scree and ridge. Moves where others hesitate."),
   skill("little-mermaid",     "River Born",      "water",    "Waves",        "Five adventures on or in the water. Strong currents hold no fear."),
@@ -175,6 +177,8 @@ export interface EngagementStats {
   trips?: { slug: string; date: string }[];
   /** Slugs on their wishlist */
   wishlist?: string[];
+  /** Badges they've been given before. The wishlist ones stay: it's a list to empty by going */
+  given?: string[];
   /** When they logged each trip on the site (ISO times) */
   loggedAt?: string[];
 }
@@ -214,6 +218,9 @@ function factsOf(totalXP: number, e: EngagementStats): Facts {
     return [{ adv, ace: getACE(adv), date: t.date ?? "", month: Number(t.date?.slice(5, 7)) }];
   });
 
+  const given = new Set(e.given);
+  const wishedBefore = given.has("dream-collector") ? 10 : given.has("window-shopper") ? 1 : 0;
+
   const skill = Object.fromEntries((Object.keys(AXIS_NAME) as (keyof ACE)[]).map((ax) => [ax, logged.filter((l) => l.ace[ax] >= SKILL_MIN).length])) as Record<keyof ACE, number>;
   const perState = new Map<string, number>();
   for (const l of logged) for (const s of statesOf(l.adv.state)) perState.set(s, (perState.get(s) ?? 0) + 1);
@@ -226,7 +233,7 @@ function factsOf(totalXP: number, e: EngagementStats): Facts {
       reviews: e.reviews ?? 0,
       photos: e.photos ?? 0,
       stories: e.stories ?? 0,
-      wishlisted: e.wishlisted ?? 0,
+      wishlisted: Math.max(e.wishlisted ?? 0, wishedBefore),
       regions: perState.size,
       full: e.full ?? 0,
       mates: e.mates ?? 0, together: e.together ?? 0, groupTrips: e.groupTrips ?? 0, challenges: e.challenges ?? 0, invites: e.invites ?? 0,
@@ -240,7 +247,7 @@ function factsOf(totalXP: number, e: EngagementStats): Facts {
       winter: logged.some((l) => l.month === 12 || l.month === 1 || l.month === 2),
       // Logged on the site between midnight and 4am India time
       nightOwl: (e.loggedAt ?? []).some((at) => { const h = new Date(Date.parse(at) + IST_OFFSET_MS).getUTCHours(); return h < 4; }),
-      groundhog: (e.wishlist ?? []).some((slug) => seen.has(slug)),
+      groundhog: given.has("groundhog-day") || (e.wishlist ?? []).some((slug) => seen.has(slug)),
       throwback: logged.some((l) => l.date && Date.now() - Date.parse(l.date) >= 5 * 365.25 * DAY_MS),
       busyMonth: [...countBy(logged.map((l) => l.date.slice(0, 7)).filter(Boolean)).values()].some((n) => n >= 3),
     },

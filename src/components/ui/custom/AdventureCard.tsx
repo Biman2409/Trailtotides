@@ -5,7 +5,6 @@ import { fromPrice } from "@/lib/leadPrices";
 import Image from "next/image";
 import { BadgeCheck, CircleCheck, GitCompare, Crown } from "lucide-react";
 import { toast } from "sonner";
-import { announceEarned, xpChanged } from "@/lib/awardXP";
 import { type Adventure, type Month } from "@/lib/data";
 import { getACE, computeDifficulty, computeMatchScore } from "@/lib/ace";
 import { useFitnessProfile } from "@/lib/useFitnessProfile";
@@ -15,7 +14,6 @@ import DifficultyMeter from "./DifficultyMeter";
 import SaveButton from "./SaveButton";
 import { useCompare } from "@/contexts/CompareContext";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { keyStat } from "@/lib/keyStat";
 import { useClientMonth } from "@/lib/useClientMonth";
@@ -79,20 +77,10 @@ export default function AdventureCard({ adventure, size = "default", badge, fill
   const stat = keyStat(adventure);
   const { isSelected, add, remove, isFull } = useCompare();
   const inCompare = isSelected(adventure.id);
-  const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   // Match uses the Matchmaker profile with completed trips folded in
   const { ace: fitnessAce } = useFitnessProfile();
   // Only a "yes" shows on the card; how close a stretch is belongs on the adventure's own page
   const aceReady = !!fitnessAce && bucketFor(computeMatchScore(fitnessAce, getACE(adventure))).key === "ready";
-
-  useEffect(() => {
-    import("@/lib/supabase/client").then(({ createClient }) => {
-      const supabase = createClient();
-      supabase.auth.getSession().then(({ data: { session } }) => setLoggedIn(!!session?.user));
-      const { data: listener } = supabase.auth.onAuthStateChange((_, session) => setLoggedIn(!!session?.user));
-      return () => listener.subscription.unsubscribe();
-    });
-  }, []);
 
   function handleCompare(e: React.MouseEvent) {
     e.preventDefault();
@@ -100,13 +88,11 @@ export default function AdventureCard({ adventure, size = "default", badge, fill
     if (inCompare) {
       remove(adventure.id);
       toast("Removed from compare");
-      xpChanged();
     } else if (isFull) {
       toast.error("Three's the limit. Remove one from compare to add this.");
     } else {
       add(adventure);
       toast.success("Added to compare");
-      if (loggedIn) announceEarned("compare");
     }
   }
   // "In season" needs today's month, which a cached page can't know: the season range shows
@@ -198,9 +184,9 @@ export default function AdventureCard({ adventure, size = "default", badge, fill
             <TooltipTrigger asChild>
               <button
                 onClick={handleCompare}
-                disabled={!inCompare && isFull}
+                aria-disabled={!inCompare && isFull}
                 aria-label={inCompare ? "Remove from compare" : "Add to compare"}
-                className={`${HIT_AREA} w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 disabled:opacity-40 disabled:cursor-not-allowed`}
+                className={`${HIT_AREA} w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 aria-disabled:opacity-40`}
                 style={inCompare
                   ? { background: "rgba(255,81,0,0.9)", color: "#fff", boxShadow: "0 0 0 1px rgba(255,81,0,0.5), 0 0 10px rgba(255,81,0,0.3)" }
                   : { background: "rgba(0,0,0,0.62)", color: "rgba(255,255,255,0.7)", boxShadow: "0 0 0 1px rgba(255,255,255,0.1)" }

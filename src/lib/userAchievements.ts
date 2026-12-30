@@ -9,7 +9,7 @@ import { gainsSince, getTier, xpFor, XP_ACTIONS, type Gain, type XPCounts } from
 // unlock pop-ups, the Adventure Passport and the admin panel all read it, so they can't disagree.
 // Everything is counted from the real records: what's on the account now, plus the things that
 // took two people, which the database writes down as they happen (xp_awards). A browser can't ask
-// for XP; the one thing taken on its word is having compared adventures, which happens there only.
+// for XP.
 
 const ACE_AXES: (keyof ACE)[] = ["stamina", "power", "strength", "agility", "water", "altitude", "focus", "nerve"];
 const BUCKET = "user-data";
@@ -52,20 +52,24 @@ function accountAce(user: Pick<User, "user_metadata">): ACE | null {
 }
 
 export async function loadUserBadges(admin: SupabaseClient, user: Pick<User, "id" | "user_metadata">): Promise<UserBadges> {
-  const [log, tripLog, wishlist, { data, error }] = await Promise.all([
+  const [log, tripLog, wishlist, { data, error }, told] = await Promise.all([
     xpLog(admin, user.id),
     tripsOf(admin, user.id),
     wishesOf(admin, user.id),
     admin.rpc("member_activity", { p_user: user.id }),
+    admin.from("earned_told").select("badges, xp").eq("user_id", user.id).maybeSingle(),
   ]);
   // Half the picture would show someone a lower level than they have
   if (error) throw new Error(`member activity: ${error.message}`);
+  if (told.error) throw new Error(`earned before: ${told.error.message}`);
+  const had = told.data as { badges: string[] | null; xp: XPCounts | null } | null;
   const did = data as Activity;
   const logged = log.filter((e) => !e.revoked);
   const before = (action: string) => logged.some((e) => e.action === action);
 
   // Only adventures the site has: the passport can't stamp any others, and the two must agree
   const trips = tripLog.filter((t) => isListed(t.slug));
+  const allPhotos = Object.values(did.photos).reduce((sum, n) => sum + n, 0);
   const photos = Object.values(did.photos).reduce((sum, n) => sum + Math.min(n, PHOTOS_PER_ADVENTURE), 0);
   const full = trips.filter((t) => did.reviews.includes(t.slug) && did.photos[t.slug]).length;
   const ace = accountAce(user);
@@ -73,30 +77,21 @@ export async function loadUserBadges(admin: SupabaseClient, user: Pick<User, "id
   const counts: XPCounts = {
     // First steps are for having taken them, so emptying a wishlist doesn't take one back
     ace_complete: ace || before("ace_complete") ? 1 : 0,
-    wishlist: wishlist.length || before("wishlist") ? 1 : 0,
-    compare: before("compare") ? 1 : 0,
+    wishlist: wishlist.length || had?.xp?.wishlist || had?.badges?.includes("window-shopper") || before("wishlist") ? 1 : 0,
     trip_log: trips.length, review: did.reviews.length, photo: photos, full_story: full,
     story: did.stories, ask_me: did.asks, comment: did.comments, cheer: did.cheers,
     ...did.awards,
   };
   const totalXP = xpFor(counts);
   const engagement: EngagementStats = {
-    completed: trips.length, wishlisted: wishlist.length, reviews: did.reviews.length, photos, stories: did.stories, full,
+    completed: trips.length, wishlisted: wishlist.length, reviews: did.reviews.length, photos: allPhotos, stories: did.stories, full,
     mates: did.awards.mate ?? 0, together: did.awards.together ?? 0, groupTrips: did.awards.group_trip ?? 0,
     challenges: did.awards.challenge ?? 0, invites: did.awards.invite ?? 0, cheers: did.cheers, comments: did.comments, asks: did.asks,
-    trips, wishlist,
+    trips, wishlist, given: had?.badges ?? [],
     loggedAt: [...trips.flatMap((t) => (t.at ? [t.at] : [])), ...logged.flatMap((e) => (e.action === "trip_log" && e.created_at ? [e.created_at] : []))],
   };
+  // Comparing once earned XP; its old entries don't mean anything was announced
   return { ace, totalXP, counts, engagement, earned: getAchievements(totalXP, engagement), toldBefore: log.some((e) => e.action !== "compare") };
-}
-
-/** Remembers that they've compared adventures, which only their browser sees */
-export async function noteCompare(admin: SupabaseClient, userId: string): Promise<void> {
-  const log = await xpLog(admin, userId);
-  if (log.some((e) => e.action === "compare" && !e.revoked)) return;
-  const blob = new Blob([JSON.stringify([...log, { action: "compare", adventure_slug: "", created_at: new Date().toISOString() }])], { type: "application/json" });
-  const { error } = await admin.storage.from(BUCKET).upload(`xp/${userId}.json`, blob, { upsert: true, contentType: "application/json" });
-  if (error) throw error;
 }
 
 export interface News { newIds: string[]; gains: Gain[]; /** The level they've just reached */ level: string | null }

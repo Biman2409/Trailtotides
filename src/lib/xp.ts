@@ -6,10 +6,13 @@
 //    short of Expeditioner; so does being sociable without going anywhere.
 //  - What can be checked is counted from the real thing on the server (lib/userAchievements.ts).
 //    What takes two people needs the other person's yes.
-//  - Nothing is paid for messages, likes given, logging in, or opening a profile: the first three
+//  - Nothing is paid for messages, likes given, comparing, logging in, or opening a profile: all but the last
 //    would only buy noise, and nobody should trade privacy for points.
-//  - About 13,600 XP is there to be had and the top level is 9,000, so there are many ways up. It can
-//    be reached without Trail Mates.
+//  - The top level, 9,000, is about ten trips logged, reviewed and photographed, two stories and
+//    some company. There's about 16,000 XP to be had, so there are many ways up, and it can be
+//    reached without Trail Mates.
+//  - Totals are worked out afresh each time, so a change here re-scores everyone. A new scale must
+//    never leave anyone with less than the last one did (tests/ace.test.ts checks).
 
 export type XPGroup = "first" | "trail" | "mates" | "community";
 
@@ -30,20 +33,19 @@ const source = (group: XPGroup, xp: number, cap: number, label: string, how: str
 export const XP = {
   ace_complete: source("first",     300, 1,  "Adventure Matchmaker",  "Take the Adventure Matchmaker",               "/matchmaker"),
   wishlist:     source("first",     100, 1,  "First wishlist save",   "Save your first adventure",                   "/explore"),
-  compare:      source("first",     100, 1,  "First compare",         "Compare adventures side by side",             "/explore"),
-  trip_log:     source("trail",     150, 20, "Adventure completed",   "Mark an adventure as done",                   "/explore"),
-  review:       source("trail",     100, 20, "Review",                "Review an adventure",                         "/explore"),
-  photo:        source("trail",     50,  30, "Photo",                 "Add a photo, up to 3 per adventure",          "/explore"),
-  full_story:   source("trail",     50,  15, "The full story",        "Log, review and photograph the same trip",    "/explore"),
-  story:        source("community", 250, 6,  "Story published",       "Get a story published",                       "/stories/submit"),
+  trip_log:     source("trail",     200, 15, "Adventure completed",   "Mark an adventure as done",                   "/explore"),
+  review:       source("trail",     150, 15, "Review",                "Review an adventure",                         "/explore"),
+  photo:        source("trail",     75,  45, "Photo",                 "Add a photo, up to 3 per adventure",          "/explore"),
+  full_story:   source("trail",     100, 15, "The full story",        "Log, review and photograph the same trip",    "/explore"),
+  story:        source("community", 400, 5,  "Story published",       "Get a story published",                       "/stories/submit"),
   mate:         source("mates",     100, 10, "New Trail Mate",        "Make a Trail Mate",                           "/trail-mates#find"),
   invite:       source("mates",     150, 5,  "Friend joined",         "Bring a new member with your invite link",    "/trail-mates#invite"),
-  together:     source("mates",     100, 10, "Adventure together",    "Confirm an adventure you did with a mate",    "/trail-mates"),
+  together:     source("mates",     150, 10, "Adventure together",    "Confirm an adventure you did with a mate",    "/trail-mates"),
   group_trip:   source("mates",     100, 5,  "Group trip planned",    "Settle on a trip and a date with a group",    "/trail-mates/groups"),
   challenge:    source("mates",     50,  4,  "Challenge on",          "Take on a challenge with a mate",             "/trail-mates/groups#challenges"),
-  ask_me:       source("community", 25,  4,  "Happy to help",         "Offer to answer questions on a trip you've done", "/profile"),
+  ask_me:       source("community", 50,  4,  "Happy to help",         "Offer to answer questions on a trip you've done", "/profile"),
   comment:      source("community", 10,  30, "Comment",               "Comment on someone's photo, review or trip",  "/explore"),
-  cheer:        source("community", 10,  50, "Likes and kudos",       "Get likes on your photos, reviews and stories", "/explore"),
+  cheer:        source("community", 20,  30, "Likes and kudos",       "Get likes on your photos, reviews and stories", "/explore"),
 } satisfies Record<string, XPSource>;
 
 export type XPAction = keyof typeof XP;

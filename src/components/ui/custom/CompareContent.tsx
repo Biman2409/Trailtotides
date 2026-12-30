@@ -3,9 +3,8 @@
 import { SAY } from "@/lib/messages";
 import Image from "next/image";
 import { fromPrice } from "@/lib/leadPrices";
-import { loginHref } from "@/lib/loginHref";
 import Link from "next/link";
-import { X, ArrowRight, GitCompare, Heart, Plus, ChevronDown, Search, LogIn, Share2 } from "lucide-react";
+import { X, ArrowRight, GitCompare, Heart, Plus, ChevronDown, Search, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -78,7 +77,8 @@ function WishlistPicker({ onSelect }: { onSelect: (a: Adventure) => void }) {
   if (loading) return <SlotPlaceholder icon={<Heart className="w-3 h-3 text-rose-400/50" />} label="Loading…" />;
 
   if (wishlistAdventures.length === 0) {
-    return <SlotPlaceholder icon={<Plus className="w-3 h-3" style={{ color: "var(--text-muted)" }} />} label="Add adventure" />;
+    // Nothing (more) in the wishlist to pick from: search everything, like someone logged out
+    return <SearchPicker onSelect={onSelect} />;
   }
 
   return (
@@ -195,7 +195,6 @@ export default function CompareContent({ fixed }: { fixed?: Adventure[] } = {}) 
   const selected = fixed ?? compare.selected;
   const [userAce, setUserAce] = useState<ACE | null>(null);
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
-  const router = useRouter();
 
   useEffect(() => {
     const p = loadProfile();
@@ -208,17 +207,6 @@ export default function CompareContent({ fixed }: { fixed?: Adventure[] } = {}) 
 
   return (
     <div>
-      {!fixed && !selected.length && loggedIn === false && (
-        <button
-          onClick={() => router.push(loginHref())}
-          className="mb-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-[#1c1814] transition-all hover:opacity-80"
-          style={{ background: "#ff5100" }}
-        >
-          <LogIn className="w-3 h-3" />
-          Log in to compare from your wishlist
-        </button>
-      )}
-
       {/* Slot row */}
       {!fixed && <div className="grid gap-2 mb-4" style={{ gridTemplateColumns: `repeat(${MAX}, 1fr)` }}>
         {selected.map((adventure) => (

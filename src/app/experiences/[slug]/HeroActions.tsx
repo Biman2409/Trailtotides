@@ -95,9 +95,9 @@ export default function HeroActions({ adventure, hasTrail = false }: { adventure
         <TooltipTrigger asChild>
           <button
             onClick={handleCompare}
-            disabled={!inCompare && isFull}
+            aria-disabled={!inCompare && isFull}
             aria-label={inCompare ? `Remove from ${kind} comparison` : `Compare with other ${kind}s`}
-            className={`${labelled} disabled:opacity-40 disabled:cursor-not-allowed`}
+            className={`${labelled} aria-disabled:opacity-40`}
             style={inCompare
               ? { background: "rgba(255,81,0,0.18)", color: "#ff7d47", border: "1px solid rgba(255,81,0,0.4)", boxShadow: "0 0 12px rgba(255,81,0,0.2)" }
               : { background: "rgba(0,0,0,0.45)", color: "rgba(255,255,255,0.7)", border: "1px solid rgba(255,255,255,0.15)" }

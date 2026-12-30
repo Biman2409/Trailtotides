@@ -1,7 +1,7 @@
 import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { loadUserBadges, claimNews, noteCompare } from "@/lib/userAchievements";
+import { loadUserBadges, claimNews } from "@/lib/userAchievements";
 import { rateLimit } from "@/lib/rateLimit";
 
 const failed = (e: unknown) => { console.error("achievements:", e); return NextResponse.json({ error: SAY.oops }, { status: 500 }); };
@@ -35,7 +35,6 @@ export async function POST(req: NextRequest) {
 
   try {
     const admin = createAdminClient();
-    if (action === "compare") await noteCompare(admin, user.id);
     return NextResponse.json(await claimNews(admin, user.id, await loadUserBadges(admin, user), known, action));
   } catch (e) { return failed(e); }
 }
