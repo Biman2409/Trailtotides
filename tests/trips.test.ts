@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { bestDate, countdown, daysLong, offerable, phaseOf } from "../src/lib/trips";
 import { challengeLine, endChoices, progress, type Racer } from "../src/lib/challenges";
 import { tripOf } from "../src/lib/tripsServer";
-import { groupLine, newsLines, type NewsItem, type NewsKind } from "../src/lib/mates";
+import { groupLine, isRoundUpTime, newsLines, type NewsItem, type NewsKind } from "../src/lib/mates";
 import { bannerPhoto, mateEmail, newsEmail } from "../src/lib/email";
 import { adventures } from "../src/lib/data";
 
@@ -103,4 +104,10 @@ test("only photos kept with us go in an email", () => {
   assert.equal(bannerPhoto("https://tracker.example/x.jpg", ""), undefined);
   assert.equal(bannerPhoto(null, ""), undefined);
   assert.match(bannerPhoto("https://a.supabase.co/storage/v1/object/public/b/c.jpg?v=1", "")!.src, /render\/image\/public\/b\/c\.jpg\?width=1120&amp;height=480/);
+});
+
+test("the round-up only goes out in the Indian morning, and covers the scheduled time", () => {
+  const cron = JSON.parse(readFileSync("vercel.json", "utf8")).crons.find((c: { path: string }) => c.path === "/api/cron/alerts").schedule.split(" ");
+  assert.ok(isRoundUpTime(new Date(Date.UTC(2027, 0, 1, Number(cron[1]), Number(cron[0])))));
+  assert.ok(!isRoundUpTime(new Date("2027-01-01T01:59:00Z")) && !isRoundUpTime(new Date("2027-01-01T04:00:00Z")));
 });

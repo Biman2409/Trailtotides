@@ -85,6 +85,9 @@ export function newsLines(items: NewsItem[]): NewsLine[] {
   });
 }
 
+/** The hours around the daily job (02:30 UTC in vercel.json, 8 am in India; Vercel may run it up to an hour off) */
+export const isRoundUpTime = (at: Date) => at.getUTCHours() >= 2 && at.getUTCHours() < 4;
+
 /** What a news item says after the name */
 export function newsText(kind: NewsKind, adventure: string | null, group = "your group"): string {
   const on = adventure ? ` of ${adventure}` : "";
