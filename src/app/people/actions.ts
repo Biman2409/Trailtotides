@@ -9,7 +9,7 @@ import { SAY } from "@/lib/messages";
 import type { User } from "@supabase/supabase-js";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { rateLimitShared } from "@/lib/rateLimit";
-import { ADULTS_ONLY, askOutcome, MAX_NOTE, MAX_REPORT, REPORT_REASONS, type Visibility } from "@/lib/people";
+import { isSection, type Section, ADULTS_ONLY, askOutcome, MAX_NOTE, MAX_REPORT, REPORT_REASONS, type Visibility } from "@/lib/people";
 import { findPeople, partWays } from "@/lib/matesServer";
 import { notify } from "@/lib/newsServer";
 import type { Found } from "@/lib/mates";
@@ -17,7 +17,7 @@ import { accountByUsername, blockedBetween, confirmAdult as adult, mateRow, pers
 
 // Problems come back as { error }: Next.js replaces the message of anything thrown here on the live site
 
-type Result = { error?: string; needsProfile?: boolean };
+type Result = { error?: string; needsProfile?: boolean; /** Their passport's public link was on, and this turned it off */ linkOff?: boolean };
 const NOT_THERE = "We can't find that person. They may have changed their name or closed their profile.";
 const username = z.string().trim().min(3).max(20);
 
@@ -42,24 +42,49 @@ const throwIf = (error: { message: string } | null) => { if (error) throw error;
 
 // ── Your own profile ───────────────────────────────────────────────────────────
 
-const privacySchema = z.object({ visibility: z.enum(["private", "mates", "public"]).optional(), showWishlist: z.boolean().optional(), mateEmails: z.boolean().optional(), adult: z.boolean().optional() });
+const privacySchema = z.object({ visibility: z.enum(["private", "mates", "public"]).optional(), passportLink: z.literal(false).optional(), mateEmails: z.boolean().optional(), adult: z.boolean().optional() });
 
-export async function savePrivacy(input: { visibility?: Visibility; showWishlist?: boolean; mateEmails?: boolean; adult?: boolean }): Promise<Result> {
+export async function savePrivacy(input: { visibility?: Visibility; passportLink?: false; mateEmails?: boolean; adult?: boolean }): Promise<Result> {
   const parsed = privacySchema.safeParse(input);
   if (!parsed.success) return { error: SAY.stale };
   return act(async (id, admin, user) => {
-    const { visibility, showWishlist, mateEmails } = parsed.data;
+    const { visibility, passportLink, mateEmails } = parsed.data;
     if (visibility && visibility !== "private") {
       const { data } = await admin.from("profiles").select("username").eq("id", id).maybeSingle();
       if (!data?.username) return { error: "Pick a username first. It's the address of your profile." };
     }
     if (parsed.data.adult) await adult(admin, user, true);
+    // Private means private: the passport's own link goes off with it
+    const linkOff = (visibility === "private" || passportLink === false) && await closePassportLink(admin, user);
     const { error } = await admin.from("member_privacy").upsert({
       user_id: id, updated_at: new Date().toISOString(),
-      ...(visibility ? { visibility } : {}), ...(showWishlist !== undefined ? { show_wishlist: showWishlist } : {}), ...(mateEmails !== undefined ? { mate_emails: mateEmails } : {}),
+      ...(visibility ? { visibility } : {}), ...(mateEmails !== undefined ? { mate_emails: mateEmails } : {}),
     }, { onConflict: "user_id" });
     throwIf(error);
-    return {};
+    return { linkOff };
+  });
+}
+
+/** Turns off the link that shows someone's passport to anyone. True if it was on. */
+async function closePassportLink(admin: ReturnType<typeof createAdminClient>, user: User): Promise<boolean> {
+  if (user.user_metadata?.passport_public !== true) return false;
+  throwIf((await admin.auth.admin.updateUserById(user.id, { user_metadata: { ...user.user_metadata, passport_public: false } })).error);
+  return true;
+}
+
+/** Show or hide one section of your profile */
+export async function showSection(section: Section, on: boolean): Promise<Result> {
+  if (!isSection(section) || typeof on !== "boolean") return { error: SAY.stale };
+  return act(async (id, admin, user) => {
+    const { data, error } = await admin.from("member_privacy").select("hidden").eq("user_id", id).maybeSingle();
+    throwIf(error);
+    const linkOff = section === "passport" && !on && await closePassportLink(admin, user);
+    const rest = ((data?.hidden ?? []) as string[]).filter((s) => s !== section);
+    throwIf((await admin.from("member_privacy").upsert({
+      user_id: id, updated_at: new Date().toISOString(),
+      ...(section === "wishlist" ? { show_wishlist: on } : { hidden: on ? rest : [...rest, section] }),
+    }, { onConflict: "user_id" })).error);
+    return { linkOff };
   });
 }
 

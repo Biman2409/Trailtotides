@@ -1,17 +1,24 @@
 // Reading member profiles on the server. Everything that shows one person to another goes through
 // here, so the privacy setting and blocks are checked in one place.
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import { accessFor, isAdult, relationOf, type MateRow, type Relation, type Visibility } from "./people";
+import { accessFor, isAdult, relationOf, type MateRow, isSection, SECTIONS, type Relation, type Section, type Visibility } from "./people";
 
 const NAME_RE = /^[a-z0-9_.-]{3,20}$/i;
 
-export interface Privacy { visibility: Visibility; showWishlist: boolean; mateEmails: boolean }
+/** `shown`: the sections others get, once they may open the profile at all */
+export interface Privacy { visibility: Visibility; shown: Section[]; mateEmails: boolean }
+
+/** The sections on show, from a member_privacy row */
+export function shownIn(row: { hidden?: unknown; show_wishlist?: unknown } | null | undefined): Section[] {
+  const hidden = (Array.isArray(row?.hidden) ? row.hidden : []).filter(isSection);
+  return SECTIONS.map((s) => s.key).filter((k) => (k === "wishlist" ? row?.show_wishlist === true : !hidden.includes(k)));
+}
 
 export async function privacyOf(admin: SupabaseClient, userId: string): Promise<Privacy> {
-  const { data, error } = await admin.from("member_privacy").select("visibility, show_wishlist, mate_emails").eq("user_id", userId).maybeSingle();
+  const { data, error } = await admin.from("member_privacy").select("visibility, show_wishlist, hidden, mate_emails").eq("user_id", userId).maybeSingle();
   // Can't tell means private
   if (error) console.error("member privacy:", error.message);
-  return { visibility: (data?.visibility as Visibility | undefined) ?? "private", showWishlist: data?.show_wishlist === true, mateEmails: data?.mate_emails !== false };
+  return { visibility: (data?.visibility as Visibility | undefined) ?? "private", shown: error ? [] : shownIn(data), mateEmails: data?.mate_emails !== false };
 }
 
 /** Meeting other members needs the person's word, once, that they're 18 or over. False means they haven't given it. */

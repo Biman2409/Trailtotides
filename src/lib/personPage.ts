@@ -6,6 +6,7 @@ import { AXES, bucketFor, matchScore } from "@/lib/fitness";
 import { photosBy, type PhotoRow } from "@/lib/photosServer";
 import { listFrom } from "@/lib/userLists";
 import type { Person } from "@/lib/peopleServer";
+import type { Section } from "@/lib/people";
 
 const bySlug = new Map(adventures.map((a) => [a.slug, a]));
 const demand = (a: Adventure) => Object.values(getACE(a)).reduce((n, x) => n + x, 0);
@@ -40,15 +41,17 @@ export interface PersonPosts {
 
 export async function personPosts(admin: SupabaseClient, person: Person, viewer: { id: string; meta: Record<string, unknown> }): Promise<PersonPosts> {
   const id = person.user.id, self = person.relation === "self";
+  // Hidden sections are never read, so there's nothing to leak. The owner's preview goes through here too.
+  const shows = (s: Section) => person.privacy.shown.includes(s), none = Promise.resolve({ data: [] as never[] });
   const [photos, reviews, stories, theirs, mine] = await Promise.all([
-    photosBy(admin, id),
-    admin.from("reviews").select("id, adventure_slug, rating, body, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(20),
-    admin.from("stories").select("slug, title, excerpt").eq("submitted_by", id).eq("status", "published").order("created_at", { ascending: false }).limit(10),
+    shows("photos") ? photosBy(admin, id) : [],
+    !shows("reviews") ? none : admin.from("reviews").select("id, adventure_slug, rating, body, created_at").eq("user_id", id).order("created_at", { ascending: false }).limit(20),
+    !shows("stories") ? none : admin.from("stories").select("slug, title, excerpt").eq("submitted_by", id).eq("status", "published").order("created_at", { ascending: false }).limit(10),
     saved(admin, id),
     self ? null : saved(admin, viewer.id),
   ]);
-  const ace = aceOf(person.user.user_metadata), myAce = aceOf(viewer.meta);
-  const wishlist = person.privacy.showWishlist ? real(theirs.wishes) : null;
+  const ace = shows("ace") ? aceOf(person.user.user_metadata) : null, myAce = aceOf(viewer.meta);
+  const wishlist = shows("wishlist") ? real(theirs.wishes) : null;
 
   let common: PersonPosts["common"] = null;
   if (mine) {
@@ -58,8 +61,8 @@ export async function personPosts(admin: SupabaseClient, person: Person, viewer:
           // The ones that ask most of you both first
           .sort((a, b) => demand(b) - demand(a)).slice(0, 3)
       : [];
-    // Their wishlist only counts here if they show it
-    common = { done: both(mine.done, theirs.done), wished: wishlist ? both(mine.wishes, theirs.wishes) : [], ready };
+    // Only from sections they show
+    common = { done: shows("passport") ? both(mine.done, theirs.done) : [], wished: wishlist ? both(mine.wishes, theirs.wishes) : [], ready };
   }
   return {
     ace, photos: photos.slice(0, 24), wishlist, common,

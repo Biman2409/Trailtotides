@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { askHref, chatHref, joinOlder, groupLine, groupPhotos, monthChoices, monthLabel, newsText, planHref, preview, thisMonth } from "../src/lib/mates";
-import { adventureCard, canSee, isAdventure, type Circle } from "../src/lib/matesServer";
+import { adventureCard, canSee, isAdventure, shows, type Circle } from "../src/lib/matesServer";
+import { shownIn } from "../src/lib/peopleServer";
 
-const circle = (x: Partial<Circle> = {}): Circle => ({ me: "me", mates: new Set(), blocked: new Set(), open: new Map(), ...x });
+const circle = (x: Partial<Circle> = {}): Circle => ({ me: "me", mates: new Set(), blocked: new Set(), open: new Map(), shown: new Map(), ...x });
 
 test("what someone does is seen only by those who can open their profile", () => {
   assert.equal(canSee(circle(), "ann"), false, "private");
@@ -13,6 +14,16 @@ test("what someone does is seen only by those who can open their profile", () =>
   assert.equal(canSee(circle({ open: new Map([["ann", "public"]]) }), "ann"), true);
   assert.equal(canSee(circle({ open: new Map([["ann", "public"]]), blocked: new Set(["ann"]) }), "ann"), false, "blocked");
   assert.equal(canSee(circle(), "me"), true);
+});
+
+test("a hidden section is hidden from everyone but its owner", () => {
+  assert.deepEqual(shownIn({ hidden: [], show_wishlist: false }), ["together", "passport", "ace", "photos", "reviews", "stories"]);
+  assert.deepEqual(shownIn({ hidden: ["passport", "photos", "nonsense"], show_wishlist: true }), ["together", "ace", "reviews", "stories", "wishlist"]);
+  const c = circle({ shown: new Map([["ann", shownIn({ hidden: ["ace"] })]]) });
+  assert.equal(shows(c, "ann", "ace"), false);
+  assert.equal(shows(c, "ann", "photos"), true);
+  assert.equal(shows(c, "bob", "photos"), false, "unknown means hidden");
+  assert.equal(shows(c, "me", "ace"), true);
 });
 
 test("months run from this one, across the new year", () => {

@@ -9,26 +9,28 @@ import ScrollToTop from "@/components/ui/custom/ScrollToTop";
 import ACERadar from "@/components/ui/custom/ACERadar";
 import Passport from "@/app/profile/Passport";
 import PersonFace from "@/components/people/PersonFace";
+import ProfileControls from "@/components/people/ProfileControls";
 import PersonActions from "@/components/people/PersonActions";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { personFor, privacyOf } from "@/lib/peopleServer";
 import { personPosts } from "@/lib/personPage";
 import { adventureCard, circleOf, togetherOf } from "@/lib/matesServer";
 import { AskTogether, RemoveTogether } from "@/components/people/TogetherButton";
-import { isAdult, personHref, VISIBILITY } from "@/lib/people";
+import { isAdult, personHref, type Section } from "@/lib/people";
 import { AXES, AXIS_LABEL } from "@/lib/fitness";
 import { getTier, getTierLabel } from "@/lib/tiers";
 import type { Adventure } from "@/lib/data";
 
 // A member's profile, for other members. Who may open it is decided in personFor (src/lib/peopleServer.ts);
-// anyone who may not gets the same "not found" as a name that doesn't exist.
+// anyone who may not gets the same "not found" as a name that doesn't exist. The owner gets their
+// controls, then a preview built from the very same data others get, so the two can't drift apart.
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Member profile", robots: { index: false, follow: false } };
 
 const card = { background: "var(--bg-card)", border: "1px solid var(--border-subtle)" };
 
-export default async function PersonPage({ params, searchParams }: { params: Promise<{ username: string }>; searchParams: Promise<{ done?: string; company?: string }> }) {
+export default async function PersonPage({ params, searchParams }: { params: Promise<{ username: string }>; searchParams: Promise<{ done?: string; company?: string; as?: string }> }) {
   const { username } = await params;
   const { data: { user } } = await (await createClient()).auth.getUser();
   if (!user) redirect(`/auth/login?next=${encodeURIComponent(personHref(username))}`);
@@ -37,26 +39,32 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const person = await personFor(admin, user.id, decodeURIComponent(username));
   if (!person) notFound();
 
-  const self = person.relation === "self", full = person.access === "full";
+  const self = person.relation === "self", shows = (s: Section) => person.privacy.shown.includes(s);
+  const { done, company, as } = await searchParams;
+  // Your own profile is drawn for whoever would be looking, never for you
+  const hidden = self && person.privacy.visibility === "private", stranger = self && person.privacy.visibility === "mates" && as === "member";
+  const full = person.access === "full" && !hidden && !stranger;
   // They came from "Ask about it" or "Say you're interested" on an adventure
-  const { done, company } = await searchParams, about = adventureCard(done ?? company);
+  const about = adventureCard(done ?? company);
   const opener = !about ? "" : done ? `Hi! I saw you've done ${about.name}. Could I ask you a few things about it?` : `Hi! I saw you're looking for company on ${about.name}. I'd love to hear more.`;
   const [posts, mine, together] = await Promise.all([
     full ? personPosts(admin, person, { id: user.id, meta: user.user_metadata }) : null,
     self ? person.privacy : privacyOf(admin, user.id),
-    full ? circleOf(admin, user.id).then((c) => togetherOf(admin, person.user.id, c)).catch((e) => { console.error("done together:", e); return []; }) : [],
+    self || (full && shows("together")) ? circleOf(admin, user.id).then((c) => togetherOf(admin, person.user.id, c)).catch((e) => { console.error("done together:", e); return []; }) : [],
   ]);
+  // In the preview, names only as someone who isn't in the trip would see them
+  const stamps = !full || !shows("together") ? [] : !self ? together : await circleOf(admin, user.id).then((c) => togetherOf(admin, person.user.id, { ...c, me: "", mates: new Set() })).catch(() => []);
+  const empty: Section[] = !posts ? [] : ([["together", together.length], ["ace", posts.ace], ["photos", posts.photos.length], ["reviews", posts.reviews.length], ["stories", posts.stories.length], ["wishlist", posts.wishlist?.length]] as const).flatMap(([k, v]) => (v ? [] : [k]));
   const first = person.name.split(/\s+/)[0];
   const total = posts?.ace ? AXES.reduce((n, ax) => n + posts.ace![ax], 0) : 0;
   const rank = getTier(getTierLabel(total));
   const common = posts?.common;
   const hasCommon = !!common && (common.done.length > 0 || common.wished.length > 0 || common.ready.length > 0);
 
-  return (
-    <div className="min-h-screen" style={{ background: "var(--bg-page)" }}>
-      <ScrollToTop />
-      <Navbar />
-      <main className="max-w-4xl mx-auto px-5 lg:px-8 pt-28 pb-20 space-y-12">
+  const bare = !!posts && !hasCommon && !stamps.length && !shows("passport") && !posts.ace && !posts.photos.length && !posts.reviews.length && !posts.stories.length && !posts.wishlist?.length;
+
+  const profile = (
+    <>
         <header className="flex flex-col sm:flex-row gap-5 sm:gap-7 items-start">
           <PersonFace name={person.name} avatarId={person.avatarId} avatarUrl={person.avatarUrl} size={96} />
           <div className="flex-1 min-w-0 space-y-4 w-full">
@@ -66,22 +74,14 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
                 @{person.username}{posts?.ace && <> · <span className="font-semibold" style={{ color: "var(--accent-ink)" }}>{rank.label}</span></>}
               </p>
             </div>
-            {self ? (
-              <p className="rounded-2xl px-4 py-3 text-[14px] leading-relaxed" style={{ ...card, color: "var(--text-secondary)" }}>
-                This is your profile as others see it. Right now it&apos;s set to <b style={{ color: "var(--text-primary)" }}>{VISIBILITY.find((v) => v.key === mine.visibility)!.title}</b>.{" "}
-                <Link href="/settings#privacy" className="font-semibold underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>Change who can see it</Link>
-              </p>
-            ) : (
-              <PersonActions username={person.username} name={person.name} relation={person.relation} mateId={person.mate?.id ?? null} note={person.relation === "received" ? person.mate?.note ?? "" : ""} myProfilePrivate={mine.visibility === "private"} adult={isAdult(user)} opener={opener} />
-            )}
+            {!self && <PersonActions username={person.username} name={person.name} relation={person.relation} mateId={person.mate?.id ?? null} note={person.relation === "received" ? person.mate?.note ?? "" : ""} myProfilePrivate={mine.visibility === "private"} adult={isAdult(user)} opener={opener} />}
           </div>
         </header>
-
         {!posts ? (
           <div className="rounded-2xl p-8 text-center" style={card}>
             <Lock className="w-6 h-6 mx-auto mb-3" style={{ color: "var(--accent-ink)" }} />
             <p className="font-semibold" style={{ color: "var(--text-primary)" }}>{first} keeps this for Trail Mates</p>
-            <p className="text-[14px] mt-1" style={{ color: "var(--text-secondary)" }}>Once you&apos;re mates, you&apos;ll see each other&apos;s passport, badges and adventures.</p>
+            <p className="text-[14px] mt-1" style={{ color: "var(--text-secondary)" }}>Once you&apos;re mates, you&apos;ll see each other&apos;s adventures.</p>
           </div>
         ) : (
           <>
@@ -100,27 +100,27 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
               </Block>
             )}
 
-            {together.length > 0 && (
-              <Block title="Done together" count={together.length}>
+            {stamps.length > 0 && (
+              <Block title="Done together" count={stamps.length}>
                 <ul className="grid sm:grid-cols-2 gap-2.5">
-                  {together.map((t) => (
+                  {stamps.map((t) => (
                     <li key={t.id} className="rounded-2xl p-4 flex items-center gap-3" style={{ border: "2px dashed rgba(255,81,0,0.35)", background: "var(--bg-card)" }}>
                       <Stamp className="w-6 h-6 shrink-0" style={{ color: "var(--accent-ink)" }} />
                       <div className="min-w-0 flex-1">
                         <Link href={`/experiences/${t.slug}`} className="block font-semibold text-[14.5px] hover:text-[#ff5100]" style={{ color: "var(--text-primary)" }}>{t.name}</Link>
                         <p className="text-[13px]" style={{ color: "var(--text-secondary)" }}>with {t.handle ? <Link href={personHref(t.handle)} className="underline decoration-[#ff5100]/40 underline-offset-[3px]">{t.with}</Link> : t.with}</p>
                       </div>
-                      {(self || t.with === "you") && <RemoveTogether id={t.id} adventure={t.name} />}
+                      {!self && t.with === "you" && <RemoveTogether id={t.id} adventure={t.name} />}
                     </li>
                   ))}
                 </ul>
               </Block>
             )}
 
-            <Block title="Adventure Passport"><Passport publicUsername={person.username} /></Block>
+            {/* The passport loads its own data, so it starts over when what it may include changes */}
+            {shows("passport") && <Block title="Adventure Passport"><Passport key={person.privacy.shown.join()} publicUsername={person.username} /></Block>}
 
-            <Block title="ACE profile">
-              {posts.ace ? (
+            {posts.ace && <Block title="ACE profile">
                 <div className="rounded-2xl p-5 grid sm:grid-cols-[240px_1fr] gap-6 items-center" style={card}>
                   <div className="flex justify-center"><ACERadar ace={posts.ace} size={230} /></div>
                   <div>
@@ -135,8 +135,9 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
                     </dl>
                   </div>
                 </div>
-              ) : <Quiet>{self ? "You haven't" : `${first} hasn't`} taken the Adventure Matchmaker yet.</Quiet>}
-            </Block>
+            </Block>}
+
+            {bare && <Quiet>Nothing to see here for now.</Quiet>}
 
             {posts.photos.length > 0 && (
               <Block title="Photos" count={posts.photos.length}>
@@ -182,6 +183,46 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             {!!posts.wishlist?.length && (
               <Block title="Wishlist" count={posts.wishlist.length}><Chips list={posts.wishlist} /></Block>
             )}
+          </>
+        )}
+    </>
+  );
+
+  return (
+    <div className="min-h-screen" style={{ background: "var(--bg-page)" }}>
+      <ScrollToTop />
+      <Navbar />
+      <main className="max-w-4xl mx-auto px-5 lg:px-8 pt-28 pb-20 space-y-12">
+        {!self ? profile : (
+          <>
+            <ProfileControls visibility={person.privacy.visibility} shown={person.privacy.shown} empty={empty} linkOn={user.user_metadata?.passport_public === true} />
+            {together.length > 0 && (
+              <details className="rounded-2xl px-5 py-3" style={card}>
+                <summary className="min-h-9 flex items-center cursor-pointer text-[14px] font-semibold" style={{ color: "var(--text-primary)" }}>Manage your shared stamps ({together.length})</summary>
+                <ul>{together.map((t) => <li key={t.id} className="flex items-center justify-between gap-3 min-h-11 text-[14px]" style={{ color: "var(--text-secondary)" }}><span>{t.name} with {t.with}</span><RemoveTogether id={t.id} adventure={t.name} /></li>)}</ul>
+              </details>
+            )}
+            <section aria-label="Preview">
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 mb-3">
+                <h2 className="text-lg font-bold tracking-tight" style={{ color: "var(--text-primary)" }}>What {hidden ? "others" : person.privacy.visibility === "public" ? "members" : stranger ? "other members" : "your Trail Mates"} see</h2>
+                {person.privacy.visibility === "mates" && (
+                  <nav aria-label="Preview as" className="flex gap-1 text-[13.5px] font-semibold">
+                    {[["Trail Mates", false], ["Other members", true]].map(([label, m]) => (
+                      <Link key={String(label)} href={personHref(person.username) + (m ? "?as=member" : "")} scroll={false} aria-current={stranger === m ? "page" : undefined} className="inline-flex items-center h-10 px-3.5 rounded-full" style={stranger === m ? { background: "rgba(255,81,0,0.12)", color: "var(--accent-ink)" } : { color: "var(--text-secondary)" }}>{label}</Link>
+                    ))}
+                  </nav>
+                )}
+              </div>
+              <div className="rounded-3xl p-4 sm:p-7 space-y-12" style={{ border: "2px dashed var(--border-default)" }}>
+                {hidden ? (
+                  <div className="py-10 text-center">
+                    <Lock className="w-6 h-6 mx-auto mb-3" style={{ color: "var(--accent-ink)" }} />
+                    <p className="font-semibold" style={{ color: "var(--text-primary)" }}>Nothing at all</p>
+                    <p className="text-[14px] mt-1 max-w-md mx-auto leading-relaxed" style={{ color: "var(--text-secondary)" }}>Your profile can&apos;t be opened or found in search. Your name still shows on things you post, and your Trail Mates keep you in their list.</p>
+                  </div>
+                ) : profile}
+              </div>
+            </section>
           </>
         )}
       </main>

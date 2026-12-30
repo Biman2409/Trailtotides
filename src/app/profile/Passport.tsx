@@ -140,7 +140,7 @@ function IdPage({ data }: { data: PassportData }) {
               <p className="text-[14px]">ACE<sup className="tm">™</sup> score {data.aceScore}/40</p>
               {data.topAxis && <p className="text-[13px]" style={{ color: "var(--pp-muted)" }}>Strongest in {RADAR_AXIS_LABELS[data.topAxis]}</p>}
             </>
-          ) : (
+          ) : data.aceHidden ? <p className="text-[13px]" style={{ color: "var(--pp-muted)" }}>Kept private</p> : (
             <p className="text-[13px]" style={{ color: "var(--pp-muted)" }}>
               Take the <Link href="/matchmaker" className="underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>Adventure Matchmaker</Link> to fill this in.
             </p>

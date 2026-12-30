@@ -2,9 +2,9 @@
 // person sees about another passes the privacy setting and blocks here.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adventures } from "@/lib/data";
-import { accountByUsername, blockedBetween, faceOf, isBanned, mateRow, waitingRequests } from "@/lib/peopleServer";
+import { accountByUsername, blockedBetween, faceOf, isBanned, mateRow, shownIn, waitingRequests } from "@/lib/peopleServer";
 import { communityCounts, type PhotoRow } from "@/lib/photosServer";
-import { personHref, relationOf, type MateRow, type Visibility } from "@/lib/people";
+import { personHref, relationOf, type MateRow, type Section, type Visibility } from "@/lib/people";
 import { groupMatches, MAX_GROUP } from "@/lib/fitness";
 import { levelsToAce } from "@/lib/matchGroups";
 import { aceOf, saved } from "@/lib/personPage";
@@ -28,18 +28,19 @@ function must<T>(r: { data: T | null; error: { message: string } | null }): T {
 }
 
 /** Everyone `me` is mates with, blocked with, and whose profile is open to anyone */
-export interface Circle { me: string; mates: Set<string>; blocked: Set<string>; open: Map<string, Visibility> }
+export interface Circle { me: string; mates: Set<string>; blocked: Set<string>; open: Map<string, Visibility>; /** What each open profile has on it */ shown: Map<string, Section[]> }
 export async function circleOf(admin: SupabaseClient, me: string): Promise<Circle> {
   const [mates, blocks, open] = await Promise.all([
     admin.from("trail_mates").select("requester_id, addressee_id").eq("status", "accepted").or(`requester_id.eq.${me},addressee_id.eq.${me}`).limit(1000),
     admin.from("member_blocks").select("blocker_id, blocked_id").or(`blocker_id.eq.${me},blocked_id.eq.${me}`).limit(1000),
-    admin.from("member_privacy").select("user_id, visibility").neq("visibility", "private").order("updated_at", { ascending: false }).limit(1000),
+    admin.from("member_privacy").select("user_id, visibility, show_wishlist, hidden").neq("visibility", "private").order("updated_at", { ascending: false }).limit(1000),
   ]);
   return {
     me,
     mates: new Set(must(mates).map((r) => (r.requester_id === me ? r.addressee_id : r.requester_id) as string)),
     blocked: new Set(must(blocks).map((r) => (r.blocker_id === me ? r.blocked_id : r.blocker_id) as string)),
     open: new Map(must(open).map((r) => [r.user_id as string, r.visibility as Visibility])),
+    shown: new Map(must(open).map((r) => [r.user_id as string, shownIn(r)])),
   };
 }
 
@@ -50,6 +51,8 @@ export function canSee(c: Circle, id: string): boolean {
   const v = c.open.get(id);
   return v === "public" || (v === "mates" && c.mates.has(id));
 }
+/** Hasn't hidden this section. Whether you may open their profile at all is canSee's question. */
+export const shows = (c: Circle, id: string, section: Section) => id === c.me || !!c.shown.get(id)?.includes(section);
 /** Open enough to be asked: they show at least their name and picture */
 const canAsk = (c: Circle, id: string) => id !== c.me && !c.blocked.has(id) && c.open.has(id);
 
@@ -320,17 +323,15 @@ export async function mateExtras(admin: SupabaseClient, me: string): Promise<Rec
   const circle = await circleOf(admin, me);
   const ids = [...circle.mates].filter((id) => canSee(circle, id)).slice(0, LOOKED_UP);
   if (!ids.length) return {};
-  const [names, shows, mine] = await Promise.all([
+  const [names, mine] = await Promise.all([
     admin.from("profiles").select("id, username").in("id", ids).then(must),
-    admin.from("member_privacy").select("user_id").in("user_id", ids).eq("show_wishlist", true).then(must),
     saved(admin, me),
   ]);
-  const showing = new Set(shows.map((s) => s.user_id as string));
   const all = await Promise.all(names.filter((n) => n.username).map(async (n) => {
     const [theirs, user] = await Promise.all([saved(admin, n.id), admin.auth.admin.getUserById(n.id).then((u) => u.data.user)]);
-    const ace = aceOf(user?.user_metadata), done = theirs.done.filter(isAdventure);
+    const ace = shows(circle, n.id, "ace") ? aceOf(user?.user_metadata) : null, done = shows(circle, n.id, "passport") ? theirs.done.filter(isAdventure) : [];
     // Their wishlist only counts here if they show it
-    const wish = showing.has(n.id) ? mine.wishes.find((s) => theirs.wishes.includes(s) && isAdventure(s) && !mine.done.includes(s) && !done.includes(s)) : undefined;
+    const wish = shows(circle, n.id, "wishlist") ? mine.wishes.find((s) => theirs.wishes.includes(s) && isAdventure(s) && !mine.done.includes(s) && !done.includes(s)) : undefined;
     return [n.username as string, {
       rank: ace ? getTierLabel(Object.values(ace).reduce((a, b) => a + b, 0)) : null,
       done: done.length, both: done.filter((s) => mine.done.includes(s)).length, wish: adventureCard(wish) ?? null,
@@ -350,7 +351,7 @@ export async function togetherOf(admin: SupabaseClient, owner: string, circle: C
   return rows.flatMap((r) => {
     const adventure = bySlug.get(r.slug), id = withId(r), face = faces.get(id);
     if (!adventure || circle.blocked.has(id)) return [];
-    const known = !!face && (id === circle.me || canSee(circle, id));
+    const known = !!face && (id === circle.me || (canSee(circle, id) && shows(circle, id, "together")));
     return [{ id: r.id, slug: r.slug, name: adventure.name, with: id === circle.me ? "you" : known ? face.name : "a Trail Mate", handle: known && id !== circle.me ? face.username : null }];
   });
 }
@@ -371,7 +372,7 @@ export async function momentFor(admin: SupabaseClient, me: string, id: string): 
   const pair = m.data.done_together as unknown as { asker_id: string; other_id: string } | null;
   const owners = pair ? [pair.asker_id, pair.other_id] : [m.data.user_id as string];
   // Shown to the mates of either of them, but never across a block
-  return owners.some((o) => around(circle, o)) && !owners.some((o) => circle.blocked.has(o)) ? { slug: m.data.slug, owners, circle } : null;
+  return owners.some((o) => around(circle, o) && shows(circle, o, pair ? "together" : "passport")) && !owners.some((o) => circle.blocked.has(o)) ? { slug: m.data.slug, owners, circle } : null;
 }
 
 /** What you and your mates have been up to, newest first. Mates only: an open profile alone doesn't put someone here. */
@@ -412,13 +413,15 @@ export async function campfire(admin: SupabaseClient, me: string, before?: strin
   const items: CampfireItem[] = [];
   const add = (id: string, x: Omit<CampfireItem, "who" | "mine">) => { const who = faces.get(id); if (who) items.push({ who, mine: id === me, ...x }); };
   // A trip done together says more than the same trip on its own
-  const pairs = new Set(moments.flatMap((m) => { const p = partner(m); return p ? [`${m.user_id} ${m.slug}`, `${p} ${m.slug}`] : []; }));
+  const pairs = new Set(moments.flatMap((m) => { const p = partner(m); return p ? [m.user_id, p].filter((id) => shows(circle, id, "together")).map((id) => `${id} ${m.slug}`) : []; }));
   for (const m of moments) {
     const adventure = adventureCard(m.slug), other = partner(m);
     if (!adventure || (!other && pairs.has(`${m.user_id} ${m.slug}`)) || [m.user_id, other].some((x) => x && circle.blocked.has(x))) continue;
-    // Told from the side of the one you know
-    const who = here.has(m.user_id) ? m.user_id : other!, p = other && (who === other ? m.user_id : other);
-    const given = kudos.filter((k) => k.moment_id === m.id), known = p && canSee(circle, p) ? faces.get(p) : undefined;
+    // Told from the side of the one you know, if it's on their profile
+    const who = [m.user_id, other].find((x) => x && here.has(x) && shows(circle, x, other ? "together" : "passport"));
+    if (!who) continue;
+    const p = other && (who === other ? m.user_id : other);
+    const given = kudos.filter((k) => k.moment_id === m.id), known = p && canSee(circle, p) && shows(circle, p, "together") ? faces.get(p) : undefined;
     const ours = m.user_id === me || other === me;
     add(who, {
       id: m.id, kind: p ? "together" : "trip", at: m.created_at, adventure, href: `/experiences/${m.slug}`,
@@ -429,13 +432,13 @@ export async function campfire(admin: SupabaseClient, me: string, before?: strin
   }
   for (const g of albums) {
     const adventure = adventureCard(g[0].slug), c = g.length === 1 ? photoLikes.get(g[0].id) : undefined;
-    if (adventure) add(g[0].user_id, { id: g[0].id, kind: "photo", at: g[0].created_at, adventure, text: g.length === 1 ? g[0].caption : undefined, images: g.map((x) => x.url), href: `/experiences/${g[0].slug}#community`, ...(c ? { cheers: { target: g[0].user_id === me ? "" : g[0].id, count: c.likes, on: c.liked }, comments: c.comments } : {}) });
+    if (adventure && shows(circle, g[0].user_id, "photos")) add(g[0].user_id, { id: g[0].id, kind: "photo", at: g[0].created_at, adventure, text: g.length === 1 ? g[0].caption : undefined, images: g.map((x) => x.url), href: `/experiences/${g[0].slug}#community`, ...(c ? { cheers: { target: g[0].user_id === me ? "" : g[0].id, count: c.likes, on: c.liked }, comments: c.comments } : {}) });
   }
   for (const r of reviews) {
     const adventure = adventureCard(r.adventure_slug), c = reviewLikes.get(r.id);
-    if (adventure) add(r.user_id, { id: r.id, kind: "review", at: r.created_at, adventure, text: r.body, rating: r.rating, href: `/experiences/${r.adventure_slug}#community`, ...(c ? { cheers: { target: r.user_id === me ? "" : r.id, count: c.likes, on: c.liked }, comments: c.comments } : {}) });
+    if (adventure && shows(circle, r.user_id, "reviews")) add(r.user_id, { id: r.id, kind: "review", at: r.created_at, adventure, text: r.body, rating: r.rating, href: `/experiences/${r.adventure_slug}#community`, ...(c ? { cheers: { target: r.user_id === me ? "" : r.id, count: c.likes, on: c.liked }, comments: c.comments } : {}) });
   }
-  for (const s of stories) add(s.submitted_by, { id: s.slug, kind: "story", at: s.created_at, title: s.title, text: s.excerpt, images: s.hero_image ? [s.hero_image] : [], href: `/stories/${s.slug}` });
+  for (const s of stories) if (shows(circle, s.submitted_by, "stories")) add(s.submitted_by, { id: s.slug, kind: "story", at: s.created_at, title: s.title, text: s.excerpt, images: s.hero_image ? [s.hero_image] : [], href: `/stories/${s.slug}` });
   for (const c of company) { const adventure = adventureCard(c.slug); if (adventure) add(c.user_id, { id: c.id, kind: "company", at: c.created_at, adventure, text: c.note, month: c.month, href: `/experiences/${c.slug}#company` }); }
   const shown = items.filter((i) => i.at >= cut).sort((a, b) => b.at.localeCompare(a.at)), page = shown.slice(0, FEED);
   return { items: page, next: shown.length > FEED ? page[FEED - 1].at : cut || null };

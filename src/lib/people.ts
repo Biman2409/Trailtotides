@@ -15,6 +15,19 @@ export const VISIBILITY: { key: Visibility; title: string; body: string }[] = [
   { key: "private", title: "Private", body: "Only you. Your name still shows on what you post, but nobody can click it." },
 ];
 
+/** The parts of a profile its owner can hide from everyone else, in the order they appear */
+export const SECTIONS = [
+  { key: "together", title: "Done together", body: "Trips you and a Trail Mate both confirmed." },
+  { key: "passport", title: "Adventure Passport", body: "Your stamps, badges, level and adventures done." },
+  { key: "ace", title: "Capability scores", body: "Your eight ACE scores and rank." },
+  { key: "photos", title: "Photos", body: "They still show on adventure pages." },
+  { key: "reviews", title: "Reviews", body: "They still show on adventure pages." },
+  { key: "stories", title: "Stories", body: "They still show on the Stories page." },
+  { key: "wishlist", title: "Wishlist", body: "Handy for spotting treks you both want to do." },
+] as const;
+export type Section = (typeof SECTIONS)[number]["key"];
+export const isSection = (s: unknown): s is Section => SECTIONS.some((x) => x.key === s);
+
 export type ReportKind = "profile" | "request" | "photo" | "review" | "comment" | "message" | "company" | "group_message";
 export const REPORT_REASONS = [
   { key: "harassment", label: "Harassment or bullying" },

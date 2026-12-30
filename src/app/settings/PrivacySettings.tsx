@@ -6,12 +6,13 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Section } from "@/app/profile/ProfileForm";
 import { savePrivacy } from "@/app/people/actions";
-import { ADULTS_ONLY, personHref, VISIBILITY, type Visibility } from "@/lib/people";
+import { ADULTS_ONLY, personHref, VISIBILITY, type Section as ProfileSection, type Visibility } from "@/lib/people";
+import SectionSwitches from "@/components/people/SectionSwitches";
 import AdultTick from "@/components/people/AdultTick";
 import { SAY } from "@/lib/messages";
 
 /** Who can open your profile. Open to members until you say otherwise. */
-export default function PrivacySettings({ initial, username, adult: alreadyAdult }: { initial: { visibility: Visibility; showWishlist: boolean; mateEmails: boolean }; username: string | null; adult: boolean }) {
+export default function PrivacySettings({ initial, username, adult: alreadyAdult }: { initial: { visibility: Visibility; shown: ProfileSection[]; mateEmails: boolean }; username: string | null; adult: boolean }) {
   const [saved, setSaved] = useState(initial);
   const [adult, setAdult] = useState(alreadyAdult);
   const [over18, setOver18] = useState(false);
@@ -32,14 +33,14 @@ export default function PrivacySettings({ initial, username, adult: alreadyAdult
   async function save(change: Partial<typeof saved>, done: string) {
     const before = saved;
     setSaved({ ...saved, ...change });
-    const res = await savePrivacy(change).catch(() => ({ error: SAY.offline }));
+    const res = await savePrivacy(change).catch((): { error?: string; linkOff?: boolean } => ({ error: SAY.offline }));
     if (res.error) { setSaved(before); toast.error(res.error); return; }
-    toast.success(done);
+    toast.success(res.linkOff ? `${done} Your passport's public link is off too.` : done);
   }
 
   return (
     <div id="privacy" className="scroll-mt-28">
-      <Section title="Who can see your profile" subtitle="Your profile shows your name, passport, badges, capability scores, photos, reviews and stories.">
+      <Section title="Who can see your profile" subtitle="Your name, username and picture, plus whatever you leave switched on below.">
         <div role="radiogroup" aria-label="Who can see your profile" className="space-y-2">
           {VISIBILITY.map((v) => {
             const on = saved.visibility === v.key;
@@ -63,13 +64,9 @@ export default function PrivacySettings({ initial, username, adult: alreadyAdult
             <p className="text-[13px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>Under 18? Please set your profile to Private.</p>
           </form>
         )}
-        <label className={`flex items-start justify-between gap-4 mt-5 ${saved.visibility === "private" ? "opacity-50" : "cursor-pointer"}`}>
-          <span>
-            <span className="block text-sm font-semibold" style={{ color: "var(--text-primary)" }}>Show my wishlist too</span>
-            <span className="block text-[13px] mt-0.5 leading-relaxed" style={{ color: "var(--text-secondary)" }}>To the same people. Handy for spotting treks you both want to do.</span>
-          </span>
-          <Switch checked={saved.showWishlist} disabled={saved.visibility === "private"} onCheckedChange={(on) => save({ showWishlist: on }, on ? "Your wishlist is on your profile." : "Your wishlist is yours alone.")} className="mt-0.5 shrink-0" />
-        </label>
+        <h3 className="mt-6 text-sm font-semibold" style={{ color: "var(--text-primary)" }}>What&apos;s on it</h3>
+        <p className="text-[13px] mt-0.5" style={{ color: "var(--text-secondary)" }}>{saved.visibility === "private" ? "Your profile is private, so none of this shows." : "Switch off anything you'd rather keep to yourself."}</p>
+        <SectionSwitches shown={initial.shown} disabled={saved.visibility === "private"} />
         <label className="flex items-start justify-between gap-4 mt-5 cursor-pointer">
           <span>
             <span className="block text-sm font-semibold" style={{ color: "var(--text-primary)" }}>Email me when something happens</span>

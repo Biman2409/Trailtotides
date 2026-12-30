@@ -1,6 +1,6 @@
 // Reading a group's plan. The caller has checked that `me` is in the group.
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import { adventureCard, canSee, circleOf, facesOf } from "@/lib/matesServer";
+import { adventureCard, canSee, circleOf, facesOf, shows } from "@/lib/matesServer";
 import { adventures } from "@/lib/data";
 import { listFrom } from "@/lib/userLists";
 import { isAdult } from "@/lib/people";
@@ -62,7 +62,7 @@ export async function planFor(admin: SupabaseClient, user: User, group: string):
 async function afterTrip(admin: SupabaseClient, me: string, people: string[], slug: string): Promise<GroupPlan["after"]> {
   const circle = await circleOf(admin, me);
   // Whether someone has logged a trip is theirs to show, so only mates whose profile you can open
-  const mates = people.filter((id) => id !== me && circle.mates.has(id) && canSee(circle, id));
+  const mates = people.filter((id) => id !== me && circle.mates.has(id) && canSee(circle, id) && shows(circle, id, "passport"));
   const [mine, faces, stamps, logs] = await Promise.all([
     tripLogOf(admin, me), facesOf(admin, mates),
     mates.length ? admin.from("done_together").select("asker_id, other_id, status").eq("slug", slug).or(`asker_id.eq.${me},other_id.eq.${me}`).then(must) : [],

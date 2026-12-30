@@ -6,12 +6,12 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
-/** Someone else's passport: their link is on, or this viewer may see their whole profile */
+/** Someone else's passport: their link is on, or this viewer may open their profile and it's on there */
 async function sharedPassportId(username: string): Promise<string | undefined> {
   const { data: { user } } = await (await createClient()).auth.getUser();
   if (user) {
     const person = await personFor(createAdminClient(), user.id, username).catch(() => null);
-    if (person?.access === "full") return person.user.id;
+    if (person?.access === "full" && person.privacy.shown.includes("passport")) return person.user.id;
   }
   return publicPassportUserId(username);
 }

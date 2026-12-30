@@ -6,6 +6,8 @@ import { getACE, computeDifficulty } from "@/lib/ace";
 import { ALL_BADGES, getAchievements, nextBadges, badgeProgress } from "@/lib/achievements";
 import { getTier } from "@/lib/xp";
 import { photosBy, type PhotoRow } from "@/lib/photosServer";
+import { privacyOf } from "@/lib/peopleServer";
+import type { Section } from "@/lib/people";
 import { loadUserBadges } from "@/lib/userAchievements";
 import {
   RADAR_AXES, dominantDomain, deriveTripTrophies, project,
@@ -59,6 +61,8 @@ export interface PassportData {
   statesCount: number;
   hardest: { name: string; type: string; difficulty: string } | null;
   hasAceData: boolean;
+  /** They keep their capability scores to themselves */
+  aceHidden: boolean;
   userAce: Record<string, number>;
   topAxis: string;
   /** XP level — the one rank the passport shows */
@@ -105,6 +109,9 @@ export async function computePassportData(origin: string, demoMode?: string | nu
   } as unknown as NonNullable<typeof realUser>;
 
   const admin = createAdminClient();
+  // Sections someone has hidden from their profile stay out of the passport others see, link included
+  const shown = publicUserId ? (await privacyOf(admin, publicUserId)).shown : null;
+  const shows = (s: Section) => !shown || shown.includes(s);
   let entries: { slug: string; date: string; note?: string }[] = [];
   if (DEBUG_DEMO) {
     const count = DEBUG_DEMO === "many" ? 24 : DEBUG_DEMO === "empty" ? 0 : 6;
@@ -146,7 +153,7 @@ export async function computePassportData(origin: string, demoMode?: string | nu
 
   // The explorer's own ACE self-assessment (from the matchmaker quiz), stored
   // flat on user_metadata by /api/ace-profile — not derived from adventures.
-  const userAceRaw = user.user_metadata?.ace_profile as Record<string, number> | undefined;
+  const userAceRaw = !shows("ace") ? undefined : user.user_metadata?.ace_profile as Record<string, number> | undefined;
   const userAce: Record<string, number> = Object.fromEntries(RADAR_AXES.map((ax) => [ax, userAceRaw?.[ax] ?? 0]));
   const hasAceData = RADAR_AXES.some((ax) => userAce[ax] > 0);
   // "" when every axis is the same score: no axis is the strongest then
@@ -204,12 +211,12 @@ export async function computePassportData(origin: string, demoMode?: string | nu
   // trip-log note, a review the user wrote, the photo's own caption, or
   // finally the adventure's own tagline.
   const LOG_PAGE_CAP = 8;
-  const myPhotosBySlug = DEBUG_DEMO
+  const myPhotosBySlug = DEBUG_DEMO || !shows("photos")
     ? new Map<string, PhotoRow>()
     : await readMyPhotosBySlug(admin, user.id);
 
   let reviewBySlug = new Map<string, string>();
-  if (!DEBUG_DEMO && stampsRaw.length > 0) {
+  if (!DEBUG_DEMO && shows("reviews") && stampsRaw.length > 0) {
     // Reviews are public; the service client also reads them for a shared passport
     const { data: myReviews } = await admin
       .from("reviews")
@@ -251,7 +258,7 @@ export async function computePassportData(origin: string, demoMode?: string | nu
     name, username, avatarUrl, passportNo, issueDateISO,
     totalAdventures: stampsRaw.length, statesCount,
     hardest: hardest ? { name: hardest.adv.name, type: hardest.adv.type, difficulty: hardest.difficulty } : null,
-    hasAceData, userAce, topAxis, aceScore,
+    hasAceData, aceHidden: !shows("ace"), userAce, topAxis, aceScore,
     level: { name: tier.name, color: tier.color }, totalXP: userBadges.totalXP,
     nextBadge, badgeProgress: lockedProgress, recentStamps,
     totalBadges: allEarnedBadges.length, badges,

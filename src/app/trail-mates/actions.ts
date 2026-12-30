@@ -196,7 +196,7 @@ export async function askTogether(input: { username: string; slug: string }): Pr
   return act(async (user, admin) => {
     const other = await mateCalled(admin, user.id, username);
     if (!other) return { error: "You need to be Trail Mates for a shared stamp." };
-    if (!(await hasDone(admin, user.id, slug)) || !(await hasDone(admin, other, slug))) return { error: "It needs to be in both your trip logs first." };
+    if (!(await hasDone(admin, user.id, slug)) || !(await privacyOf(admin, other)).shown.includes("passport") || !(await hasDone(admin, other, slug))) return { error: "It needs to be in both your trip logs first." };
     const { data, error } = await admin.from("done_together").insert({ asker_id: user.id, other_id: other, slug }).select("id").single();
     // Already asked, by either of you. A "no" is never announced, so it reads the same.
     if (error?.code === "23505") return {};

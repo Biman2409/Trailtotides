@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import { Calendar, Shield, Package, Mail, Hash, Crown } from "lucide-react";
+import { Calendar, Shield, Package, Mail, Hash, Crown, Eye } from "lucide-react";
+import { personHref } from "@/lib/people";
 import { format } from "date-fns";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -185,6 +187,12 @@ export default async function ProfilePage() {
                 </span>
               </div>
             </div>
+
+            {username && !isOperator && (
+              <Link href={personHref(username)} className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full text-[13px] font-semibold shrink-0" style={{ border: "1px solid var(--border-default)", color: "var(--text-primary)" }}>
+                <Eye className="w-4 h-4" /> What others see
+              </Link>
+            )}
 
             {/* Admin chip */}
             {profile.role === "admin" && (
