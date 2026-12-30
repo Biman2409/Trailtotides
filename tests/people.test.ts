@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { accessFor, askOutcome, relationOf, type MateRow } from "../src/lib/people";
+import { accessFor, askOutcome, isAdult, relationOf, type MateRow } from "../src/lib/people";
 
 const row = (x: Partial<MateRow> = {}): MateRow => ({ id: "r", requester_id: "ann", addressee_id: "bob", status: "pending", withdrawn: false, note: "", created_at: "2026-12-01T00:00:00Z", responded_at: null, ...x });
 
@@ -33,4 +33,11 @@ test("asking someone who already asked you makes you mates", () => {
   assert.equal(askOutcome(row(), "bob"), "accept");
   assert.equal(askOutcome(row(), "ann"), "already");
   assert.equal(askOutcome(null, "ann"), "new");
+});
+
+test("only the server's own record counts as confirming 18 or over", () => {
+  assert.equal(isAdult({ app_metadata: { adult_confirmed_at: "2026-12-30T00:00:00Z" } }), true);
+  assert.equal(isAdult({ app_metadata: { adult_confirmed_at: true } }), false);
+  assert.equal(isAdult({ app_metadata: {}, user_metadata: { adult_confirmed_at: "2026-12-30T00:00:00Z" } } as never), false);
+  assert.equal(isAdult(null), false);
 });

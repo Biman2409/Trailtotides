@@ -13,7 +13,7 @@ import PersonActions from "@/components/people/PersonActions";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { personFor, privacyOf } from "@/lib/peopleServer";
 import { personPosts } from "@/lib/personPage";
-import { personHref, VISIBILITY } from "@/lib/people";
+import { isAdult, personHref, VISIBILITY } from "@/lib/people";
 import { AXES, AXIS_LABEL } from "@/lib/fitness";
 import { getTier, getTierLabel } from "@/lib/tiers";
 import type { Adventure } from "@/lib/data";
@@ -66,7 +66,7 @@ export default async function PersonPage({ params }: { params: Promise<{ usernam
                 <Link href="/settings#privacy" className="font-semibold underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>Change who can see it</Link>
               </p>
             ) : (
-              <PersonActions username={person.username} name={person.name} relation={person.relation} mateId={person.mate?.id ?? null} note={person.relation === "received" ? person.mate?.note ?? "" : ""} myProfilePrivate={mine.visibility === "private"} />
+              <PersonActions username={person.username} name={person.name} relation={person.relation} mateId={person.mate?.id ?? null} note={person.relation === "received" ? person.mate?.note ?? "" : ""} myProfilePrivate={mine.visibility === "private"} adult={isAdult(user)} />
             )}
           </div>
         </header>

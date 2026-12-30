@@ -3,6 +3,10 @@
 
 export type Visibility = "private" | "mates" | "public";
 export const MAX_NOTE = 200;
+/** Opening a profile, and so Trail Mates, is for adults: they confirm it once. Kept in the account's
+ *  app_metadata, which only the server can write. */
+export const isAdult = (u: { app_metadata?: Record<string, unknown> } | null | undefined) => typeof u?.app_metadata?.adult_confirmed_at === "string";
+export const ADULTS_ONLY = "Tick the box to confirm you're 18 or over.";
 export const MAX_REPORT = 500;
 
 export const VISIBILITY: { key: Visibility; title: string; body: string }[] = [

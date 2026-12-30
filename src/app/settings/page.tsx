@@ -8,6 +8,7 @@ import ProfileForm from "@/app/profile/ProfileForm";
 import DeleteAceDataButton from "./DeleteAceDataButton";
 import AlertPrefs from "./AlertPrefs";
 import PrivacySettings from "./PrivacySettings";
+import { isAdult } from "@/lib/people";
 import { privacyOf } from "@/lib/peopleServer";
 import { prefsOf } from "@/lib/apiUser";
 import AccountTabs from "@/components/ui/custom/AccountTabs";
@@ -85,7 +86,7 @@ export default async function SettingsPage() {
           {/* Operators have a company listing instead of a member profile */}
           {!isOperator && (
             <div className="mt-8">
-              <PrivacySettings initial={privacy} username={profile.username || null} />
+              <PrivacySettings initial={privacy} adult={isAdult(user)} username={profile.username || null} />
             </div>
           )}
 

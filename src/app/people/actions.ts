@@ -3,9 +3,10 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { SAY } from "@/lib/messages";
+import type { User } from "@supabase/supabase-js";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { rateLimitShared } from "@/lib/rateLimit";
-import { askOutcome, MAX_NOTE, MAX_REPORT, REPORT_REASONS, type Visibility } from "@/lib/people";
+import { ADULTS_ONLY, askOutcome, isAdult, MAX_NOTE, MAX_REPORT, REPORT_REASONS, type Visibility } from "@/lib/people";
 import { accountByUsername, blockedBetween, mateRow, personFor, privacyOf } from "@/lib/peopleServer";
 
 // Problems come back as { error }: Next.js replaces the message of anything thrown here on the live site
@@ -20,11 +21,11 @@ async function me() {
 }
 
 /** Runs an action for the signed-in person; anything unexpected is logged and said plainly */
-async function act(fn: (id: string, admin: ReturnType<typeof createAdminClient>) => Promise<Result>): Promise<Result> {
+async function act(fn: (id: string, admin: ReturnType<typeof createAdminClient>, user: User) => Promise<Result>): Promise<Result> {
   const user = await me();
   if (!user) return { error: SAY.loggedOut };
   try {
-    return await fn(user.id, createAdminClient());
+    return await fn(user.id, createAdminClient(), user);
   } catch (e) {
     console.error("people action:", e);
     return { error: SAY.oops };
@@ -33,18 +34,27 @@ async function act(fn: (id: string, admin: ReturnType<typeof createAdminClient>)
 
 const throwIf = (error: { message: string } | null) => { if (error) throw error; };
 
+/** Opening a profile needs the person's word, once, that they're 18 or over. False means they haven't given it. */
+async function adult(admin: ReturnType<typeof createAdminClient>, user: User, confirmed: boolean | undefined): Promise<boolean> {
+  if (isAdult(user)) return true;
+  if (!confirmed) return false;
+  throwIf((await admin.auth.admin.updateUserById(user.id, { app_metadata: { adult_confirmed_at: new Date().toISOString() } })).error);
+  return true;
+}
+
 // ── Your own profile ───────────────────────────────────────────────────────────
 
-const privacySchema = z.object({ visibility: z.enum(["private", "mates", "public"]).optional(), showWishlist: z.boolean().optional() });
+const privacySchema = z.object({ visibility: z.enum(["private", "mates", "public"]).optional(), showWishlist: z.boolean().optional(), adult: z.boolean().optional() });
 
-export async function savePrivacy(input: { visibility?: Visibility; showWishlist?: boolean }): Promise<Result> {
+export async function savePrivacy(input: { visibility?: Visibility; showWishlist?: boolean; adult?: boolean }): Promise<Result> {
   const parsed = privacySchema.safeParse(input);
   if (!parsed.success) return { error: SAY.stale };
-  return act(async (id, admin) => {
+  return act(async (id, admin, user) => {
     const { visibility, showWishlist } = parsed.data;
     if (visibility && visibility !== "private") {
       const { data } = await admin.from("profiles").select("username").eq("id", id).maybeSingle();
       if (!data?.username) return { error: "Pick a username first. It's the address of your profile." };
+      if (!(await adult(admin, user, parsed.data.adult))) return { error: ADULTS_ONLY };
     }
     const { error } = await admin.from("member_privacy").upsert({
       user_id: id, updated_at: new Date().toISOString(),
@@ -58,14 +68,15 @@ export async function savePrivacy(input: { visibility?: Visibility; showWishlist
 // ── Trail Mates ────────────────────────────────────────────────────────────────
 
 /** Ask someone to be a Trail Mate. `openProfile` is the asker agreeing to show mates their own profile. */
-export async function askToBeMates(input: { username: string; note?: string; openProfile?: boolean }): Promise<Result> {
-  const parsed = z.object({ username, note: z.string().trim().max(MAX_NOTE).default(""), openProfile: z.boolean().optional() }).safeParse(input);
+export async function askToBeMates(input: { username: string; note?: string; openProfile?: boolean; adult?: boolean }): Promise<Result> {
+  const parsed = z.object({ username, note: z.string().trim().max(MAX_NOTE).default(""), openProfile: z.boolean().optional(), adult: z.boolean().optional() }).safeParse(input);
   if (!parsed.success) return { error: `Keep your note under ${MAX_NOTE} characters.` };
-  return act(async (id, admin) => {
+  return act(async (id, admin, user) => {
     const { note, openProfile } = parsed.data;
     const person = await personFor(admin, id, parsed.data.username);
     if (!person) return { error: NOT_THERE };
     if (person.relation === "self") return { error: "That's you. You two already get along." };
+    if (!(await adult(admin, user, parsed.data.adult))) return { error: ADULTS_ONLY };
     if ((await privacyOf(admin, id)).visibility === "private") {
       if (!openProfile) return { needsProfile: true, error: "Your profile is private. Open it to Trail Mates first, so it goes both ways." };
       const { error } = await admin.from("member_privacy").upsert({ user_id: id, visibility: "mates", updated_at: new Date().toISOString() }, { onConflict: "user_id" });

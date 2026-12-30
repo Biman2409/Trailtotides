@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { Ban, Check, Clock, Flag, Loader2, UserMinus, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { answerRequest, askToBeMates, endMates, setBlocked } from "@/app/people/actions";
-import { MAX_NOTE, type Relation } from "@/lib/people";
+import { ADULTS_ONLY, MAX_NOTE, type Relation } from "@/lib/people";
 import { SAY } from "@/lib/messages";
+import AdultTick from "./AdultTick";
 import { ReportDialog } from "./ReportButton";
 
 const main = "inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full text-[14px] font-semibold transition-[filter] hover:brightness-110 disabled:opacity-60";
@@ -14,12 +15,15 @@ const quiet = "inline-flex items-center gap-1.5 h-10 px-3 rounded-full text-[13p
 const line = { border: "1px solid var(--border-default)", color: "var(--text-secondary)" };
 
 /** Ask, answer, or part ways with someone, and block or report them */
-export default function PersonActions({ username, name, relation, mateId, note, myProfilePrivate }: {
+export default function PersonActions({ username, name, relation, mateId, note, myProfilePrivate, adult }: {
   username: string; name: string; relation: Relation; mateId: string | null; note: string; myProfilePrivate: boolean;
+  /** They've already said they're 18 or over */
+  adult: boolean;
 }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);
   const [text, setText] = useState("");
+  const [over18, setOver18] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<"end" | "block" | null>(null);
   const [reporting, setReporting] = useState(false);
@@ -44,7 +48,7 @@ export default function PersonActions({ username, name, relation, mateId, note, 
       )}
       {relation === "none" && asking && (
         <form className="rounded-2xl p-4 space-y-3 max-w-lg" style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}
-          onSubmit={(e) => { e.preventDefault(); run(() => askToBeMates({ username, note: text, openProfile: myProfilePrivate || undefined }), `Request sent. Over to ${first}.`); }}>
+          onSubmit={(e) => { e.preventDefault(); if (!adult && !over18) { setError(ADULTS_ONLY); return; } run(() => askToBeMates({ username, note: text, openProfile: myProfilePrivate || undefined, adult: over18 || undefined }), `Request sent. Over to ${first}.`); }}>
           <label className="block text-[14px] font-semibold" htmlFor="mate-note" style={{ color: "var(--text-primary)" }}>Say hello <span className="font-normal" style={{ color: "var(--text-tertiary)" }}>(optional)</span></label>
           <textarea id="mate-note" value={text} onChange={(e) => setText(e.target.value)} maxLength={MAX_NOTE} rows={2} placeholder="Loved your Kedarkantha photos. How was the snow?"
             className="w-full rounded-xl px-3.5 py-2.5 text-[16px] sm:text-[14px] outline-none focus:ring-2 focus:ring-[#ff5100]/40" style={{ background: "var(--bg-page)", border: "1px solid var(--border-default)", color: "var(--text-primary)" }} />
@@ -52,6 +56,7 @@ export default function PersonActions({ username, name, relation, mateId, note, 
             {first} will see your name, picture and note.
             {myProfilePrivate && <> Your profile is private now. Sending this <b>opens it to your Trail Mates</b>, so it goes both ways. You can change that in Settings.</>}
           </p>
+          {!adult && <AdultTick checked={over18} onChange={(on) => { setOver18(on); setError(""); }} />}
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={busy} className={`${main} text-[#1c1814]`} style={{ background: "#ff5100" }}>{busy && <Loader2 className="w-4 h-4 animate-spin" />}{myProfilePrivate ? "Open to mates and send" : "Send request"}</button>
             <button type="button" onClick={() => setAsking(false)} className={main} style={line}>Not now</button>
