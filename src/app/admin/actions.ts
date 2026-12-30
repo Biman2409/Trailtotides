@@ -3,6 +3,7 @@
 import { createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/authz";
+import { logAdmin } from "@/lib/adminLog";
 import { deleteAccountFiles } from "@/lib/deleteAccountFiles";
 import { PHOTO_BUCKET, photosBy, type PhotoRow } from "@/lib/photosServer";
 
@@ -21,6 +22,7 @@ export async function updateUserRole(userId: string, role: string) {
   // Roles live on the profile row; an account without one has nothing to update
   if (!data?.length) return { error: "This account has no profile row, so its role can't be changed here." };
   revalidatePath("/admin");
+  await logAdmin(`Changed the role to ${role} for`, userId);
   return { success: true };
 }
 
@@ -42,6 +44,7 @@ export async function deleteUser(userId: string) {
   // Storage isn't linked to the account, so its files are removed here
   await deleteAccountFiles(supabase, userId, photoPaths);
   revalidatePath("/admin");
+  await logAdmin("Deleted an account", "");
   return { success: true };
 }
 
@@ -51,7 +54,10 @@ export async function banUser(userId: string) {
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876600h" }); // ~100 years
   if (error) return { error: notDone(error) };
+  // Nobody can open a banned person's profile, so their name stops being a link too
+  await admin.from("member_privacy").upsert({ user_id: userId, visibility: "private" }, { onConflict: "user_id" });
   revalidatePath("/admin");
+  await logAdmin("Banned", userId);
   return { success: true };
 }
 
@@ -62,6 +68,7 @@ export async function unbanUser(userId: string) {
   const { error } = await admin.auth.admin.updateUserById(userId, { ban_duration: "none" });
   if (error) return { error: notDone(error) };
   revalidatePath("/admin");
+  await logAdmin("Lifted the ban on", userId);
   return { success: true };
 }
 
@@ -73,6 +80,7 @@ export async function sendPasswordReset(email: string) {
     redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/auth/reset-password`,
   });
   if (error) return { error: notDone(error) };
+  await logAdmin("Sent a password reset link", "");
   return { success: true };
 }
 
@@ -83,6 +91,7 @@ export async function deleteMessage(messageId: string) {
   const { error } = await supabase.from("contact_messages").delete().eq("id", messageId);
   if (error) return { error: notDone(error) };
   revalidatePath("/admin");
+  await logAdmin("Deleted a contact message", "");
   return { success: true };
 }
 
@@ -132,6 +141,7 @@ export async function updateStoryStatus(id: string, status: "approved" | "reject
 
   revalidatePath("/admin");
   refreshStory(data.slug);
+  await logAdmin(status === "approved" ? "Published the story" : "Took down the story", data.slug);
   return { success: true };
 }
 
@@ -151,6 +161,7 @@ export async function deleteStory(id: string) {
     }
   }
   revalidatePath("/admin");
+  await logAdmin("Deleted the story", data.map((s) => s.slug).join(", "));
   return { success: true };
 }
 
@@ -175,6 +186,7 @@ export async function adminDeleteReview(reviewId: string) {
   const { data: deleted, error } = await admin.from("reviews").delete().eq("id", reviewId).select("adventure_slug");
   if (error) return { error: notDone(error) };
   deleted?.forEach((r) => revalidatePath(`/experiences/${r.adventure_slug}`));
+  await logAdmin("Deleted a review on", deleted?.map((r) => r.adventure_slug).join(", "));
   return { success: true };
 }
 
@@ -193,22 +205,23 @@ export async function adminDeletePhoto(photoId: string) {
   if (authError) return authError;
   const admin = createAdminClient();
   // Off the list first (likes and comments go with it), then the file
-  const { data, error } = await admin.from("adventure_photos").delete().eq("id", photoId).select("path");
+  const { data, error } = await admin.from("adventure_photos").delete().eq("id", photoId).select("path, slug");
   if (error) return { error: notDone(error) };
   await admin.storage.from(PHOTO_BUCKET).remove(data.map((p) => p.path));
+  await logAdmin("Deleted a photo on", data.map((p) => p.slug).join(", "));
   return { success: true };
 }
 
 // ── Comments on photos and reviews ────────────────────────────────────────────
 
-export interface AdminComment { id: string; username: string; body: string; created_at: string; kind: "photo" | "review"; slug: string }
+export interface AdminComment { id: string; user_id: string; username: string; body: string; created_at: string; kind: "photo" | "review"; slug: string }
 
 export async function adminGetAllComments(): Promise<{ comments: AdminComment[] }> {
   const authError = await requireAdmin();
   if (authError) return { comments: [] };
   const { data, error } = await createAdminClient()
     .from("community_comments")
-    .select("id, username, body, created_at, photo_id, adventure_photos(slug), reviews(adventure_slug)")
+    .select("id, user_id, username, body, created_at, photo_id, adventure_photos(slug), reviews(adventure_slug)")
     .order("created_at", { ascending: false });
   if (error) { console.error("admin comments:", error); return { comments: [] }; }
   // Each comment is on one photo or one review; the client types those joins as lists
@@ -227,6 +240,7 @@ export async function adminDeleteComment(commentId: string) {
   if (authError) return authError;
   const { error } = await createAdminClient().from("community_comments").delete().eq("id", commentId);
   if (error) return { error: notDone(error) };
+  await logAdmin("Deleted a comment", "");
   return { success: true };
 }
 
@@ -290,6 +304,7 @@ export async function adminResetGroupInvite(groupId: string) {
   if (error) return { error: notDone(error) };
   if (!data?.length) return { error: "Group not found." };
   revalidatePath("/admin");
+  await logAdmin("Reset a group invite link", "");
   return { success: true, code };
 }
 
@@ -304,6 +319,7 @@ export async function adminRemoveGroupMember(groupId: string, userId: string) {
   if (error) return { error: notDone(error) };
   if (!data?.length) return { error: "Member not found." };
   revalidatePath("/admin");
+  await logAdmin("Removed from a group", userId);
   return { success: true };
 }
 
@@ -317,5 +333,6 @@ export async function adminDeleteGroup(groupId: string) {
   if (error) return { error: notDone(error) };
   if (!data?.length) return { error: "Group not found." };
   revalidatePath("/admin");
+  await logAdmin("Deleted a group", "");
   return { success: true };
 }

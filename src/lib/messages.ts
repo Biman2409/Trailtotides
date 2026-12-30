@@ -49,3 +49,37 @@ export function formProblem(message: string | undefined): string {
   if (message && !/^(too (big|small)|invalid|expected|required|unrecogni[sz]ed)/i.test(message)) return message;
   return "Something on the form is missing or too long. Check it and try again.";
 }
+
+const EMPTY: Record<string, string> = {
+  identifier: "Enter your username or email first.",
+  password: "Your password goes here.",
+  currentPassword: "Enter your current password first, so we know it's you.",
+  newPassword: "Choose your new password.",
+  confirmPassword: "Type your new password once more, to be sure.",
+  full_name: "What should we call you?",
+  contact_name: "Who are we talking to? Add your name.",
+  company_name: "Every outfit needs a name. Add yours.",
+  username: "Pick a username. It's your name on the trail.",
+  email: "Add your email, so we can reach you.",
+  phone: "Add a phone number, so we can reach you.",
+};
+
+/** What a form box says when it stops the form being sent; "" leaves it to the browser */
+export function fieldProblem(field: { type: string; name: string; value: string; validity: Partial<ValidityState>; min?: string; max?: string; minLength?: number }): string {
+  const v = field.validity;
+  if (v.valueMissing) {
+    if (EMPTY[field.name]) return EMPTY[field.name];
+    if (field.type === "checkbox") return "Tick this box to carry on.";
+    if (field.type === "email") return EMPTY.email;
+    if (field.type === "date") return "Pick a date first.";
+    if (field.type === "number") return "Add a number here.";
+    if (field.type.startsWith("select")) return "Pick one from the list.";
+    return "This one can't stay empty.";
+  }
+  if (v.typeMismatch && field.type === "email") return field.value.includes("@") ? SAY.emailInvalid : "An email needs an @ in it, like rahul@email.com.";
+  if (v.typeMismatch && field.type === "url") return "Start your website with https://, like https://example.com.";
+  if (v.tooShort && field.type === "password" && field.minLength) return SAY.passwordShort(field.minLength);
+  if (v.rangeUnderflow) return field.type === "date" ? "That date has already gone. Pick a later one." : `Too low. Use ${field.min} or more.`;
+  if (v.rangeOverflow) return field.type === "date" ? "That's too far ahead. Pick an earlier date." : `Too high. Use ${field.max} or less.`;
+  return "";
+}

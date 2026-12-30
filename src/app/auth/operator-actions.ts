@@ -5,6 +5,7 @@ import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { headers } from "next/headers";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/authz";
+import { logAdmin } from "@/lib/adminLog";
 import { callbackLink } from "@/lib/authLinks";
 import { sendVerificationEmail } from "@/lib/email";
 import { parseEmail, requestEmailChange } from "@/lib/emailChangeRequest";
@@ -455,6 +456,7 @@ export async function approveOperatorSubmission(submissionId: string) {
 
   // The adventure page is cached; show the new operator now
   revalidatePath(`/experiences/${sub.adventure_slug}`);
+  await logAdmin("Approved an operator listing for", sub.adventure_slug);
   return { success: "Approved." };
 }
 
@@ -474,5 +476,6 @@ export async function rejectOperatorSubmission(submissionId: string) {
     status: "rejected",
   });
   revalidatePath(`/experiences/${sub.adventure_slug}`);
+  await logAdmin("Rejected an operator listing for", sub.adventure_slug);
   return { success: "Rejected." };
 }

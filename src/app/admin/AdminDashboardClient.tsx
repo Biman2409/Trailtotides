@@ -10,6 +10,8 @@ import {
   type AdminGroup, type AdminComment,
 } from "./actions";
 import { approveOperatorSubmission, rejectOperatorSubmission, type OperatorProfile, type OperatorSubmission } from "@/app/auth/operator-actions";
+import { adminCloseReport, adminRemoveReported, adminMakePrivate, adminDeleteStoryComment, adminMemberDetails, type AdminMembers, type AdminReport, type MemberDetails } from "./memberActions";
+import { personHref, REPORT_REASONS, type Visibility } from "@/lib/people";
 import { logout } from "@/app/auth/actions";
 import ThemeToggleButton from "@/components/ui/custom/ThemeToggleButton";
 import { getTier, getTierLabel } from "@/lib/tiers";
@@ -18,7 +20,7 @@ import {
   LayoutDashboard, Users, Building2, Inbox, BookOpen, Star,   Search, Download, ExternalLink, LogOut, Trash2, Ban, UserCheck, RotateCcw, Send,
   CheckCircle2, XCircle, Copy, ChevronDown, ChevronRight, Loader2, Mail, Phone, Globe,
   Image as ImageIcon, MessageSquare, FileText, Clock, Sparkles, Heart, Bookmark, Map as MapIcon,
-  MailOpen, Reply, UsersRound, Crown, Link2, X, MousePointerClick, Activity } from "lucide-react";
+  MailOpen, Reply, UsersRound, Crown, Link2, X, MousePointerClick, Activity, Flag, Lock, Eye, HeartHandshake, ShieldCheck } from "lucide-react";
 import { MAX_GROUP } from "@/lib/fitness";
 import { format, parseISO, subDays, startOfDay, differenceInCalendarDays, formatDistanceToNowStrict } from "date-fns";
 
@@ -41,6 +43,9 @@ type Profile = {
   /** False when the account has no row in the profiles table (role can't be changed) */
   has_profile_row?: boolean;
   avatar_id?: number | null;
+  username?: string | null;
+  /** Who can open their member profile */
+  visibility: Visibility;
 };
 
 type Message = { id: string; user_id: string | null; email: string; name: string | null; message: string; created_at: string };
@@ -61,6 +66,7 @@ type Counts = { wishlists: number; savedSearches: number; adventures: number; de
 const SECTIONS = [
   { key: "overview",  label: "Overview",          icon: LayoutDashboard },
   { key: "people",    label: "People",            icon: Users },
+  { key: "safety",    label: "Reports & mates",   icon: Flag },
   { key: "inbox",     label: "Inbox",             icon: Inbox },
   { key: "stories",   label: "Stories",           icon: BookOpen },
   { key: "community", label: "Reviews & photos",  icon: Star },
@@ -277,7 +283,7 @@ export default function AdminDashboardClient(props: ComponentProps<typeof Dashbo
 
 function Dashboard({
   profiles, currentUserId, messages = [], storySubmissions = [], operatorProfiles = [], operatorSubmissions = [],
-  reviews = [], photos = [], comments = [], groups = [], counts, adventureNames,
+  reviews = [], photos = [], comments = [], groups = [], members, counts, adventureNames,
 }: {
   profiles: Profile[];
   currentUserId: string;
@@ -289,6 +295,7 @@ function Dashboard({
   photos?: Photo[];
   comments?: AdminComment[];
   groups?: AdminGroup[];
+  members: AdminMembers;
   counts: Counts;
   adventureNames: Record<string, string>;
 }) {
@@ -302,9 +309,12 @@ function Dashboard({
   const [photoList, setPhotoList] = useState<Photo[]>(photos);
   const [commentList, setCommentList] = useState<AdminComment[]>(comments);
   const [groupList, setGroupList] = useState<AdminGroup[]>(groups);
+  const [reports, setReports] = useState<AdminReport[]>(members.reports);
+  const [storyComments, setStoryComments] = useState(members.storyComments);
   const marks = useInboxMarks();
   const { toast, show: showToast } = useToast();
   const advName = (slug: string) => adventureNames[slug] ?? slug;
+  const nameOf = (id: string | null) => people.find((p) => p.id === id)?.full_name ?? (id ? "A deleted account" : "Someone");
 
   // The section lives in the address (#people), so a reload or a shared link opens the same place
   useEffect(() => {
@@ -332,7 +342,10 @@ function Dashboard({
   const newThisWeek = people.filter((p) => parseISO(p.created_at) >= weekAgo).length;
   const withAce = people.filter((p) => p.ace).length;
 
+  const openReports = reports.filter((r) => r.status === "open");
+
   const badges: Partial<Record<SectionKey, number>> = {
+    safety: openReports.length,
     inbox: unread, stories: pendingStories, operators: pendingSubs,
   };
 
@@ -356,9 +369,10 @@ function Dashboard({
 
   const userActions = {
     role: (p: Profile, role: string) => run(p.id, () => updateUserRole(p.id, role), `${p.full_name ?? p.email} is now ${role}`, () => setPeople((l) => l.map((x) => (x.id === p.id ? { ...x, role } : x)))),
-    ban: (p: Profile) => run(p.id, () => banUser(p.id), "Account banned", () => setPeople((l) => l.map((x) => (x.id === p.id ? { ...x, banned: true } : x)))),
+    ban: (p: Profile) => run(p.id, () => banUser(p.id), "Account banned, and its profile made private", () => setPeople((l) => l.map((x) => (x.id === p.id ? { ...x, banned: true, visibility: "private" as const } : x)))),
     unban: (p: Profile) => run(p.id, () => unbanUser(p.id), "Ban lifted", () => setPeople((l) => l.map((x) => (x.id === p.id ? { ...x, banned: false } : x)))),
     reset: (p: Profile) => p.email && run(p.id, () => sendPasswordReset(p.email!), `Reset link sent to ${p.email}`),
+    hide: (p: Profile) => run(p.id, () => adminMakePrivate(p.id), "Their profile is private now", () => setPeople((l) => l.map((x) => (x.id === p.id ? { ...x, visibility: "private" as const } : x)))),
     remove: (p: Profile) => run(p.id, () => deleteUser(p.id), "Account deleted", () => setPeople((l) => l.filter((x) => x.id !== p.id))),
   };
 
@@ -370,6 +384,9 @@ function Dashboard({
       ...people.filter((p) => p.ace_updated_at).map((p) => ({ at: p.ace_updated_at!, icon: Sparkles, tone: "info" as const, text: `${p.full_name ?? p.email} saved an ACE profile`, sub: getTierLabel(aceTotal(p.ace!)), to: "people" as const })),
       ...reviewList.map((r) => ({ at: r.created_at, icon: Star, tone: r.rating <= 2 ? "bad" as const : "warn" as const, text: `${r.username} rated ${advName(r.adventure_slug)} ${r.rating}★`, sub: r.body.slice(0, 80), to: "community" as const })),
       ...photoList.map((p) => ({ at: p.created_at, icon: ImageIcon, tone: "info" as const, text: `${p.username} added a photo to ${advName(p.slug)}`, sub: p.caption || undefined, to: "community" as const })),
+      ...commentList.map((c) => ({ at: c.created_at, icon: MessageSquare, tone: "info" as const, text: `${c.username} commented on a ${c.kind}`, sub: c.body.slice(0, 80), to: "community" as const })),
+      ...reports.map((r) => ({ at: r.created_at, icon: Flag, tone: "bad" as const, text: `A ${r.kind} was reported`, sub: reasonLabel(r.reason), to: "safety" as const })),
+      ...members.mates.filter((m) => m.status === "accepted").map((m) => ({ at: m.at, icon: HeartHandshake, tone: "ok" as const, text: `${nameOf(m.a)} and ${nameOf(m.b)} became Trail Mates`, to: "safety" as const })),
       ...visitorInbox.map((m) => ({ at: m.created_at, icon: MessageSquare, tone: "ok" as const, text: `Message from ${m.name ?? m.email}`, sub: m.message.slice(0, 80), to: "inbox" as const })),
       ...stories.map((s) => ({ at: s.created_at, icon: BookOpen, tone: "brand" as const, text: `Story: ${s.title}`, sub: `${s.author_name} · ${s.status}`, to: "stories" as const })),
       ...groupList.map((g) => ({ at: g.created_at, icon: UsersRound, tone: "brand" as const, text: `Group started: ${g.name}`, sub: `${g.members.length} of ${MAX_GROUP} people`, to: "groups" as const })),
@@ -377,7 +394,7 @@ function Dashboard({
     ];
     return ev.filter((e) => e.at).sort((a, b) => b.at.localeCompare(a.at));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [people, reviewList, photoList, visitorInbox, stories, subs, groupList]);
+  }, [people, reviewList, photoList, commentList, reports, visitorInbox, stories, subs, groupList]);
 
   // Signups per day for the last 30 days
   const signups30 = useMemo(() => {
@@ -393,9 +410,10 @@ function Dashboard({
   const sectionMeta: Record<SectionKey, { eyebrow: string; title: string; blurb: string }> = {
     overview:  { eyebrow: "Admin", title: "Today on Trail to Tides", blurb: "What needs you, what's happening, and how the site is growing." },
     people:    { eyebrow: "Accounts", title: "People", blurb: "Everyone with an account: roles, ACE profiles, sign-ins and account actions." },
+    safety:    { eyebrow: "Community", title: "Reports & mates", blurb: "What members have flagged, how people are connecting, and a record of what admins did." },
     inbox:     { eyebrow: "Contact form", title: "Inbox", blurb: "Messages from the contact page. Read and replied marks are kept in this browser." },
     stories:   { eyebrow: "Field stories", title: "Stories", blurb: "Submitted stories waiting for review, and everything already published." },
-    community: { eyebrow: "Community", title: "Reviews & photos", blurb: "What travellers post on adventure pages. Remove anything that breaks the rules." },
+    community: { eyebrow: "Community", title: "Reviews & photos", blurb: "What travellers post on adventure pages and stories. Remove anything that breaks the rules." },
     operators: { eyebrow: "Partners", title: "Operators", blurb: "Operator accounts and the prices and dates they submit for approval." },
     groups:    { eyebrow: "Group Match", title: "Groups", blurb: "Every Group Match group: who's in it, what they're shortlisting, and controls to reset a link, remove someone or delete a group." },
   };
@@ -496,6 +514,9 @@ function Dashboard({
               pendingStories={pendingStories}
               pendingSubs={pendingSubs}
               lowReviews={lowReviews.length}
+              openReports={openReports.length}
+              comments={commentList.length + storyComments.length}
+              members={members}
               reviews={reviewList.length}
               photos={photoList.length}
               messages={visitorInbox.length}
@@ -506,7 +527,18 @@ function Dashboard({
               signups30={signups30}
             />
           )}
-          {section === "people" && <People people={people} currentUserId={currentUserId} loadingId={loadingId} actions={userActions} />}
+          {section === "safety" && (
+            <SafetySection
+              reports={reports} members={members} people={people} nameOf={nameOf} loadingId={loadingId}
+              onClose={(r, status) => run(r.id, () => adminCloseReport(r.id, status), status === "dismissed" ? "Report dismissed" : "Marked as dealt with", () => setReports((l) => l.map((x) => (x.id === r.id ? { ...x, status } : x))))}
+              onRemove={(r) => run(r.id, () => adminRemoveReported(r.id), `The ${r.kind} is gone and the report is closed`, () => {
+                setReports((l) => l.map((x) => (x.id === r.id ? { ...x, status: "actioned" } : x)));
+                setPhotoList((l) => l.filter((x) => x.id !== r.target_id)); setReviewList((l) => l.filter((x) => x.id !== r.target_id)); setCommentList((l) => l.filter((x) => x.id !== r.target_id));
+              })}
+              onBan={(id) => { const p = people.find((x) => x.id === id); if (p) userActions.ban(p); }}
+            />
+          )}
+          {section === "people" && <People posts={{ reviews: reviewList, photos: photoList, comments: commentList }} members={members} reports={reports} people={people} currentUserId={currentUserId} loadingId={loadingId} actions={userActions} />}
           {section === "inbox" && (
             <InboxSection
               inbox={inbox}
@@ -528,6 +560,10 @@ function Dashboard({
               reviews={reviewList}
               photos={photoList}
               comments={commentList}
+              likes={members.likes}
+              flagged={new Set(openReports.flatMap((r) => r.target_id ?? []))}
+              storyComments={storyComments}
+              onDeleteStoryComment={(c) => run(c.path, () => adminDeleteStoryComment(c.path), "Comment deleted", () => setStoryComments((l) => l.filter((x) => x.path !== c.path)))}
               onDeleteComment={(c) => run(c.id, () => adminDeleteComment(c.id), "Comment deleted", () => setCommentList((l) => l.filter((x) => x.id !== c.id)))}
               advName={advName}
               loadingId={loadingId}
@@ -590,13 +626,17 @@ function Wordmark() {
 
 function Overview(props: {
   go: (k: SectionKey) => void; people: Profile[]; newThisWeek: number; withAce: number; unread: number;
-  pendingStories: number; pendingSubs: number; lowReviews: number;
+  pendingStories: number; pendingSubs: number; lowReviews: number; openReports: number; comments: number; members: AdminMembers;
   reviews: number; photos: number; messages: number; counts: Counts; stories: StorySubmission[]; groups: AdminGroup[];
   activity: { at: string; icon: typeof Users; tone: keyof typeof TONE; text: string; sub?: string; to: SectionKey }[];
   signups30: { date: Date; n: number }[];
 }) {
   const { go, people } = props;
+  const friends = props.members.mates.filter((m) => m.status === "accepted").length;
+  const open = people.filter((p) => p.visibility !== "private");
+  const likes = Object.values(props.members.likes).reduce((a, b) => a + b, 0);
   const todo = [
+    { n: props.openReports, label: props.openReports === 1 ? "report to look into" : "reports to look into", to: "safety" as const, icon: Flag },
     { n: props.pendingStories, label: "stories waiting for review", to: "stories" as const, icon: BookOpen },
     { n: props.pendingSubs, label: "operator listings to approve", to: "operators" as const, icon: Building2 },
     { n: props.unread, label: "unread messages", to: "inbox" as const, icon: Inbox },
@@ -615,6 +655,9 @@ function Overview(props: {
     { label: "Wishlist saves", value: props.counts.wishlists, sub: "across all accounts", icon: Heart, to: "people" as const },
     { label: "Saved searches", value: props.counts.savedSearches, sub: "with alerts on", icon: Bookmark, to: "people" as const },
     { label: "Reviews", value: props.reviews, sub: `${props.photos} photo${props.photos === 1 ? "" : "s"}`, icon: Star, to: "community" as const },
+    { label: "Likes", value: likes, sub: `${props.comments} comment${props.comments === 1 ? "" : "s"}`, icon: MessageSquare, to: "community" as const },
+    { label: "Trail Mates", value: friends, sub: `${props.members.mates.length - friends} requests waiting`, icon: HeartHandshake, to: "safety" as const },
+    { label: "Open profiles", value: open.length, sub: `${open.filter((p) => p.visibility === "public").length} to members, ${open.filter((p) => p.visibility === "mates").length} to mates`, icon: Eye, to: "people" as const },
     { label: "Groups", value: props.groups.length, sub: `${props.groups.reduce((n, g) => n + g.members.length, 0)} people in them`, icon: UsersRound, to: "groups" as const },
     { label: "Book clicks", value: props.counts.bookClicks30, sub: props.counts.topBookOperator ? `30 days · most: ${props.counts.topBookOperator}` : "last 30 days", icon: MousePointerClick, to: "operators" as const },
     { label: "Feature use", value: props.counts.events30, sub: props.counts.topEvents.length ? `30 days · most: ${props.counts.topEvents.map(([e]) => e.replace(/_/g, " ")).join(", ")}` : "last 30 days", icon: Activity, to: "overview" as const },
@@ -643,14 +686,14 @@ function Overview(props: {
             <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${TONE.ok}`}><CheckCircle2 className="w-5 h-5" /></div>
             <div>
               <p className="text-[15px] font-semibold t-text">All clear</p>
-              <p className="text-[13px] t-text-2">No stories, listings, messages or low reviews waiting for you.</p>
+              <p className="text-[13px] t-text-2">No reports, stories, listings, messages or low reviews waiting for you.</p>
             </div>
           </>
         )}
       </Card>
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-9 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
         {kpis.map((k) => (
           <button key={k.label} onClick={() => go(k.to)} className="text-left rounded-2xl border p-4 transition-colors hover:border-[#ff5100]/40" style={{ background: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
             <k.icon className="w-4 h-4 text-[#ff5100] mb-3" />
@@ -743,25 +786,36 @@ function Overview(props: {
 
 // ── People ─────────────────────────────────────────────────────────────────────
 
-type UserActions = { role: (p: Profile, r: string) => void; ban: (p: Profile) => void; unban: (p: Profile) => void; reset: (p: Profile) => void; remove: (p: Profile) => void };
+type UserActions = { role: (p: Profile, r: string) => void; ban: (p: Profile) => void; unban: (p: Profile) => void; reset: (p: Profile) => void; remove: (p: Profile) => void; hide: (p: Profile) => void };
+type Posts = { reviews: Review[]; photos: Photo[]; comments: AdminComment[] };
 
-function People({ people, currentUserId, loadingId, actions }: { people: Profile[]; currentUserId: string; loadingId: string | null; actions: UserActions }) {
+function People({ posts, members, reports, people, currentUserId, loadingId, actions }: { posts: Posts; members: AdminMembers; reports: AdminReport[]; people: Profile[]; currentUserId: string; loadingId: string | null; actions: UserActions }) {
   const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<"all" | "admin" | "operator" | "ace" | "banned" | "unverified">("all");
+  const [filter, setFilter] = useState<"all" | "admin" | "operator" | "ace" | "open" | "reported" | "banned" | "unverified">("all");
   const [open, setOpen] = useState<string | null>(null);
 
-  const match = (p: Profile) =>
-    filter === "all" ? true : filter === "ace" ? !!p.ace : filter === "banned" ? !!p.banned : filter === "unverified" ? !p.email_confirmed : p.role === filter;
-  const list = people.filter((p) => match(p) && (!q || `${p.full_name ?? ""} ${p.email ?? ""}`.toLowerCase().includes(q.toLowerCase())));
-  const n = (f: typeof filter) => people.filter((p) => (f === "all" ? true : f === "ace" ? !!p.ace : f === "banned" ? !!p.banned : f === "unverified" ? !p.email_confirmed : p.role === f)).length;
+  const reported = new Set(reports.map((r) => r.reported_id));
+  const fits = (p: Profile, f: typeof filter) =>
+    f === "all" ? true : f === "ace" ? !!p.ace : f === "open" ? p.visibility !== "private" : f === "reported" ? reported.has(p.id) : f === "banned" ? !!p.banned : f === "unverified" ? !p.email_confirmed : p.role === f;
+  const list = people.filter((p) => fits(p, filter) && (!q || `${p.full_name ?? ""} ${p.username ?? ""} ${p.email ?? ""}`.toLowerCase().includes(q.toLowerCase())));
+  const n = (f: typeof filter) => people.filter((p) => fits(p, f)).length;
+  const madeBy = (p: Profile) => ({
+    reviews: posts.reviews.filter((r) => r.user_id === p.id).length,
+    photos: posts.photos.filter((r) => r.user_id === p.id).length,
+    comments: posts.comments.filter((r) => r.user_id === p.id).length + members.storyComments.filter((c) => c.userId === p.id).length,
+    mates: members.mates.filter((m) => m.status === "accepted" && (m.a === p.id || m.b === p.id)).length,
+    blockedBy: members.blockedBy[p.id] ?? 0,
+    reports: reports.filter((r) => r.reported_id === p.id).length,
+  });
 
   // A CSV that Excel and Google Sheets open directly. The BOM makes Excel read it as UTF-8, and a
   // leading ' stops a name like "=HYPERLINK(...)" being run as a formula when the file is opened.
   function exportSheet() {
     const rows = list.map((p) => ({
-      Name: p.full_name ?? "", Email: p.email ?? "", Phone: p.phone ?? "", Role: p.role,
+      Name: p.full_name ?? "", Username: p.username ?? "", Email: p.email ?? "", Phone: p.phone ?? "", Role: p.role,
       Verified: p.email_confirmed ? "Yes" : "No", Banned: p.banned ? "Yes" : "No",
       "ACE rank": p.ace ? getTierLabel(aceTotal(p.ace)) : "", "ACE total": p.ace ? aceTotal(p.ace) : "",
+      Profile: p.visibility, Reviews: madeBy(p).reviews, Photos: madeBy(p).photos, Comments: madeBy(p).comments, "Trail Mates": madeBy(p).mates, Reports: madeBy(p).reports,
       Joined: format(parseISO(p.created_at), "yyyy-MM-dd HH:mm"),
       "Last sign-in": p.last_sign_in_at ? format(parseISO(p.last_sign_in_at), "yyyy-MM-dd HH:mm") : "",
     }));
@@ -782,8 +836,8 @@ function People({ people, currentUserId, loadingId, actions }: { people: Profile
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <SearchBox value={q} onChange={setQ} placeholder="Search name or email" />
-        {([["all", "All"], ["admin", "Admins"], ["operator", "Operators"], ["ace", "With ACE"], ["unverified", "Unverified"], ["banned", "Banned"]] as const).map(([k, l]) => (
+        <SearchBox value={q} onChange={setQ} placeholder="Search name, username or email" />
+        {([["all", "All"], ["admin", "Admins"], ["operator", "Operators"], ["ace", "With ACE"], ["open", "Open profile"], ["reported", "Reported"], ["unverified", "Unverified"], ["banned", "Banned"]] as const).map(([k, l]) => (
           <Chip key={k} active={filter === k} onClick={() => setFilter(k)} count={n(k)}>{l}</Chip>
         ))}
         <div className="ml-auto"><ActionBtn icon={Download} onClick={exportSheet}>Export</ActionBtn></div>
@@ -806,7 +860,7 @@ function People({ people, currentUserId, loadingId, actions }: { people: Profile
                   const total = p.ace ? aceTotal(p.ace) : 0;
                   const rank = p.ace ? getTier(getTierLabel(total)) : null;
                   return (
-                    <PersonRows key={p.id} p={p} self={self} isOpen={isOpen} rank={rank} total={total} loading={loadingId === p.id}
+                    <PersonRows key={p.id} made={madeBy(p)} p={p} self={self} isOpen={isOpen} rank={rank} total={total} loading={loadingId === p.id}
                       onToggle={() => setOpen(isOpen ? null : p.id)} actions={actions} />
                   );
                 })}
@@ -820,7 +874,8 @@ function People({ people, currentUserId, loadingId, actions }: { people: Profile
   );
 }
 
-function PersonRows({ p, self, isOpen, rank, total, loading, onToggle, actions }: {
+function PersonRows({ made, p, self, isOpen, rank, total, loading, onToggle, actions }: {
+  made: { reviews: number; photos: number; comments: number; mates: number; blockedBy: number; reports: number };
   p: Profile; self: boolean; isOpen: boolean; rank: ReturnType<typeof getTier> | null; total: number; loading: boolean; onToggle: () => void; actions: UserActions;
 }) {
   return (
@@ -834,10 +889,11 @@ function PersonRows({ p, self, isOpen, rank, total, loading, onToggle, actions }
                 {p.full_name ?? "No name"}
                 {self && <Pill tone="info">You</Pill>}
                 {p.banned && <Pill tone="bad">Banned</Pill>}
+                {made.reports > 0 && <Pill tone="warn">{made.reports} report{made.reports === 1 ? "" : "s"}</Pill>}
                 {!p.email_confirmed && <Pill tone="warn">Unverified</Pill>}
                 {p.has_profile_row === false && <Pill tone="muted">No profile row</Pill>}
               </p>
-              <p className="text-[12px] t-text-3 truncate">{p.email}</p>
+              <p className="text-[12px] t-text-3 truncate">{p.username ? `@${p.username} · ` : ""}{p.email}</p>
             </div>
           </div>
         </td>
@@ -872,11 +928,13 @@ function PersonRows({ p, self, isOpen, rank, total, loading, onToggle, actions }
                 {p.phone && <p className="flex items-center gap-2 t-text-2"><Phone className="w-3.5 h-3.5 t-text-3" />{p.phone}<CopyBtn text={p.phone} /></p>}
                 <p className="flex items-center gap-2 t-text-2"><Clock className="w-3.5 h-3.5 t-text-3" />Joined {day(p.created_at)} · last sign-in {p.last_sign_in_at ? ago(p.last_sign_in_at) : "never"}</p>
                 <p className="flex items-center gap-2 t-text-3 font-mono text-[11px]">{p.id}<CopyBtn text={p.id} /></p>
+                <p className="flex items-center gap-2 t-text-2">{p.visibility === "private" ? <Lock className="w-3.5 h-3.5 t-text-3" /> : <Eye className="w-3.5 h-3.5 t-text-3" />}Profile: {VIS_LABEL[p.visibility]}{p.visibility === "public" && p.username && <Link href={personHref(p.username)} className="font-semibold text-[#c44200] dark:text-[#ff7d47]">Open it</Link>}</p>
                 {p.has_health_answers && <p className="t-text-3">Has answered the optional health questions.</p>}
                 {!self && (
                   <div className="flex flex-wrap gap-2 pt-3">
                     <ActionBtn icon={RotateCcw} onClick={() => actions.reset(p)} disabled={loading || !p.email}>Send reset link</ActionBtn>
                     {p.email && <ActionBtn icon={Send} href={`mailto:${p.email}`}>Email</ActionBtn>}
+                    {p.visibility !== "private" && <ActionBtn icon={Lock} onClick={() => actions.hide(p)} disabled={loading} confirm="Close their profile?">Make private</ActionBtn>}
                     {p.banned ? <ActionBtn icon={UserCheck} tone="ok" onClick={() => actions.unban(p)} disabled={loading}>Lift ban</ActionBtn>
                       : <ActionBtn icon={Ban} tone="danger" onClick={() => actions.ban(p)} disabled={loading} confirm="Ban this account?">Ban</ActionBtn>}
                     <ActionBtn icon={Trash2} tone="danger" onClick={() => actions.remove(p)} disabled={loading} confirm="Delete for good?">Delete</ActionBtn>
@@ -900,10 +958,121 @@ function PersonRows({ p, self, isOpen, rank, total, loading, onToggle, actions }
                 ) : <p className="text-[12px] t-text-3">They haven&apos;t taken the Matchmaker yet.</p>}
               </div>
             </div>
+            <MemberActivity id={p.id} made={made} />
           </td>
         </tr>
       )}
     </>
+  );
+}
+
+const VIS_LABEL: Record<Visibility, string> = { private: "private", mates: "Trail Mates only", public: "open to members" };
+
+/** What someone has done on the site. Counts we already hold show at once; the rest is looked up. */
+function MemberActivity({ id, made }: { id: string; made: { reviews: number; photos: number; comments: number; mates: number; blockedBy: number; reports: number } }) {
+  const [d, setD] = useState<MemberDetails | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let live = true;
+    adminMemberDetails(id).then((r) => { if (!live) return; if (r.details) setD(r.details); else setError(r.error ?? ""); }).catch(() => { if (live) setError("We couldn't load their activity. Close this row and open it again."); });
+    return () => { live = false; };
+  }, [id]);
+  const facts: [string, string | number | null][] = [
+    ["Reviews", made.reviews], ["Photos", made.photos], ["Comments", made.comments], ["Trail Mates", made.mates],
+    ["Reported", made.reports], ["Blocked by", made.blockedBy],
+    ...(d ? [["Trips logged", d.trips], ["Wishlist", d.wishlist], ["Saved searches", d.savedSearches], ["Quote requests", d.quotes], ["Level", `${d.level} · ${d.xp} XP`]] as [string, string | number | null][] : []),
+  ];
+  return (
+    <div className="mt-5 pt-4 border-t" style={{ borderColor: "var(--border-subtle)" }}>
+      <p className="text-[10px] font-bold uppercase tracking-[0.16em] t-text-3 mb-2">On the site</p>
+      <dl className="flex flex-wrap gap-x-6 gap-y-2 text-[12px]">
+        {facts.filter(([, v]) => v !== null).map(([l, v]) => <div key={l}><dt className="t-text-3">{l}</dt><dd className="font-semibold t-text tabular-nums">{v}</dd></div>)}
+      </dl>
+      {!d && !error && <p className="text-[12px] t-text-3 mt-2 flex items-center gap-1.5"><Loader2 className="w-3 h-3 animate-spin" />Loading trips, wishlist and badges</p>}
+      {error && <p className="text-[12px] text-red-600 dark:text-red-400 mt-2">{error}</p>}
+      {!!d?.badges.length && <p className="text-[12px] t-text-2 mt-3">{d.badges.length} badge{d.badges.length === 1 ? "" : "s"}: {d.badges.join(", ")}</p>}
+    </div>
+  );
+}
+
+// ── Reports, Trail Mates and what admins did ───────────────────────────────────
+
+const reasonLabel = (key: string) => REPORT_REASONS.find((r) => r.key === key)?.label ?? key;
+
+function SafetySection({ reports, members, people, nameOf, loadingId, onClose, onRemove, onBan }: {
+  reports: AdminReport[]; members: AdminMembers; people: Profile[]; nameOf: (id: string | null) => string; loadingId: string | null;
+  onClose: (r: AdminReport, status: "actioned" | "dismissed") => void; onRemove: (r: AdminReport) => void; onBan: (id: string) => void;
+}) {
+  const [view, setView] = useState<"open" | "closed" | "mates" | "log">("open");
+  const open = reports.filter((r) => r.status === "open"), closed = reports.filter((r) => r.status !== "open");
+  const shown = view === "open" ? open : closed;
+  const mates = members.mates.filter((m) => m.status === "accepted"), waiting = members.mates.length - mates.length;
+  const blocked = Object.entries(members.blockedBy).sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const uuid = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Chip active={view === "open"} onClick={() => setView("open")} count={open.length}><Flag className="w-3.5 h-3.5" />To look into</Chip>
+        <Chip active={view === "closed"} onClick={() => setView("closed")} count={closed.length}><CheckCircle2 className="w-3.5 h-3.5" />Closed reports</Chip>
+        <Chip active={view === "mates"} onClick={() => setView("mates")} count={mates.length}><HeartHandshake className="w-3.5 h-3.5" />Trail Mates</Chip>
+        <Chip active={view === "log"} onClick={() => setView("log")} count={members.log.length}><ShieldCheck className="w-3.5 h-3.5" />Admin activity</Chip>
+      </div>
+
+      {(view === "open" || view === "closed") && (shown.length ? shown.map((r) => {
+        const who = people.find((p) => p.id === r.reported_id);
+        const before = reports.filter((x) => x.reported_id === r.reported_id && x.id !== r.id).length;
+        const removable = r.kind === "photo" || r.kind === "review" || r.kind === "comment";
+        return (
+          <Card key={r.id} accent={r.status === "open" ? "#ef4444" : undefined}>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <Pill tone={r.reason === "safety" || r.reason === "harassment" ? "bad" : "warn"}>{reasonLabel(r.reason)}</Pill>
+              <span className="text-[13px] font-semibold t-text">{nameOf(r.reported_id)}{who?.username ? ` (@${who.username})` : ""}</span>
+              <span className="text-[12px] t-text-3">{r.kind === "request" ? "Trail Mate request" : r.kind} · reported by {nameOf(r.reporter_id)} {ago(r.created_at)}</span>
+              {before > 0 && <Pill tone="warn">{before} other report{before === 1 ? "" : "s"}</Pill>}
+              {who?.banned && <Pill tone="bad">Banned</Pill>}
+              {r.status !== "open" && <Pill tone={r.status === "actioned" ? "ok" : "muted"}>{r.status === "actioned" ? "Dealt with" : "Dismissed"}</Pill>}
+            </div>
+            {r.snapshot && <p className="text-[13px] t-text-2 leading-relaxed whitespace-pre-line break-words rounded-xl px-3 py-2" style={{ background: "var(--bg-page)" }}>{r.snapshot}</p>}
+            {r.details && <p className="text-[13px] t-text mt-2 break-words"><span className="t-text-3">They added:</span> {r.details}</p>}
+            {r.status === "open" && (
+              <div className="flex flex-wrap gap-2 mt-3">
+                {removable && <ActionBtn icon={Trash2} tone="danger" onClick={() => onRemove(r)} disabled={loadingId === r.id} confirm={`Delete the ${r.kind}?`}>Delete the {r.kind}</ActionBtn>}
+                {who && !who.banned && who.role !== "admin" && <ActionBtn icon={Ban} tone="danger" onClick={() => onBan(r.reported_id)} disabled={loadingId === r.reported_id} confirm="Ban this account?">Ban account</ActionBtn>}
+                <ActionBtn icon={CheckCircle2} tone="ok" onClick={() => onClose(r, "actioned")} disabled={loadingId === r.id}>Dealt with</ActionBtn>
+                <ActionBtn icon={XCircle} onClick={() => onClose(r, "dismissed")} disabled={loadingId === r.id}>Dismiss</ActionBtn>
+              </div>
+            )}
+          </Card>
+        );
+      }) : <Card><Empty icon={Flag} title={view === "open" ? "Nothing to look into" : "No closed reports yet"} hint={view === "open" ? "When someone reports a profile, photo, review, comment or request, it lands here." : undefined} /></Card>)}
+
+      {view === "mates" && (
+        <div className="grid lg:grid-cols-2 gap-4">
+          <Card>
+            <CardTitle eyebrow={`${waiting} request${waiting === 1 ? "" : "s"} waiting`} title={`${mates.length} pair${mates.length === 1 ? "" : "s"} of Trail Mates`} />
+            {mates.length ? <ul className="space-y-2">{mates.slice(0, 50).map((m) => <li key={m.a + m.b} className="flex justify-between gap-3 text-[13px]"><span className="t-text min-w-0 truncate">{nameOf(m.a)} and {nameOf(m.b)}</span><span className="t-text-3 text-[12px] shrink-0">{ago(m.at)}</span></li>)}</ul> : <Empty icon={HeartHandshake} title="No Trail Mates yet" />}
+            <p className="text-[11.5px] t-text-3 mt-4">You can see who is connected, but not the notes they sent each other, unless one is reported.</p>
+          </Card>
+          <Card>
+            <CardTitle eyebrow="Worth a look" title="Most blocked accounts" />
+            {blocked.length ? <ul className="space-y-2">{blocked.map(([id, n]) => <li key={id} className="flex justify-between gap-3 text-[13px]"><span className="t-text min-w-0 truncate">{nameOf(id)}</span><span className="t-text-2 tabular-nums shrink-0">{n} {n === 1 ? "person" : "people"}</span></li>)}</ul> : <Empty icon={Ban} title="Nobody has been blocked" />}
+          </Card>
+        </div>
+      )}
+
+      {view === "log" && (
+        <Card>
+          <CardTitle eyebrow="Last 100" title="What admins did" />
+          {members.log.length ? <ul className="space-y-2.5">{members.log.map((l) => (
+            <li key={l.id} className="flex flex-wrap justify-between gap-x-3 text-[13px]">
+              <span className="t-text min-w-0 break-words"><b>{nameOf(l.admin_id)}</b> <span className="t-text-2">{l.action.charAt(0).toLowerCase() + l.action.slice(1)} {uuid.test(l.detail) ? nameOf(l.detail) : l.detail}</span></span>
+              <span className="t-text-3 text-[12px] shrink-0">{ago(l.created_at)}</span>
+            </li>
+          ))}</ul> : <Empty icon={ShieldCheck} title="Nothing yet" hint="Bans, deletions, role changes and closed reports are noted here from now on." />}
+        </Card>
+      )}
+    </div>
   );
 }
 
@@ -1025,17 +1194,20 @@ function StoriesSection({ stories, loadingId, onStatus, onDelete }: {
 
 // ── Reviews & photos ───────────────────────────────────────────────────────────
 
-function CommunitySection({ reviews, photos, comments, advName, loadingId, onDeleteReview, onDeletePhoto, onDeleteComment }: {
+function CommunitySection({ likes, flagged, storyComments, onDeleteStoryComment, reviews, photos, comments, advName, loadingId, onDeleteReview, onDeletePhoto, onDeleteComment }: {
+  likes: Record<string, number>; flagged: Set<string>; storyComments: AdminMembers["storyComments"]; onDeleteStoryComment: (c: AdminMembers["storyComments"][number]) => void;
   comments: AdminComment[]; onDeleteComment: (c: AdminComment) => void;
   reviews: Review[]; photos: Photo[]; advName: (s: string) => string; loadingId: string | null;
   onDeleteReview: (r: Review) => void; onDeletePhoto: (p: Photo) => void;
 }) {
-  const [view, setView] = useState<"reviews" | "photos" | "comments">("reviews");
+  const [view, setView] = useState<"reviews" | "photos" | "comments" | "story comments">("reviews");
   const [q, setQ] = useState("");
   const [lowOnly, setLowOnly] = useState(false);
   const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
   const rs = reviews.filter((r) => (!lowOnly || r.rating <= 2) && (!q || `${r.username} ${r.body} ${advName(r.adventure_slug)}`.toLowerCase().includes(q.toLowerCase())));
   const cs = comments.filter((c) => !q || `${c.username} ${c.body} ${advName(c.slug)}`.toLowerCase().includes(q.toLowerCase()));
+  const ss = storyComments.filter((c) => !q || `${c.name} ${c.body} ${c.slug}`.toLowerCase().includes(q.toLowerCase()));
+  const liked = (id: string) => (likes[id] ? ` · ${likes[id]} like${likes[id] === 1 ? "" : "s"}` : "");
   const ps = photos.filter((p) => !q || `${p.username} ${p.caption} ${advName(p.slug)}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
@@ -1044,6 +1216,7 @@ function CommunitySection({ reviews, photos, comments, advName, loadingId, onDel
         <Chip active={view === "reviews"} onClick={() => setView("reviews")} count={reviews.length}><Star className="w-3.5 h-3.5" />Reviews</Chip>
         <Chip active={view === "photos"} onClick={() => setView("photos")} count={photos.length}><ImageIcon className="w-3.5 h-3.5" />Photos</Chip>
         <Chip active={view === "comments"} onClick={() => setView("comments")} count={comments.length}><MessageSquare className="w-3.5 h-3.5" />Comments</Chip>
+        <Chip active={view === "story comments"} onClick={() => setView("story comments")} count={storyComments.length}><BookOpen className="w-3.5 h-3.5" />On stories</Chip>
         <SearchBox value={q} onChange={setQ} placeholder={`Search ${view}`} />
         {view === "reviews" && <Chip active={lowOnly} onClick={() => setLowOnly(!lowOnly)} count={reviews.filter((r) => r.rating <= 2).length}>2★ or lower</Chip>}
         {view === "reviews" && reviews.length > 0 && <span className="ml-auto text-[12px] t-text-2">Average <b className="t-text">{avg.toFixed(1)}★</b></span>}
@@ -1055,7 +1228,8 @@ function CommunitySection({ reviews, photos, comments, advName, loadingId, onDel
             <div className="flex flex-wrap items-center gap-2 mb-1.5">
               <Stars n={r.rating} />
               <Link href={`/experiences/${r.adventure_slug}`} className="text-[13px] font-semibold t-text hover:text-[#ff5100]">{advName(r.adventure_slug)}</Link>
-              <span className="text-[12px] t-text-3">by {r.username} · {ago(r.created_at)}</span>
+              <span className="text-[12px] t-text-3">by {r.username} · {ago(r.created_at)}{liked(r.id)}</span>
+              {flagged.has(r.id) && <Pill tone="bad">Reported</Pill>}
             </div>
             <p className="text-[13px] t-text-2 leading-relaxed">{r.body}</p>
             <div className="mt-3"><ActionBtn icon={Trash2} tone="danger" onClick={() => onDeleteReview(r)} disabled={loadingId === r.id} confirm="Delete review?">Delete</ActionBtn></div>
@@ -1067,11 +1241,23 @@ function CommunitySection({ reviews, photos, comments, advName, loadingId, onDel
             <div className="flex flex-wrap items-center gap-2 mb-1.5">
               <Link href={`/experiences/${c.slug}#community`} className="text-[13px] font-semibold t-text hover:text-[#ff5100]">{advName(c.slug)}</Link>
               <span className="text-[12px] t-text-3">by {c.username} on a {c.kind} · {ago(c.created_at)}</span>
+              {flagged.has(c.id) && <Pill tone="bad">Reported</Pill>}
             </div>
             <p className="text-[13px] t-text-2 leading-relaxed whitespace-pre-line break-words">{c.body}</p>
             <div className="mt-3"><ActionBtn icon={Trash2} tone="danger" onClick={() => onDeleteComment(c)} disabled={loadingId === c.id} confirm="Delete comment?">Delete</ActionBtn></div>
           </Card>
         )) : <Card><Empty icon={MessageSquare} title="No comments" hint="Comments on travellers' photos and reviews appear here." /></Card>
+      ) : view === "story comments" ? (
+        ss.length ? ss.map((c) => (
+          <Card key={c.path}>
+            <div className="flex flex-wrap items-center gap-2 mb-1.5">
+              <Link href={`/stories/${c.slug}`} className="text-[13px] font-semibold t-text hover:text-[#ff5100]">{c.slug.replace(/-/g, " ")}</Link>
+              <span className="text-[12px] t-text-3">by {c.name}{c.createdAt && ` · ${ago(c.createdAt)}`}</span>
+            </div>
+            <p className="text-[13px] t-text-2 leading-relaxed whitespace-pre-line break-words">{c.body}</p>
+            <div className="mt-3"><ActionBtn icon={Trash2} tone="danger" onClick={() => onDeleteStoryComment(c)} disabled={loadingId === c.path} confirm="Delete comment?">Delete</ActionBtn></div>
+          </Card>
+        )) : <Card><Empty icon={BookOpen} title="No comments on stories" /></Card>
       ) : (
         ps.length ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -1080,7 +1266,8 @@ function CommunitySection({ reviews, photos, comments, advName, loadingId, onDel
                 <div className="relative aspect-[4/3]"><NextImage src={p.url} alt={p.caption || "Traveller photo"} fill sizes="300px" className="object-cover" unoptimized /></div>
                 <div className="p-3">
                   <p className="text-[12px] font-semibold t-text truncate">{advName(p.slug)}</p>
-                  <p className="text-[11px] t-text-3 truncate">{p.username} · {ago(p.created_at)}</p>
+                  <p className="text-[11px] t-text-3 truncate">{p.username} · {ago(p.created_at)}{liked(p.id)}</p>
+                  {flagged.has(p.id) && <Pill tone="bad">Reported</Pill>}
                   {p.caption && <p className="text-[12px] t-text-2 mt-1 line-clamp-2">{p.caption}</p>}
                   <div className="mt-2"><ActionBtn icon={Trash2} tone="danger" onClick={() => onDeletePhoto(p)} disabled={loadingId === p.id} confirm="Delete photo?">Delete</ActionBtn></div>
                 </div>

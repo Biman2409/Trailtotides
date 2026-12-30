@@ -9,9 +9,12 @@ import { awardXP, revokeXP } from "@/lib/awardXP";
 import { useTripLog } from "@/contexts/TripLogContext";
 import { timeAgo, type CommunityCounts } from "@/lib/community";
 import CommunityBar from "./CommunityBar";
+import PersonName from "@/components/people/PersonName";
+import ReportButton from "@/components/people/ReportButton";
 
 /** Team notes have no counts: only travellers' reviews can be liked or commented on */
 interface Review extends Partial<CommunityCounts> {
+  handle?: string | null;
   id: string;
   username: string;
   rating: number;
@@ -109,6 +112,8 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
   const [deleting, setDeleting] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  // Not the same as having none: saying "no reviews yet" when they didn't load would be untrue
+  const [loadFailed, setLoadFailed] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
 
   // Adventure review fields
@@ -141,9 +146,9 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
 
   useEffect(() => {
     fetch(`/api/reviews?slug=${encodeURIComponent(slug)}`)
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d) => setReviews(d.reviews ?? []))
-      .catch(() => {})
+      .catch(() => setLoadFailed(true))
       .finally(() => setLoading(false));
   }, [slug]);
 
@@ -193,6 +198,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
       const res = await fetch(`/api/reviews?id=${id}`, { method: "DELETE" });
       if (res.ok) {
         setReviews((prev) => prev.filter((r) => r.id !== id));
+        toast("Review deleted. You can write a new one any time.");
         // Review XP is once per adventure: give it back when their last review here goes
         if (!reviews.some((r) => r.id !== id && r.mine)) revokeXP("review", slug);
       } else toast.error("We couldn't delete your review. Please try again.");
@@ -217,7 +223,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
         ) : (
           // Say what the cards below are, so "none yet" doesn't sit over three reviews-looking notes
           <span className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
-            No traveller reviews yet{reviews.length > 0 && !loading ? <>. Meanwhile, notes from our team</> : null}
+            {loading ? "Fetching reviews…" : loadFailed && !reviews.length ? "Reviews didn't load" : "No traveller reviews yet"}{reviews.length > 0 && !loading ? <>. Meanwhile, notes from our team</> : null}
           </span>
         )}
       </div>
@@ -352,7 +358,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
               <div className="flex items-center justify-between gap-3">
                 <div>
                   {error && <p role="alert" className="text-red-400 text-xs">{error}</p>}
-                  {success && <p className="text-emerald-400 text-xs font-medium">Posted!</p>}
+                  {success && <p className="text-emerald-400 text-xs font-medium">Posted. The next trekker says thanks.</p>}
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -379,7 +385,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
           ) : (
             <div className="rounded-lg px-3 py-2.5 mb-4 flex items-center gap-2" style={{ background: "rgba(16,185,129,0.05)", border: "1px solid rgba(16,185,129,0.12)" }}>
               <Star className="w-3 h-3 fill-emerald-400 text-emerald-400" />
-              <span className="text-emerald-400 text-xs">You&apos;ve already reviewed this adventure</span>
+              <span className="text-emerald-400 text-xs">You&apos;ve had your say on this one. Thank you.</span>
             </div>
           )
         ) : null}
@@ -390,7 +396,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
             <Loader2 className="w-5 h-5 animate-spin" style={{ color: "var(--text-muted)" }} />
           </div>
         ) : reviews.length === 0 ? (
-          <p className="text-xs text-center py-6" style={{ color: "var(--text-tertiary)" }}>No reviews yet. Been here? Plant the first flag.</p>
+          <p className="text-xs text-center py-6" style={{ color: "var(--text-tertiary)" }}>{loadFailed ? "We couldn't load the reviews. Refresh the page to try again." : "No reviews yet. Been here? Plant the first flag."}</p>
         ) : (
           <>
             <div
@@ -407,12 +413,13 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
                         : <span className="w-full h-full flex items-center justify-center text-xs font-bold" style={{ color: "var(--text-primary)" }}>{r.username.charAt(0).toUpperCase()}</span>}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-[13px] leading-none truncate" style={{ color: "var(--text-primary)" }}>{r.username}</p>
+                      <p className="font-medium text-[13px] leading-snug truncate" style={{ color: "var(--text-primary)" }}><PersonName name={r.username} handle={r.handle} /></p>
                       {/* Reviews that came with the listing (no account behind them) say so, rather than pass as a member's */}
                       <p className="text-[12px] mt-1" style={{ color: "var(--text-tertiary)" }} title={r.member ? undefined : "Added to this listing by the Trail to Tides team, not posted from a member account"}>
                         {r.member ? timeAgo(r.created_at) : "From the Trail to Tides team"}
                       </p>
                     </div>
+                    {r.member && !r.mine && <ReportButton kind="review" target={r.id} />}
                     {r.mine && (
                       <button onClick={() => handleDelete(r.id)} disabled={deleting === r.id} className="transition-colors shrink-0" style={{ color: "var(--text-muted)" }}>
                         {deleting === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}

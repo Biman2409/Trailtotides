@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { SAY, formProblem, passwordProblem } from "../src/lib/messages";
+import { SAY, fieldProblem, formProblem, passwordProblem } from "../src/lib/messages";
 
 const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? files(join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [join(dir, e.name)] : []);
@@ -28,4 +28,14 @@ test("a form check's default wording is replaced, ours is kept", () => {
 test("a refused password says why", () => {
   assert.equal(passwordProblem({ code: "same_password", message: "x" }), SAY.passwordReused);
   assert.equal(passwordProblem({ code: "weak_password", message: "x" }), SAY.passwordWeak);
+});
+
+test("form boxes speak for themselves", () => {
+  const box = (type: string, name: string, validity: Partial<ValidityState>, value = "", more = {}) => fieldProblem({ type, name, value, validity, ...more });
+  assert.match(box("text", "full_name", { valueMissing: true }), /call you/);
+  assert.match(box("email", "email", { typeMismatch: true }, "rahul"), /needs an @/);
+  assert.equal(box("email", "email", { typeMismatch: true }, "rahul@"), SAY.emailInvalid);
+  assert.equal(box("password", "newPassword", { tooShort: true }, "abc", { minLength: 8 }), SAY.passwordShort(8));
+  assert.match(box("number", "size", { rangeOverflow: true }, "99", { max: "50" }), /50 or less/);
+  assert.equal(box("text", "x", { patternMismatch: true }), "", "an unknown problem is left to the browser");
 });

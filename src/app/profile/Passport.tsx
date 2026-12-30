@@ -18,9 +18,9 @@ import { useBadgeRarity } from "@/lib/useBadgeRarity";
 import { BADGE_GOLD, PinnacleMedal } from "@/components/ui/custom/BadgeIcon";
 
 // The Adventure Passport: a closed cover, then one page at a time (swipe, arrows or
-// keys). ID page → where you've been → badges → a page per trip → the full logbook →
-// the stamp collection (every adventure on the site, by region, stamped or waiting —
-// last, so its many empty slots don't push your own trips back).
+// keys). ID page → the badges you've earned → where you've been → a page per trip → the full
+// logbook → the stamp collection (every adventure on the site, by region, stamped or waiting)
+// → every badge, locked ones included. What's still empty comes last, so what you've done leads.
 // Paper and ink in light mode, dark paper in dark mode; stamps are re-inked to match.
 // Pages are laid out at 420×600. On a phone they narrow to the screen (down to 340, then
 // the book scales); on a wider screen the whole book scales down to fit a short window.
@@ -33,8 +33,8 @@ const MIN_PAGE_W = 340;
 /** Room the page controls and site chrome need below/above the book */
 const CHROME_H = 200;
 
-type Section = "id" | "map" | "badges" | "trips" | "log" | "stamps";
-const SECTION_LABEL: Record<Section, string> = { id: "ID", map: "Map", badges: "Badges", trips: "Trips", log: "Logbook", stamps: "Stamps" };
+type Section = "id" | "badges" | "map" | "trips" | "log" | "stamps" | "allBadges";
+const SECTION_LABEL: Record<Section, string> = { id: "ID", badges: "Badges", map: "Map", trips: "Trips", log: "Logbook", stamps: "Stamps", allBadges: "All badges" };
 interface Page { key: string; section: Section; node: React.ReactNode }
 
 // ─── Page furniture ────────────────────────────────────────────────────────
@@ -183,80 +183,174 @@ function MapPage({ data }: { data: PassportData }) {
   );
 }
 
+/** One badge's seal: earned ones inked in orange (secret ones in gold, pinnacle ones a medal),
+ *  each stamped at its own slight angle; the rest an outline to earn. */
+function Seal({ badge, earned, size, turn = 0 }: { badge: Achievement; earned: boolean; size: number; turn?: number }) {
+  const icon = <BadgeIcon name={badgeFace(badge, earned).icon} size={Math.round(size * 0.41)} color={earned && badge.tier === "tier1" ? "#fff" : "currentColor"} />;
+  // The same medal as the Trophy Cabinet, with the paper showing between ring and coin
+  if (earned && badge.tier === "tier1") return <PinnacleMedal size={size + 2} gap="var(--pp-paper)">{icon}</PinnacleMedal>;
+  const ink = badge.secret ? BADGE_GOLD : ORANGE;
+  return (
+    <span
+      className="relative rounded-full flex items-center justify-center shrink-0"
+      style={{
+        width: size, height: size,
+        ...(earned
+          ? { border: `1.5px solid ${ink}`, background: badge.secret ? `${BADGE_GOLD}1f` : "transparent", outline: "1px dashed var(--pp-line)", outlineOffset: 2, transform: `rotate(${((turn * 37) % 13) - 6}deg)`, color: ink }
+          : { border: "1.5px dashed var(--pp-line)", outline: badge.tier === "tier1" ? "1px dashed var(--pp-line)" : undefined, outlineOffset: 2, color: "var(--pp-muted)", opacity: 0.75 }),
+      }}
+    >
+      {icon}
+    </span>
+  );
+}
+
+function BadgeCell({ badge, earned, size, turn, on, onClick }: { badge: Achievement; earned: boolean; size: number; turn: number; on: boolean; onClick: () => void }) {
+  const face = badgeFace(badge, earned);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      aria-label={`${face.name}, ${earned ? "earned" : "locked"}`}
+      className="flex flex-col items-center gap-1 text-center rounded-lg transition-colors hover:bg-[var(--pp-wash)]"
+      style={on ? { background: "var(--pp-wash)" } : undefined}
+    >
+      <Seal badge={badge} earned={earned} size={size} turn={turn} />
+      <span className="text-[11px] leading-tight line-clamp-2" style={{ color: earned ? "var(--pp-ink)" : "var(--pp-muted)" }}>{face.name}</span>
+    </button>
+  );
+}
+
+/** The foot of a badge page: the tapped seal, or else the badge closest to unlocking
+ *  (earned: what it means; locked: how to get it — there's room for one or the other) */
+function BadgeFoot({ data, picked }: { data: PassportData; picked: Achievement | undefined }) {
+  const rarityOf = useBadgeRarity();
+  const earned = !!picked && data.badges.some((b) => b.id === picked.id);
+  const face = picked && badgeFace(picked, earned);
+  const progress = picked && !earned ? data.badgeProgress[picked.id] ?? null : null;
+  const foot = face
+    ? { label: earned ? "earned" : "locked", name: face.name, line: progress?.hint || face.description, progress, rare: rarityOf(face.id) }
+    : data.nextBadge && { label: "next badge", name: data.nextBadge.name, line: data.nextBadge.hint, progress: data.nextBadge, rare: null };
+  if (!foot) return null;
+  return (
+    <div className="pt-3" style={{ borderTop: "1px dashed var(--pp-line)" }}>
+      <Label>{foot.label}</Label>
+      <div className="flex items-center gap-3">
+        <div className="flex-1 min-w-0">
+          <p className="text-[14px] truncate">{foot.name}</p>
+          <p className="text-[12px] leading-snug line-clamp-2" style={{ color: "var(--pp-muted)" }}>{foot.line}</p>
+          {foot.rare && <p className="text-[12px] leading-snug" style={{ color: "var(--accent-ink)" }}>{foot.rare}</p>}
+        </div>
+        {foot.progress && foot.progress.need > 1 && (
+          <div className="shrink-0 flex flex-col items-end gap-1">
+            <span className="text-[12px] tabular-nums">{fmtNumber(foot.progress.have)} / {fmtNumber(foot.progress.need)}</span>
+            <span className="block w-16 h-[3px] rounded-full overflow-hidden" style={{ background: "var(--pp-line)" }}>
+              <span className="block h-full" style={{ width: `${Math.round((foot.progress.have / foot.progress.need) * 100)}%`, background: ORANGE }} />
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// The badges someone has earned, under the same four headings as the Trophy Cabinet
+const BADGE_GROUPS: { label: string; has: (b: Achievement) => boolean }[] = [
+  { label: "the pinnacle", has: (b) => b.tier === "tier1" && !b.secret },
+  { label: "domain masters", has: (b) => b.tier === "tier2" && !b.secret },
+  { label: "expedition badges", has: (b) => b.tier === "tier3" && !b.secret },
+  { label: "secret badges", has: (b) => !!b.secret },
+];
+type BadgeChunk = { label: string; count: number; cont: boolean; badges: Achievement[] };
+
+const EARNED_COLS = 4, EARNED_ROW_H = 98, EARNED_HEAD_H = 34, EARNED_BUDGET = 410, HERO_H = 146;
+
+/** Earned badges split into pages: the rarest leads the first one, the rest follow by group */
+function paginateEarned(earned: Achievement[]): BadgeChunk[][] {
+  const pages: BadgeChunk[][] = [[]];
+  let left = EARNED_BUDGET - HERO_H;
+  for (const g of BADGE_GROUPS) {
+    const badges = earned.filter(g.has);
+    let chunk: BadgeChunk | null = null;
+    for (let i = 0; i < badges.length; i += EARNED_COLS) {
+      if (left < EARNED_ROW_H + (chunk ? 0 : EARNED_HEAD_H)) { pages.push([]); left = EARNED_BUDGET; chunk = null; }
+      if (!chunk) {
+        chunk = { label: g.label, count: badges.length, cont: i > 0, badges: [] };
+        pages[pages.length - 1].push(chunk);
+        left -= EARNED_HEAD_H;
+      }
+      chunk.badges.push(...badges.slice(i, i + EARNED_COLS));
+      left -= EARNED_ROW_H;
+    }
+  }
+  return pages;
+}
+
+function EarnedPage({ data, hero, chunks, part, parts, mine }: { data: PassportData; hero: Achievement | undefined; chunks: BadgeChunk[]; part: number; parts: number; mine: boolean }) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const rarityOf = useBadgeRarity();
+  const rare = hero && part === 1 ? rarityOf(hero.id) : null;
+  const n = data.totalBadges;
+  return (
+    <PageFrame kicker={parts > 1 ? `Earned · ${part} of ${parts}` : "Badges earned"} title={n ? `${n} ${n === 1 ? "badge" : "badges"} and counting` : "Room for a few badges"}>
+      {!hero && (
+        <div className="flex-1 flex flex-col items-center justify-center gap-3 text-center px-4">
+          <span className="w-24 h-24 rounded-full flex items-center justify-center" style={{ border: "1.5px dashed var(--pp-line)", outline: "1px dashed var(--pp-line)", outlineOffset: 4, color: "var(--pp-muted)" }}>
+            <BadgeIcon name="Footprints" size={34} color="currentColor" />
+          </span>
+          <p className="text-[14px] leading-relaxed" style={{ color: "var(--pp-muted)" }}>
+            {mine ? "Nothing stamped here yet. Log your first adventure and this page starts filling up." : "Nothing stamped here yet. The first one is always the hardest."}
+          </p>
+        </div>
+      )}
+      {hero && part === 1 && (
+        <div className="flex items-center gap-4 rounded-xl px-4 mb-3 shrink-0" style={{ height: HERO_H - 12, background: "var(--pp-wash)" }}>
+          <Seal badge={hero} earned size={80} turn={1} />
+          <div className="min-w-0">
+            <Label>{n === 1 ? "first badge" : "top badge"}</Label>
+            <p className="text-[19px] leading-tight" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>{hero.name}</p>
+            <p className="mt-0.5 text-[12px] leading-snug line-clamp-4" style={{ color: "var(--pp-muted)" }}>{hero.description}</p>
+            {rare && <p className="text-[12px] leading-snug" style={{ color: "var(--accent-ink)" }}>{rare}</p>}
+          </div>
+        </div>
+      )}
+      {chunks.map((c) => (
+        <div key={c.label} className="shrink-0">
+          <div className="flex items-baseline justify-between mb-2">
+            <Label>{c.label}{c.cont ? " (continued)" : ""}</Label>
+            <span className="text-[12px] tabular-nums" style={{ color: "var(--pp-muted)" }}>{c.count}</span>
+          </div>
+          <div className="grid grid-cols-4 gap-x-1.5">
+            {c.badges.map((b, i) => (
+              <div key={b.id} className="flex flex-col pt-1" style={{ height: EARNED_ROW_H }}>
+                <BadgeCell badge={b} earned size={54} turn={i + part} on={selected === b.id} onClick={() => setSelected(selected === b.id ? null : b.id)} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className="flex-1" />
+      <BadgeFoot data={data} picked={ALL_BADGES.find((b) => b.id === selected)} />
+    </PageFrame>
+  );
+}
+
 const BADGES_PER_PAGE = 20;
 
 function BadgesPage({ data, badges, part, parts }: { data: PassportData; badges: Achievement[]; part: number; parts: number }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const rarityOf = useBadgeRarity();
   const earnedIds = new Set(data.badges.map((b) => b.id));
-  const picked = ALL_BADGES.find((b) => b.id === selected);
-  const pickedEarned = !!picked && earnedIds.has(picked.id);
-  const pickedFace = picked && badgeFace(picked, pickedEarned);
-  // The footer shows the tapped seal, or else the badge closest to unlocking
-  // (earned: what it means; locked: how to get it — the page has room for one or the other)
-  const pickedProgress = picked && !pickedEarned ? data.badgeProgress[picked.id] ?? null : null;
-  const foot = pickedFace
-    ? { label: pickedEarned ? "earned" : "locked", name: pickedFace.name, line: pickedProgress?.hint || pickedFace.description, progress: pickedProgress, rare: rarityOf(pickedFace.id) }
-    : data.nextBadge && { label: "next badge", name: data.nextBadge.name, line: data.nextBadge.hint, progress: data.nextBadge, rare: null };
   return (
-    <PageFrame kicker={parts > 1 ? `Badges · ${part} of ${parts}` : "Badges"} title={`${data.totalBadges} of ${ALL_BADGES.length} badges`}>
-      {/* Every badge has a seal: earned ones inked in orange (the pinnacle ones filled), the rest an outline to earn. Tap one for what it is. */}
+    <PageFrame kicker={parts > 1 ? `All · ${part} of ${parts}` : "Every badge"} title={`${data.totalBadges} of ${ALL_BADGES.length} badges`}>
+      {/* Tap a seal for what it is, or how to earn it */}
       <div className="grid grid-cols-5 gap-x-1.5 gap-y-2 content-start">
-        {badges.map((b, i) => {
-          const earned = earnedIds.has(b.id);
-          const face = badgeFace(b, earned);
-          const accent = earned && b.tier === "tier1";
-          const on = selected === b.id;
-          return (
-            <button
-              key={b.id}
-              type="button"
-              onClick={() => setSelected(on ? null : b.id)}
-              aria-pressed={on}
-              aria-label={`${face.name}, ${earned ? "earned" : "locked"}`}
-              className="flex flex-col items-center gap-1 text-center rounded-lg transition-colors hover:bg-[var(--pp-wash)]"
-              style={on ? { background: "var(--pp-wash)" } : undefined}
-            >
-              {accent ? (
-                // Pinnacle: the same medal as the Trophy Cabinet, with the paper showing between ring and coin
-                <PinnacleMedal size={46} gap="var(--pp-paper)"><BadgeIcon name={face.icon} size={18} color="#fff" /></PinnacleMedal>
-              ) : (
-                <span
-                  className="relative w-11 h-11 rounded-full flex items-center justify-center"
-                  style={!earned
-                    ? { border: "1.5px dashed var(--pp-line)", outline: b.tier === "tier1" ? "1px dashed var(--pp-line)" : undefined, outlineOffset: 2, color: "var(--pp-muted)", opacity: 0.75 }
-                    // Others inked orange — secret ones in gold — and stamped at a slight angle
-                    : { border: `1.5px solid ${b.secret ? BADGE_GOLD : ORANGE}`, background: b.secret ? `${BADGE_GOLD}1f` : "transparent", outline: "1px dashed var(--pp-line)", outlineOffset: 2, transform: `rotate(${((i * 37) % 13) - 6}deg)`, color: b.secret ? BADGE_GOLD : ORANGE }}
-                >
-                  <BadgeIcon name={face.icon} size={18} color="currentColor" />
-                </span>
-              )}
-              <span className="text-[11px] leading-tight line-clamp-2" style={{ color: earned ? "var(--pp-ink)" : "var(--pp-muted)" }}>{face.name}</span>
-            </button>
-          );
-        })}
+        {badges.map((b, i) => (
+          <BadgeCell key={b.id} badge={b} earned={earnedIds.has(b.id)} size={44} turn={i} on={selected === b.id} onClick={() => setSelected(selected === b.id ? null : b.id)} />
+        ))}
       </div>
       <div className="flex-1" />
-      {foot && (
-        <div className="pt-3" style={{ borderTop: "1px dashed var(--pp-line)" }}>
-          <Label>{foot.label}</Label>
-          <div className="flex items-center gap-3">
-            <div className="flex-1 min-w-0">
-              <p className="text-[14px] truncate">{foot.name}</p>
-              <p className="text-[12px] leading-snug line-clamp-2" style={{ color: "var(--pp-muted)" }}>{foot.line}</p>
-              {foot.rare && <p className="text-[12px] leading-snug" style={{ color: "var(--accent-ink)" }}>{foot.rare}</p>}
-            </div>
-            {foot.progress && foot.progress.need > 1 && (
-              <div className="shrink-0 flex flex-col items-end gap-1">
-                <span className="text-[12px] tabular-nums">{fmtNumber(foot.progress.have)} / {fmtNumber(foot.progress.need)}</span>
-                <span className="block w-16 h-[3px] rounded-full overflow-hidden" style={{ background: "var(--pp-line)" }}>
-                  <span className="block h-full" style={{ width: `${Math.round((foot.progress.have / foot.progress.need) * 100)}%`, background: ORANGE }} />
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      <BadgeFoot data={data} picked={ALL_BADGES.find((b) => b.id === selected)} />
     </PageFrame>
   );
 }
@@ -491,12 +585,14 @@ export default function Passport({ publicUsername }: { publicUsername?: string }
       return true;
     };
     list.push({ key: "id", section: "id", node: <IdPage data={data} /> });
+    // Rarest first: ALL_BADGES runs from the pinnacle down
+    const earnedIds = new Set(data.badges.map((b) => b.id));
+    const [hero, ...others] = ALL_BADGES.filter((b) => earnedIds.has(b.id));
+    const earnedPages = paginateEarned(others);
+    earnedPages.forEach((chunks, i) => {
+      list.push({ key: `badges-${i}`, section: "badges", node: <EarnedPage data={data} hero={hero} chunks={chunks} part={i + 1} parts={earnedPages.length} mine={!publicUsername} /> });
+    });
     list.push({ key: "map", section: "map", node: <MapPage data={data} /> });
-    const badgeParts = Math.ceil(ALL_BADGES.length / BADGES_PER_PAGE);
-    for (let i = 0; i < badgeParts; i++) {
-      const slice = ALL_BADGES.slice(i * BADGES_PER_PAGE, (i + 1) * BADGES_PER_PAGE);
-      list.push({ key: `badges-${i}`, section: "badges", node: <BadgesPage data={data} badges={slice} part={i + 1} parts={badgeParts} /> });
-    }
     data.logPages.forEach((entry) => {
       tripIndexRef.current.set(entry.slug, list.length);
       list.push({ key: `trip-${entry.slug}`, section: "trips", node: <TripPage entry={entry} state={stateBySlug.get(entry.slug) ?? ""} /> });
@@ -509,8 +605,13 @@ export default function Passport({ publicUsername }: { publicUsername?: string }
     paginateCollection(data.collection).forEach((chunks, i) => {
       list.push({ key: `stamps-${i}`, section: "stamps", node: <StampsPage chunks={chunks} totalDone={data.totalAdventures} totalAll={data.totalCollectable} onOpenTrip={openTrip} /> });
     });
+    const badgeParts = Math.ceil(ALL_BADGES.length / BADGES_PER_PAGE);
+    for (let i = 0; i < badgeParts; i++) {
+      const slice = ALL_BADGES.slice(i * BADGES_PER_PAGE, (i + 1) * BADGES_PER_PAGE);
+      list.push({ key: `all-badges-${i}`, section: "allBadges", node: <BadgesPage data={data} badges={slice} part={i + 1} parts={badgeParts} /> });
+    }
     return list;
-  }, [data]);
+  }, [data, publicUsername]);
 
   const go = useCallback((next: number) => {
     if (next < 0 || next >= pages.length) return;
@@ -689,7 +790,7 @@ function PublicLink({ username }: { username: string }) {
         Public link
       </button>
       {on && (
-        <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(link); toast.success(SAY.linkCopied); } catch {} }} className="text-[13px] underline underline-offset-2" style={{ color: "var(--text-secondary)" }}>
+        <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(link); toast.success(SAY.linkCopied); } catch { toast.error("We couldn't copy the link. Open your passport and copy it from the address bar."); } }} className="text-[13px] underline underline-offset-2" style={{ color: "var(--text-secondary)" }}>
           Copy link
         </button>
       )}

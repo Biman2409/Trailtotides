@@ -7,6 +7,8 @@ import ScrollToTop from "@/components/ui/custom/ScrollToTop";
 import ProfileForm from "@/app/profile/ProfileForm";
 import DeleteAceDataButton from "./DeleteAceDataButton";
 import AlertPrefs from "./AlertPrefs";
+import PrivacySettings from "./PrivacySettings";
+import { privacyOf } from "@/lib/peopleServer";
 import { prefsOf } from "@/lib/apiUser";
 import AccountTabs from "@/components/ui/custom/AccountTabs";
 
@@ -48,6 +50,9 @@ export default async function SettingsPage() {
     };
   }
 
+  const isOperator = profile.role === "operator";
+  const privacy = await privacyOf(createAdminClient(), user.id);
+
   return (
     <div className="min-h-screen" style={{ background: "var(--bg-page)" }}>
       <ScrollToTop />
@@ -65,7 +70,7 @@ export default async function SettingsPage() {
           </div>
           <p className="text-[#ff5100] text-[10px] font-bold tracking-[0.3em] uppercase mb-2">Account</p>
           <h1 className="text-3xl font-black tracking-tight" style={{ color: "var(--text-primary)" }}>Settings</h1>
-          <p className="text-sm mt-2" style={{ color: "var(--text-tertiary)" }}>Manage your profile picture, personal details and password.</p>
+          <p className="text-sm mt-2" style={{ color: "var(--text-tertiary)" }}>Your picture, your details, and who gets to see them.</p>
         </div>
       </div>
 
@@ -76,6 +81,13 @@ export default async function SettingsPage() {
             username: user.user_metadata?.username || profile.username || null,
             phone: profile.phone || user.user_metadata?.phone || null,
           }} />
+
+          {/* Operators have a company listing instead of a member profile */}
+          {!isOperator && (
+            <div className="mt-8">
+              <PrivacySettings initial={privacy} username={profile.username || null} />
+            </div>
+          )}
 
           <div className="mt-8">
             <AlertPrefs initial={prefsOf(user)} username={user.user_metadata?.username || profile.username || null} />

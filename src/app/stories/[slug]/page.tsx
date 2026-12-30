@@ -22,6 +22,7 @@ import AdventureCard from "@/components/ui/custom/AdventureCard";
 import { adventures } from "@/lib/data";
 import { storyTags, storyKeywords } from "@/lib/storyTags";
 import { SITE_URL } from "@/lib/site";
+import StoryAuthor from "@/components/people/StoryAuthor";
 
 // Suggest adventures whose place or activity type overlaps with the story.
 function getSuggestedAdventures(story: { region: string; tags: string[] }, limit = 3) {
@@ -277,7 +278,7 @@ export default async function StoryPage({ params }: Props) {
             {story.authorAvatar && <Image src={story.authorAvatar} alt="" fill sizes="44px" className="object-cover" />}
           </div>
           <div className="min-w-0 mr-auto">
-            <p className="text-[15px] font-semibold truncate" style={{ color: "var(--text-primary)" }}>{story.author}</p>
+            <p className="text-[15px] font-semibold truncate" style={{ color: "var(--text-primary)" }}><StoryAuthor slug={slug} name={story.author} /></p>
             {story.authorRole && <p className="text-[16px] truncate leading-tight" style={{ ...script, color: "var(--text-tertiary)" }}>{story.authorRole}</p>}
           </div>
           <StoryLikeButton slug={story.slug} />
@@ -316,7 +317,7 @@ export default async function StoryPage({ params }: Props) {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: "var(--accent-ink)" }}>Written by</p>
-            <p className="text-lg font-semibold mt-0.5" style={{ color: "var(--text-primary)" }}>{story.author}</p>
+            <p className="text-lg font-semibold mt-0.5" style={{ color: "var(--text-primary)" }}><StoryAuthor slug={slug} name={story.author} /></p>
             {story.authorRole && <p className="text-[17px] leading-snug" style={{ ...script, color: "var(--text-tertiary)" }}>{story.authorRole}</p>}
             {story.authorBio && <p className="text-[14px] mt-2.5 leading-relaxed" style={{ color: "var(--text-secondary)" }}>{story.authorBio}</p>}
           </div>

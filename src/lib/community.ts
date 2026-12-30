@@ -12,6 +12,8 @@ export interface CommunityComment {
   username: string;
   body: string;
   created_at: string;
+  /** Their username, when you may open their profile */
+  handle: string | null;
   /** You wrote it, so you can delete it */
   mine: boolean;
 }

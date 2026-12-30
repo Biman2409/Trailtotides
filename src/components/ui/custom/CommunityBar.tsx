@@ -5,6 +5,8 @@ import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Heart, Loader2, MessageCircle, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import PersonName from "@/components/people/PersonName";
+import ReportButton from "@/components/people/ReportButton";
 import { loginHref } from "@/lib/loginHref";
 import { MAX_COMMENT, timeAgo, type CommunityComment, type CommunityCounts, type CommunityKind } from "@/lib/community";
 
@@ -104,6 +106,7 @@ export default function CommunityBar({ kind, id, mine, signedIn, counts, onCount
       await send(`/api/community/comments?id=${commentId}`, "DELETE");
       setList((l) => l?.filter((c) => c.id !== commentId) ?? null);
       set({ comments: Math.max(0, total - 1) });
+      toast("Comment deleted.");
     } catch (e) {
       toast.error(words(e));
     } finally {
@@ -143,10 +146,11 @@ export default function CommunityBar({ kind, id, mine, signedIn, counts, onCount
               <li key={c.id} className="flex items-start gap-2">
                 <div className="flex-1 min-w-0">
                   <p className="text-[12.5px]" style={{ color: "var(--text-secondary)" }}>
-                    <span className="font-semibold" style={{ color: "var(--text-primary)" }}>{c.username}</span> · {timeAgo(c.created_at)}
+                    <PersonName name={c.username} handle={c.handle} className="font-semibold" style={{ color: "var(--text-primary)" }} /> · {timeAgo(c.created_at)}
                   </p>
                   <p className="text-[13.5px] leading-[1.5] whitespace-pre-line break-words" style={{ color: "var(--text-primary)" }}>{c.body}</p>
                 </div>
+                {!c.mine && <ReportButton kind="comment" target={c.id} />}
                 {c.mine && (
                   <button type="button" onClick={() => remove(c.id)} disabled={removing === c.id} aria-label="Delete your comment"
                     className="shrink-0 w-9 h-9 grid place-items-center rounded-full hover:text-red-400 transition-colors" style={{ color: "var(--text-secondary)" }}>

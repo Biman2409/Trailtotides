@@ -1,5 +1,6 @@
 "use client";
 
+import { flashNext } from "@/lib/flash";
 import { SAY } from "@/lib/messages";
 import { useState, Suspense } from "react";
 import Link from "next/link";
@@ -55,6 +56,7 @@ function LoginForm() {
 
       // Hard reload so server and client both see the cookie. Return to ?next= if it's a
       // same-site path (e.g. Matchmaker results), otherwise the homepage.
+      flashNext("Welcome back. Your trips are right where you left them.");
       window.location.replace(safeNext(next));
     } catch {
       setError(SAY.offline);

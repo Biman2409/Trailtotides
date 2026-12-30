@@ -2,6 +2,7 @@
 
 import { SAY } from "@/lib/messages";
 import { useState, useEffect, useCallback } from "react";
+import PersonName from "@/components/people/PersonName";
 import { loginHref } from "@/lib/loginHref";
 import { useRouter } from "next/navigation";
 import { MessageSquare, Send, LogIn, Clock } from "lucide-react";
@@ -16,11 +17,13 @@ interface Comment {
   name: string;
   body: string;
   createdAt: string;
+  handle?: string | null;
 }
 
 export default function StoryComments({ slug }: Props) {
   const router = useRouter();
   const [comments, setComments] = useState<Comment[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   const [userName, setUserName] = useState("");
   const [body, setBody] = useState("");
@@ -53,9 +56,9 @@ export default function StoryComments({ slug }: Props) {
         if (res.ok) {
           const data = await res.json();
           setComments(data.comments || []);
-        }
+        } else setLoadFailed(true);
       } catch {
-        // no comments yet
+        setLoadFailed(true);
       }
     }
     load();
@@ -193,7 +196,7 @@ export default function StoryComments({ slug }: Props) {
       {/* Comments list */}
       {comments.length === 0 ? (
         <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>
-          No comments yet. Break the ice.
+          {loadFailed ? "We couldn't load the comments. Refresh the page to try again." : "No comments yet. Break the ice."}
         </p>
       ) : (
         <div className="space-y-4">
@@ -213,9 +216,7 @@ export default function StoryComments({ slug }: Props) {
                 >
                   {c.name[0]}
                 </div>
-                <span className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>
-                  {c.name}
-                </span>
+                <PersonName name={c.name} handle={c.handle} className="text-sm font-semibold" style={{ color: "var(--text-primary)" }} />
                 <span className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>
                   <Clock className="w-2.5 h-2.5 inline mr-0.5" />
                   {formatTime(c.createdAt)}

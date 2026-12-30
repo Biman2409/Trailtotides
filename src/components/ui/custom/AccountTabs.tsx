@@ -1,17 +1,18 @@
 import Link from "next/link";
-import { User, Settings } from "lucide-react";
+import { User, Settings, UsersRound } from "lucide-react";
 
 const TABS = [
   { href: "/profile", label: "Profile", icon: User },
+  { href: "/trail-mates", label: "Trail Mates", icon: UsersRound },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 /**
- * Lightweight connective tissue between the two "my account" pages — plain
+ * Lightweight connective tissue between the "my account" pages — plain
  * links with a server-known active state (no client JS needed, since each
  * page already knows which route it is at render time).
  */
-export default function AccountTabs({ active }: { active: "/profile" | "/settings" }) {
+export default function AccountTabs({ active }: { active: "/profile" | "/trail-mates" | "/settings" }) {
   return (
     <div className="inline-flex items-center gap-1 p-1 rounded-full" style={{ background: "var(--bg-surface-2)", border: "1px solid var(--border-subtle)" }}>
       {TABS.map((tab) => {

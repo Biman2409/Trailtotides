@@ -105,7 +105,20 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     if (!userId) return false;
     const before = [...savedRef.current];
     setSaved(new Set());
-    if (await changeWishlist([], before).catch(() => null)) return true;
+    if (await changeWishlist([], before).catch(() => null)) {
+      if (before.length) toast("Wishlist cleared. A blank map.", {
+        duration: 8000,
+        action: {
+          label: "Undo",
+          onClick: async () => {
+            const back = await changeWishlist(before).catch(() => null);
+            if (back) { setSaved(new Set(back)); toast.success("All back where they were."); }
+            else toast.error("We couldn't bring your wishlist back. Please save those adventures again.");
+          },
+        },
+      });
+      return true;
+    }
     setSaved(new Set(before));
     toast.error("We couldn't clear your wishlist, so it's all still there. Please try again.");
     return false;

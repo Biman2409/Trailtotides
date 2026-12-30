@@ -7,6 +7,7 @@ import NavigationScrollReset from "@/components/ui/custom/NavigationScrollReset"
 import MobileBottomNav from "@/components/ui/custom/MobileBottomNav";
 import { Toaster } from "@/components/ui/sonner";
 import VerifiedToast from "@/components/VerifiedToast";
+import SiteMessages from "@/components/SiteMessages";
 import { ThemeProvider } from "next-themes";
 import { Suspense } from "react";
 import { Analytics } from "@vercel/analytics/next";
@@ -207,6 +208,7 @@ export default function RootLayout({
           <MobileBottomNav />
           <Toaster position="bottom-center" richColors />
           <VerifiedToast />
+          <SiteMessages />
         </ThemeProvider>
         {/* Page views (Vercel Web Analytics). Book clicks are recorded separately in outbound_clicks. */}
         <Analytics />

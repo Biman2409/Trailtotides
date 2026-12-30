@@ -102,8 +102,11 @@ export function useAvatarState() {
   };
 
   const removePhoto = async () => {
+    const before = avatarUrl;
+    setUploadError("");
     setAvatarUrl(null);
-    try { await fetch("/api/avatar", { method: "DELETE" }); } catch { /* silent */ }
+    const res = await fetch("/api/avatar", { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) { setAvatarUrl(before); setUploadError("Your photo is still up, because we couldn't remove it. Please try again."); }
   };
 
   return { selectedId, avatarUrl, rankName, rankColor, saveSelection, uploadPhoto, removePhoto, uploading, uploadError };

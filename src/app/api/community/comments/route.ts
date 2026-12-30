@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { rateLimitShared } from "@/lib/rateLimit";
 import { MAX_COMMENT, publicName, type CommunityComment } from "@/lib/community";
+import { peopleLinks } from "@/lib/peopleServer";
 import { column, ownerOf, targetSchema } from "../target";
 
 const admin = createAdminClient();
@@ -11,8 +12,8 @@ const commentSchema = targetSchema.extend({ body: z.string().trim().min(1).max(M
 const FIELDS = "id, username, body, created_at, user_id";
 
 /** What a visitor's browser gets: "you wrote this", never whose account it was */
-const shown = ({ user_id, ...c }: Omit<CommunityComment, "mine"> & { user_id: string }, viewer?: string): CommunityComment =>
-  ({ ...c, mine: !!viewer && viewer === user_id });
+const shown = ({ user_id, ...c }: Omit<CommunityComment, "mine" | "handle"> & { user_id: string }, viewer?: string, handle: string | null = null): CommunityComment =>
+  ({ ...c, handle, mine: !!viewer && viewer === user_id });
 
 // GET /api/community/comments?kind=photo|review&id=<id> — the latest 200, oldest first
 export async function GET(req: NextRequest) {
@@ -25,7 +26,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "We couldn't load the comments. Please try again." }, { status: 500 });
   }
   const { data: { user } } = await (await createServerClient()).auth.getUser();
-  return NextResponse.json({ comments: data.reverse().map((c) => shown(c, user?.id)) });
+  const links = await peopleLinks(admin, user?.id, data.map((c) => c.user_id));
+  return NextResponse.json({ comments: data.reverse().map((c) => shown(c, user?.id, links.get(c.user_id) ?? null)) });
 }
 
 // POST /api/community/comments { kind, id, body }

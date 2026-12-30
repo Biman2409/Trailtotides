@@ -1,5 +1,6 @@
 "use client";
 
+import { flashNext } from "@/lib/flash";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { safeNext } from "@/lib/safeNext";
@@ -84,6 +85,7 @@ export default function GoogleSignInButton({ next = "/", label = "Continue with 
             }
             // A full load, so every server-rendered part of the site sees the new session
             // Only to a page on this site: ?next= comes from the address bar
+            flashNext("You're in. Where to next?");
             window.location.assign(safeNext(next));
           },
         });

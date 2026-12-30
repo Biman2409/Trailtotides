@@ -1,10 +1,11 @@
 "use client";
 
+import { toast } from "sonner";
 import { useState, useEffect, useRef } from "react";
 import { loginHref, signupHref } from "@/lib/loginHref";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, X, LogOut, Shield, User, ChevronDown, GitCompareArrows, Heart, Share2, Check, LayoutDashboard, Settings, Search, Home, Compass, Map as MapIcon, BadgeCheck, ArrowRight, Library } from "lucide-react";
+import { Menu, X, LogOut, Shield, User, ChevronDown, GitCompareArrows, Heart, Share2, Check, LayoutDashboard, Settings, UsersRound, Search, Home, Compass, Map as MapIcon, BadgeCheck, ArrowRight, Library } from "lucide-react";
 import { MatchmakerMark } from "@/components/ui/custom/BrandMarks";
 import { MountainSnow } from "@/lib/localIcons";
 import Image from "next/image";
@@ -60,6 +61,18 @@ export default function Navbar() {
     return () => { live = false; };
   }, [saved.size, allAdventures]);
   const savedList = (allAdventures ?? []).filter(a => saved.has(a.slug));
+
+  // Trail Mate requests waiting for an answer, for the dot on the menu
+  const [waiting, setWaiting] = useState(0);
+  const asksFor = user && user.role !== "operator" ? user.email : null;
+  useEffect(() => {
+    if (!asksFor) { setWaiting(0); return; }
+    let live = true;
+    const load = () => fetch("/api/people/waiting").then((r) => (r.ok ? r.json() : null)).then((d) => { if (live && d) setWaiting(d.waiting); }).catch(() => {});
+    load();
+    window.addEventListener("ttt:mates", load);
+    return () => { live = false; window.removeEventListener("ttt:mates", load); };
+  }, [asksFor]);
 
   // Auth state
   useEffect(() => {
@@ -153,6 +166,7 @@ export default function Navbar() {
     const supabase = createClient();
     await supabase.auth.signOut();
     setUser(null);
+    toast("Logged out. Happy trails until next time.");
     router.push("/");
     router.refresh();
   }
@@ -469,7 +483,10 @@ export default function Navbar() {
                   className="flex items-center gap-2 px-3 py-2 rounded-xl transition-colors"
                   style={{ color: "var(--text-primary)" }}
                 >
-                  <NavAvatar fallback={user.name[0].toUpperCase()} role={user.role} />
+                  <span className="relative">
+                    <NavAvatar fallback={user.name[0].toUpperCase()} role={user.role} />
+                    {waiting > 0 && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#ff5100]" style={{ boxShadow: "0 0 0 2px var(--bg-surface)" }} />}
+                  </span>
                   <span className="text-sm font-medium max-w-[120px] truncate" style={{ color: "var(--text-secondary)" }}>{user.name}</span>
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform ${userMenuOpen ? "rotate-180" : ""}`} style={{ color: "var(--text-muted)" }} />
                 </button>
@@ -490,6 +507,13 @@ export default function Navbar() {
                       <User className="w-4 h-4" />
                       Profile
                     </Link>
+                    {user.role !== "operator" && (
+                      <Link href="/trail-mates" className="flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors hover:bg-[var(--bg-card-hover)]" style={{ color: "var(--text-secondary)" }}>
+                        <UsersRound className="w-4 h-4" />
+                        Trail Mates
+                        {waiting > 0 && <span className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-[#ff5100] text-[#1c1814] text-[11px] font-bold flex items-center justify-center" aria-label={`${waiting} waiting`}>{waiting}</span>}
+                      </Link>
+                    )}
                     <Link href="/settings" className="flex items-center gap-2.5 px-4 py-2.5 text-sm transition-colors hover:bg-[var(--bg-card-hover)]" style={{ color: "var(--text-secondary)" }}>
                       <Settings className="w-4 h-4" />
                       Settings
@@ -537,7 +561,7 @@ export default function Navbar() {
           {/* Mobile toggle */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="lg:hidden p-2 rounded-lg transition-colors"
+            className="relative lg:hidden p-2 rounded-lg transition-colors"
             style={{ color: isTransparent ? "#fff" : "var(--text-primary)" }}
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
@@ -545,6 +569,7 @@ export default function Navbar() {
             <span className="block transition-all duration-300" style={{ transform: menuOpen ? "rotate(90deg)" : "rotate(0deg)" }}>
               {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </span>
+            {waiting > 0 && !menuOpen && <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-[#ff5100]" />}
           </button>
           </div>
         </div>
@@ -640,6 +665,13 @@ export default function Navbar() {
               <Link href="/profile" className="flex items-center gap-2 py-3 px-3 text-sm font-medium rounded-xl transition-colors" style={{ color: "var(--text-secondary)" }}>
                 <User className="w-4 h-4" />Profile
               </Link>
+              {user.role !== "operator" && (
+                      <Link href="/trail-mates" className="flex items-center gap-2 py-3 px-3 text-sm font-medium rounded-xl transition-colors" style={{ color: "var(--text-secondary)" }}>
+                        <UsersRound className="w-4 h-4" />
+                        Trail Mates
+                        {waiting > 0 && <span className="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-[#ff5100] text-[#1c1814] text-[11px] font-bold flex items-center justify-center" aria-label={`${waiting} waiting`}>{waiting}</span>}
+                      </Link>
+                    )}
               <Link href="/settings" className="flex items-center gap-2 py-3 px-3 text-sm font-medium rounded-xl transition-colors" style={{ color: "var(--text-secondary)" }}>
                 <Settings className="w-4 h-4" />Settings
               </Link>

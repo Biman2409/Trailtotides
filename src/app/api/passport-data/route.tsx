@@ -1,15 +1,26 @@
 import { NextResponse } from "next/server";
 import { computePassportData, publicPassportUserId } from "@/lib/passportData";
+import { personFor } from "@/lib/peopleServer";
+import { createClient, createAdminClient } from "@/lib/supabase/server";
 
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
+/** Someone else's passport: their link is on, or this viewer may see their whole profile */
+async function sharedPassportId(username: string): Promise<string | undefined> {
+  const { data: { user } } = await (await createClient()).auth.getUser();
+  if (user) {
+    const person = await personFor(createAdminClient(), user.id, username).catch(() => null);
+    if (person?.access === "full") return person.user.id;
+  }
+  return publicPassportUserId(username);
+}
+
 export async function GET(req: Request) {
   const url = new URL(req.url);
 
-  // ?u=<username> is someone else's passport, only when they've made it public
   const u = url.searchParams.get("u");
-  const publicId = u ? await publicPassportUserId(u) : undefined;
+  const publicId = u ? await sharedPassportId(u) : undefined;
   if (u && !publicId) return NextResponse.json({ error: "This passport isn't public." }, { status: 404 });
 
   const data = await computePassportData(url.origin, url.searchParams.get("demo"), publicId);

@@ -9,8 +9,11 @@ import { awardXP, revokeXP } from "@/lib/awardXP";
 import { useTripLog } from "@/contexts/TripLogContext";
 import { MAX_PHOTOS_PER_ADVENTURE, timeAgo, type CommunityCounts } from "@/lib/community";
 import CommunityBar from "@/components/ui/custom/CommunityBar";
+import PersonName from "@/components/people/PersonName";
+import ReportButton from "@/components/people/ReportButton";
 
 interface Photo extends CommunityCounts {
+  handle?: string | null;
   id: string;
   slug: string;
   /** You added it, so you can remove it */
@@ -359,10 +362,11 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
                   : <span className="w-full h-full flex items-center justify-center text-white text-xs font-bold">{lightbox.username.charAt(0).toUpperCase()}</span>}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-white/70 text-xs font-semibold">{lightbox.username}</p>
+                <p className="text-white/80 text-[13px] font-semibold truncate"><PersonName name={lightbox.username} handle={lightbox.handle} /></p>
                 {lightbox.caption && <p className="text-white/70 text-xs mt-0.5">{lightbox.caption}</p>}
               </div>
               <span className="text-white/60 text-xs shrink-0">{timeAgo(lightbox.created_at)}</span>
+              {!lightbox.mine && <ReportButton kind="photo" target={lightbox.id} style={{ color: "rgba(255,255,255,0.75)" }} />}
               {lightbox.mine && (
                 <button
                   onClick={() => { if (confirm("Remove this photo? Its likes and comments go with it, and this can't be undone.")) handleDelete(lightbox.id); }}

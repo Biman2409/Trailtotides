@@ -6,6 +6,7 @@ import AdminDashboardClient from "./AdminDashboardClient";
 import { usersWithMedicalFlags } from "@/lib/aceMedicalStore";
 import { getAllOperatorProfiles, getAllOperatorSubmissions } from "@/app/auth/operator-actions";
 import { adminGetAllReviews, adminGetAllPhotos, adminGetAllComments, adminGetAllGroups } from "./actions";
+import { adminGetMembers } from "./memberActions";
 import { adventures } from "@/lib/data";
 import { DESTINATIONS } from "@/lib/destinations";
 
@@ -84,6 +85,8 @@ export default async function AdminPage() {
   for (const r of eventRows ?? []) byEvent.set(r.event as string, (byEvent.get(r.event as string) ?? 0) + 1);
   const topEvents = [...byEvent.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
 
+  const members = await adminGetMembers();
+
   // Accounts are the source of truth: a profile row outlives a deleted account, and an account
   // can exist without a profile row. Start from the accounts and add profile details where there
   // are some. Auth metadata adds sign-in, ban and ACE state.
@@ -108,6 +111,8 @@ export default async function AdminPage() {
         ace_updated_at: (au.user_metadata?.ace_profile_updated_at as string | undefined) ?? null,
         has_health_answers: withHealthAnswers.has(au.id) || !!au.user_metadata?.ace_medical,
         avatar_id: au.user_metadata?.avatar_id ?? null,
+        username: (p?.username as string | null) ?? null,
+        visibility: members.visibility[au.id] ?? ("private" as const),
       };
     })
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
@@ -187,6 +192,7 @@ export default async function AdminPage() {
       photos={photos}
       comments={comments}
       groups={groups}
+      members={members}
       counts={{ wishlists: wishlistCount, savedSearches: savedSearchCount, adventures: adventures.length, destinations: DESTINATIONS.length, bookClicks30: clickRows?.length ?? 0, topBookOperator, events30: eventRows?.length ?? 0, topEvents }}
       adventureNames={Object.fromEntries(adventures.map((a) => [a.slug, a.name]))}
     />

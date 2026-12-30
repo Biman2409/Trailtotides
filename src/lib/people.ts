@@ -1,0 +1,66 @@
+// Member profiles and Trail Mates: the rules, shared by the server and the browser.
+// Tables: supabase/migrations/20261230010000_create_trail_mates.sql
+
+export type Visibility = "private" | "mates" | "public";
+export const MAX_NOTE = 200;
+export const MAX_REPORT = 500;
+
+export const VISIBILITY: { key: Visibility; title: string; body: string }[] = [
+  { key: "private", title: "Private", body: "Only you. Your name still shows on what you post, but nobody can click it." },
+  { key: "mates", title: "Trail Mates only", body: "Trail Mates see your profile. Other members see your name and picture, and can ask to be a mate." },
+  { key: "public", title: "Members", body: "Anyone logged in to Trail to Tides can open your profile from your name." },
+];
+
+export type ReportKind = "profile" | "request" | "photo" | "review" | "comment";
+export const REPORT_REASONS = [
+  { key: "harassment", label: "Harassment or bullying" },
+  { key: "safety", label: "Someone could get hurt" },
+  { key: "inappropriate", label: "Offensive or sexual content" },
+  { key: "fake", label: "Pretending to be someone else" },
+  { key: "spam", label: "Spam or a scam" },
+  { key: "other", label: "Something else" },
+] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number]["key"];
+
+/** Where two people stand, from one side. "sent" and "received" are requests still waiting. */
+export type Relation = "self" | "none" | "sent" | "received" | "mates";
+export interface MateRow {
+  id: string;
+  requester_id: string;
+  addressee_id: string;
+  status: "pending" | "accepted" | "declined";
+  withdrawn: boolean;
+  note: string;
+  created_at: string;
+  responded_at: string | null;
+}
+
+/** The sender of a declined request keeps seeing "sent": being turned down is never announced. */
+export function relationOf(row: Pick<MateRow, "requester_id" | "status" | "withdrawn"> | null | undefined, viewer: string): Relation {
+  if (!row) return "none";
+  if (row.status === "accepted") return "mates";
+  if (row.requester_id === viewer) return row.withdrawn ? "none" : "sent";
+  return row.status === "pending" && !row.withdrawn ? "received" : "none";
+}
+
+/** "full": the whole profile. "card": name, picture and a way to ask. "hidden": as if it weren't there. */
+export function accessFor(visibility: Visibility, relation: Relation): "full" | "card" | "hidden" {
+  if (relation === "self" || visibility === "public") return "full";
+  if (visibility === "private") return "hidden";
+  return relation === "mates" ? "full" : "card";
+}
+
+/** How long a declined request stays declined before the same person can ask afresh */
+const ASK_AGAIN_DAYS = 30;
+
+/** What asking someone does, given what's already between you */
+export function askOutcome(row: MateRow | null, me: string, now = Date.now()): "new" | "already" | "accept" | "restart" | "quiet" {
+  if (!row) return "new";
+  if (row.status === "accepted") return "already";
+  if (row.requester_id !== me) return row.status === "pending" ? "accept" : "restart";
+  if (row.status === "pending") return "already";
+  const since = now - new Date(row.responded_at ?? row.created_at).getTime();
+  return since > ASK_AGAIN_DAYS * 86400_000 ? "restart" : "quiet";
+}
+
+export const personHref = (username: string) => `/people/${encodeURIComponent(username)}`;

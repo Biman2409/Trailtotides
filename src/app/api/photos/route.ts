@@ -9,6 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { rateLimitShared } from "@/lib/rateLimit";
 import { adventures } from "@/lib/data";
 import { bytesMatchType } from "@/lib/imageSniff";
+import { peopleLinks } from "@/lib/peopleServer";
 import { MAX_PHOTOS_PER_ADVENTURE, publicName, type CommunityCounts } from "@/lib/community";
 import { communityCounts, NO_COUNTS, PHOTO_BUCKET as BUCKET, type PhotoRow } from "@/lib/photosServer";
 
@@ -20,9 +21,9 @@ const LIMIT_MESSAGE = `You can add up to ${MAX_PHOTOS_PER_ADVENTURE} photos to o
 const UUID_RE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** What a visitor's browser gets: "you added this", never whose account it was */
-const shown = ({ user_id, path: _path, ...p }: PhotoRow, viewer: string | undefined, counts: CommunityCounts = NO_COUNTS) => {
+const shown = ({ user_id, path: _path, ...p }: PhotoRow, viewer: string | undefined, counts: CommunityCounts = NO_COUNTS, handle: string | null = null) => {
   void _path;
-  return { ...p, ...counts, mine: !!viewer && viewer === user_id };
+  return { ...p, ...counts, handle, mine: !!viewer && viewer === user_id };
 };
 
 // GET /api/photos?slug=<slug>
@@ -38,8 +39,11 @@ export async function GET(req: NextRequest) {
   }
   const photos = data as PhotoRow[];
   const { data: { user } } = await (await createServerClient()).auth.getUser();
-  const counts = await communityCounts(admin, "photo", photos.map((p) => p.id), user?.id);
-  return NextResponse.json({ photos: photos.map((p) => shown(p, user?.id, counts.get(p.id))) });
+  const [counts, links] = await Promise.all([
+    communityCounts(admin, "photo", photos.map((p) => p.id), user?.id),
+    peopleLinks(admin, user?.id, photos.map((p) => p.user_id)),
+  ]);
+  return NextResponse.json({ photos: photos.map((p) => shown(p, user?.id, counts.get(p.id), links.get(p.user_id) ?? null)) });
 }
 
 // POST /api/photos — upload a photo

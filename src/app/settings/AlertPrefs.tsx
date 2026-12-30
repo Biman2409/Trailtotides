@@ -9,7 +9,7 @@ import { EMAIL_ALERTS } from "@/lib/features";
 
 const ROWS: { key: keyof AccountPrefs; title: string; body: string }[] = [
   { key: "wishlistAlerts", title: "Wishlist alerts", body: "Email me when an adventure on my wishlist is about to come into season, or its price drops." },
-  { key: "passportPublic", title: "Public Adventure Passport", body: "Anyone with the link can see my passport: rank, stamps, badges and capability radar. Never my health answers." },
+  { key: "passportPublic", title: "Passport link", body: "Anyone with the link can see just my passport, even without an account. This is separate from my profile above." },
 ].filter((r) => EMAIL_ALERTS || r.key !== "wishlistAlerts") as { key: keyof AccountPrefs; title: string; body: string }[];
 
 export default function AlertPrefs({ initial, username }: { initial: AccountPrefs; username: string | null }) {

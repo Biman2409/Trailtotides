@@ -2,6 +2,7 @@ import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { rateLimitShared, getClientIp } from "@/lib/rateLimit";
+import { peopleLinks } from "@/lib/peopleServer";
 import { z } from "zod";
 
 type Comment = {
@@ -37,7 +38,7 @@ async function readJson(path: string): Promise<unknown> {
 }
 
 /** What anyone can see of a comment: never the account id behind it */
-const shown = (c: Comment) => ({ id: c.id, name: c.name, body: c.body, createdAt: c.createdAt });
+const shown = (c: Comment, links?: Map<string, string>) => ({ id: c.id, name: c.name, body: c.body, createdAt: c.createdAt, handle: links?.get(c.userId ?? "") ?? null });
 
 const isComment = (c: unknown): c is Comment =>
   !!c && typeof c === "object" && typeof (c as Comment).id === "string" && typeof (c as Comment).body === "string";
@@ -52,7 +53,7 @@ async function readComments(slug: string): Promise<Comment[]> {
   const old = Array.isArray(legacy) ? legacy : (legacy as { comments?: unknown[] } | null)?.comments ?? [];
   const { data: files } = await admin.storage.from(STORAGE_BUCKET).list(slug, { limit: 500, sortBy: { column: "name", order: "desc" } });
   const fresh = await Promise.all((files ?? []).filter((f) => f.name.endsWith(".json")).map((f) => readJson(`${slug}/${f.name}`)));
-  const all = [...fresh, ...old].filter(isComment).map(shown);
+  const all = [...fresh, ...old].filter(isComment);
   return all.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 }
 
@@ -62,7 +63,10 @@ export async function GET(req: NextRequest) {
 
   try {
     await ensureBucket();
-    return NextResponse.json({ comments: await readComments(slug) });
+    const comments = await readComments(slug);
+    const { data: { user } } = await (await createServerClient()).auth.getUser();
+    const links = await peopleLinks(admin, user?.id, comments.map((c) => c.userId));
+    return NextResponse.json({ comments: comments.map((c) => shown(c, links)) });
   } catch {
     return NextResponse.json({ comments: [] });
   }

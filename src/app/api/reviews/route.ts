@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { SEED_REVIEWS } from "@/lib/seedReviews";
 import { rateLimit } from "@/lib/rateLimit";
+import { peopleLinks } from "@/lib/peopleServer";
 import { adventures } from "@/lib/data";
 import { communityCounts, NO_COUNTS } from "@/lib/photosServer";
 import { z } from "zod";
@@ -51,8 +52,11 @@ export async function GET(req: NextRequest) {
   // Who wrote it stays private: the browser gets "a member wrote this" and "you wrote this",
   // never the account id
   const { data: { user } } = await (await createServerClient()).auth.getUser();
-  const counts = await communityCounts(admin, "review", dbReviews.map((r) => r.id), user?.id);
-  const enrichedDb = dbReviews.map(({ user_id, ...r }) => ({ ...r, ...(counts.get(r.id) ?? NO_COUNTS), avatar_id: avatarMap[user_id] ?? null, member: true, mine: !!user && user.id === user_id }));
+  const [counts, links] = await Promise.all([
+    communityCounts(admin, "review", dbReviews.map((r) => r.id), user?.id),
+    peopleLinks(admin, user?.id, uniqueUserIds),
+  ]);
+  const enrichedDb = dbReviews.map(({ user_id, ...r }) => ({ ...r, ...(counts.get(r.id) ?? NO_COUNTS), avatar_id: avatarMap[user_id] ?? null, handle: links.get(user_id) ?? null, member: true, mine: !!user && user.id === user_id }));
 
   // Merge: real DB reviews first, then seed reviews that don't duplicate
   const dbIds = new Set(enrichedDb.map((r) => r.id));
