@@ -22,7 +22,7 @@ import { listFrom } from "@/lib/userLists";
 type Admin = ReturnType<typeof createAdminClient>;
 type Result = { error?: string };
 const NOT_MATES = "You two aren't Trail Mates any more, so this chat is closed.";
-const OPEN_FIRST = "Open your profile to Trail Mates or members in Settings first, so people can see who they're talking to.";
+const OPEN_FIRST = "Keep your profile open and confirm you're 18 or over in Settings first, so people can see who they're talking to.";
 const name = z.string().trim().min(3).max(20);
 const adventure = z.string().max(120).refine(isAdventure);
 
@@ -253,7 +253,7 @@ export async function giveKudos(id: string, on: boolean): Promise<Result> {
 
 // ── Ask me about it, and looking for company ───────────────────────────────────
 
-/** Both show your name to other members, so your profile has to be open, which is also where 18+ is asked */
+/** Both show your name to other members, so your profile has to be open and you have to be 18 or over */
 async function opened(admin: Admin, user: User): Promise<boolean> {
   return isAdult(user) && (await privacyOf(admin, user.id)).visibility !== "private";
 }

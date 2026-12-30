@@ -18,7 +18,7 @@ export default async function TrailMatesPage() {
   const [lists, extras, known, link, privacy] = await Promise.all([orNull(mateLists(admin, user.id)), orNull(mateExtras(admin, user.id)), orNull(peopleYouKnow(admin, user.id)), admin.from("mate_links").select("code").eq("user_id", user.id).maybeSingle(), privacyOf(admin, user.id)]);
   return (
     <MatesShell active="mates" title="Trail Mates" line="The people you'd share a tent with. Or at least a trail." counts={counts}>
-      {lists ? <MatesClient lists={lists} extras={extras ?? {}} isPrivate={privacy.visibility === "private"}>
+      {lists ? <MatesClient lists={lists} extras={extras ?? {}} isPrivate={privacy.visibility === "private"} adult={isAdult(user)}>
         <div className="grid md:grid-cols-2 gap-4 items-start">
           <section id="invite" className="scroll-mt-28 rounded-2xl p-5" style={box}><h2 className="text-lg font-bold tracking-tight mb-1.5" style={{ color: "var(--text-primary)" }}>Invite a friend</h2><InviteLink key={link.data?.code} code={link.data?.code ?? null} adult={isAdult(user)} isPrivate={privacy.visibility === "private"} /></section>
           <section id="find" className="scroll-mt-28 rounded-2xl p-5" style={box}><h2 className="text-lg font-bold tracking-tight mb-3" style={{ color: "var(--text-primary)" }}>Find people</h2><FindPeople known={known ?? []} /></section>

@@ -166,7 +166,8 @@ export default function SignUpPage() {
             </div>
           )}
 
-          <div className="mb-5"><GoogleSignInButton next={next ?? "/"} label="Sign up with Google" /></div>
+          <div className="mb-5"><GoogleSignInButton next={next ?? "/"} label="Sign up with Google" />
+            <p className="mt-2 text-[12.5px] text-white/60 leading-5 text-center">Using Google? Your profile starts open to logged-in members. If you&apos;re under 18, or would rather not, make it private in Settings.</p></div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* What an account needs */}
@@ -324,6 +325,10 @@ export default function SignUpPage() {
                 ))}
               </label>
             </div>
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" name="private_profile" className="w-5 h-5 shrink-0 accent-[#ff5100]" />
+              <span className="text-[13px] text-white/70 leading-5">Keep my profile private. Otherwise logged-in members can open it: passport, badges, capability scores and what you post. Under 18? Please tick this. You can change it any time in Settings.</span>
+            </label>
 
             <div>
               <button

@@ -6,11 +6,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, MessageCircle, UserMinus, UsersRound, X } from "lucide-react";
 import { toast } from "sonner";
+import AdultTick from "@/components/people/AdultTick";
 import PersonFace from "@/components/people/PersonFace";
 import ReportButton from "@/components/people/ReportButton";
 import { answerRequest, endMates, setBlocked } from "@/app/people/actions";
 import { chatHref, planHref, type MateExtra } from "@/lib/mates";
-import { personHref } from "@/lib/people";
+import { ADULTS_ONLY, personHref } from "@/lib/people";
 import type { MateCard, MateLists } from "@/lib/peopleServer";
 import { timeAgo } from "@/lib/community";
 import { announceEarned } from "@/lib/awardXP";
@@ -21,9 +22,10 @@ const btn = "inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-f
 const line = { border: "1px solid var(--border-default)", color: "var(--text-secondary)" };
 
 /** `children`: ways to find more people. First on the page while there's nobody, after your mates once there is. */
-export default function MatesClient({ lists, extras, isPrivate, children }: { lists: MateLists; extras: Record<string, MateExtra>; isPrivate: boolean; children: ReactNode }) {
+export default function MatesClient({ lists, extras, isPrivate, adult, children }: { lists: MateLists; extras: Record<string, MateExtra>; isPrivate: boolean; /** They've already said they're 18 or over */ adult: boolean; children: ReactNode }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
+  const [over18, setOver18] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   const { received, sent, mates, blocked } = lists;
 
@@ -47,10 +49,11 @@ export default function MatesClient({ lists, extras, isPrivate, children }: { li
 
       {received.length > 0 && (
         <Group title="Waiting for you" n={received.length}>
+          {!adult && <li><AdultTick checked={over18} onChange={setOver18} /></li>}
           {received.map((p) => (
             <Row key={p.id} p={p} sub={timeAgo(p.since)}>
               <div className="flex flex-wrap items-center gap-2">
-                <button type="button" disabled={busy === p.id} onClick={() => run(p.id, () => answerRequest(p.id, true), `You and ${p.name} are Trail Mates.`)} className={`${btn} text-[#1c1814]`} style={{ background: "#ff5100" }}><Check className="w-4 h-4" />Accept</button>
+                <button type="button" disabled={busy === p.id} onClick={() => !adult && !over18 ? toast.error(ADULTS_ONLY) : run(p.id, () => answerRequest(p.id, true, over18 || undefined), `You and ${p.name} are Trail Mates.`)} className={`${btn} text-[#1c1814]`} style={{ background: "#ff5100" }}><Check className="w-4 h-4" />Accept</button>
                 <button type="button" disabled={busy === p.id} onClick={() => run(p.id, () => answerRequest(p.id, false), "Request declined. They won't be told.")} className={btn} style={line}><X className="w-4 h-4" />Decline</button>
                 <ReportButton kind="request" target={p.id} />
               </div>

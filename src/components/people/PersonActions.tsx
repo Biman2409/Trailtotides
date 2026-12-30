@@ -78,8 +78,9 @@ export default function PersonActions({ username, name, relation, mateId, note, 
       {relation === "received" && mateId && (
         <div className="space-y-2">
           <p className="text-[14px]" style={{ color: "var(--text-primary)" }}><b>{first}</b> wants to be your Trail Mate.{note && <> &ldquo;{note}&rdquo;</>}</p>
+          {!adult && <AdultTick checked={over18} onChange={(on) => { setOver18(on); setError(""); }} />}
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={busy} onClick={() => run(() => answerRequest(mateId, true), `You and ${first} are Trail Mates.`)} className={`${main} text-[#1c1814]`} style={{ background: "#ff5100" }}><Check className="w-4 h-4" />Accept</button>
+            <button type="button" disabled={busy} onClick={() => !adult && !over18 ? setError(ADULTS_ONLY) : run(() => answerRequest(mateId, true, over18 || undefined), `You and ${first} are Trail Mates.`)} className={`${main} text-[#1c1814]`} style={{ background: "#ff5100" }}><Check className="w-4 h-4" />Accept</button>
             <button type="button" disabled={busy} onClick={() => run(() => answerRequest(mateId, false), "Request declined. They won't be told.")} className={main} style={line}><X className="w-4 h-4" />Decline</button>
           </div>
         </div>

@@ -10,27 +10,30 @@ import { ADULTS_ONLY, personHref, VISIBILITY, type Visibility } from "@/lib/peop
 import AdultTick from "@/components/people/AdultTick";
 import { SAY } from "@/lib/messages";
 
-/** Who can open your profile. Private until you say otherwise. */
+/** Who can open your profile. Open to members until you say otherwise. */
 export default function PrivacySettings({ initial, username, adult: alreadyAdult }: { initial: { visibility: Visibility; showWishlist: boolean; mateEmails: boolean }; username: string | null; adult: boolean }) {
   const [saved, setSaved] = useState(initial);
   const [adult, setAdult] = useState(alreadyAdult);
-  // The choice waiting for the 18 or over tick
-  const [wanted, setWanted] = useState<Visibility | null>(null);
   const [over18, setOver18] = useState(false);
   const [error, setError] = useState("");
 
-  function choose(v: Visibility, confirmed = adult) {
-    if (v !== "private" && !confirmed) { setWanted(v); return; }
-    setWanted(null); setError("");
+  function choose(v: Visibility) {
     save({ visibility: v }, v === "private" ? "Your profile is private." : v === "mates" ? "Only your Trail Mates can see your profile." : "Other members can now open your profile.");
+  }
+
+  async function confirmAge() {
+    if (!over18) { setError(ADULTS_ONLY); return; }
+    const res = await savePrivacy({ adult: true }).catch(() => ({ error: SAY.offline }));
+    if (res.error) { setError(res.error); return; }
+    setAdult(true);
+    toast.success("Thanks. Trail Mates and chat are all yours.");
   }
 
   async function save(change: Partial<typeof saved>, done: string) {
     const before = saved;
     setSaved({ ...saved, ...change });
-    const res = await savePrivacy({ ...change, adult: over18 || undefined }).catch(() => ({ error: SAY.offline }));
+    const res = await savePrivacy(change).catch(() => ({ error: SAY.offline }));
     if (res.error) { setSaved(before); toast.error(res.error); return; }
-    if (over18 && change.visibility && change.visibility !== "private") setAdult(true);
     toast.success(done);
   }
 
@@ -39,7 +42,7 @@ export default function PrivacySettings({ initial, username, adult: alreadyAdult
       <Section title="Who can see your profile" subtitle="Your profile shows your name, passport, badges, capability scores, photos, reviews and stories.">
         <div role="radiogroup" aria-label="Who can see your profile" className="space-y-2">
           {VISIBILITY.map((v) => {
-            const on = (wanted ?? saved.visibility) === v.key;
+            const on = saved.visibility === v.key;
             return (
               <label key={v.key} className="flex items-start gap-3 p-4 rounded-xl cursor-pointer" style={{ border: `1px solid ${on ? "#ff5100" : "var(--border-subtle)"}`, background: on ? "rgba(255,81,0,0.06)" : undefined }}>
                 <input type="radio" name="visibility" checked={on} className="mt-1 accent-[#ff5100]"
@@ -52,15 +55,12 @@ export default function PrivacySettings({ initial, username, adult: alreadyAdult
             );
           })}
         </div>
-        {wanted && (
-          <form className="mt-3 rounded-xl p-4 space-y-3" style={{ border: "1px solid var(--border-default)" }}
-            onSubmit={(e) => { e.preventDefault(); if (over18) choose(wanted, true); else setError(ADULTS_ONLY); }}>
+        {!adult && (
+          <form className="mt-3 rounded-xl p-4 space-y-3" style={{ border: "1px solid var(--border-default)" }} onSubmit={(e) => { e.preventDefault(); confirmAge(); }}>
             <AdultTick checked={over18} onChange={(on) => { setOver18(on); setError(""); }} />
             {error && <p role="alert" className="text-[13.5px] text-red-500">{error}</p>}
-            <div className="flex flex-wrap gap-2">
-              <button type="submit" className="h-11 px-5 rounded-full text-[14px] font-semibold text-[#1c1814]" style={{ background: "#ff5100" }}>Open my profile</button>
-              <button type="button" onClick={() => { setWanted(null); setOver18(false); setError(""); }} className="h-11 px-5 rounded-full text-[14px] font-semibold" style={{ border: "1px solid var(--border-default)", color: "var(--text-secondary)" }}>Keep it private</button>
-            </div>
+            <button type="submit" className="h-11 px-5 rounded-full text-[14px] font-semibold text-[#1c1814]" style={{ background: "#ff5100" }}>Confirm</button>
+            <p className="text-[13px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>Under 18? Please set your profile to Private.</p>
           </form>
         )}
         <label className={`flex items-start justify-between gap-4 mt-5 ${saved.visibility === "private" ? "opacity-50" : "cursor-pointer"}`}>

@@ -29,7 +29,7 @@ export async function startChallenge(input: { goal: number; ends: string; to: st
   if (!parsed.success) return { error: `Pick at least one mate, and a number from 1 to ${MAX_GOAL}.` };
   const { goal, ends, to } = parsed.data;
   return act(async (me, admin, adult) => {
-    if (!adult) return { error: "Open your profile to Trail Mates in Settings first." };
+    if (!adult) return { error: "Challenges are for adults. Confirm you're 18 or over in Settings first." };
     const { count, error } = await admin.from("mate_challenges").select("id", { count: "exact", head: true }).eq("owner_id", me).gte("ends", today);
     if (error) throw error;
     if ((count ?? 0) >= MAX_RUNNING) return { error: `You have ${MAX_RUNNING} challenges running. Finish one, or end one, before the next.` };

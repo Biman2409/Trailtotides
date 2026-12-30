@@ -79,6 +79,16 @@ export async function signUp(formData: FormData): Promise<ActionResult> {
     return { error: "We couldn't create your account just now. Please try again in a moment." };
   }
 
+  // Profiles start open to members. Asking for a private one and not getting it isn't acceptable, so the sign-up stops there.
+  if (formData.get("private_profile") === "on") {
+    const { error } = await adminClient.from("member_privacy").upsert({ user_id: data.user.id, visibility: "private" }, { onConflict: "user_id" });
+    if (error) {
+      console.error("sign-up privacy:", error.message);
+      await adminClient.auth.admin.deleteUser(data.user.id);
+      return { error: "We couldn't create your account just now. Please try again in a moment." };
+    }
+  }
+
   const link = await callbackLink(data.properties.hashed_token, "signup", next);
   const sent = await sendVerificationEmail(email, link, firstName(full_name));
   if ("error" in sent) {

@@ -48,8 +48,10 @@ export default function TrailCompany({ slug, name }: { slug: string; name: strin
   if (!state.signedIn) return <p className="text-[14px] leading-relaxed" style={soft}><Link href={loginHref(`/experiences/${slug}#company`)} className="font-semibold underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>Log in</Link> to find people who&apos;ve done {name}, or someone to go with.</p>;
   if (state.operator) return <p className="text-[14px]" style={soft}>This part is for travellers.</p>;
 
-  const { me, guides, company } = state;
-  const settings = <Link href="/settings#privacy" className="font-semibold underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>Open your profile in Settings</Link>;
+  const { guides, company } = state;
+  // Joining in needs both; Settings is where either is put right
+  const me = { ...state.me, open: state.me.open && state.me.adult };
+  const settings = <Link href="/settings#privacy" className="font-semibold underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>{state.me.open ? "Confirm you're 18 or over in Settings" : "Open your profile in Settings"}</Link>;
   return (
     <div className="space-y-8">
       <section className="space-y-3">

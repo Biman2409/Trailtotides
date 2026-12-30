@@ -52,8 +52,8 @@ export async function savePrivacy(input: { visibility?: Visibility; showWishlist
     if (visibility && visibility !== "private") {
       const { data } = await admin.from("profiles").select("username").eq("id", id).maybeSingle();
       if (!data?.username) return { error: "Pick a username first. It's the address of your profile." };
-      if (!(await adult(admin, user, parsed.data.adult))) return { error: ADULTS_ONLY };
     }
+    if (parsed.data.adult) await adult(admin, user, true);
     const { error } = await admin.from("member_privacy").upsert({
       user_id: id, updated_at: new Date().toISOString(),
       ...(visibility ? { visibility } : {}), ...(showWishlist !== undefined ? { show_wishlist: showWishlist } : {}), ...(mateEmails !== undefined ? { mate_emails: mateEmails } : {}),
@@ -117,9 +117,11 @@ export async function searchPeople(text: string): Promise<Result & { people?: Fo
   return res.error ? res : { people };
 }
 
-export async function answerRequest(requestId: string, accept: boolean): Promise<Result> {
+/** `over18`: they've just said so. Saying yes opens a chat, so it's asked here as well as when sending a request. */
+export async function answerRequest(requestId: string, accept: boolean, over18?: boolean): Promise<Result> {
   if (!z.uuid().safeParse(requestId).success) return { error: SAY.stale };
-  return act(async (id, admin) => {
+  return act(async (id, admin, user) => {
+    if (accept && !(await adult(admin, user, over18 === true))) return { error: ADULTS_ONLY };
     const { data, error } = await admin.from("trail_mates")
       .update({ status: accept ? "accepted" : "declined", responded_at: new Date().toISOString() })
       .eq("id", requestId).eq("addressee_id", id).eq("status", "pending").select("id, requester_id");
