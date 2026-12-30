@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, ChevronRight, Clock, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, Clock, Search } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { GUIDES, GUIDES_UPDATED, TOPICS, guideBySlug, guideHref, readMinutes } from "@/lib/adventurepedia";
@@ -12,8 +12,8 @@ import { InlineContents, SideContents } from "../Contents";
 import { MarkRead } from "../readState";
 import { SITE_URL } from "@/lib/site";
 
-// Guides that give health advice without being in the health topic still carry the note
-const HEALTH_ADVICE = new Set(["getting-fit", "riding-the-high-passes", "trail-craft"]);
+// Guides that give health advice outside the health and safety topics still carry the note
+const HEALTH_ADVICE = new Set(["getting-fit", "boots-and-feet", "families-and-older-trekkers", "riding-the-high-passes", "trail-craft"]);
 
 // The offline maps guide has its own folder, which wins over this route
 export function generateStaticParams() {
@@ -38,6 +38,9 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   if (!g || g.custom) notFound();
   const topic = TOPICS.find((t) => t.id === g.topic)!;
   const related = g.related.map(guideBySlug).filter((r): r is NonNullable<typeof r> => !!r);
+  // Where this guide sits on its shelf, and the ones either side of it
+  const shelf = GUIDES.filter((x) => x.topic === g.topic);
+  const at = shelf.findIndex((x) => x.slug === g.slug);
   const updated = g.updated ?? GUIDES_UPDATED;
   const contents = [{ id: "short-version", title: "The short version" }, ...g.sections.map((s) => ({ id: s.id, title: s.title }))];
   const applies = g.appliesTo?.map((type) => ({ type, n: adventures.filter((a) => a.type === type).length })).filter((x) => x.n > 0) ?? [];
@@ -67,7 +70,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </div>
             <p className="text-[17px] leading-[1.6] t-text-2 mt-4">{g.summary}</p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4 text-[13px] t-text-3">
-              <TopicChip>{topic.label}</TopicChip>
+              <TopicChip>{topic.label} · {at + 1} of {shelf.length}</TopicChip>
               <span className="inline-flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" />{readMinutes(g)} min read</span>
               <Updated date={updated} />
             </div>
@@ -88,7 +91,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             </div>
 
             <Sources sources={g.sources} />
-            {(g.topic === "health" || HEALTH_ADVICE.has(g.slug)) && <HealthNote reviewer={g.reviewer} />}
+            {(g.topic === "health" || g.topic === "safety" || HEALTH_ADVICE.has(g.slug)) && <HealthNote reviewer={g.reviewer} />}
 
             {/* ── Adventures it applies to ── */}
             {applies.length > 0 && (
@@ -100,10 +103,26 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               </div>
             )}
 
+            {/* ── Before and after it on the same shelf ── */}
+            <nav className="mt-12 grid sm:grid-cols-2 gap-3" aria-label={`More in ${topic.label}`}>
+              {[shelf[at - 1], shelf[at + 1]].map((n, i) => n && (
+                <Link key={n.slug} href={guideHref(n)} rel={i ? "next" : "prev"}
+                  className={`group flex items-center gap-3 rounded-2xl p-4 transition-colors hover:border-[#ff5100]/50 ${i ? "sm:col-start-2 justify-between text-right" : ""}`}
+                  style={{ background: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
+                  {!i && <ArrowLeft className="w-4 h-4 shrink-0 t-text-3" />}
+                  <span className={i ? "flex-1" : ""}>
+                    <span className="block text-[12px] t-text-3">{i ? "Next" : "Previous"} in {topic.label}</span>
+                    <span className="block text-[15px] font-semibold t-text leading-snug group-hover:text-[#ff5100] transition-colors">{n.short}</span>
+                  </span>
+                  {!!i && <ArrowRight className="w-4 h-4 shrink-0 t-text-3" />}
+                </Link>
+              ))}
+            </nav>
+
             {/* ── Related ── */}
             {related.length > 0 && (
               <div className="mt-12">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] t-text-3 mb-3">Read next</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] t-text-3 mb-3">Related guides</p>
                 <ul className="grid sm:grid-cols-3 gap-3">
                   {related.map((r) => (
                     <li key={r.slug}>

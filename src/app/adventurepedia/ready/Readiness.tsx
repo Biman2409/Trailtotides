@@ -14,14 +14,14 @@ const GROUPS: { title: string; items: { id: string; text: string; why: string; h
       { id: "matchmaker", text: "I've taken the Matchmaker, and my trip is rated ready or a stretch for me", why: "It compares what the trip asks with what you can do.", href: "/matchmaker", link: "Take the Matchmaker" },
       { id: "benchmark", text: "I can meet the fitness benchmark for my trip's grade", why: "For a moderate trek: jog 5 km in about 40 minutes, or climb 40 floors with a 5 kg pack.", href: "/adventurepedia/getting-fit#how-fit", link: "Benchmarks by grade" },
       { id: "training", text: "I've trained for at least 6 weeks, including back-to-back days", why: "Turning up untrained is the most common reason treks go badly.", href: "/adventurepedia/getting-fit#plan", link: "The 8-week plan" },
-      { id: "doctor", text: "I've talked to a doctor about my health, medicines and the trip's height", why: "Heart, lung and blood conditions, pregnancy and some medicines need a doctor's view.", href: "/adventurepedia/altitude-sickness#medicines", link: "Medicines and altitude" },
+      { id: "doctor", text: "I've talked to a doctor about my health, medicines and the trip's height", why: "Heart, lung and blood conditions, pregnancy and some medicines need a doctor's view.", href: "/adventurepedia/health-conditions", link: "Trekking with a health condition" },
       { id: "altitude", text: "I know the signs of altitude sickness and the rule: never go higher with symptoms", why: "It's the most common serious problem on Himalayan trips.", href: "/adventurepedia/altitude-sickness#symptoms", link: "Know the signs" },
     ],
   },
   {
     title: "Kit",
     items: [
-      { id: "shoes", text: "My shoes have ankle support, good grip, and 20 km or more in them", why: "Blisters and slips from new or flat shoes end more treks than anything else.", href: "/adventurepedia/what-to-pack#shoes", link: "Shoes" },
+      { id: "shoes", text: "My shoes have ankle support, good grip, and 20 km or more in them", why: "Blisters and slips from new or flat shoes end more treks than anything else.", href: "/adventurepedia/boots-and-feet", link: "Boots and feet" },
       { id: "layers", text: "My warm layers and sleeping bag are rated for the coldest night", why: "Summit mornings and winter camps can drop to -10°C or below.", href: "/adventurepedia/what-to-pack#layers", link: "The layering system" },
       { id: "packed", text: "I've packed from my trip's own checklist, and my offload bag is under 10 kg", why: "Every trek guide has a list tuned to its season and height.", href: "/adventurepedia/treks", link: "Trek guides" },
       { id: "firstaid", text: "My daypack has my medicines, a blister kit, ORS, sunscreen and a headtorch", why: "These are the things you need before you reach camp.", href: "/adventurepedia/first-aid-and-water#kit", link: "Personal first-aid kit" },
@@ -41,6 +41,7 @@ const GROUPS: { title: string; items: { id: string; text: string; why: string; h
     title: "Safety on the way",
     items: [
       { id: "offline", text: "The trail and an offline map are on my phone, tested in airplane mode", why: "There's no signal on most treks, but GPS still works.", href: "/adventurepedia/offline-maps", link: "Take your trek offline" },
+      { id: "weather", text: "I've checked the weather warnings, and that the trail and road are open", why: "Districts close trails at short notice for snow and heavy rain.", href: "/adventurepedia/mountain-weather#forecast", link: "Find a real forecast" },
       { id: "contacts", text: "Someone at home has my itinerary, the operator's number and when to raise the alarm", why: "It's how help starts if you don't come back on time.", href: "/adventurepedia/insurance-and-emergencies#if-it-happens", link: "If something goes wrong" },
       { id: "power", text: "I have a charged power bank and know how to keep it warm", why: "Cold drains batteries fast.", href: "/adventurepedia/camp-life#phones-tips", link: "Phones and power" },
       { id: "lnt", text: "I'll carry out all my rubbish, including used toilet paper", why: "There's no collection at 3,500 m. Whatever you leave stays.", href: "/adventurepedia/leave-no-trace", link: "Leave no trace" },

@@ -258,6 +258,7 @@ export default function OfflineMapsPage() {
                   <AppRow name="Coros" href="https://coros.com/getapp" cost="Coros app, free" how={<>Share the GPX to the Coros app to import a route, then sync the watch.</>} />
                   <AppRow name="Others" href="https://www.topografix.com/gpx.asp" cost="Wahoo, Polar, Amazfit, handheld GPS" how={<>Nearly all import GPX in their app or desktop software as a route or course.</>} />
                 </div>
+                <P><B>Check satellite features before you bring a device to India.</B> Satellite messengers such as Garmin inReach need a licence, and the UK government warns that some handheld and cycling GPS units may too. See <Link href="/adventurepedia/insurance-and-emergencies#devices" className="font-semibold underline underline-offset-2">the rules on satellite devices</Link>.</P>
               </Section>
 
               {/* ── On the trail ── */}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   Mountain, Backpack, Dumbbell, CalendarDays, BadgeCheck, FileText, Footprints, Droplets, LifeBuoy, Leaf, Bike, Waves, MapPinned,
+  Compass, Route, BookOpenText, HeartPulse, Sun, CloudLightning, Snowflake, Users, Camera,
   AlertTriangle, Lightbulb,
 } from "lucide-react";
 import type { Block, Guide } from "@/lib/adventurepedia";
@@ -12,6 +13,7 @@ export const serif = { fontFamily: "var(--font-display), Georgia, serif", fontWe
 const ICONS: Record<Guide["icon"], typeof Mountain> = {
   altitude: Mountain, pack: Backpack, fitness: Dumbbell, season: CalendarDays, operator: BadgeCheck, permit: FileText,
   trail: Footprints, water: Droplets, emergency: LifeBuoy, leaf: Leaf, ride: Bike, raft: Waves, map: MapPinned,
+  compass: Compass, road: Route, book: BookOpenText, boot: Footprints, heart: HeartPulse, sun: Sun, weather: CloudLightning, snow: Snowflake, people: Users, camera: Camera,
 };
 
 export function GuideIcon({ icon, className }: { icon: Guide["icon"]; className?: string }) {

@@ -85,6 +85,7 @@ export const EXTRA_GUIDES: Guide[] = [
     summary: "Periods and toilets on the trail, contraception and altitude, UTIs, going solo or in a women's group, and choosing an operator you feel safe with.",
     topic: "health",
     icon: "trail",
+    updated: "2026-12-30",
     tldr: [
       "Periods may come early, late or heavier at altitude. Pack more supplies than you expect.",
       "Carry used pads and tampons out in a sealed, opaque bag. A menstrual cup means less to carry.",
@@ -113,7 +114,7 @@ export const EXTRA_GUIDES: Guide[] = [
           { list: [
             "**Hormonal contraception:** combined pills slightly raise the risk of blood clots, and long stays very high, dehydration and immobility add to it. Talk to your doctor before a high trek; some people switch method or carry on with care.",
             "**Skipping a period:** some people use their pill to skip a bleed during a trek. Ask your doctor whether that suits you.",
-            "**Urinary infections:** drink 3 to 4 litres a day, pee when you need to, and wipe front to back. Ask your doctor about carrying a course of treatment for remote treks.",
+            "**Urinary infections:** drink regularly through the day, pee when you need to, and wipe front to back. Ask your doctor about carrying a course of treatment for remote treks.",
             "**Pregnancy:** most doctors advise against sleeping above about 3,000 m while pregnant, and against remote treks far from care. Talk to yours.",
             "**Iron:** low iron makes altitude harder. If you're often anaemic, get it checked weeks before you go.",
           ] },
@@ -142,6 +143,10 @@ export const EXTRA_GUIDES: Guide[] = [
     ],
     related: ["first-aid-and-water", "choosing-an-operator", "camp-life"],
     appliesTo: ["Trekking"],
+    sources: [
+      { label: "High-altitude travel and altitude illness (including pregnancy) — CDC Yellow Book", url: "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html" },
+      { label: "Pregnant travellers — CDC Yellow Book", url: "https://www.cdc.gov/yellow-book/hcp/family-travel/pregnant-travelers.html" },
+    ],
   },
 
   // ── Plan & prepare ──────────────────────────────────────────────────────────
@@ -287,7 +292,7 @@ export const EXTRA_GUIDES: Guide[] = [
     title: "Wildlife on the trail: dogs, leeches, snakes and bears",
     short: "Wildlife on the trail",
     summary: "Village dogs and rabies, monsoon leeches, snakes in the lower forests, bears, monkeys and pack animals: how to avoid trouble and what to do if it finds you.",
-    topic: "trail",
+    topic: "safety",
     icon: "leaf",
     tldr: [
       "Any bite or scratch from a dog or other mammal: wash it with soap and water for 15 minutes and get rabies shots urgently.",

@@ -60,6 +60,18 @@ test("guide slugs and section ids are unique, and every guide has a known topic"
   }
 });
 
+test("every guide sits on exactly one shelf, in the reading order TOPICS gives", () => {
+  const shelved = TOPICS.flatMap((t) => t.guides);
+  assert.equal(new Set(shelved).size, shelved.length, "a guide is on two shelves");
+  assert.deepEqual(GUIDES.map((g) => g.slug), shelved);
+  for (const t of TOPICS) for (const slug of t.guides) assert.equal(GUIDES.find((g) => g.slug === slug)?.topic, t.id, `${slug}: its topic isn't the shelf it's on`);
+});
+
+test("health and safety guides say where their facts come from", () => {
+  const unsourced = GUIDES.filter((g) => (g.topic === "health" || g.topic === "safety") && !g.sources?.length).map((g) => g.slug);
+  assert.deepEqual(unsourced, []);
+});
+
 test("every internal link in the guides leads to a page and section that exist", () => {
   const map = pages();
   const check = (where: string, href: string) => {

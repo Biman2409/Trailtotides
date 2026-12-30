@@ -9,6 +9,8 @@
 import { ACTIVITIES } from "@/lib/activityGuides";
 import { AXIS_LABEL } from "@/lib/fitness";
 import { EXTRA_GUIDES } from "@/lib/guidesExtra";
+import { PLANNING_GUIDES } from "@/lib/guidesPlanning";
+import { SAFETY_GUIDES } from "@/lib/guidesSafety";
 import { blockText, plain } from "@/lib/guideText";
 
 
@@ -30,12 +32,25 @@ export interface Source { label: string; url: string }
 /** When the guides were last revised. A guide with its own `updated` overrides it. */
 export const GUIDES_UPDATED = "2026-11-26";
 
-export type Topic = "plan" | "health" | "trail";
+export type Topic = "plan" | "prepare" | "health" | "safety" | "trail" | "care";
 
-export const TOPICS: { id: Topic; label: string; blurb: string }[] = [
-  { id: "plan", label: "Plan & prepare", blurb: "Seasons, operators, permits, fitness and gear" },
-  { id: "health", label: "Health & safety", blurb: "Altitude, first aid, water and emergencies" },
-  { id: "trail", label: "On the trail", blurb: "Trail craft, navigation, riding the high passes and leaving no trace" },
+/**
+ * The shelves of the library, in the order a trip happens. `guides` is the reading order within
+ * each one: a new guide must be added here too, or a test fails.
+ */
+export const TOPICS: { id: Topic; label: string; blurb: string; guides: string[] }[] = [
+  { id: "plan", label: "Choose & plan", blurb: "Which trip, when, who with, what it costs and the paperwork",
+    guides: ["choosing-your-trek", "choosing-a-season", "choosing-an-operator", "budgeting", "permits-and-documents", "getting-to-the-trailhead", "families-and-older-trekkers", "trekking-words"] },
+  { id: "prepare", label: "Fitness & gear", blurb: "Get your body, your boots and your bag ready",
+    guides: ["getting-fit", "what-to-pack", "boots-and-feet"] },
+  { id: "health", label: "Health", blurb: "Altitude, sun, cold, water, injuries and existing conditions",
+    guides: ["altitude-sickness", "health-conditions", "first-aid-and-water", "sun-and-heat", "cold-injuries", "sprains-and-injuries", "women-on-treks"] },
+  { id: "safety", label: "Safety & emergencies", blurb: "Weather, snow, floods, wildlife, getting lost and getting help",
+    guides: ["insurance-and-emergencies", "mountain-weather", "monsoon-hazards", "snow-and-avalanches", "lost-or-separated", "wildlife-on-the-trail"] },
+  { id: "trail", label: "On the trail", blurb: "Walking, camping, finding your way and riding the high passes",
+    guides: ["trail-craft", "camp-life", "offline-maps", "riding-the-high-passes"] },
+  { id: "care", label: "People & nature", blurb: "Being a good guest in the mountains",
+    guides: ["leave-no-trace", "villages-and-culture", "photography-and-drones"] },
 ];
 
 export interface Guide {
@@ -45,7 +60,8 @@ export interface Guide {
   short: string;
   summary: string;
   topic: Topic;
-  icon: "altitude" | "pack" | "fitness" | "season" | "operator" | "permit" | "trail" | "water" | "emergency" | "leaf" | "ride" | "raft" | "map";
+  icon: "altitude" | "pack" | "fitness" | "season" | "operator" | "permit" | "trail" | "water" | "emergency" | "leaf" | "ride" | "raft" | "map"
+    | "compass" | "road" | "book" | "boot" | "heart" | "sun" | "weather" | "snow" | "people" | "camera";
   /** "The short version": what to remember if you read nothing else */
   tldr: string[];
   sections: GuideSection[];
@@ -83,7 +99,7 @@ const CORE_GUIDES: Guide[] = [
         id: "why",
         title: "What happens up high",
         blocks: [
-          { p: "The air at 4,000 m holds about 40% less oxygen per breath than at sea level. Your body copes by breathing faster, raising your heart rate and, over days, making more red blood cells. That adjustment is **acclimatisation**, and it can't be rushed." },
+          { p: "The air at 4,000 m holds about 40% less oxygen per breath than at sea level. Your body copes by breathing faster and raising your heart rate, and over the next 3 to 5 days it learns to work with less. That adjustment is **acclimatisation**, and it can't be rushed." },
           { p: "Altitude sickness is what happens when you climb faster than your body adjusts. It can start from about **2,500 m**, and it's common on Himalayan treks: most treks on Trail to Tides sleep above 3,000 m." },
           { table: { head: ["Band", "Height", "What to expect"], rows: [
             ["High", "1,500 to 3,500 m", "Breathless on climbs, mild headaches possible above 2,500 m"],
@@ -101,7 +117,7 @@ const CORE_GUIDES: Guide[] = [
             "**Fitness doesn't prevent it.** Fit people often climb faster, which raises the risk.",
             "**Age and sex make little difference.** Young, fit men get it as often as anyone.",
             "**A past episode** is the best predictor: plan an even slower ascent and talk to a doctor.",
-            "**Smoking, alcohol and sleeping pills** make things worse: they blunt breathing, especially at night.",
+            "**Alcohol, strong opioid painkillers and some sleeping pills** slow your breathing at night, just when you need it. Skip alcohol for at least the first 48 hours, and ask your doctor before taking anything to sleep.",
           ] },
         ],
       },
@@ -168,16 +184,17 @@ const CORE_GUIDES: Guide[] = [
           { p: "**Acetazolamide (Diamox)** speeds up acclimatisation and is widely used to prevent AMS on fast ascents (like flying to Leh) or by people who've had it before. It's prescription medicine: talk to your doctor before the trip. A sulfa antibiotic allergy doesn't usually rule it out, but tell your doctor about any serious drug allergy. Tingling fingers and needing to pee more are normal side effects." },
           { p: "Drugs like dexamethasone and nifedipine are used for HACE and HAPE emergencies by trained leaders and doctors. They are not something to self-prescribe, and they don't replace going down." },
           { p: "A **pulse oximeter** (the finger clip) is useful, but readings at altitude are naturally low and vary a lot. How someone looks and feels, and whether it's getting worse, matters more than any single number." },
-          { callout: "tip", title: "Medical conditions", text: "Heart or lung conditions, pregnancy, sickle cell disease or recent surgery all need a doctor's view before you go high. The Matchmaker's health questions flag adventures that may need clearance." },
+          { p: "**Small cans of oxygen,** sold in Leh and Manali, hold about 5 litres at most. They bring brief relief, not treatment. Don't count on one, and don't let it delay going down." },
+          { callout: "tip", title: "Medical conditions", text: "Heart or lung conditions, pregnancy, sickle cell disease or recent surgery all need a doctor's view before you go high. See [Trekking with a health condition](/adventurepedia/health-conditions). The Matchmaker's health questions flag adventures that may need clearance." },
         ],
       },
     ],
-    related: ["first-aid-and-water", "insurance-and-emergencies", "cold-injuries"],
+    related: ["health-conditions", "insurance-and-emergencies", "cold-injuries"],
     appliesTo: ["Trekking", "Motorcycling", "Mountaineering"],
     sources: [{ label: "High-altitude travel and altitude illness — CDC Yellow Book", url: "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html" },
       { label: "112, India's emergency number: questions and answers — Government of India", url: "https://112.gov.in/faq" },
       { label: "Emergency numbers in Nepal — UK Foreign, Commonwealth & Development Office", url: "https://www.gov.uk/foreign-travel-advice/nepal/getting-help" }],
-    updated: "2026-12-28",
+    updated: "2026-12-30",
   },
   {
     slug: "first-aid-and-water",
@@ -186,8 +203,9 @@ const CORE_GUIDES: Guide[] = [
     summary: "How much to drink and how to make it safe, keeping your stomach on side, and the small kit that handles most trail problems.",
     topic: "health",
     icon: "water",
+    updated: "2026-12-30",
     tldr: [
-      "Drink 3 to 4 litres a day at altitude, more on long climbs.",
+      "Drink little and often, enough to satisfy your thirst. Most people need 2 to 4 litres on a trekking day.",
       "Treat all stream water: boil it, use chlorine dioxide tablets, or a filter plus tablets.",
       "Pack oral rehydration salts, blister kit, painkillers and your own medicines in your daypack.",
       "Wash or sanitise hands before every meal. Most trek stomach bugs come from hands, not food.",
@@ -197,13 +215,14 @@ const CORE_GUIDES: Guide[] = [
         id: "how-much",
         title: "How much to drink",
         blocks: [
-          { p: "You lose a lot of water at altitude: dry air, fast breathing and hard work. Aim for **3 to 4 litres a day**, including tea and soup. Pale yellow urine means you're doing fine; dark means drink more." },
+          { p: "You lose water faster at altitude: dry air, fast breathing and hard work. Most people need **2 to 4 litres on a trekking day**, including tea and soup, depending on your size, the heat and the climb. Let thirst guide you, and check your urine: pale yellow means you're doing fine; dark means drink more." },
           { list: [
             "Start the day with half a litre before you walk.",
             "Sip every 20 to 30 minutes rather than gulping at stops.",
             "In winter, carry water in an insulated bottle or upside down in your pack so the lid doesn't freeze.",
             "Fill up with warm water at camp in the morning: you'll drink more of it in the cold.",
           ] },
+          { callout: "warn", title: "Don't force it down", text: "Drinking far more than you're thirsty for dilutes the salt in your blood, and can be dangerous. On long days, eat salty snacks or have some ORS too. More in [Sun and heat](/adventurepedia/sun-and-heat#drinking)." },
         ],
       },
       {
@@ -252,16 +271,21 @@ const CORE_GUIDES: Guide[] = [
         ],
       },
     ],
-    related: ["altitude-sickness", "what-to-pack", "insurance-and-emergencies"],
+    related: ["altitude-sickness", "sun-and-heat", "sprains-and-injuries"],
+    sources: [
+      { label: "Heat and cold illness in travellers (how much to drink) — CDC Yellow Book", url: "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/heat-and-cold-illness-in-travelers.html" },
+      { label: "Blisters — NHS", url: "https://www.nhs.uk/conditions/blisters/" },
+    ],
   },
   {
     slug: "insurance-and-emergencies",
     title: "Insurance, rescue and emergencies",
     short: "Insurance & emergencies",
     summary: "What your insurance has to cover for your adventure, how rescue actually works in the Indian Himalaya, and the rules on satellite devices.",
-    topic: "health",
+    topic: "safety",
     icon: "emergency",
     featured: true,
+    updated: "2026-12-30",
     tldr: [
       "Buy insurance that names trekking and covers your maximum altitude, including helicopter evacuation.",
       "Rescue in remote valleys means hours to days of walking or a stretcher: speed depends on your team.",
@@ -297,7 +321,7 @@ const CORE_GUIDES: Guide[] = [
         title: "Phones, satellite devices and signal",
         blocks: [
           { p: "Expect no mobile signal for most of a trek. BSNL and Jio sometimes reach higher than other networks near villages, but don't count on it." },
-          { callout: "warn", title: "Satellite devices in India", text: "Satellite phones and satellite messengers (Garmin inReach, Zoleo and similar) need permission from India's Department of Telecommunications. Carrying one without it is illegal, and tourists have been detained at airports for it. Operators with permits carry their own; ask. Nepal's rules are different." },
+          { callout: "warn", title: "Satellite devices in India", text: "Satellite phones and satellite messengers (Garmin inReach, Zoleo and similar) need permission from India's Department of Telecommunications. Carrying one without it is illegal, even if you're only passing through, and tourists have been detained at airports for it. The UK government warns that the rule may also cover some handheld and cycling GPS units. Operators with permits carry their own; ask. Nepal's rules are different." },
           { p: "Your phone's GPS works without signal. Load the trail before you go so you always know where you are: see [Take your trek offline](/adventurepedia/offline-maps)." },
         ],
       },
@@ -316,8 +340,11 @@ const CORE_GUIDES: Guide[] = [
         ],
       },
     ],
-    related: ["altitude-sickness", "choosing-an-operator", "offline-maps"],
-    sources: [{ label: "Department of Telecommunications, Government of India (satellite phone rules)", url: "https://dot.gov.in/" }],
+    related: ["lost-or-separated", "choosing-an-operator", "sprains-and-injuries"],
+    sources: [
+      { label: "Department of Telecommunications, Government of India (satellite phone rules)", url: "https://dot.gov.in/" },
+      { label: "India: safety and security, including satellite devices — UK Foreign, Commonwealth & Development Office", url: "https://www.gov.uk/foreign-travel-advice/india/safety-and-security" },
+    ],
   },
   {
     slug: "trail-craft",
@@ -326,6 +353,7 @@ const CORE_GUIDES: Guide[] = [
     summary: "Pacing, river crossings, snow, sun and weather: the habits that keep a trek safe and enjoyable from the first day to the last.",
     topic: "trail",
     icon: "trail",
+    updated: "2026-12-30",
     tldr: [
       "Start early: mountain weather usually turns in the afternoon.",
       "Walk at a pace where you can talk. Steady beats fast.",
@@ -380,7 +408,7 @@ const CORE_GUIDES: Guide[] = [
           { p: "UV gets stronger as you climb (roughly 10% more for every 1,000 m), and snow reflects it back up. Use SPF 50 on your face, ears, neck and the backs of your hands, and reapply after lunch." },
           { list: [
             "**Layer up before you're cold** and strip a layer before you sweat. Wet clothes chill fast when you stop.",
-            "**Lightning:** get off ridges and summits, away from lone trees and metal poles. Crouch on your pack if a storm is overhead.",
+            "**Lightning:** at the first thunder, get off ridges and summits, and away from lone trees, metal poles and water. Tents don't protect you. See [Weather and lightning](/adventurepedia/mountain-weather#lightning).",
             "**Night cold:** sleep in a dry base layer, wear a beanie and dry socks, and eat something before bed. A hot water bottle in your sleeping bag is the best trick there is.",
           ] },
         ],
@@ -395,7 +423,7 @@ const CORE_GUIDES: Guide[] = [
         ],
       },
     ],
-    related: ["offline-maps", "wildlife-on-the-trail", "cold-injuries"],
+    related: ["mountain-weather", "lost-or-separated", "boots-and-feet"],
     appliesTo: ["Trekking", "Mountaineering"],
   },
 
@@ -405,7 +433,7 @@ const CORE_GUIDES: Guide[] = [
     title: "What to pack for a Himalayan trek",
     short: "What to pack",
     summary: "The layering system that keeps you warm at -10°C, the right shoes, season-by-season extras, and what your operator usually provides.",
-    topic: "plan",
+    topic: "prepare",
     icon: "pack",
     tldr: [
       "Dress in layers: a quick-dry base, a fleece, a down jacket and a waterproof shell. No cotton.",
@@ -481,7 +509,7 @@ const CORE_GUIDES: Guide[] = [
         ],
       },
     ],
-    related: ["choosing-a-season", "camp-life", "budgeting"],
+    related: ["boots-and-feet", "camp-life", "budgeting"],
     appliesTo: ["Trekking"],
   },
   {
@@ -489,7 +517,7 @@ const CORE_GUIDES: Guide[] = [
     title: "Getting fit for a trek: an 8-week plan",
     short: "Getting fit",
     summary: "How fit you need to be, the training that actually transfers to mountain days, and a week-by-week plan you can start today.",
-    topic: "plan",
+    topic: "prepare",
     icon: "fitness",
     tldr: [
       "Start 8 weeks out. Even 4 helps; turning up untrained ruins treks.",
@@ -559,7 +587,7 @@ const CORE_GUIDES: Guide[] = [
         ],
       },
     ],
-    related: ["altitude-sickness", "what-to-pack", "families-and-older-trekkers"],
+    related: ["choosing-your-trek", "boots-and-feet", "health-conditions"],
     appliesTo: ["Trekking", "Mountaineering", "Cycling"],
   },
   {
@@ -631,7 +659,7 @@ const CORE_GUIDES: Guide[] = [
         ],
       },
     ],
-    related: ["what-to-pack", "riding-the-high-passes", "getting-fit"],
+    related: ["choosing-your-trek", "mountain-weather", "monsoon-hazards"],
   },
   {
     slug: "choosing-an-operator",
@@ -697,7 +725,7 @@ const CORE_GUIDES: Guide[] = [
         ],
       },
     ],
-    related: ["permits-and-documents", "insurance-and-emergencies", "altitude-sickness"],
+    related: ["budgeting", "permits-and-documents", "insurance-and-emergencies"],
   },
   {
     slug: "permits-and-documents",
@@ -706,6 +734,7 @@ const CORE_GUIDES: Guide[] = [
     summary: "The ID to carry, how forest and area permits work in the Indian Himalaya, inner-line rules near the borders, and trekking in Nepal.",
     topic: "plan",
     icon: "permit",
+    updated: "2026-12-30",
     tldr: [
       "Carry original government photo ID and a few photocopies on every trek.",
       "Forest and sanctuary permits are usually arranged by your operator. Check it's included.",
@@ -734,10 +763,22 @@ const CORE_GUIDES: Guide[] = [
           { list: [
             "**Uttarakhand:** forest department permits for treks inside sanctuaries and national parks, such as Govind Wildlife Sanctuary for Har Ki Dun and Kedarkantha.",
             "**Sikkim:** treks such as Goechala need permits arranged through a registered local agency.",
-            "**Ladakh:** visitors pay environment and wildlife fees. Some areas near the borders need a protected-area permit, especially for foreign nationals.",
+            "**Ladakh:** visitors pay environment, wildlife and Red Cross fees on [Leh district's portal](https://www.lahdclehpermit.in/). Carry the printed receipt for the checkposts. Travel websites disagree about who still needs an inner-line permit for Nubra, Pangong and Hanle, so go by the portal. Foreign nationals need a protected-area permit for some areas.",
             "**Himachal:** vehicles crossing the Rohtang Pass need an online permit. The Atal Tunnel route doesn't.",
           ] },
-          { callout: "warn", title: "Foreign nationals", text: "Parts of Sikkim, Ladakh, Spiti, Kinnaur and other border areas need a Protected or Restricted Area Permit for non-Indian citizens, often only issued to groups through registered agencies. Check before you plan the route." },
+          { callout: "warn", title: "Foreign nationals", text: "Parts of Sikkim, Ladakh, Spiti, Kinnaur and other border areas need a Protected or Restricted Area Permit for non-Indian citizens, often only issued to groups through registered agencies. The list for Jammu and Kashmir, Ladakh and Uttarakhand was redrawn in December 2026, village by village, so older advice may be wrong. Apply with your visa or on the e-FRRO website, weeks ahead." },
+        ],
+      },
+      {
+        id: "local-orders",
+        title: "Local bans and registration",
+        blocks: [
+          { p: "Districts can close trails or change the rules at a few days' notice, usually for snow or heavy rain. Breaking an order can mean a fine, and paying for your own rescue. Two examples, as reported when we checked in December 2026:" },
+          { list: [
+            "**Kangra, Himachal Pradesh (winter 2026–27):** trekking above 2,500 m is banned, except to Triund, Kareri and Adi Himani Chamunda. On those three you need a licensed guide, must hand in a form and signed affidavit at the police station, and may walk only between sunrise and sunset. Solo trekking isn't allowed.",
+            "**Uttarakhand:** the state has drafted rules that would make trek companies register, and trekkers show insurance and a medical certificate. We couldn't confirm that they're in force yet, so ask your operator.",
+          ] },
+          { callout: "tip", title: "Check a few days before", text: "Ask the operator, the local police or the district tourism office whether the trail is open and what you must sign." },
         ],
       },
       {
@@ -747,7 +788,7 @@ const CORE_GUIDES: Guide[] = [
           { list: [
             "**Indian citizens** need a valid passport or voter ID card. No visa is required.",
             "**National park and conservation area permits** apply on the main routes: for example Sagarmatha National Park for Everest, and the Annapurna Conservation Area (ACAP) for Annapurna.",
-            "**Guides:** Nepal now requires most foreign trekkers to walk with a licensed guide in its main trekking areas. Your operator will arrange this; check how it applies to you.",
+            "**Guide and TIMS card:** since 2023, Nepal's tourism board has required trekkers on most routes to walk with a licensed guide and carry a TIMS card, issued through a registered agency. The card costs NPR 1,000 for citizens of South Asian countries and NPR 2,000 for others. The Everest region has its own local permit, and reports differ on how the guide rule is applied there. Your operator will know.",
           ] },
         ],
       },
@@ -755,7 +796,7 @@ const CORE_GUIDES: Guide[] = [
         id: "other",
         title: "Drones, photography and courtesy",
         blocks: [
-          { p: "Flying a drone in India needs registration and, near borders, military areas and airports, permission. Most high Himalayan border zones are no-fly. Ask before photographing military installations, bridges and checkposts, and ask people before taking their photo." },
+          { p: "Flying a drone in India needs registration and, near borders, military areas and airports, permission. Most high Himalayan border zones are no-fly: see [Photos and drones](/adventurepedia/photography-and-drones#drones). Ask before photographing military installations, bridges and checkposts, and ask people before taking their photo." },
         ],
       },
       {
@@ -767,7 +808,15 @@ const CORE_GUIDES: Guide[] = [
         ],
       },
     ],
-    related: ["choosing-an-operator", "riding-the-high-passes", "insurance-and-emergencies"],
+    related: ["choosing-an-operator", "getting-to-the-trailhead", "photography-and-drones"],
+    sources: [
+      { label: "Foreigners' protected areas revised in J&K, Ladakh and Uttarakhand — ETV Bharat, December 2026", url: "https://www.etvbharat.com/en/bharat/centre-revises-list-of-protected-areas-for-foreign-nationals-in-j-k-ladakh-and-uttarakhand-enn26122200139" },
+      { label: "Protected and Restricted Area Permits — Ministry of Home Affairs", url: "https://www.mha.gov.in/en/divisionofmha/foreigners-division/protected-area-permit-pap-restricted-area-permit-rap" },
+      { label: "Tourist fees and permits — Leh district portal", url: "https://www.lahdclehpermit.in/" },
+      { label: "Kangra's winter trekking rules — The Tribune, 24 December 2026", url: "https://www.tribuneindia.com/news/himachal/winter-tourism-push-kangra-admn-relaxes-trekking-ban-on-3-key-routes/" },
+      { label: "Uttarakhand's draft trekking rules — ETV Bharat, January 2026", url: "https://www.etvbharat.com/en/bharat/uttarakhand-to-regulate-trekking-and-mountaineering-enn26012502063" },
+      { label: "TIMS card and guide rules — Nepal Tourism Board", url: "https://ntb.gov.np/plan-your-trip/before-you-come/tims-card" },
+    ],
   },
 
   // ── On the trail ────────────────────────────────────────────────────────────
@@ -804,7 +853,7 @@ const CORE_GUIDES: Guide[] = [
     title: "Leave no trace in the mountains",
     short: "Leave no trace",
     summary: "Carrying waste out, going to the toilet where there isn't one, water, wildlife and villages: how to leave the Himalaya as you found it.",
-    topic: "trail",
+    topic: "care",
     icon: "leaf",
     tldr: [
       "Carry out everything you carry in, including wrappers and used toilet paper.",
@@ -864,7 +913,7 @@ const CORE_GUIDES: Guide[] = [
         ],
       },
     ],
-    related: ["trail-craft", "wildlife-on-the-trail", "camp-life"],
+    related: ["villages-and-culture", "wildlife-on-the-trail", "camp-life"],
     sources: [{ label: "The 7 principles — Leave No Trace", url: "https://lnt.org/why/7-principles/" }],
   },
 
@@ -957,7 +1006,10 @@ const CORE_GUIDES: Guide[] = [
   },
 ];
 
-export const GUIDES: Guide[] = [...CORE_GUIDES, ...EXTRA_GUIDES];
+/** Every guide, shelf by shelf in reading order. Any missing from TOPICS go last (and fail a test) */
+const SHELF_ORDER = TOPICS.flatMap((t) => t.guides);
+const placeOf = (slug: string) => { const i = SHELF_ORDER.indexOf(slug); return i < 0 ? SHELF_ORDER.length : i; };
+export const GUIDES: Guide[] = [...CORE_GUIDES, ...EXTRA_GUIDES, ...PLANNING_GUIDES, ...SAFETY_GUIDES].sort((a, b) => placeOf(a.slug) - placeOf(b.slug));
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);
 

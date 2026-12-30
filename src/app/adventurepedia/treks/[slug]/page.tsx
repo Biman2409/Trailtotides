@@ -127,7 +127,7 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
     ...(acc && acc.jumps.length ? [`**Pushing on with a headache on day ${acc.jumps[0].day}.** It's the biggest jump in sleeping height, up ${fmt(acc.jumps[0].gain)} m to ${fmt(acc.jumps[0].to)} m. Tell your leader early.`] : []),
     ...(winter ? ["**Cotton layers and smooth soles on snow.** Wet cotton chills fast, and boots without grip slip: wear wool or synthetics, and put microspikes on early."] : []),
     ...(monsoon ? ["**No spare day in the rains.** One landslide can close the road for a day or more."] : []),
-    ...(alt >= 3500 ? ["**Drinking only when thirsty.** At height you lose more water than you feel: aim for 3 to 4 litres a day."] : []),
+    ...(alt >= 3500 ? ["**Forgetting to drink in the cold.** You lose more water at height. Sip through the day, and drink more if your urine is dark."] : []),
     "**Walking in new boots.** Blisters on day one make every day after it harder.",
     "**Packing heavy.** Over about 10 kg, the steep days get much harder. Offload with your operator if they offer it.",
   ].slice(0, 5);

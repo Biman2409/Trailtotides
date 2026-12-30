@@ -6,28 +6,36 @@ import { GUIDES, TOPICS, guideBySlug, guideHref, readMinutes } from "@/lib/adven
 import { trekAdventures } from "@/lib/trekGuides";
 import { ACTIVITIES, ELEMENTS } from "@/lib/activityGuides";
 import { adventures } from "@/lib/data";
-import Library, { type ActivityTile, type GuideCard, type PathStep, type TrekTile } from "./Library";
+import Library, { type ActivityTile, type GuideCard, type PathPhase, type TrekTile } from "./Library";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Adventurepedia: Guides to Adventure in India",
-  description: "Guides to every adventure in India, from trekking and rafting to diving and skiing, a guide to every trek, and the essentials: altitude, fitness, permits.",
+  description: "Guides to every adventure in India, from trekking and rafting to diving and skiing, a guide to every trek, and the essentials: altitude, weather, fitness, permits.",
   alternates: { canonical: `${SITE_URL}/adventurepedia` },
   openGraph: { title: "Adventurepedia — Trail to Tides", url: `${SITE_URL}/adventurepedia`, type: "website", images: [DEFAULT_OG_IMAGE] },
 };
 
-/** The order to read things in before a first big trek, and why each one matters */
-const PATH: { slug: string; why: string }[] = [
-  { slug: "choosing-a-season", why: "Pick months that suit the place and the adventure" },
-  { slug: "activities/trekking", why: "Kinds of treks, choosing your first, and what it costs" },
-  { slug: "getting-fit", why: "An 8-week plan, and the benchmark for your trek's grade" },
-  { slug: "what-to-pack", why: "Layers, shoes and what operators provide" },
-  { slug: "altitude-sickness", why: "The ascent rules, the warning signs, and what to do" },
-  { slug: "choosing-an-operator", why: "The questions that separate safe from cheap" },
-  { slug: "insurance-and-emergencies", why: "Cover that actually covers you, and how rescue works" },
-  { slug: "permits-and-documents", why: "ID, forest and border permits" },
-  { slug: "camp-life", why: "Tents, food, toilets and sleeping warm" },
-  { slug: "offline-maps", why: "Load the trail on your phone before you lose signal" },
+/** What to read before a first big trek, in the order it's useful, and why each one matters */
+const PATH: { phase: string; when: string; steps: { slug: string; why: string }[] }[] = [
+  { phase: "Pick your trip", when: "2 to 3 months before", steps: [
+    { slug: "choosing-your-trek", why: "What makes a trek hard, and how to read an itinerary" },
+    { slug: "choosing-a-season", why: "Months that suit the place and the adventure" },
+    { slug: "choosing-an-operator", why: "The questions that separate safe from cheap" },
+    { slug: "permits-and-documents", why: "ID, forest and border permits, and local bans" },
+  ] },
+  { phase: "Get ready", when: "The 8 weeks before", steps: [
+    { slug: "getting-fit", why: "An 8-week plan, and a benchmark for each grade" },
+    { slug: "boots-and-feet", why: "Buy them early and break them in" },
+    { slug: "what-to-pack", why: "Layers, day pack and what operators provide" },
+    { slug: "insurance-and-emergencies", why: "Cover that works, and how rescue happens" },
+  ] },
+  { phase: "Know before you go", when: "The last 2 weeks", steps: [
+    { slug: "altitude-sickness", why: "The ascent rules, the signs, and what to do" },
+    { slug: "mountain-weather", why: "Forecasts, warnings and lightning" },
+    { slug: "offline-maps", why: "Put the trail on your phone before you lose signal" },
+    { slug: "camp-life", why: "Tents, food, toilets and sleeping warm" },
+  ] },
 ];
 
 export default function AdventurepediaPage() {
@@ -36,11 +44,13 @@ export default function AdventurepediaPage() {
     slug: g.slug, title: g.title, short: g.short, summary: g.summary, topic: g.topic, icon: g.icon,
     featured: !!g.featured, minutes: g.custom ? 12 : readMinutes(g), sections: g.sections.length,
   }));
-  const path: PathStep[] = PATH.map(({ slug, why }) => {
-    if (slug === "activities/trekking") return { href: "/adventurepedia/activities/trekking", title: "Trekking in India", why, icon: "trail" as const };
-    const g = guideBySlug(slug)!;
-    return { href: guideHref(g), title: g.short, why, minutes: g.custom ? 12 : readMinutes(g), icon: g.icon };
-  });
+  const path: PathPhase[] = PATH.map(({ phase, when, steps }) => ({
+    phase, when,
+    steps: steps.map(({ slug, why }) => {
+      const g = guideBySlug(slug)!;
+      return { href: guideHref(g), title: g.short, why, minutes: g.custom ? 12 : readMinutes(g) };
+    }),
+  }));
   const allTreks = trekAdventures();
   // India first (this is a guide to adventure in India), then editor's picks, then featured treks
   const featured: TrekTile[] = [...allTreks]
@@ -53,7 +63,7 @@ export default function AdventurepediaPage() {
     <div className="min-h-screen">
       <Navbar />
       <main className="pt-24 lg:pt-28 pb-20">
-        <Library guides={guides} topics={TOPICS} treks={{ count: allTreks.length, featured }} activities={activities} elements={ELEMENTS} path={path} />
+        <Library guides={guides} topics={TOPICS.map(({ id, label, blurb }) => ({ id, label, blurb }))} treks={{ count: allTreks.length, featured }} activities={activities} elements={ELEMENTS} path={path} />
       </main>
       <Footer />
     </div>

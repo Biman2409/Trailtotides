@@ -14,8 +14,9 @@ export interface GuideCard {
   slug: string; title: string; short: string; summary: string; topic: Topic; icon: Guide["icon"];
   featured: boolean; minutes: number; sections: number;
 }
-/** One stop on the reading path: a guide, an activity page or a tool */
-export interface PathStep { href: string; title: string; why: string; minutes?: number; icon: Guide["icon"] }
+/** One stop on the reading path, and the stage of planning it belongs to */
+export interface PathStep { href: string; title: string; why: string; minutes: number }
+export interface PathPhase { phase: string; when: string; steps: PathStep[] }
 
 const href = (slug: string, section?: string) => `/adventurepedia/${slug}${section ? `#${section}` : ""}`;
 const suggestHref = (q: string) => `/contact?topic=${encodeURIComponent("Suggest a guide")}&message=${encodeURIComponent(q ? `I searched Adventurepedia for "${q}" and couldn't find what I needed. ` : "")}`;
@@ -36,13 +37,16 @@ const ALIASES: Record<string, string[]> = {
   bear: ["bear"], bears: ["bear"], budget: ["budget", "cost", "price"], cheap: ["cost", "budget"], money: ["cost", "budget"], price: ["cost", "price"],
   veg: ["vegetarian"], vegan: ["vegan", "vegetarian"], jain: ["jain", "vegetarian"], shower: ["clean", "wash"], bath: ["clean", "wash"],
   tent: ["tent"], camping: ["camp", "tent"], charging: ["power bank", "charging"], phone: ["phone", "signal"],
+  lost: ["lost"], thunder: ["thunder", "lightning"], storm: ["thunder", "weather"], weather: ["weather", "forecast"], flood: ["flood"], landslide: ["landslide"],
+  asthma: ["asthma"], sugar: ["diabetes"], bp: ["blood pressure"], heart: ["heart"], sprain: ["sprain"], ankle: ["ankle", "sprain"], knee: ["knee"], knees: ["knee"],
+  blisters: ["blister"], drone: ["drone"], camera: ["camera", "photograph"], porter: ["porter"], porters: ["porter"], sunburn: ["sunburn", "sunscreen"], heatstroke: ["heatstroke"],
   scuba: ["diving", "dive"], frostbite: ["frostbite"], hypothermia: ["hypothermia"], tip: ["tip", "tipping"], tipping: ["tip", "tipping"],
 };
 /** How much an alias match counts next to the word itself: enough to find, not enough to flood */
 const ALIAS_WEIGHT = 0.35;
 // Words that carry no meaning in a search ("what to wear in winter")
 const STOP = new Set(["what", "to", "the", "a", "an", "and", "or", "how", "do", "does", "i", "my", "for", "in", "on", "of", "is", "are", "at", "with", "when", "should", "can", "you", "it"]);
-const SUGGESTIONS = ["altitude sickness", "what to wear", "frostbite", "periods", "permits", "kids", "Diamox", "snake bite"];
+const SUGGESTIONS = ["altitude sickness", "what to wear", "blisters", "permits", "lightning", "kids", "periods", "drone"];
 const SHOWN = 8;
 
 function tokens(q: string) {
@@ -84,7 +88,7 @@ export default function Library({ guides, topics, treks, activities, elements, p
   treks: { count: number; featured: TrekTile[] };
   activities: ActivityTile[];
   elements: { id: Element; label: string; blurb: string }[];
-  path: PathStep[];
+  path: PathPhase[];
 }) {
   const [q, setQ] = useState("");
   const [topic, setTopic] = useState<Topic | "all">("all");
@@ -240,12 +244,29 @@ export default function Library({ guides, topics, treks, activities, elements, p
           <>
             {/* ── The journey ── */}
             <Journey />
+            <HelpNow />
 
             {/* ── Start here: the reading path ── */}
             <div id="start-here" className="scroll-mt-28">
-              <SectionHead title="Start here" blurb="Planning your first big adventure? Read these in order. Ticks show what you've read on this device." />
+              <SectionHead title="Start here" blurb="Planning your first big trek? Read these as the trip gets closer. Ticks show what you've read on this device." />
             </div>
-            <ReadingPath steps={path} read={read} />
+            <ReadingPath phases={path} read={read} />
+
+            {/* ── Every topic guide, shelf by shelf in the order a trip happens ── */}
+            <div id="guides" className="scroll-mt-28">
+              <SectionHead title="Guides by topic" blurb={`${guides.length} guides in ${topics.length} topics, in the order a trip happens.`} />
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {topics.map((t) => (
+                <div key={t.id} className="rounded-2xl p-4 sm:p-5" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
+                  <h3 className="text-[18px] t-text" style={serif}>{t.label}</h3>
+                  <p className="text-[12.5px] t-text-3 mt-0.5 mb-3">{t.blurb}</p>
+                  <ul className="space-y-0.5">
+                    {guides.filter((g) => g.topic === t.id).map((g) => <li key={g.slug}><GuideLine g={g} read={read.has(href(g.slug))} /></li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
 
             {/* ── Every adventure ── */}
             <div id="every-adventure" className="scroll-mt-28">
@@ -294,23 +315,6 @@ export default function Library({ guides, topics, treks, activities, elements, p
                 </li>
               ))}
             </ul>
-
-            {/* ── Every topic guide, grouped ── */}
-            <SectionHead title="All guides" blurb="Planning, health and life on the trail, for every kind of adventure." />
-            <div className="grid md:grid-cols-3 gap-4">
-              {topics.map((t) => (
-                <div key={t.id} className="rounded-2xl p-4 sm:p-5" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
-                  <div className="flex items-baseline justify-between gap-2 mb-1">
-                    <h3 className="text-[18px] t-text" style={serif}>{t.label}</h3>
-                    <button onClick={() => { setTopic(t.id); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="text-[12.5px] font-semibold" style={{ color: "var(--accent-ink)" }}>Only these</button>
-                  </div>
-                  <p className="text-[12.5px] t-text-3 mb-3">{t.blurb}</p>
-                  <ul className="space-y-0.5">
-                    {guides.filter((g) => g.topic === t.id).map((g) => <li key={g.slug}><GuideLine g={g} read={read.has(href(g.slug))} /></li>)}
-                  </ul>
-                </div>
-              ))}
-            </div>
           </>
         ) : (
           <>
@@ -340,7 +344,7 @@ export default function Library({ guides, topics, treks, activities, elements, p
 function Journey() {
   const steps = [
     { n: 1, icon: BookOpen, title: "Learn", text: "How each adventure works, where and when to go in India.", href: "#every-adventure", cta: "Every adventure" },
-    { n: 2, icon: ListChecks, title: "Prepare", text: "Fitness, kit, altitude, permits and choosing an operator.", href: "#start-here", cta: "Start here" },
+    { n: 2, icon: ListChecks, title: "Prepare", text: "Pick a trip, get fit and know the risks, step by step.", href: "#start-here", cta: "Start here" },
     { n: 3, icon: Gauge, title: "Check you're ready", text: "A readiness checklist, and the Matchmaker for your fitness.", href: "/adventurepedia/ready", cta: "Am I ready?" },
     { n: 4, icon: Compass, title: "Explore", text: "Compare adventures and operators, then book with the one you pick.", href: "/explore", cta: "Find a trip" },
   ];
@@ -363,35 +367,74 @@ function Journey() {
   );
 }
 
-function ReadingPath({ steps, read }: { steps: PathStep[]; read: Set<string> }) {
+/** Straight to the instructions, for someone reading this with a problem in front of them */
+function HelpNow() {
+  const links = [
+    { label: "Altitude sickness", href: "/adventurepedia/altitude-sickness#act" },
+    { label: "Lost", href: "/adventurepedia/lost-or-separated#stop" },
+    { label: "Thunder", href: "/adventurepedia/mountain-weather#lightning" },
+    { label: "Injury", href: "/adventurepedia/sprains-and-injuries#first" },
+    { label: "Very cold", href: "/adventurepedia/cold-injuries#hypothermia" },
+    { label: "Heatstroke", href: "/adventurepedia/sun-and-heat#treat" },
+    { label: "Snakebite", href: "/adventurepedia/wildlife-on-the-trail#snakes" },
+    { label: "Dog bite", href: "/adventurepedia/wildlife-on-the-trail#dogs" },
+    { label: "Avalanche", href: "/adventurepedia/snow-and-avalanches#caught" },
+  ];
+  return (
+    <section aria-labelledby="help-now" className="mt-4 rounded-2xl p-4 sm:px-5" style={{ background: "rgba(220,38,38,0.05)", border: "1px solid rgba(220,38,38,0.25)" }}>
+      <h2 id="help-now" className="text-[15px] font-semibold t-text">Need help right now? Call <a href="tel:112" className="underline underline-offset-2">112</a> in India, then:</h2>
+      <ul className="flex flex-wrap gap-2 mt-3">
+        {links.map((x) => (
+          <li key={x.label}>
+            <Link href={x.href} className="inline-flex items-center h-9 px-3.5 rounded-full text-[13.5px] font-medium t-text transition-colors hover:border-[#ff5100]/50" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-default)" }}>{x.label}</Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ReadingPath({ phases, read }: { phases: PathPhase[]; read: Set<string> }) {
+  const steps = phases.flatMap((p) => p.steps);
   const done = steps.filter((s) => read.has(s.href)).length;
   return (
     <div className="rounded-2xl p-4 sm:p-6" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
-      <div className="flex items-center gap-3 mb-4">
+      <div className="flex items-center gap-3 mb-5">
         <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--bg-surface-2)" }} role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} aria-label="Guides read">
           <div className="h-full rounded-full transition-all" style={{ width: `${(done / steps.length) * 100}%`, background: "#ff5100" }} />
         </div>
         <span className="text-[12.5px] font-semibold t-text-3 tabular-nums">{done} of {steps.length} read</span>
       </div>
-      <ol className="grid md:grid-cols-2 gap-x-6">
-        {steps.map((s, i) => {
-          const isRead = read.has(s.href);
+      <div className="grid md:grid-cols-3 gap-x-6 gap-y-6">
+        {phases.map((p, i) => {
+          const before = phases.slice(0, i).reduce((n, x) => n + x.steps.length, 0);
           return (
-            <li key={s.href}>
-              <Link href={s.href} className="group flex gap-3 py-2.5 -mx-2 px-2 rounded-xl transition-colors hover:bg-[var(--bg-surface-2)]">
-                <span className="w-7 h-7 rounded-full grid place-items-center shrink-0 text-[12px] font-bold mt-0.5"
-                  style={isRead ? { background: "#10b981", color: "white" } : { background: "rgba(255,81,0,0.1)", color: "var(--accent-ink)" }}>
-                  {isRead ? <Check className="w-3.5 h-3.5" aria-label="Read" /> : i + 1}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-semibold t-text leading-snug group-hover:text-[#ff5100] transition-colors">{s.title}</span>
-                  <span className="block text-[13px] t-text-3 leading-snug mt-0.5">{s.why}{s.minutes ? ` · ${s.minutes} min` : ""}</span>
-                </span>
-              </Link>
-            </li>
+            <section key={p.phase}>
+              <h3 className="text-[17px] t-text leading-tight" style={serif}>{p.phase}</h3>
+              <p className="text-[12.5px] t-text-3 mt-0.5 mb-1.5">{p.when}</p>
+              <ol start={before + 1}>
+                {p.steps.map((s, k) => {
+                  const isRead = read.has(s.href);
+                  return (
+                    <li key={s.href}>
+                      <Link href={s.href} className="group flex gap-3 py-2.5 -mx-2 px-2 rounded-xl transition-colors hover:bg-[var(--bg-surface-2)]">
+                        <span className="w-7 h-7 rounded-full grid place-items-center shrink-0 text-[12px] font-bold mt-0.5"
+                          style={isRead ? { background: "#10b981", color: "white" } : { background: "rgba(255,81,0,0.1)", color: "var(--accent-ink)" }}>
+                          {isRead ? <Check className="w-3.5 h-3.5" aria-label="Read" /> : before + k + 1}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[15px] font-semibold t-text leading-snug group-hover:text-[#ff5100] transition-colors">{s.title}</span>
+                          <span className="block text-[13px] t-text-3 leading-snug mt-0.5">{s.why} · {s.minutes} min</span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
           );
         })}
-      </ol>
+      </div>
     </div>
   );
 }
