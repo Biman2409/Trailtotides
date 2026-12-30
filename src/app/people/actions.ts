@@ -1,14 +1,18 @@
 "use server";
 
 import { z } from "zod";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
+import { sendReportAlert } from "@/lib/email";
+import { emailMate } from "@/lib/mateEmails";
 import { SAY } from "@/lib/messages";
 import type { User } from "@supabase/supabase-js";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { rateLimitShared } from "@/lib/rateLimit";
-import { ADULTS_ONLY, askOutcome, isAdult, MAX_NOTE, MAX_REPORT, REPORT_REASONS, type Visibility } from "@/lib/people";
-import { notify } from "@/lib/matesServer";
-import { accountByUsername, blockedBetween, mateRow, personFor, privacyOf } from "@/lib/peopleServer";
+import { ADULTS_ONLY, askOutcome, MAX_NOTE, MAX_REPORT, REPORT_REASONS, type Visibility } from "@/lib/people";
+import { findPeople, notify, partWays } from "@/lib/matesServer";
+import type { Found } from "@/lib/mates";
+import { accountByUsername, blockedBetween, confirmAdult as adult, mateRow, personFor, privacyOf } from "@/lib/peopleServer";
 
 // Problems come back as { error }: Next.js replaces the message of anything thrown here on the live site
 
@@ -35,23 +39,15 @@ async function act(fn: (id: string, admin: ReturnType<typeof createAdminClient>,
 
 const throwIf = (error: { message: string } | null) => { if (error) throw error; };
 
-/** Opening a profile needs the person's word, once, that they're 18 or over. False means they haven't given it. */
-async function adult(admin: ReturnType<typeof createAdminClient>, user: User, confirmed: boolean | undefined): Promise<boolean> {
-  if (isAdult(user)) return true;
-  if (!confirmed) return false;
-  throwIf((await admin.auth.admin.updateUserById(user.id, { app_metadata: { adult_confirmed_at: new Date().toISOString() } })).error);
-  return true;
-}
-
 // ── Your own profile ───────────────────────────────────────────────────────────
 
-const privacySchema = z.object({ visibility: z.enum(["private", "mates", "public"]).optional(), showWishlist: z.boolean().optional(), adult: z.boolean().optional() });
+const privacySchema = z.object({ visibility: z.enum(["private", "mates", "public"]).optional(), showWishlist: z.boolean().optional(), mateEmails: z.boolean().optional(), adult: z.boolean().optional() });
 
-export async function savePrivacy(input: { visibility?: Visibility; showWishlist?: boolean; adult?: boolean }): Promise<Result> {
+export async function savePrivacy(input: { visibility?: Visibility; showWishlist?: boolean; mateEmails?: boolean; adult?: boolean }): Promise<Result> {
   const parsed = privacySchema.safeParse(input);
   if (!parsed.success) return { error: SAY.stale };
   return act(async (id, admin, user) => {
-    const { visibility, showWishlist } = parsed.data;
+    const { visibility, showWishlist, mateEmails } = parsed.data;
     if (visibility && visibility !== "private") {
       const { data } = await admin.from("profiles").select("username").eq("id", id).maybeSingle();
       if (!data?.username) return { error: "Pick a username first. It's the address of your profile." };
@@ -59,7 +55,7 @@ export async function savePrivacy(input: { visibility?: Visibility; showWishlist
     }
     const { error } = await admin.from("member_privacy").upsert({
       user_id: id, updated_at: new Date().toISOString(),
-      ...(visibility ? { visibility } : {}), ...(showWishlist !== undefined ? { show_wishlist: showWishlist } : {}),
+      ...(visibility ? { visibility } : {}), ...(showWishlist !== undefined ? { show_wishlist: showWishlist } : {}), ...(mateEmails !== undefined ? { mate_emails: mateEmails } : {}),
     }, { onConflict: "user_id" });
     throwIf(error);
     return {};
@@ -100,9 +96,24 @@ export async function askToBeMates(input: { username: string; note?: string; ope
     } else if (outcome === "quiet") {
       throwIf((await admin.from("trail_mates").update({ withdrawn: false }).eq("id", row!.id).eq("requester_id", id)).error);
     }
+    if (outcome === "new" || outcome === "restart") after(() => emailMate(admin, { to: person.user.id, from: id, kind: "request" }));
     revalidatePath("/trail-mates");
     return {};
   });
+}
+
+/** Members whose name or username has this in it, among open profiles */
+export async function searchPeople(text: string): Promise<Result & { people?: Found[] }> {
+  const parsed = z.string().trim().min(3).max(40).safeParse(text);
+  if (!parsed.success) return { error: "Type at least three letters of their name." };
+  let people: Found[] = [];
+  const res = await act(async (id, admin) => {
+    const { allowed } = await rateLimitShared(`find-people:${id}`, 40, 10 * 60_000);
+    if (!allowed) return { error: "That's a lot of searching. Give it a few minutes." };
+    people = await findPeople(admin, id, parsed.data);
+    return {};
+  });
+  return res.error ? res : { people };
 }
 
 export async function answerRequest(requestId: string, accept: boolean): Promise<Result> {
@@ -143,6 +154,8 @@ async function block(admin: ReturnType<typeof createAdminClient>, id: string, ot
   // The database ends the friendship when a block is added; this covers a block that was already there
   const row = await mateRow(admin, id, other);
   if (row) throwIf((await admin.from("trail_mates").delete().eq("id", row.id)).error);
+  // Groups and challenges show people to each other, so nobody stays in one with someone they've blocked
+  await partWays(admin, id, other);
   // Nothing of theirs should keep a dot on the menu, and shared stamps come down for both
   const now = new Date().toISOString();
   for (const { error: e } of await Promise.all([
@@ -165,13 +178,15 @@ export async function setBlocked(name: string, on: boolean): Promise<Result> {
 }
 
 const reportSchema = z.object({
-  kind: z.enum(["profile", "request", "photo", "review", "comment", "message", "company"]),
+  kind: z.enum(["profile", "request", "photo", "review", "comment", "message", "company", "group_message"]),
   /** A username for a profile, otherwise the id of the post or request */
   target: z.string().trim().min(3).max(40),
   reason: z.enum(REPORT_REASONS.map((r) => r.key) as [string, ...string[]]),
   details: z.string().trim().max(MAX_REPORT).default(""),
   alsoBlock: z.boolean().default(false),
 });
+
+const WHAT = { profile: "a profile", request: "a Trail Mates request", photo: "a photo", review: "a review", comment: "a comment", message: "a chat message", company: "a looking for company post", group_message: "a message in a group" };
 
 export async function sendReport(input: z.input<typeof reportSchema>): Promise<Result> {
   const parsed = reportSchema.safeParse(input);
@@ -191,6 +206,11 @@ export async function sendReport(input: z.input<typeof reportSchema>): Promise<R
       // Only something sent to you
       const { data } = await admin.from("mate_messages").select("sender_id, body, kind, ref").eq("id", target).eq("recipient_id", id).maybeSingle();
       owner = data?.sender_id; snapshot = data ? data.body || `(${data.kind === "group" ? "a group invite" : `shared ${data.ref}`})` : "";
+    } else if (kind === "group_message") {
+      // Only in a group you're in
+      const { data } = await admin.from("group_messages").select("sender_id, body, group_id").eq("id", target).maybeSingle();
+      const { data: seat } = data ? await admin.from("match_group_members").select("user_id").eq("group_id", data.group_id).eq("user_id", id).maybeSingle() : { data: null };
+      if (data && seat) { owner = data.sender_id; snapshot = data.body; }
     } else if (kind === "company") {
       const { data } = await admin.from("company_posts").select("user_id, note, slug").eq("id", target).maybeSingle();
       owner = data?.user_id; snapshot = data ? `Looking for company on ${data.slug}. ${data.note}`.trim() : "";
@@ -211,6 +231,10 @@ export async function sendReport(input: z.input<typeof reportSchema>): Promise<R
     });
     // Already reported and still open: they're heard either way
     if (error && error.code !== "23505") throw error;
+    if (!error) after(async () => {
+      const res = await sendReportAlert({ what: WHAT[kind], reason: REPORT_REASONS.find((r) => r.key === reason)!.label, urgent: reason === "safety" });
+      if ("error" in res) console.error("report alert:", res.error);
+    });
     if (alsoBlock && !(await blockedBetween(admin, id, owner))) await block(admin, id, owner);
     return {};
   });

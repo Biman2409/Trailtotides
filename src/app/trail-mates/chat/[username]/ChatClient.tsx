@@ -1,17 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, Mountain, Plus, Send, Trash2, UsersRound, X } from "lucide-react";
+import { ArrowLeft, Ban, EllipsisVertical, Loader2, Plus, Send, Trash2, UserMinus, UsersRound, X } from "lucide-react";
 import { toast } from "sonner";
 import PersonFace from "@/components/people/PersonFace";
+import AdventurePicker from "@/components/mates/AdventurePicker";
 import ReportButton from "@/components/people/ReportButton";
-import { MAX_MESSAGE, type AdventureCard, type ChatMessage, type ChatThread } from "@/lib/mates";
-import { personHref } from "@/lib/people";
+import { joinOlder, MAX_MESSAGE, type AdventureCard, type ChatMessage, type ChatThread } from "@/lib/mates";
+import { blockWarning, personHref } from "@/lib/people";
+import { endMates, setBlocked } from "@/app/people/actions";
 import { SAY } from "@/lib/messages";
-import { planTogether, sendMessage, unsend } from "../../actions";
+import { olderMessages, planTogether, sendMessage, unsend } from "../../actions";
 
 const FAST = 4000, SLOW = 15000, QUIET_AFTER = 2 * 60_000;
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
@@ -29,6 +31,10 @@ export default function ChatClient({ initial, about, hasAce }: { initial: ChatTh
   // Dates are written in the reader's own time, which the server doesn't know
   const [mounted, setMounted] = useState(false);
   const list = useRef<HTMLDivElement>(null);
+  const [fetching, setFetching] = useState(false);
+  // How far the reader was from the end, so older messages open above without moving the page
+  const fromEnd = useRef<number | null>(null);
+  const [menu, setMenu] = useState<"" | "open" | "remove" | "block">("");
   const { other, mates, messages } = thread;
   const first = other.name.split(/\s+/)[0], newest = messages.at(-1)?.id;
 
@@ -37,7 +43,7 @@ export default function ChatClient({ initial, about, hasAce }: { initial: ChatTh
     if (res?.status === 404) { router.replace("/trail-mates/chat"); return; }
     const d = res?.ok ? await res.json().catch(() => null) : null;
     if (!d?.thread) return;
-    setThread(d.thread);
+    setThread((t) => { const messages = joinOlder(t.messages, d.thread.messages); return { ...d.thread, messages, more: messages.length > d.thread.messages.length ? t.more : d.thread.more }; });
     if (d.read) window.dispatchEvent(new Event("ttt:mates"));
   }, [other.username, router]);
 
@@ -76,9 +82,34 @@ export default function ChatClient({ initial, about, hasAce }: { initial: ChatTh
     setBusy(false);
   }
 
+  async function older() {
+    if (fetching || !messages.length) return;
+    setFetching(true);
+    const res: { error?: string; messages?: ChatMessage[]; more?: boolean } = await olderMessages({ with: other.username, before: messages[0].at }).catch(() => ({ error: SAY.offline }));
+    setFetching(false);
+    if (res.error) { toast.error(res.error); return; }
+    fromEnd.current = list.current ? list.current.scrollHeight - list.current.scrollTop : null;
+    setThread((t) => ({ ...t, more: !!res.more, messages: [...(res.messages ?? []).filter((m) => !t.messages.some((x) => x.id === m.id)), ...t.messages] }));
+  }
+  useLayoutEffect(() => {
+    if (fromEnd.current === null || !list.current) return;
+    list.current.scrollTop = list.current.scrollHeight - fromEnd.current;
+    fromEnd.current = null;
+  }, [messages]);
+
+  async function part(how: "remove" | "block") {
+    setBusy(true);
+    const res = await (how === "block" ? setBlocked(other.username, true) : endMates(thread.mateId!)).catch(() => ({ error: SAY.offline }));
+    setBusy(false);
+    if (res.error) { toast.error(res.error); return; }
+    toast.success(how === "block" ? `${first} is blocked. You can undo it on your Trail Mates page.` : `${first} is no longer a Trail Mate.`);
+    window.dispatchEvent(new Event("ttt:mates"));
+    router.push("/trail-mates/chat");
+  }
+
   async function takeBack(id: string) {
     const res = await unsend(id).catch(() => ({ error: SAY.offline }));
-    if (res.error) toast.error(res.error); 
+    if (res.error) toast.error(res.error); else setThread((t) => ({ ...t, messages: t.messages.filter((m) => m.id !== id) }));
     load();
   }
 
@@ -89,10 +120,33 @@ export default function ChatClient({ initial, about, hasAce }: { initial: ChatTh
         <Link href="/trail-mates/chat" aria-label="All chats" className="shrink-0 w-10 h-10 -ml-2 grid place-items-center rounded-full" style={{ color: "var(--text-secondary)" }}><ArrowLeft className="w-5 h-5" /></Link>
         <h1 className="min-w-0 flex-1 font-sans tracking-normal" style={{ fontFamily: "var(--font-sans, inherit)" }}>{thread.open ? <Link href={personHref(other.username)} className="flex items-center gap-3 min-w-0">{who}</Link> : <span className="flex items-center gap-3 min-w-0">{who}</span>}</h1>
         {mates && <button type="button" onClick={() => plan()} disabled={busy} className="shrink-0 inline-flex items-center gap-2 h-10 px-3.5 rounded-full text-[13px] font-semibold disabled:opacity-60" style={{ border: "1px solid var(--border-default)", color: "var(--text-primary)" }}><UsersRound className="w-4 h-4" /><span className="hidden sm:inline">Plan a trip together</span><span className="sm:hidden">Plan</span></button>}
+        <div className="relative shrink-0" onKeyDown={(e) => { if (e.key === "Escape") setMenu(""); }}>
+          <button type="button" onClick={() => setMenu(menu ? "" : "open")} aria-expanded={menu === "open"} aria-label={`More about this chat with ${first}`} className="w-10 h-10 -mr-2 grid place-items-center rounded-full" style={{ color: "var(--text-secondary)" }}><EllipsisVertical className="w-5 h-5" /></button>
+          {menu === "open" && (
+            <>
+              <button type="button" tabIndex={-1} aria-hidden onClick={() => setMenu("")} className="fixed inset-0 z-10 cursor-default" />
+              <ul className="absolute right-0 top-11 z-20 w-56 rounded-2xl p-1.5 shadow-xl text-[14px] font-semibold" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-default)", color: "var(--text-primary)" }}>
+                {thread.mateId && <li><button type="button" onClick={() => setMenu("remove")} className="w-full flex items-center gap-2.5 h-11 px-3 rounded-xl hover:bg-[var(--bg-card-hover)]"><UserMinus className="w-4 h-4" />Remove from mates</button></li>}
+                <li><button type="button" onClick={() => setMenu("block")} className="w-full flex items-center gap-2.5 h-11 px-3 rounded-xl text-red-500 hover:bg-[var(--bg-card-hover)]"><Ban className="w-4 h-4" />Block {first}</button></li>
+              </ul>
+            </>
+          )}
+        </div>
       </header>
+
+      {(menu === "remove" || menu === "block") && (
+        <div role="alertdialog" aria-label="Are you sure?" className="shrink-0 mt-3 rounded-2xl p-4 text-[14px] leading-relaxed" style={{ background: "var(--bg-card)", border: "1px solid var(--border-default)", color: "var(--text-primary)" }}>
+          <p>{menu === "block" ? blockWarning(first) : `Remove ${first} from your Trail Mates? This chat closes, and you both keep what's in it.`}</p>
+          <div className="flex gap-2 mt-3">
+            <button type="button" disabled={busy} onClick={() => part(menu)} className="h-10 px-4 rounded-full bg-red-600 text-white text-[13.5px] font-semibold disabled:opacity-60">{menu === "block" ? "Block" : "Remove"}</button>
+            <button type="button" onClick={() => setMenu("")} className="h-10 px-4 rounded-full text-[13.5px] font-semibold" style={{ border: "1px solid var(--border-default)", color: "var(--text-secondary)" }}>Keep</button>
+          </div>
+        </div>
+      )}
 
       <div ref={list} role="log" aria-label={`Chat with ${other.name}`} tabIndex={0} className="flex-1 min-h-0 overflow-y-auto py-5 space-y-2.5 outline-none">
         {!messages.length && <p className="text-center text-[14px] pt-10 max-w-xs mx-auto leading-relaxed" style={{ color: "var(--text-secondary)" }}>You and {first} are Trail Mates. Ask about their last trek, or share one you&apos;re eyeing.</p>}
+        {thread.more && <button type="button" onClick={older} disabled={fetching} className="mx-auto flex items-center gap-2 h-10 px-4 rounded-full text-[13px] font-semibold disabled:opacity-60" style={{ border: "1px solid var(--border-default)", color: "var(--text-secondary)" }}>{fetching && <Loader2 className="w-3.5 h-3.5 animate-spin" />}Show older messages</button>}
         {mounted && messages.map((m, n) => (
           <div key={m.id}>
             {(n === 0 || day(messages[n - 1].at) !== day(m.at)) && <p className="text-center text-[12px] py-3" style={{ color: "var(--text-tertiary)" }}>{day(m.at)}</p>}
@@ -107,7 +161,7 @@ export default function ChatClient({ initial, about, hasAce }: { initial: ChatTh
         <p className="shrink-0 rounded-2xl px-4 py-3 text-[14px]" style={{ background: "var(--bg-card)", color: "var(--text-secondary)" }}>You two aren&apos;t Trail Mates any more, so this chat is closed.</p>
       ) : (
         <form onSubmit={send} className="shrink-0 rounded-3xl p-2" style={{ background: "var(--bg-card)", border: "1px solid var(--border-default)" }}>
-          {picking && <Picker onPick={(a) => { setCard(a); setPicking(false); }} onClose={() => setPicking(false)} />}
+          {picking && <AdventurePicker onPick={(a) => { setCard(a); setPicking(false); }} onClose={() => setPicking(false)} />}
           {card && (
             <div className="flex items-center gap-3 p-2 mb-1">
               <span className="relative w-14 h-11 rounded-lg overflow-hidden shrink-0"><Image src={card.image} alt="" fill sizes="56px" className="object-cover" /></span>
@@ -147,9 +201,9 @@ function Bubble({ m, onDelete, onPlan, busy }: { m: ChatMessage; onDelete: () =>
         {m.kind === "adventure" && !m.adventure && <p className="px-4 py-3 text-[14px]" style={{ color: "var(--text-secondary)" }}>An adventure that&apos;s no longer on the site</p>}
         {m.kind === "group" && (
           <div className="px-4 py-3.5">
-            <p className="flex items-center gap-2 font-semibold text-[14.5px]"><UsersRound className="w-4 h-4 shrink-0" style={{ color: "var(--accent-ink)" }} />{m.group ? m.group.name : "A plan that's been closed"}</p>
-            {m.group && <><p className="text-[13px] mt-1" style={{ color: "var(--text-secondary)" }}>{m.group.people === 1 ? "1 person in so far" : `${m.group.people} people in`}. See what you&apos;re both ready for, and vote.</p>
-              <Link href={`/matchmaker/group/${m.group.code}`} className="mt-3 inline-flex items-center h-9 px-3.5 rounded-full text-[13px] font-semibold text-[#1c1814]" style={{ background: "#ff5100" }}>{m.mine ? "Open the plan" : "Join the plan"}</Link></>}
+            <p className="flex items-center gap-2 font-semibold text-[14.5px]"><UsersRound className="w-4 h-4 shrink-0" style={{ color: "var(--accent-ink)" }} />{m.group ? m.group.name : "A group that's been closed"}</p>
+            {m.group && <><p className="text-[13px] mt-1" style={{ color: "var(--text-secondary)" }}>{m.group.people === 1 ? "1 person in so far" : `${m.group.people} people in`}. See what everyone&apos;s ready for, and vote.</p>
+              <Link href={`/matchmaker/group/${m.group.code}`} className="mt-3 inline-flex items-center h-9 px-3.5 rounded-full text-[13px] font-semibold text-[#1c1814]" style={{ background: "#ff5100" }}>{m.group.joined ? "Open the group" : "Join the group"}</Link></>}
           </div>
         )}
         {m.body && <p className="px-4 py-2.5 text-[14.5px] leading-relaxed whitespace-pre-wrap break-words">{m.body}</p>}
@@ -159,32 +213,6 @@ function Bubble({ m, onDelete, onPlan, busy }: { m: ChatMessage; onDelete: () =>
         <span className="flex items-center gap-1 text-[12.5px]"><button type="button" onClick={onDelete} className="h-9 px-3 rounded-full bg-red-600 text-white font-semibold">Delete</button><button type="button" onClick={() => setSure(false)} className="h-9 px-3 rounded-full" style={{ color: "var(--text-secondary)" }}>Keep</button></span>
       ) : <button type="button" onClick={() => setSure(true)} aria-label="Delete this message" title="Delete for both of you" className="w-9 h-9 shrink-0 grid place-items-center rounded-full opacity-50 hover:opacity-100 focus-visible:opacity-100" style={{ color: "var(--text-secondary)" }}><Trash2 className="w-3.5 h-3.5" /></button>)
         : <ReportButton kind="message" target={m.id} className="!opacity-50 hover:!opacity-100" />}
-    </div>
-  );
-}
-
-function Picker({ onPick, onClose }: { onPick: (a: AdventureCard) => void; onClose: () => void }) {
-  const [all, setAll] = useState<AdventureCard[] | null>(null);
-  const [q, setQ] = useState("");
-  useEffect(() => {
-    let live = true;
-    import("@/lib/data").then((d) => { if (live) setAll(d.adventures.map((a) => ({ slug: a.slug, name: a.name, image: a.heroImage, line: `${a.durationDays} · ${a.state}` }))); }).catch(() => { if (live) setAll([]); });
-    return () => { live = false; };
-  }, []);
-  const found = (all ?? []).filter((a) => `${a.name} ${a.line}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 30);
-  return (
-    <div className="p-2">
-      <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") onClose(); if (e.key === "Enter") { e.preventDefault(); if (found[0]) onPick(found[0]); } }} aria-label="Find an adventure to share" placeholder="Find an adventure to share"
-        className="w-full h-11 rounded-xl px-3.5 text-[16px] sm:text-[14px] outline-none focus:ring-2 focus:ring-[#ff5100]/40" style={{ background: "var(--bg-page)", border: "1px solid var(--border-default)", color: "var(--text-primary)" }} />
-      <ul className="mt-2 max-h-56 overflow-y-auto">
-        {found.map((a) => (
-          <li key={a.slug}><button type="button" onClick={() => onPick(a)} className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-[var(--bg-card-hover)]">
-            <span className="relative w-12 h-10 rounded-lg overflow-hidden shrink-0"><Image src={a.image} alt="" fill sizes="48px" className="object-cover" /></span>
-            <span className="min-w-0"><span className="block text-[14px] font-semibold truncate" style={{ color: "var(--text-primary)" }}>{a.name}</span><span className="block text-[12.5px] truncate" style={{ color: "var(--text-tertiary)" }}>{a.line}</span></span>
-          </button></li>
-        ))}
-        {all && !found.length && <li className="flex items-center gap-2 p-3 text-[14px]" style={{ color: "var(--text-secondary)" }}><Mountain className="w-4 h-4" />Nothing by that name. Try a shorter word.</li>}
-      </ul>
     </div>
   );
 }

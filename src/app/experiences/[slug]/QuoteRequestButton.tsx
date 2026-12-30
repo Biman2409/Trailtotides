@@ -15,14 +15,15 @@ const field = "w-full h-10 px-3 rounded-xl text-sm outline-none focus:ring-1 foc
 const fieldStyle = { background: "var(--bg-card)", border: "1px solid var(--border-subtle)", color: "var(--text-primary)" };
 const label = "block text-xs font-semibold mb-1.5";
 
-export default function QuoteRequestButton({ slug, name, operators }: { slug: string; name: string; operators: string[] }) {
+/** `start` and `people`: what a group has already settled, when it's asking from its own page */
+export default function QuoteRequestButton({ slug, name, operators, start: day = "", people = 2 }: { slug: string; name: string; operators: string[]; start?: string; people?: number }) {
   const router = useRouter();
   const { signedIn } = useWishlist();
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<string[]>(() => operators.slice(0, MAX_OPERATORS));
-  const [startDate, setStartDate] = useState("");
-  const [flexible, setFlexible] = useState(true);
-  const [groupSize, setGroupSize] = useState(2);
+  const [startDate, setStartDate] = useState(day);
+  const [flexible, setFlexible] = useState(!day);
+  const [groupSize, setGroupSize] = useState(people);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<number | null>(null);

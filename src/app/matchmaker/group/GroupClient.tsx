@@ -19,6 +19,11 @@ import { TIER_LIST } from "@/lib/tiers";
 import ACERadar from "@/components/ui/custom/ACERadar";
 import { aceToLevels, type GroupPick, type GroupPreview, type GroupSummary, type StoredGroup } from "@/lib/matchGroups";
 import AdventureCard from "@/components/ui/custom/AdventureCard";
+import InviteMates from "@/components/mates/InviteMates";
+import GroupChat from "./GroupChat";
+import { DatePoll, Packing, TripBanner } from "./TripPlan";
+import { usePlan } from "./usePlan";
+import { GROUPS, type Invitee } from "@/lib/mates";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
 import { tm } from "@/lib/tm";
 
@@ -33,7 +38,7 @@ type View =
   /** /matchmaker/group — your groups, start one; `legacy` holds an old ?m= link's members */
   | { kind: "home"; groups: GroupSummary[]; legacy: GroupMember[] }
   /** /matchmaker/group/<code> as a member */
-  | { kind: "stored"; group: StoredGroup }
+  | { kind: "stored"; group: StoredGroup; mates: Invitee[] }
   /** /matchmaker/group/<code> before joining — name and head count only; null when the link is dead */
   | { kind: "invite"; code: string; preview: GroupPreview | null };
 
@@ -88,7 +93,7 @@ export default function GroupClient({ viewer, view }: { viewer: { id: string; na
 
   const ctx: Ctx = { viewer, ace, ready, name, setName, busy, error, run, displayName, quizThenReturn, router };
 
-  if (view.kind === "stored") return <StoredView ctx={ctx} group={view.group} />;
+  if (view.kind === "stored") return <StoredView ctx={ctx} group={view.group} mates={view.mates} />;
   if (view.kind === "invite") return <InviteView ctx={ctx} code={view.code} preview={view.preview} />;
   if (view.legacy.length > 0) return <LegacyView ctx={ctx} members={view.legacy} />;
   return <HomeView ctx={ctx} groups={view.groups} />;
@@ -306,7 +311,7 @@ function InviteView({ ctx, code, preview }: { ctx: Ctx; code: string; preview: G
     { label: "Join and see what you can all do", done: false },
   ];
   return (
-    <Shell step={1} subtitle="You've been invited to a private group. Join to see everyone's match — members only see the eight capability levels, never health answers.">
+    <Shell step={1} subtitle="You've been invited to a private group. Join to see everyone's match. Members only see the eight capability levels, never health answers.">
       <Panel className="mt-5">
         <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: "var(--text-tertiary)" }}>You&apos;re invited to</p>
         <h2 className="t-text text-2xl font-bold mt-1">{preview.name}</h2>
@@ -343,7 +348,7 @@ function InviteView({ ctx, code, preview }: { ctx: Ctx; code: string; preview: G
   );
 }
 
-function StoredView({ ctx, group }: { ctx: Ctx; group: StoredGroup }) {
+function StoredView({ ctx, group, mates }: { ctx: Ctx; group: StoredGroup; mates: Invitee[] }) {
   const { viewer, ace, router } = ctx;
   const isOwner = group.ownerId === viewer.id;
   const me = group.members.find((m) => m.userId === viewer.id);
@@ -374,6 +379,11 @@ function StoredView({ ctx, group }: { ctx: Ctx; group: StoredGroup }) {
   }, [router]);
 
   const picks = useGroupPicks(group.code, viewer.id);
+  const state = usePlan(group.code), trip = state.plan?.trip ?? null;
+  const seats = useMemo(() => group.members.map((m) => ({ id: m.userId, name: m.name })), [group.members]);
+  const ranked = useMemo(() => rankPicks(picks.list ?? [], members, viewer.id).map((r) => r.adventure.slug), [picks.list, members, viewer.id]);
+  const planned = group.members.length > 1;
+  const planning = { state, me: viewer.id, runs: isOwner, seats, picks: ranked };
 
   const isNew = (joinedAt: string, userId: string) => !!lastSeen && userId !== viewer.id && joinedAt > lastSeen;
   const newcomers = group.members.filter((m) => isNew(m.joinedAt, m.userId)).map((m) => m.name);
@@ -437,17 +447,21 @@ function StoredView({ ctx, group }: { ctx: Ctx; group: StoredGroup }) {
   };
 
   return (
-    <Shell title={group.name} step={group.members.length < 2 ? 2 : 3} subtitle="A private group: only its members can see anyone's levels. Only the eight capability levels are shared — never health answers.">
+    <Shell title={group.name} step={trip ? 4 : group.members.length < 2 ? 2 : 3} subtitle="A private group: only its members can see anyone's levels. Only the eight capability levels are shared, never health answers.">
       {newcomers.length > 0 && (
         <Banner tone="good">{listNames(newcomers)} joined since your last visit.</Banner>
       )}
       {reinvite.length > 0 && (
         <Banner onDismiss={() => { setReinvite([]); try { sessionStorage.removeItem(REINVITE_KEY(group.code)); } catch {} }}>
-          Saved. Send the new invite link to {listNames(reinvite)} — they need to join again so their own account holds their seat.
+          Saved. Send the new invite link to {listNames(reinvite)}. They need to join again so their own account holds their seat.
         </Banner>
       )}
 
-      <div className="grid lg:grid-cols-[1fr_340px] gap-5 mt-5">
+      {/* What's next always comes first: the trip once it's set, and until then the next thing to decide */}
+      {trip ? <TripBanner state={state} runs={isOwner} seats={seats} picks={ranked} /> : <GroupPlan group={group} viewerId={viewer.id} members={members} picks={picks} />}
+
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-5 mt-5 items-start">
+        <div className="space-y-5 min-w-0">
         <Panel>
           <MembersHeader count={group.members.length} />
           <ul className="grid sm:grid-cols-2 gap-2">
@@ -491,15 +505,21 @@ function StoredView({ ctx, group }: { ctx: Ctx; group: StoredGroup }) {
             )}
             {removedNote && (
               <p className="text-xs mt-3" style={{ color: "var(--text-tertiary)" }}>
-                {removedNote} was removed. Anyone with the invite link can still join — reset it below if you don&apos;t want them back.
+                {removedNote} was removed. Anyone with the invite link can still join, so reset it if you don&apos;t want them back.
               </p>
             )}
             <ErrorLine error={ctx.error} />
           </div>
         </Panel>
+        {planned && (state.failed && !state.plan
+          ? <Panel><p className="text-sm" style={{ color: "var(--text-secondary)" }}>We couldn&apos;t load the dates and chat. <button type="button" onClick={state.load} className="font-semibold underline underline-offset-2">Try again</button></p></Panel>
+          : !state.plan ? <Panel><Skeleton /></Panel> : trip ? <Packing {...planning} /> : <DatePoll {...planning} />)}
+        </div>
 
+        <div className="space-y-5 min-w-0">
         <aside id="invite" className="scroll-mt-24 rounded-[24px] border p-5 sm:p-6 h-fit" style={{ background: "var(--bg-surface)", borderColor: "var(--border-subtle)" }}>
-          <h2 className="t-text text-lg font-bold">Invite friends</h2>
+          {mates.length > 0 && group.members.length < MAX_GROUP && <InviteMates code={group.code} mates={mates} room={MAX_GROUP - group.members.length} />}
+          <h2 className="t-text text-lg font-bold">{mates.length > 0 && group.members.length < MAX_GROUP ? "Or send a link" : "Invite friends"}</h2>
           <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>
             {group.members.length >= MAX_GROUP
               ? `The group is full (${MAX_GROUP} people).`
@@ -548,10 +568,11 @@ function StoredView({ ctx, group }: { ctx: Ctx; group: StoredGroup }) {
             </div>
           )}
         </aside>
+        {planned && !(state.failed && !state.plan) && <GroupChat state={state} me={viewer.id} seats={seats} colors={SEAT_COLORS} />}
+        </div>
       </div>
 
-      {/* The order a group decides in: where you are, the shortlist, ideas to add, then the detail */}
-      <GroupPlan group={group} viewerId={viewer.id} members={members} picks={picks} />
+      {/* Then the shortlist, ideas to add, and the detail */}
       <GroupWishlist group={group} viewerId={viewer.id} members={members} picks={picks} />
       <GroupResults members={members} code={group.code} pick={{ picked: picks.slugs, onPick: picks.add }} />
       <GroupCapability members={members} meIndex={group.members.findIndex((m) => m.userId === viewer.id)} />
@@ -567,6 +588,7 @@ function Shell({ title, subtitle, step, children }: { title?: string; subtitle: 
       <div className="relative overflow-hidden rounded-[28px] border p-6 sm:p-8" style={{ background: "linear-gradient(165deg, var(--bg-surface), var(--bg-card))", borderColor: "var(--border-subtle)" }}>
         <SectionTexture kind="trail" color="#ff5100" at="90% 10%" />
         <div className="relative">
+          {title && <Link href={GROUPS} className="inline-flex items-center gap-1.5 min-h-9 mb-2 text-[13px] font-semibold hover:text-[#ff5100]" style={{ color: "var(--text-secondary)" }}><ArrowRight className="w-3.5 h-3.5 rotate-180" /> All your groups</Link>}
           <p className="text-[#ff5100] text-xs font-semibold tracking-[0.22em] uppercase mb-2 flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5" /> Group match
           </p>
@@ -878,10 +900,11 @@ function GroupPlan({ group, viewerId, members, picks }: { group: StoredGroup; vi
   } else if (top.yes.length === count) {
     tone = "#10b981";
     title = `Everyone's in for ${top.adventure.name}`;
-    body = top.fit >= READY_MIN ? "And all of you are ready for it. Time to pick dates and an operator."
+    body = top.fit >= READY_MIN ? "And all of you are ready for it. Time to pick a day."
       : `The least-ready of you is at ${top.fit}%, so plan some training before you go.`;
     action = <>
-      <Link href={`/experiences/${top.adventure.slug}`} className={btn} style={primary}>Dates and operators <ArrowRight className="w-4 h-4" /></Link>
+      <button type="button" onClick={() => go("dates")} className={btn} style={primary}>Pick a day <ArrowRight className="w-4 h-4" /></button>
+      <Link href={`/experiences/${top.adventure.slug}`} className={btn} style={secondary}>Dates and operators</Link>
       <button type="button" onClick={() => go("wishlist")} className={btn} style={secondary}>See who&apos;s ready</button>
     </>;
   } else {
@@ -908,7 +931,7 @@ function GroupPlan({ group, viewerId, members, picks }: { group: StoredGroup; vi
       {/* Jump links: the page is long once a group gets going */}
       {count >= 2 && (
         <nav aria-label="On this page" className="flex flex-wrap gap-1.5 mt-4 pt-4" style={{ borderTop: "1px solid var(--border-subtle)" }}>
-          {[["wishlist", `Wishlist${rows.length ? ` (${rows.length})` : ""}`], ["matches", "Your matches"], ["capability", "Group capability"]].map(([id, label]) => (
+          {[["wishlist", `Wishlist${rows.length ? ` (${rows.length})` : ""}`], ["dates", "Dates"], ["chat", "Chat"], ["matches", "Your matches"], ["capability", "Group capability"]].map(([id, label]) => (
             <button key={id} type="button" onClick={() => go(id)} className="text-[12px] font-semibold px-3 h-8 rounded-full transition-colors hover:bg-[var(--bg-card-hover)]"
               style={{ border: "1px solid var(--border-subtle)", color: "var(--text-secondary)" }}>{label}</button>
           ))}

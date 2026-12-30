@@ -7,6 +7,8 @@ import { aceOf } from "@/lib/personPage";
 import { viewer } from "../../viewer";
 import ChatClient from "./ChatClient";
 
+/** An email about an unread message waits a little after the page has answered (lib/mateEmails) */
+export const maxDuration = 60;
 export const metadata: Metadata = { title: "Chat", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
@@ -18,7 +20,7 @@ export default async function ChatPage({ params, searchParams }: { params: Promi
   return (
     <div className="min-h-screen" style={{ background: "var(--bg-page)" }}>
       <Navbar />
-      <ChatClient initial={{ other: thread.other, mates: thread.mates, open: thread.open, messages: thread.messages }} about={adventureCard((await searchParams).about) ?? null} hasAce={!!aceOf(user.user_metadata)} />
+      <ChatClient initial={{ other: thread.other, mates: thread.mates, mateId: thread.mateId, open: thread.open, messages: thread.messages, more: thread.more }} about={adventureCard((await searchParams).about) ?? null} hasAce={!!aceOf(user.user_metadata)} />
     </div>
   );
 }

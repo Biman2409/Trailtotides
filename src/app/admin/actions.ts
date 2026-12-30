@@ -48,7 +48,14 @@ export async function banUser(userId: string) {
   const { error } = await admin.auth.admin.updateUserById(userId, { ban_duration: "876600h" }); // ~100 years
   if (error) return { error: notDone(error) };
   // Nobody can open a banned person's profile, so their name stops being a link too
-  await admin.from("member_privacy").upsert({ user_id: userId, visibility: "private" }, { onConflict: "user_id" });
+  // Nor should anything they sent keep a number on someone's menu with nothing behind it
+  const cleared = await Promise.all([
+    admin.from("member_privacy").upsert({ user_id: userId, visibility: "private" }, { onConflict: "user_id" }),
+    admin.from("trail_mates").delete().eq("requester_id", userId).eq("status", "pending"),
+    admin.from("mate_messages").update({ read_at: new Date().toISOString() }).eq("sender_id", userId).is("read_at", null),
+    admin.from("notifications").delete().eq("actor_id", userId),
+  ]);
+  for (const { error: e } of cleared) if (e) console.error("clearing up after a ban:", e.message);
   revalidatePath("/admin");
   await logAdmin("Banned", userId);
   return { success: true };
@@ -215,6 +222,8 @@ export async function adminGetAllComments(): Promise<{ comments: AdminComment[] 
   const { data, error } = await createAdminClient()
     .from("community_comments")
     .select("id, user_id, username, body, created_at, photo_id, adventure_photos(slug), reviews(adventure_slug)")
+    // Comments on Campfire trips are between mates: they only reach us through a report
+    .is("moment_id", null)
     .order("created_at", { ascending: false });
   if (error) { console.error("admin comments:", error); return { comments: [] }; }
   // Each comment is on one photo or one review; the client types those joins as lists

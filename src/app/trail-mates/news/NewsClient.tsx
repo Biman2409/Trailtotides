@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Heart } from "lucide-react";
+import { Heart, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import PersonFace from "@/components/people/PersonFace";
 import { newsText, type NewsItem } from "@/lib/mates";
@@ -33,9 +33,9 @@ export default function NewsClient({ items }: { items: NewsItem[] }) {
       {items.map((i) => {
         const body = (
           <>
-            {i.face ? <PersonFace {...i.face} size={42} /> : <span className="shrink-0 w-[42px] h-[42px] rounded-full grid place-items-center" style={{ background: "rgba(255,81,0,0.15)", color: "var(--accent-ink)" }}><Heart className="w-4 h-4" /></span>}
+            {i.face ? <PersonFace {...i.face} size={42} /> : <span className="shrink-0 w-[42px] h-[42px] rounded-full grid place-items-center" style={{ background: "rgba(255,81,0,0.15)", color: "var(--accent-ink)" }}>{i.kind.endsWith("_like") ? <Heart className="w-4 h-4" /> : <UsersRound className="w-4 h-4" />}</span>}
             <span className="min-w-0 text-[14.5px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>
-              <b style={{ color: "var(--text-primary)" }}>{i.who}</b> {newsText(i.kind, i.adventure)}
+              <b style={{ color: "var(--text-primary)" }}>{i.who}</b> {newsText(i.kind, i.adventure, i.group)}
               <span className="block text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>{timeAgo(i.at)}</span>
             </span>
           </>

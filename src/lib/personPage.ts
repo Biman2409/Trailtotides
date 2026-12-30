@@ -18,7 +18,8 @@ export function aceOf(meta: Record<string, unknown> | undefined): ACE | null {
   return Object.fromEntries(AXES.map((ax) => [ax, Number(raw[ax]) || 0])) as unknown as ACE;
 }
 
-async function saved(admin: SupabaseClient, id: string) {
+/** Someone's wishlist and finished adventures. Callers decide what may be shown. */
+export async function saved(admin: SupabaseClient, id: string) {
   const box = admin.storage.from("wishlists");
   const [wishes, trips] = await Promise.all([
     box.download(`${id}.json`).then((r) => listFrom<string>(r)),

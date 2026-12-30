@@ -26,7 +26,7 @@ export async function photosBy(admin: SupabaseClient, userId: string, slug?: str
 }
 
 /** Like and comment totals. A failure shows zeros rather than hiding the photos or reviews. */
-export async function communityCounts(admin: SupabaseClient, kind: CommunityKind, ids: string[], viewer?: string): Promise<Map<string, CommunityCounts>> {
+export async function communityCounts(admin: SupabaseClient, kind: Exclude<CommunityKind, "moment">, ids: string[], viewer?: string): Promise<Map<string, CommunityCounts>> {
   const map = new Map<string, CommunityCounts>();
   if (!ids.length) return map;
   const { data, error } = await admin.rpc("community_counts", { p_photos: kind === "photo", p_ids: ids, p_viewer: viewer ?? null });

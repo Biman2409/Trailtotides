@@ -1,14 +1,15 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, MessageCircle, UsersRound, X } from "lucide-react";
+import { Check, MessageCircle, UserMinus, UsersRound, X } from "lucide-react";
 import { toast } from "sonner";
 import PersonFace from "@/components/people/PersonFace";
 import ReportButton from "@/components/people/ReportButton";
 import { answerRequest, endMates, setBlocked } from "@/app/people/actions";
-import { chatHref } from "@/lib/mates";
+import { chatHref, planHref, type MateExtra } from "@/lib/mates";
 import { personHref } from "@/lib/people";
 import type { MateCard, MateLists } from "@/lib/peopleServer";
 import { timeAgo } from "@/lib/community";
@@ -18,7 +19,8 @@ const card = { background: "var(--bg-card)", border: "1px solid var(--border-sub
 const btn = "inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full text-[13.5px] font-semibold disabled:opacity-60";
 const line = { border: "1px solid var(--border-default)", color: "var(--text-secondary)" };
 
-export default function MatesClient({ lists, isPrivate }: { lists: MateLists; isPrivate: boolean }) {
+/** `children`: ways to find more people. First on the page while there's nobody, after your mates once there is. */
+export default function MatesClient({ lists, extras, isPrivate, children }: { lists: MateLists; extras: Record<string, MateExtra>; isPrivate: boolean; children: ReactNode }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
@@ -56,30 +58,32 @@ export default function MatesClient({ lists, isPrivate }: { lists: MateLists; is
         </Group>
       )}
 
-      <Group title="Your Trail Mates" n={mates.length}>
+      <Group title="Your Trail Mates" n={mates.length} wide={mates.length > 0}>
         {mates.length ? mates.map((p) => (
-          <Row key={p.id} p={p} sub={p.open ? `mates since ${new Date(p.since).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}` : "private profile"}>
+          <Mate key={p.id} p={p} x={extras[p.username]}>
             {removing === p.id ? (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <button type="button" disabled={busy === p.id} onClick={() => run(p.id, () => endMates(p.id), `${p.name} is no longer a Trail Mate.`)} className={`${btn} bg-red-600 text-white`}>Remove {p.name.split(/\s+/)[0]}</button>
                 <button type="button" onClick={() => setRemoving(null)} className={btn} style={line}>Keep</button>
               </div>
             ) : (
-              <div className="flex gap-2">
-                {p.username && <Link href={chatHref(p.username)} className={`${btn} text-[#1c1814]`} style={{ background: "#ff5100" }}><MessageCircle className="w-4 h-4" />Message</Link>}
-                <button type="button" onClick={() => setRemoving(p.id)} className={btn} style={line}>Remove</button>
+              <div className="flex flex-wrap items-center gap-2">
+                {p.username && <><Link href={chatHref(p.username)} className={`${btn} text-[#1c1814]`} style={{ background: "#ff5100" }}><MessageCircle className="w-4 h-4" />Message</Link>
+                  <Link href={planHref(p.username)} className={btn} style={{ ...line, color: "var(--text-primary)" }}><UsersRound className="w-4 h-4" />Plan a trip</Link></>}
+                <button type="button" onClick={() => setRemoving(p.id)} aria-label={`Remove ${p.name}`} title="Remove" className="w-10 h-10 ml-auto grid place-items-center rounded-full hover:bg-[var(--bg-card-hover)]" style={{ color: "var(--text-tertiary)" }}><UserMinus className="w-4 h-4" /></button>
               </div>
             )}
-          </Row>
+          </Mate>
         )) : (
-          <div className="rounded-2xl p-8 text-center" style={card}>
+          <li className="rounded-2xl p-8 text-center" style={card}>
             <UsersRound className="w-7 h-7 mx-auto mb-3" style={{ color: "var(--accent-ink)" }} />
             <p className="font-semibold" style={{ color: "var(--text-primary)" }}>No Trail Mates yet</p>
-            <p className="text-[14px] mt-1 max-w-sm mx-auto" style={{ color: "var(--text-secondary)" }}>Read the reviews on a trek you love. When a name is underlined, tap it to say hello.</p>
-            <Link href="/explore" className={`${btn} mt-4 text-[#1c1814]`} style={{ background: "#ff5100" }}>Explore adventures</Link>
-          </div>
+            <p className="text-[14px] mt-1 max-w-sm mx-auto" style={{ color: "var(--text-secondary)" }}>Send a friend your link, or look someone up by name. You can also tap any underlined name on a review or photo.</p>
+          </li>
         )}
       </Group>
+
+      {children}
 
       {sent.length > 0 && (
         <Group title="Requests you sent" n={sent.length}>
@@ -105,12 +109,41 @@ export default function MatesClient({ lists, isPrivate }: { lists: MateLists; is
   );
 }
 
-function Group({ title, n, children }: { title: string; n: number; children: ReactNode }) {
+function Group({ title, n, wide, children }: { title: string; n: number; wide?: boolean; children: ReactNode }) {
   return (
     <section>
-      <h2 className="font-bold text-[15px] mb-3" style={{ color: "var(--text-primary)" }}>{title} <span className="font-normal tabular-nums" style={{ color: "var(--text-tertiary)" }}>{n}</span></h2>
-      <ul className="space-y-3">{children}</ul>
+      <h2 className="text-xl font-bold tracking-tight mb-4" style={{ color: "var(--text-primary)" }}>{title} <span className="font-normal tabular-nums" style={{ color: "var(--text-tertiary)" }}>{n}</span></h2>
+      <ul className={wide ? "grid md:grid-cols-2 gap-4" : "space-y-3"}>{children}</ul>
     </section>
+  );
+}
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** A mate, with what you know about them and what you could do next */
+function Mate({ p, x, children }: { p: MateCard; x?: MateExtra; children: ReactNode }) {
+  const facts = x ? [x.done ? count(x.done, "adventure done", "adventures done") : "", x.both ? `${x.both} you've both done` : ""].filter(Boolean) : [];
+  const who = (
+    <>
+      <PersonFace name={p.name} avatarId={p.avatarId} avatarUrl={p.avatarUrl} size={56} />
+      <span className="min-w-0">
+        <span className={`block font-semibold text-[17px] leading-snug truncate ${p.open ? "underline decoration-[#ff5100]/40 underline-offset-[3px]" : ""}`} style={{ color: "var(--text-primary)" }}>{p.name}</span>
+        <span className="block text-[13.5px] truncate" style={{ color: "var(--text-tertiary)" }}>{x?.rank ? <><span className="font-semibold" style={{ color: "var(--accent-ink)" }}>{x.rank}</span> · </> : ""}@{p.username}</span>
+      </span>
+    </>
+  );
+  return (
+    <li className="rounded-2xl p-5 flex flex-col gap-4" style={card}>
+      {p.open ? <Link href={personHref(p.username)} className="flex items-center gap-3.5 min-w-0">{who}</Link> : <div className="flex items-center gap-3.5 min-w-0">{who}</div>}
+      <p className="text-[14px]" style={{ color: "var(--text-secondary)" }}>{!p.open ? "Their profile is private" : facts.length ? facts.join(" · ") : `Trail Mates since ${new Date(p.since).toLocaleDateString("en-IN", { month: "long", year: "numeric" })}`}</p>
+      {x?.wish && (
+        <Link href={planHref(p.username, x.wish.slug)} className="flex items-center gap-3 rounded-xl p-2 hover:brightness-110" style={{ background: "rgba(255,81,0,0.08)" }}>
+          <span className="relative w-16 h-12 rounded-lg overflow-hidden shrink-0"><Image src={x.wish.image} alt="" fill sizes="64px" className="object-cover" /></span>
+          <span className="min-w-0 text-[13.5px] leading-snug" style={{ color: "var(--text-secondary)" }}>You both want to do <b style={{ color: "var(--text-primary)" }}>{x.wish.name}</b>. <span className="font-semibold" style={{ color: "var(--accent-ink)" }}>Plan it</span></span>
+        </Link>
+      )}
+      <div className="mt-auto">{children}</div>
+    </li>
   );
 }
 

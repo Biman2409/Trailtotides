@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
+import MatesAside from "@/components/mates/MatesAside";
 import MatesShell, { Empty, Problem } from "@/components/mates/MatesShell";
 import PersonFace from "@/components/people/PersonFace";
 import { chatsFor } from "@/lib/matesServer";
@@ -15,7 +16,7 @@ export default async function ChatsPage() {
   const { user, admin, counts } = await viewer("/trail-mates/chat");
   const chats = await orNull(chatsFor(admin, user.id));
   return (
-    <MatesShell active="chats" title="Chats" line="Just you and your Trail Mates." counts={counts}>
+    <MatesShell active="chats" title="Chats" line="Just you and your Trail Mates." counts={counts} aside={<MatesAside admin={admin} me={user.id} />}>
       {!chats ? <Problem what="your chats" /> : chats.length ? (
         <ul className="space-y-2">
           {chats.map((c) => (

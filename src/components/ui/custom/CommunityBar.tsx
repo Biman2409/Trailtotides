@@ -23,10 +23,10 @@ const words = (e: unknown) => (e instanceof Error ? e.message : SAY.oops);
 const PILL = "inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3 rounded-full text-[13px] font-medium transition-colors disabled:cursor-default";
 
 /**
- * Like and comment on one traveller photo or review. Anyone can read; members can like other
+ * Like and comment on one traveller photo or review, or comment on a mate's trip. Anyone can read; members can like other
  * people's and comment on any, so the person who posted can answer.
  */
-export default function CommunityBar({ kind, id, mine, signedIn, counts, onCounts, next }: {
+export default function CommunityBar({ kind, id, mine, signedIn, counts, onCounts, next, lead }: {
   kind: CommunityKind;
   id: string;
   /** You posted it: you see its likes but can't add one */
@@ -36,6 +36,8 @@ export default function CommunityBar({ kind, id, mine, signedIn, counts, onCount
   onCounts: (c: CommunityCounts) => void;
   /** Where logging in brings you back to */
   next: string;
+  /** Shown in place of the like button, where cheering works another way */
+  lead?: React.ReactNode;
 }) {
   const router = useRouter();
   const panelId = useId();
@@ -118,12 +120,12 @@ export default function CommunityBar({ kind, id, mine, signedIn, counts, onCount
   return (
     <div>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={toggleLike} disabled={mine} aria-pressed={mine ? undefined : liked}
+        {lead ?? <button type="button" onClick={toggleLike} disabled={mine} aria-pressed={mine ? undefined : liked}
           aria-label={mine ? `${likes} like${likes === 1 ? "" : "s"} on your ${kind}` : `Like this ${kind}, ${likes} so far`}
           className={PILL} style={pillStyle}>
           <Heart aria-hidden className="w-4 h-4" style={liked ? { color: "#ff4d6d", fill: "#ff4d6d" } : undefined} />
           {likes > 0 ? likes : mine ? "0" : "Like"}
-        </button>
+        </button>}
         <button type="button" onClick={toggleOpen} aria-expanded={open} aria-controls={panelId}
           aria-label={`Comments, ${total} so far`} className={PILL} style={pillStyle}>
           <MessageCircle aria-hidden className="w-4 h-4" />
@@ -167,7 +169,7 @@ export default function CommunityBar({ kind, id, mine, signedIn, counts, onCount
             <div className="flex items-end gap-2">
               {/* 16px on phones: iPhones zoom the page in on anything smaller */}
               <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} maxLength={MAX_COMMENT}
-                aria-label="Your comment" placeholder={kind === "photo" ? "Say something about this photo" : "Reply to this review"}
+                aria-label="Your comment" placeholder={kind === "photo" ? "Say something about this photo" : kind === "review" ? "Reply to this review" : "How was it? Ask away"}
                 className="flex-1 min-w-0 rounded-xl px-3 py-2 text-base sm:text-[13.5px] resize-none focus:outline-none focus:border-[#ff5100]"
                 style={{ background: "rgba(var(--fg-rgb),0.05)", border: "1px solid var(--border-default)", color: "var(--text-primary)" }} />
               <button type="submit" disabled={posting || !draft.trim()} aria-label="Post comment"

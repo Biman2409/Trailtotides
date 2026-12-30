@@ -15,21 +15,60 @@ export interface ChatMessage {
   body: string;
   at: string;
   adventure?: AdventureCard;
-  /** null when the group has been closed since */
-  group?: { code: string; name: string; people: number } | null;
+  /** null when the group has been closed since. `joined`: you're in it. */
+  group?: { code: string; name: string; people: number; joined: boolean } | null;
 }
-export interface ChatThread { other: Face; mates: boolean; open: boolean; messages: ChatMessage[] }
+export interface ChatThread { other: Face; mates: boolean; /** The friendship, for ending it. null once it's over. */ mateId: string | null; open: boolean; messages: ChatMessage[]; /** There are older ones */ more: boolean }
 export interface ChatSummary { other: Face; mates: boolean; last: string; at: string | null; unread: number }
 
-export type NewsKind = "accepted" | "photo_like" | "review_like" | "photo_comment" | "review_comment" | "kudos" | "together_ask" | "together_yes";
+/** One of your Group Match groups, as listed at Trail Mates */
+export interface MateGroup {
+  code: string; name: string; mine: boolean;
+  people: { name: string; face: Face | null }[];
+  /** The adventure most of them want */
+  lead: (AdventureCard & { yes: number }) | null;
+  picks: number;
+  /** Suggestions you haven't voted on */
+  toVote: number;
+  /** Adventures everyone in it is ready for */
+  ready: number;
+  /** Where they're going, once it's settled. `when` is the countdown. */
+  trip: (AdventureCard & { start: string; when: string; over: boolean }) | null;
+  /** Messages in the group you haven't seen */
+  unread: number;
+}
+export interface GroupInvite { code: string; name: string; people: number; full: boolean; from: Face; at: string }
+export interface MateGroups { groups: MateGroup[]; invites: GroupInvite[] }
+/** A mate as the invite list shows them */
+export interface Invitee { face: Face; state: "free" | "asked" | "in" }
+/** Someone looking for company, on the Groups page */
+export interface CompanyPost { id: string; who: Face; mine: boolean; mates: boolean; adventure: AdventureCard; month: string; note: string }
+/** What a mate's card says beyond their name */
+export interface MateExtra { rank: string | null; done: number; both: number; wish: AdventureCard | null }
+
+/** Someone you could ask to be mates: found by name, or in a group with you */
+export interface Found { face: Face; relation: "none" | "sent" | "received" | "mates"; group?: string }
+
+/** Where a group has got to, in one line */
+export function groupLine(g: Pick<MateGroup, "people" | "lead" | "picks"> & Partial<Pick<MateGroup, "trip">>): string {
+  const n = g.people.length;
+  if (g.trip) return g.trip.over ? `Back from ${g.trip.name}. How was it?` : `${g.trip.name}: ${g.trip.when.toLowerCase()}`;
+  if (n < 2) return "Just you so far. Invite someone.";
+  if (!g.picks) return "Nothing on the list yet. Suggest an adventure.";
+  if (!g.lead?.yes) return `${g.picks} ${g.picks === 1 ? "idea" : "ideas"}, no votes yet`;
+  return g.lead.yes >= n ? `Everyone's in for ${g.lead.name}` : `${g.lead.name} leads, ${g.lead.yes} of ${n} in`;
+}
+
+export type NewsKind = "accepted" | "photo_like" | "review_like" | "photo_comment" | "review_comment" | "kudos" | "together_ask" | "together_yes"
+  | "moment_comment" | "group_join" | "group_pick" | "group_trip" | "challenge_ask" | "challenge_join";
 export interface NewsItem {
-  id: string; kind: NewsKind; who: string; face: Face | null; adventure: string | null; href: string; at: string; fresh: boolean;
+  id: string; kind: NewsKind; who: string; face: Face | null; adventure: string | null; /** The group it happened in */ group?: string; href: string; at: string; fresh: boolean;
   /** A shared trip still waiting for your answer */
   answer?: string;
 }
 
 /** What a news item says after the name */
-export function newsText(kind: NewsKind, adventure: string | null): string {
+export function newsText(kind: NewsKind, adventure: string | null, group = "your group"): string {
   const on = adventure ? ` of ${adventure}` : "";
   switch (kind) {
     case "accepted": return "is now your Trail Mate. Say hello.";
@@ -40,6 +79,12 @@ export function newsText(kind: NewsKind, adventure: string | null): string {
     case "kudos": return adventure ? `gave you kudos for ${adventure}.` : "gave you kudos.";
     case "together_ask": return `says you did ${adventure ?? "an adventure"} together. Were you there?`;
     case "together_yes": return `agrees: you did ${adventure ?? "it"} together. It's on both your profiles.`;
+    case "moment_comment": return `commented on your ${adventure ?? "adventure"} trip.`;
+    case "group_join": return `joined ${group}.`;
+    case "group_pick": return `suggested ${adventure ?? "an adventure"} for ${group}. Vote on it.`;
+    case "group_trip": return `set the trip for ${group}${adventure ? `: ${adventure}` : ""}. Start packing.`;
+    case "challenge_ask": return "challenged you. Are you in?";
+    case "challenge_join": return "is in on your challenge.";
   }
 }
 
@@ -60,7 +105,11 @@ export interface CampfireItem {
   month?: string;
   /** Hearts for one photo or review, kudos for a trip. Missing where there's nothing to give. */
   cheers?: { target: string; count: number; on: boolean };
+  /** Comments, on trips, photos and reviews. A set of photos has none of its own. */
+  comments?: number;
 }
+/** `next`: where the older ones start, or null at the end */
+export interface CampfirePage { items: CampfireItem[]; next: string | null }
 
 const MONTHS_AHEAD = 18;
 const firstOf = (d: Date) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-01`;
@@ -72,13 +121,25 @@ export function monthChoices(now = new Date()): string[] {
 }
 export const monthLabel = (month: string) => new Date(`${month}T00:00:00Z`).toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
 
+export const GROUPS = "/trail-mates/groups";
+/** The start-a-group form with a mate, and maybe an adventure, already picked */
+export const planHref = (username: string, slug?: string) => `${GROUPS}?with=${encodeURIComponent(username)}${slug ? `&about=${slug}` : ""}#start`;
+export const inviteHref = (code: string) => `/trail-mates/invite/${code}`;
 export const chatHref = (username: string) => `/trail-mates/chat/${encodeURIComponent(username)}`;
 /** Opens someone's profile with the request form ready to ask about an adventure */
 export const askHref = (username: string, slug: string, why: "done" | "company") => `/people/${encodeURIComponent(username)}?${why}=${slug}`;
 
+/** The latest messages, with whatever was already loaded before them. Keeps a chat whole while new
+ *  ones arrive and push older ones out of the latest page. */
+export function joinOlder<T extends { id: string; at: string }>(had: T[], latest: T[]): T[] {
+  if (!latest.length) return [];
+  const ids = new Set(latest.map((m) => m.id)), start = Date.parse(latest[0].at);
+  return [...had.filter((m) => !ids.has(m.id) && Date.parse(m.at) <= start), ...latest];
+}
+
 /** One line for the list of chats */
 export function preview(kind: string, body: string, mine: boolean): string {
-  const said = kind === "adventure" ? "Shared an adventure" : kind === "group" ? "Started a plan" : body.replace(/\s+/g, " ").trim();
+  const said = kind === "adventure" ? "Shared an adventure" : kind === "group" ? "Sent a group invite" : body.replace(/\s+/g, " ").trim();
   return mine ? `You: ${said}` : said;
 }
 

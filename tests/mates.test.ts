@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { askHref, chatHref, groupPhotos, monthChoices, monthLabel, newsText, preview, thisMonth } from "../src/lib/mates";
+import { askHref, chatHref, joinOlder, groupLine, groupPhotos, monthChoices, monthLabel, newsText, planHref, preview, thisMonth } from "../src/lib/mates";
 import { adventureCard, canSee, isAdventure, type Circle } from "../src/lib/matesServer";
 
 const circle = (x: Partial<Circle> = {}): Circle => ({ me: "me", mates: new Set(), blocked: new Set(), open: new Map(), ...x });
@@ -33,7 +33,7 @@ test("photos of one trek shared the same day are one item", () => {
 test("the chat list says what the last message was", () => {
   assert.equal(preview("text", "See you\n there ", true), "You: See you there");
   assert.equal(preview("adventure", "", false), "Shared an adventure");
-  assert.equal(preview("group", "", true), "You: Started a plan");
+  assert.equal(preview("group", "", true), "You: Sent a group invite");
 });
 
 test("news reads well with and without an adventure", () => {
@@ -42,11 +42,31 @@ test("news reads well with and without an adventure", () => {
   assert.match(newsText("together_ask", "Kedarkantha Trek"), /Were you there\?$/);
 });
 
+test("a group says where it has got to", () => {
+  const people = (n: number) => Array.from({ length: n }, () => ({ name: "A", face: null }));
+  const lead = (yes: number) => ({ slug: "k", name: "Rupin Pass", image: "", line: "", yes });
+  assert.match(groupLine({ people: people(1), lead: null, picks: 0 }), /Just you/);
+  assert.match(groupLine({ people: people(3), lead: null, picks: 0 }), /Nothing on the list/);
+  assert.equal(groupLine({ people: people(3), lead: lead(0), picks: 1 }), "1 idea, no votes yet");
+  assert.equal(groupLine({ people: people(3), lead: lead(2), picks: 2 }), "Rupin Pass leads, 2 of 3 in");
+  assert.equal(groupLine({ people: people(3), lead: lead(3), picks: 2 }), "Everyone's in for Rupin Pass");
+});
+
 test("links and cards", () => {
+  assert.equal(planHref("a_b", "triund"), "/trail-mates/groups?with=a_b&about=triund#start");
+  assert.equal(planHref("a_b"), "/trail-mates/groups?with=a_b#start");
   assert.equal(chatHref("a_b"), "/trail-mates/chat/a_b");
   assert.equal(askHref("a_b", "kedarkantha-trek", "done"), "/people/a_b?done=kedarkantha-trek");
   assert.equal(isAdventure("kedarkantha-trek"), true);
   assert.equal(isAdventure("nope"), false);
   assert.equal(adventureCard("nope"), undefined);
   assert.ok(adventureCard("kedarkantha-trek")!.image);
+});
+
+test("a chat stays whole while new messages push older ones off the latest page", () => {
+  const m = (n: number) => ({ id: `m${n}`, at: `2026-12-30T10:00:0${n}.5+00:00` });
+  assert.deepEqual(joinOlder([m(1), m(2), m(3)], [m(3), m(4)]).map((x) => x.id), ["m1", "m2", "m3", "m4"]);
+  // m3 was deleted by whoever sent it: it's inside the latest page, so it goes
+  assert.deepEqual(joinOlder([m(2), m(3)], [m(2), m(4)]).map((x) => x.id), ["m2", "m4"]);
+  assert.deepEqual(joinOlder([m(1)], []), []);
 });

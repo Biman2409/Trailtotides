@@ -11,7 +11,7 @@ import AdultTick from "@/components/people/AdultTick";
 import { SAY } from "@/lib/messages";
 
 /** Who can open your profile. Private until you say otherwise. */
-export default function PrivacySettings({ initial, username, adult: alreadyAdult }: { initial: { visibility: Visibility; showWishlist: boolean }; username: string | null; adult: boolean }) {
+export default function PrivacySettings({ initial, username, adult: alreadyAdult }: { initial: { visibility: Visibility; showWishlist: boolean; mateEmails: boolean }; username: string | null; adult: boolean }) {
   const [saved, setSaved] = useState(initial);
   const [adult, setAdult] = useState(alreadyAdult);
   // The choice waiting for the 18 or over tick
@@ -69,6 +69,13 @@ export default function PrivacySettings({ initial, username, adult: alreadyAdult
             <span className="block text-[13px] mt-0.5 leading-relaxed" style={{ color: "var(--text-secondary)" }}>To the same people. Handy for spotting treks you both want to do.</span>
           </span>
           <Switch checked={saved.showWishlist} disabled={saved.visibility === "private"} onCheckedChange={(on) => save({ showWishlist: on }, on ? "Your wishlist is on your profile." : "Your wishlist is yours alone.")} className="mt-0.5 shrink-0" />
+        </label>
+        <label className="flex items-start justify-between gap-4 mt-5 cursor-pointer">
+          <span>
+            <span className="block text-sm font-semibold" style={{ color: "var(--text-primary)" }}>Email me about Trail Mates</span>
+            <span className="block text-[13px] mt-0.5 leading-relaxed" style={{ color: "var(--text-secondary)" }}>When someone asks to be mates, invites you to a group, or writes and you&apos;re not around. A few a day at most, and never what they wrote.</span>
+          </span>
+          <Switch checked={saved.mateEmails} onCheckedChange={(on) => save({ mateEmails: on }, on ? "We'll email you when something's waiting." : "No more Trail Mates emails.")} className="mt-0.5 shrink-0" />
         </label>
         <p className="text-[13px] mt-5 leading-relaxed" style={{ color: "var(--text-secondary)" }}>
           Your health answers, email, phone number and private trip notes are never shown to other members, whatever you choose.

@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { adventures } from "@/lib/data";
 import type { GroupPick } from "@/lib/matchGroups";
+import { createAdminClient } from "@/lib/supabase/server";
+import { tellGroup } from "@/lib/matesServer";
 import { badCode, groupIdFor, readJson, requireUser } from "../../shared";
 
 // The group wishlist: adventures the group is considering, and each member's vote.
@@ -59,11 +61,12 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   const { count } = await s.supabase.from("match_group_picks").select("slug", { count: "exact", head: true }).eq("group_id", s.group.id);
   if ((count ?? 0) >= MAX_PICKS) return NextResponse.json({ error: `The group wishlist holds ${MAX_PICKS} adventures and it's full. Remove one to make room.` }, { status: 400 });
 
-  const { error } = await s.supabase.from("match_group_picks")
-    .upsert({ group_id: s.group.id, slug: parsed.data.slug, added_by: s.user.id }, { onConflict: "group_id,slug", ignoreDuplicates: true });
+  const { data: added, error } = await s.supabase.from("match_group_picks")
+    .upsert({ group_id: s.group.id, slug: parsed.data.slug, added_by: s.user.id }, { onConflict: "group_id,slug", ignoreDuplicates: true }).select("slug");
   if (error) return NextResponse.json({ error: "That didn't make it onto the wishlist. Please try again." }, { status: 500 });
   await s.supabase.from("match_group_votes")
     .upsert({ group_id: s.group.id, slug: parsed.data.slug, user_id: s.user.id, vote: 1, updated_at: new Date().toISOString() });
+  if (added?.length) await tellGroup(createAdminClient(), s.group.id, { actor: s.user.id, kind: "group_pick", slug: parsed.data.slug });
   return NextResponse.json({ picks: await listPicks(s) });
 }
 

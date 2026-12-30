@@ -8,5 +8,5 @@ export async function GET() {
   const auth = await requireUser();
   if ("error" in auth) return auth.error;
   const counts = await mateCounts(createAdminClient(), auth.user.id);
-  return NextResponse.json({ ...counts, waiting: counts.requests + counts.chats + counts.news });
+  return NextResponse.json({ ...counts, waiting: counts.requests + counts.chats + counts.news + counts.groupChat });
 }

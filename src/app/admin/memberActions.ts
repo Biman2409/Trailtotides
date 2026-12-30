@@ -26,7 +26,7 @@ export interface AdminMembers {
   /** People looking for company on an adventure */
   company: { id: string; user_id: string; slug: string; month: string; note: string; created_at: string }[];
   /** How much is being used. Chats are only counted here: their words reach admins through a report. */
-  social: { messages: number; chatters: number; kudos: number; together: number; askMe: number };
+  social: { messages: number; chatters: number; kudos: number; together: number; askMe: number; groupMessages: number; trips: number; challenges: number; links: number };
   /** How many people have blocked each account */
   blockedBy: Record<string, number>;
   /** Likes on each photo or review */
@@ -56,11 +56,11 @@ async function storyComments(admin: ReturnType<typeof createAdminClient>): Promi
 }
 
 export async function adminGetMembers(): Promise<AdminMembers> {
-  const empty: AdminMembers = { reports: [], visibility: {}, mates: [], blockedBy: {}, likes: {}, log: [], storyComments: [], company: [], social: { messages: 0, chatters: 0, kudos: 0, together: 0, askMe: 0 } };
+  const empty: AdminMembers = { reports: [], visibility: {}, mates: [], blockedBy: {}, likes: {}, log: [], storyComments: [], company: [], social: { messages: 0, chatters: 0, kudos: 0, together: 0, askMe: 0, groupMessages: 0, trips: 0, challenges: 0, links: 0 } };
   if (await requireAdmin()) return empty;
   const admin = createAdminClient();
   const count = (table: string) => admin.from(table).select("*", { count: "exact", head: true });
-  const [reports, privacy, mates, blocks, likes, log, comments, company, senders, messages, kudos, together, askMe] = await Promise.all([
+  const [reports, privacy, mates, blocks, likes, log, comments, company, senders, messages, kudos, together, askMe, groupMessages, trips, challenges, links] = await Promise.all([
     admin.from("member_reports").select("*").order("created_at", { ascending: false }).limit(500),
     admin.from("member_privacy").select("user_id, visibility"),
     admin.from("trail_mates").select("requester_id, addressee_id, status, created_at, responded_at").in("status", ["pending", "accepted"]).order("created_at", { ascending: false }).limit(5000),
@@ -71,8 +71,9 @@ export async function adminGetMembers(): Promise<AdminMembers> {
     admin.from("company_posts").select("*").order("created_at", { ascending: false }).limit(500),
     admin.from("mate_messages").select("sender_id").order("created_at", { ascending: false }).limit(5000),
     count("mate_messages"), count("kudos"), count("done_together").eq("status", "confirmed"), count("ask_me"),
+    count("group_messages"), count("match_groups").not("trip_slug", "is", null), count("mate_challenges"), admin.from("mate_links").select("user_id", { count: "exact", head: true }),
   ]);
-  for (const r of [reports, privacy, mates, blocks, likes, log, company, senders, messages, kudos, together, askMe]) if (r.error) console.error("admin members:", r.error.message);
+  for (const r of [reports, privacy, mates, blocks, likes, log, company, senders, messages, kudos, together, askMe, groupMessages, trips, challenges, links]) if (r.error) console.error("admin members:", r.error.message);
   return {
     reports: (reports.data ?? []) as AdminReport[],
     visibility: Object.fromEntries((privacy.data ?? []).map((p) => [p.user_id, p.visibility])),
@@ -82,7 +83,7 @@ export async function adminGetMembers(): Promise<AdminMembers> {
     log: log.data ?? [],
     storyComments: comments,
     company: company.data ?? [],
-    social: { messages: messages.count ?? 0, chatters: new Set((senders.data ?? []).map((s) => s.sender_id)).size, kudos: kudos.count ?? 0, together: together.count ?? 0, askMe: askMe.count ?? 0 },
+    social: { messages: messages.count ?? 0, chatters: new Set((senders.data ?? []).map((s) => s.sender_id)).size, kudos: kudos.count ?? 0, together: together.count ?? 0, askMe: askMe.count ?? 0, groupMessages: groupMessages.count ?? 0, trips: trips.count ?? 0, challenges: challenges.count ?? 0, links: links.count ?? 0 },
   };
 }
 
@@ -108,7 +109,7 @@ export async function adminRemoveReported(id: string) {
   if (authError) return authError;
   if (!isId(id)) return { error: NOT_DONE };
   const { data: r } = await createAdminClient().from("member_reports").select("kind, target_id").eq("id", id).maybeSingle();
-  const remove = { photo: adminDeletePhoto, review: adminDeleteReview, comment: adminDeleteComment, message: deleteMessage, company: adminDeleteCompany }[r?.kind as "photo"];
+  const remove = { photo: adminDeletePhoto, review: adminDeleteReview, comment: adminDeleteComment, message: deleteMessage, group_message: deleteGroupMessage, company: adminDeleteCompany }[r?.kind as "photo"];
   if (!remove || !r?.target_id) return { error: "There's nothing to remove for this report." };
   const res = await remove(r.target_id);
   if ("error" in res) return res;
@@ -119,6 +120,13 @@ async function deleteMessage(id: string) {
   const { error } = await createAdminClient().from("mate_messages").delete().eq("id", id);
   if (error) { console.error("message not removed:", error.message); return { error: NOT_DONE }; }
   await logAdmin("Deleted a reported message");
+  return { success: true };
+}
+
+async function deleteGroupMessage(id: string) {
+  const { error } = await createAdminClient().from("group_messages").delete().eq("id", id);
+  if (error) { console.error("group message not removed:", error.message); return { error: NOT_DONE }; }
+  await logAdmin("Deleted a reported group message");
   return { success: true };
 }
 

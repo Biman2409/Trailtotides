@@ -221,6 +221,50 @@ async function send(msg: { to: string | string[]; subject: string; html: string;
   }
 }
 
+export interface MateEmail {
+  kind: "request" | "invite" | "message";
+  /** Their first name */
+  hello: string;
+  from: string;
+  username: string;
+  group?: { name: string; code: string };
+}
+
+/** Something from a Trail Mate that's waiting. It says who, never what they wrote. */
+export async function sendMateEmail(to: string, m: MateEmail) {
+  return send({ to, ...mateEmail(m) });
+}
+
+export function mateEmail({ kind, hello, from, username, group }: MateEmail) {
+  // A name is the one thing here that someone else typed
+  const clean = (s: string, max: number) => s.replace(/[\s\u0000-\u001f]+/g, " ").trim().slice(0, max);
+  const who = clean(from, 60), crew = clean(group?.name ?? "a group", 40);
+  const t = {
+    request: { eyebrow: "Trail Mates", subject: `${who} wants to be your Trail Mate`, heading: "Someone's saved you a spot on the trail.", body: `${who} would like to be your Trail Mate. Take a look, then say yes or no. If it's a no, we won't tell them.`, label: "See the request", link: `${SITE_URL}/trail-mates` },
+    invite: { eyebrow: "Group Match", subject: `${who} asked you to join ${crew}`, heading: "There's room for one more.", body: `${who} asked you to join ${crew}. See which adventures you're all ready for, and vote on where to go.`, label: "See the group", link: `${SITE_URL}/matchmaker/group/${group?.code ?? ""}` },
+    message: { eyebrow: "Chats", subject: `${who} sent you a message`, heading: "You've got a message.", body: `${who} wrote to you on Trail to Tides. It's waiting in your chats.`, label: "Read it", link: `${SITE_URL}/trail-mates/chat/${encodeURIComponent(username)}` },
+  }[kind];
+  const settings = `${SITE_URL}/settings#privacy`;
+  return {
+    subject: t.subject,
+    html: layout(t.eyebrow, t.heading, `<p class="c-body" style="${P}">Hi ${escapeHtml(clean(hello, 40))}, ${escapeHtml(t.body)}</p>${actionButton(t.link, t.label)}`,
+      `You get this because Trail Mates emails are on. <a href="${settings}" class="c-link" style="color: ${C.link};">Turn them off in Settings</a>.`, { preheader: t.body, link: t.link, signoff: true }),
+    text: `Hi ${clean(hello, 40)},\n\n${t.body}\n${t.link}\n\nTurn these emails off in Settings: ${settings}\n\nTrail to Tides · ${SITE_URL}`,
+  };
+}
+
+/** To our own inbox when a member reports something. The report itself stays in the admin panel. */
+export async function sendReportAlert(r: { what: string; reason: string; urgent: boolean }) {
+  const link = `${SITE_URL}/admin`, line = `A member reported ${r.what}. Reason: ${r.reason.toLowerCase()}.`;
+  return send({
+    to: CONTACT_INBOX,
+    subject: `${r.urgent ? "Urgent: a" : "A"} member report is waiting (${r.reason.toLowerCase()})`,
+    html: layout("Reports", "A report needs a look.", `<p class="c-body" style="${P}">${escapeHtml(line)} Who it's about and what they wrote are in the admin panel, under Trail Mates.</p>${actionButton(link, "Open the admin panel")}`,
+      "Sent to the team's inbox for each new report.", { link }),
+    text: `${line}\nOpen the admin panel: ${link}`,
+  });
+}
+
 export interface AlertItem { name: string; slug: string; line: string }
 
 /** The daily digest: wishlist news and new matches for saved searches, in one email */

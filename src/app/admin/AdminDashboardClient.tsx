@@ -393,7 +393,7 @@ function Dashboard({
       ...reviewList.map((r) => ({ at: r.created_at, icon: Star, tone: r.rating <= 2 ? "bad" as const : "warn" as const, text: `${r.username} rated ${advName(r.adventure_slug)} ${r.rating}★`, sub: r.body.slice(0, 80), to: "community" as const })),
       ...photoList.map((p) => ({ at: p.created_at, icon: ImageIcon, tone: "info" as const, text: `${p.username} added a photo to ${advName(p.slug)}`, sub: p.caption || undefined, to: "community" as const })),
       ...commentList.map((c) => ({ at: c.created_at, icon: MessageSquare, tone: "info" as const, text: `${c.username} commented on a ${c.kind}`, sub: c.body.slice(0, 80), to: "community" as const })),
-      ...reports.map((r) => ({ at: r.created_at, icon: Flag, tone: "bad" as const, text: `A ${r.kind} was reported`, sub: reasonLabel(r.reason), to: "reports" as const })),
+      ...reports.map((r) => ({ at: r.created_at, icon: Flag, tone: "bad" as const, text: `A ${r.kind.replace("_", " ")} was reported`, sub: reasonLabel(r.reason), to: "reports" as const })),
       ...members.mates.filter((m) => m.status === "accepted").map((m) => ({ at: m.at, icon: HeartHandshake, tone: "ok" as const, text: `${nameOf(m.a)} and ${nameOf(m.b)} became Trail Mates`, to: "mates" as const })),
       ...visitorInbox.map((m) => ({ at: m.created_at, icon: MessageSquare, tone: "ok" as const, text: `Message from ${m.name ?? m.email}`, sub: m.message.slice(0, 80), to: "inbox" as const })),
       ...stories.map((s) => ({ at: s.created_at, icon: BookOpen, tone: "brand" as const, text: `Story: ${s.title}`, sub: `${s.author_name} · ${s.status}`, to: "stories" as const })),
@@ -542,7 +542,7 @@ function Dashboard({
               reports={reports} members={members} people={people} nameOf={nameOf} loadingId={loadingId} advName={advName} company={company}
               onDeleteCompany={(id) => run(id, () => adminDeleteCompany(id), "Post removed", () => setCompany((l) => l.filter((x) => x.id !== id)))}
               onClose={(r, status) => run(r.id, () => adminCloseReport(r.id, status), status === "dismissed" ? "Report dismissed" : "Marked as dealt with", () => setReports((l) => l.map((x) => (x.id === r.id ? { ...x, status } : x))))}
-              onRemove={(r) => run(r.id, () => adminRemoveReported(r.id), `The ${r.kind} is gone and the report is closed`, () => {
+              onRemove={(r) => run(r.id, () => adminRemoveReported(r.id), `The ${r.kind.replace("_", " ")} is gone and the report is closed`, () => {
                 setReports((l) => l.map((x) => (x.id === r.id ? { ...x, status: "actioned" } : x)));
                 setPhotoList((l) => l.filter((x) => x.id !== r.target_id)); setReviewList((l) => l.filter((x) => x.id !== r.target_id)); setCommentList((l) => l.filter((x) => x.id !== r.target_id)); setCompany((l) => l.filter((x) => x.id !== r.target_id));
               })}
@@ -1064,13 +1064,13 @@ function MatesSection({ view, setView, advName, company, onDeleteCompany, report
       {view === "reports" && (shown.length ? shown.map((r) => {
         const who = people.find((p) => p.id === r.reported_id);
         const before = reports.filter((x) => x.reported_id === r.reported_id && x.id !== r.id).length;
-        const removable = ["photo", "review", "comment", "message", "company"].includes(r.kind), what = r.kind === "company" ? "post" : r.kind;
+        const removable = ["photo", "review", "comment", "message", "company", "group_message"].includes(r.kind), what = r.kind === "company" ? "post" : r.kind === "group_message" ? "message" : r.kind;
         return (
           <Card key={r.id} accent={r.status === "open" ? "#ef4444" : undefined}>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <Pill tone={r.reason === "safety" || r.reason === "harassment" ? "bad" : "warn"}>{reasonLabel(r.reason)}</Pill>
               <span className="text-[13px] font-semibold t-text">{nameOf(r.reported_id)}{who?.username ? ` (@${who.username})` : ""}</span>
-              <span className="text-[12px] t-text-3">{{ request: "Trail Mate request", message: "Chat message", company: "Looking for company post" }[r.kind as string] ?? r.kind} · reported by {nameOf(r.reporter_id)} {ago(r.created_at)}</span>
+              <span className="text-[12px] t-text-3">{{ request: "Trail Mate request", message: "Chat message", group_message: "Group chat message", company: "Looking for company post" }[r.kind as string] ?? r.kind} · reported by {nameOf(r.reporter_id)} {ago(r.created_at)}</span>
               {before > 0 && <Pill tone="warn">{before} other report{before === 1 ? "" : "s"}</Pill>}
               {who?.banned && <Pill tone="bad">Banned</Pill>}
               {r.status !== "open" && <Pill tone={r.status === "actioned" ? "ok" : "muted"}>{r.status === "actioned" ? "Dealt with" : "Dismissed"}</Pill>}
@@ -1109,7 +1109,7 @@ function MatesSection({ view, setView, advName, company, onDeleteCompany, report
         <div className="space-y-4">
           <Card>
             <CardTitle eyebrow="All time" title="What members do together" />
-            <dl className="grid grid-cols-2 sm:grid-cols-5 gap-3">{([["Messages", members.social.messages], ["People chatting", members.social.chatters], ["Kudos", members.social.kudos], ["Done together", members.social.together], ["Taking questions", members.social.askMe]] as const).map(([l, n]) => <div key={l}><dd className="text-xl font-bold t-text tabular-nums">{n}</dd><dt className="text-[12px] t-text-3">{l}</dt></div>)}</dl>
+            <dl className="grid grid-cols-2 sm:grid-cols-5 gap-3">{([["Messages", members.social.messages], ["People chatting", members.social.chatters], ["Kudos", members.social.kudos], ["Done together", members.social.together], ["Taking questions", members.social.askMe], ["Group messages", members.social.groupMessages], ["Group trips set", members.social.trips], ["Challenges", members.social.challenges], ["Invite links", members.social.links]] as const).map(([l, n]) => <div key={l}><dd className="text-xl font-bold t-text tabular-nums">{n}</dd><dt className="text-[12px] t-text-3">{l}</dt></div>)}</dl>
           </Card>
           <Card>
             <CardTitle eyebrow={`${waiting} request${waiting === 1 ? "" : "s"} waiting`} title={`${mates.length} pair${mates.length === 1 ? "" : "s"} of Trail Mates`} />

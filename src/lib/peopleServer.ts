@@ -1,17 +1,26 @@
 // Reading member profiles on the server. Everything that shows one person to another goes through
 // here, so the privacy setting and blocks are checked in one place.
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import { accessFor, relationOf, type MateRow, type Relation, type Visibility } from "./people";
+import { accessFor, isAdult, relationOf, type MateRow, type Relation, type Visibility } from "./people";
 
 const NAME_RE = /^[a-z0-9_.-]{3,20}$/i;
 
-export interface Privacy { visibility: Visibility; showWishlist: boolean }
+export interface Privacy { visibility: Visibility; showWishlist: boolean; mateEmails: boolean }
 
 export async function privacyOf(admin: SupabaseClient, userId: string): Promise<Privacy> {
-  const { data, error } = await admin.from("member_privacy").select("visibility, show_wishlist").eq("user_id", userId).maybeSingle();
+  const { data, error } = await admin.from("member_privacy").select("visibility, show_wishlist, mate_emails").eq("user_id", userId).maybeSingle();
   // Can't tell means private
   if (error) console.error("member privacy:", error.message);
-  return { visibility: (data?.visibility as Visibility | undefined) ?? "private", showWishlist: data?.show_wishlist === true };
+  return { visibility: (data?.visibility as Visibility | undefined) ?? "private", showWishlist: data?.show_wishlist === true, mateEmails: data?.mate_emails !== false };
+}
+
+/** Meeting other members needs the person's word, once, that they're 18 or over. False means they haven't given it. */
+export async function confirmAdult(admin: SupabaseClient, user: User, confirmed: boolean | undefined): Promise<boolean> {
+  if (isAdult(user)) return true;
+  if (!confirmed) return false;
+  const { error } = await admin.auth.admin.updateUserById(user.id, { app_metadata: { adult_confirmed_at: new Date().toISOString() } });
+  if (error) throw error;
+  return true;
 }
 
 /** The account behind a username, whatever its privacy: callers decide what may be shown */

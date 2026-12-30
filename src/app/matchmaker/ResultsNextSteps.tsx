@@ -30,12 +30,13 @@ export default function ResultsNextSteps({
     supabase.auth.getSession().then(({ data: { session } }) => setLoggedIn(!!session?.user));
     try {
       const g = localStorage.getItem(PENDING_GROUP_KEY);
-      if (g && g.startsWith("/matchmaker/group")) setPendingGroup(g);
+      if (g && /^\/(matchmaker\/group|trail-mates\/groups)(?![\w-])/.test(g)) setPendingGroup(g);
     } catch {}
   }, []);
 
   const stale = ageDays !== null && ageDays >= STALE_AFTER_DAYS;
   const top = placement === "top";
+  const starting = !!pendingGroup?.startsWith("/trail-mates");
   const next = encodeURIComponent("/matchmaker");
 
   return (
@@ -43,11 +44,11 @@ export default function ResultsNextSteps({
       {/* Came here from a group link — send them back to add themselves */}
       {top && pendingGroup && (
         <Card tone="orange" icon={<Users className="w-4 h-4" />}
-          title="Your group is waiting"
-          body="Your profile is ready. Join now to see your group's capability and the adventures you can all do."
+          title={starting ? "Now start your group" : "Your group is waiting"}
+          body={starting ? "Your profile is ready. Pick your Trail Mates and see which adventures you can all do." : "Your profile is ready. Join now to see your group's capability and the adventures you can all do."}
           action={
             <Link href={pendingGroup} onClick={() => { try { localStorage.removeItem(PENDING_GROUP_KEY); } catch {} }} className={primaryBtn}>
-              Join the group <ArrowRight className="w-3.5 h-3.5" />
+              {starting ? "Start the group" : "Join the group"} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           } />
       )}

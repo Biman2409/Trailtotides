@@ -6,29 +6,32 @@ import { rateLimitShared } from "@/lib/rateLimit";
 import { MAX_COMMENT, publicName, type CommunityComment } from "@/lib/community";
 import { peopleLinks } from "@/lib/peopleServer";
 import { notify, slugOf } from "@/lib/matesServer";
-import { column, ownerOf, targetSchema } from "../target";
+import { column, commentable, commentTarget } from "../target";
 
 const admin = createAdminClient();
-const commentSchema = targetSchema.extend({ body: z.string().trim().min(1).max(MAX_COMMENT) });
+const commentSchema = commentTarget.extend({ body: z.string().trim().min(1).max(MAX_COMMENT) });
 const FIELDS = "id, username, body, created_at, user_id";
 
 /** What a visitor's browser gets: "you wrote this", never whose account it was */
 const shown = ({ user_id, ...c }: Omit<CommunityComment, "mine" | "handle"> & { user_id: string }, viewer?: string, handle: string | null = null): CommunityComment =>
   ({ ...c, handle, mine: !!viewer && viewer === user_id });
 
-// GET /api/community/comments?kind=photo|review&id=<id> — the latest 200, oldest first
+// GET /api/community/comments?kind=photo|review|moment&id=<id> — the latest 200, oldest first
 export async function GET(req: NextRequest) {
-  const parsed = targetSchema.safeParse(Object.fromEntries(req.nextUrl.searchParams));
+  const parsed = commentTarget.safeParse(Object.fromEntries(req.nextUrl.searchParams));
   if (!parsed.success) return NextResponse.json({ error: SAY.stale }, { status: 400 });
+  const { data: { user } } = await (await createServerClient()).auth.getUser();
+  const trip = parsed.data.kind === "moment" ? user && await commentable(admin, user.id, "moment", parsed.data.id).catch(() => null) : undefined;
+  if (trip === null) return NextResponse.json({ error: SAY.gone }, { status: 404 });
   const { data, error } = await admin.from("community_comments").select(FIELDS)
     .eq(column(parsed.data.kind), parsed.data.id).order("created_at", { ascending: false }).limit(200);
   if (error) {
     console.error("community comments GET error:", error);
     return NextResponse.json({ error: "We couldn't load the comments. Please try again." }, { status: 500 });
   }
-  const { data: { user } } = await (await createServerClient()).auth.getUser();
-  const links = await peopleLinks(admin, user?.id, data.map((c) => c.user_id));
-  return NextResponse.json({ comments: data.reverse().map((c) => shown(c, user?.id, links.get(c.user_id) ?? null)) });
+  const seen = data.filter((c) => !trip?.blocked?.has(c.user_id));
+  const links = await peopleLinks(admin, user?.id, seen.map((c) => c.user_id));
+  return NextResponse.json({ comments: seen.reverse().map((c) => shown(c, user?.id, links.get(c.user_id) ?? null)) });
 }
 
 // POST /api/community/comments { kind, id, body }
@@ -43,8 +46,8 @@ export async function POST(req: NextRequest) {
   if (!allowed) return NextResponse.json({ error: "You're on a roll. Give it a few minutes before the next comment." }, { status: 429 });
 
   const { kind, id, body } = parsed.data;
-  const owner = await ownerOf(admin, kind, id);
-  if (!owner) return NextResponse.json({ error: `This ${kind} has been taken down, so there's nothing left to reply to.` }, { status: 404 });
+  const on = await commentable(admin, user.id, kind, id);
+  if (!on) return NextResponse.json({ error: `This ${kind === "moment" ? "trip" : kind} has been taken down, so there's nothing left to reply to.` }, { status: 404 });
 
   const { data, error } = await admin.from("community_comments")
     .insert({ [column(kind)]: id, user_id: user.id, username: publicName(user), body }).select(FIELDS).single();
@@ -52,7 +55,8 @@ export async function POST(req: NextRequest) {
     console.error("community comments POST error:", error);
     return NextResponse.json({ error: "Your comment didn't go through. It's still here, so please try again." }, { status: 500 });
   }
-  await notify(admin, { user: owner, actor: user.id, kind: `${kind}_comment`, ref: data.id, slug: await slugOf(admin, kind, id) });
+  const slug = kind === "moment" ? on.slug : await slugOf(admin, kind, id);
+  await Promise.all(on.owners.map((owner) => notify(admin, { user: owner, actor: user.id, kind: `${kind}_comment`, ref: data.id, slug })));
   return NextResponse.json({ comment: shown(data, user.id) });
 }
 

@@ -1,9 +1,12 @@
-// Switches for features that rely on emails we don't send yet. For now the site only emails
-// account links (verification, password reset) and contact messages to our own inbox.
+// Switches for features that rely on email. The site emails account links (verification, password
+// reset), contact messages and reports to our own inbox, and Trail Mates news.
 // Turning one back on brings its UI, API and emails back together.
 
 /** "Get quotes" on adventure pages: emails the request to operators and a copy to the traveller */
 export const QUOTE_REQUESTS = false;
+
+/** Emails about Trail Mates requests, group invites and unread messages. Each member can turn them off in Settings. */
+export const MATE_EMAILS = true;
 
 /** The daily digest of wishlist news and saved-search matches, and the settings that control it */
 export const EMAIL_ALERTS = false;

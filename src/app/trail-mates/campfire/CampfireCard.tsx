@@ -5,9 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, Heart, Mountain, Star } from "lucide-react";
 import { toast } from "sonner";
+import CommunityBar from "@/components/ui/custom/CommunityBar";
 import PersonFace from "@/components/people/PersonFace";
 import ReportButton from "@/components/people/ReportButton";
-import { askHref, monthLabel, type CampfireItem } from "@/lib/mates";
+import { chatHref, monthLabel, type CampfireItem } from "@/lib/mates";
 import { personHref } from "@/lib/people";
 import { timeAgo } from "@/lib/community";
 import { SAY } from "@/lib/messages";
@@ -31,6 +32,7 @@ function Headline({ i }: { i: CampfireItem }) {
 export default function CampfireCard({ item: i }: { item: CampfireItem }) {
   const [cheers, setCheers] = useState(i.cheers);
   const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState(i.comments ?? 0);
   const isKudos = i.kind === "trip" || i.kind === "together";
 
   async function cheer() {
@@ -45,6 +47,12 @@ export default function CampfireCard({ item: i }: { item: CampfireItem }) {
   }
 
   const word = isKudos ? "Kudos" : "Like";
+  const cheering = cheers && (cheers.target ? (
+    <button type="button" onClick={cheer} aria-pressed={cheers.on} className="inline-flex items-center gap-2 h-10 px-4 rounded-full text-[13.5px] font-semibold"
+      style={cheers.on ? { background: "rgba(255,81,0,0.14)", color: "var(--accent-ink)" } : { border: "1px solid var(--border-default)", ...soft }}>
+      <Heart className={`w-4 h-4 ${cheers.on ? "fill-current" : ""}`} />{word}{cheers.count > 0 && <span className="tabular-nums">{cheers.count}</span>}
+    </button>
+  ) : cheers.count > 0 && <span className="inline-flex items-center gap-2 text-[13.5px]" style={soft}><Heart className="w-4 h-4" />{cheers.count} {isKudos ? "kudos" : cheers.count === 1 ? "like" : "likes"}</span>);
   return (
     <li className="rounded-2xl overflow-hidden" style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}>
       <div className="p-4 sm:p-5">
@@ -80,17 +88,14 @@ export default function CampfireCard({ item: i }: { item: CampfireItem }) {
         </Link>
       )}
 
-      {(cheers || (i.kind === "company" && !i.mine)) && (
-        <div className="px-4 sm:px-5 py-3 flex items-center gap-2">
-          {cheers && (cheers.target ? (
-            <button type="button" onClick={cheer} aria-pressed={cheers.on} className="inline-flex items-center gap-2 h-10 px-4 rounded-full text-[13.5px] font-semibold"
-              style={cheers.on ? { background: "rgba(255,81,0,0.14)", color: "var(--accent-ink)" } : { border: "1px solid var(--border-default)", ...soft }}>
-              <Heart className={`w-4 h-4 ${cheers.on ? "fill-current" : ""}`} />{word}{cheers.count > 0 && <span className="tabular-nums">{cheers.count}</span>}
-            </button>
-          ) : cheers.count > 0 && <span className="inline-flex items-center gap-2 text-[13.5px]" style={soft}><Heart className="w-4 h-4" />{cheers.count} {isKudos ? "kudos" : cheers.count === 1 ? "like" : "likes"}</span>)}
-          {i.kind === "company" && !i.mine && i.adventure && (
-            <Link href={askHref(i.who.username, i.adventure.slug, "company")} className="inline-flex items-center h-10 px-4 rounded-full text-[13.5px] font-semibold text-[#1c1814]" style={{ background: "#ff5100" }}>Say you&apos;re interested</Link>
-          )}
+      {i.comments !== undefined ? (
+        <div className="px-4 sm:px-5 py-3">
+          <CommunityBar kind={isKudos ? "moment" : i.kind as "photo" | "review"} id={i.id} mine={i.mine} signedIn next="/trail-mates/campfire" lead={cheering || <></>}
+            counts={{ likes: 0, liked: false, comments: said }} onCounts={(c) => setSaid(c.comments)} />
+        </div>
+      ) : i.kind === "company" && !i.mine && i.adventure && (
+        <div className="px-4 sm:px-5 py-3">
+          <Link href={`${chatHref(i.who.username)}?about=${i.adventure.slug}`} className="inline-flex items-center h-10 px-4 rounded-full text-[13.5px] font-semibold text-[#1c1814]" style={{ background: "#ff5100" }}>Say you&apos;re interested</Link>
         </div>
       )}
     </li>

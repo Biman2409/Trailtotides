@@ -5,7 +5,8 @@
 export const MAX_PHOTOS_PER_ADVENTURE = 5;
 export const MAX_COMMENT = 500;
 
-export type CommunityKind = "photo" | "review";
+/** "moment" is a trip at the Campfire */
+export type CommunityKind = "photo" | "review" | "moment";
 export interface CommunityCounts { likes: number; liked: boolean; comments: number }
 export interface CommunityComment {
   id: string;

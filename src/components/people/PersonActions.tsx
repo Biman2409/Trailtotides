@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Ban, Check, Clock, Flag, Loader2, MessageCircle, UserMinus, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { answerRequest, askToBeMates, endMates, setBlocked } from "@/app/people/actions";
-import { ADULTS_ONLY, MAX_NOTE, type Relation } from "@/lib/people";
+import { ADULTS_ONLY, blockWarning, MAX_NOTE, type Relation } from "@/lib/people";
 import { chatHref } from "@/lib/mates";
 import { SAY } from "@/lib/messages";
 import AdultTick from "./AdultTick";
@@ -87,7 +87,7 @@ export default function PersonActions({ username, name, relation, mateId, note, 
 
       {confirming ? (
         <div role="alertdialog" aria-label="Are you sure?" className="flex flex-wrap items-center gap-2 text-[13.5px]" style={{ color: "var(--text-primary)" }}>
-          <span className="basis-full sm:basis-auto">{confirming === "end" ? `Remove ${first} from your Trail Mates?` : `Block ${first}? You won't be able to open each other's profiles, and you'll stop being mates.`}</span>
+          <span className="basis-full sm:basis-auto">{confirming === "end" ? `Remove ${first} from your Trail Mates?` : blockWarning(first)}</span>
           <button type="button" disabled={busy} className={`${quiet} bg-red-600 text-white`} onClick={() => confirming === "end"
             ? run(() => endMates(mateId!), `${first} is no longer a Trail Mate.`)
             : run(() => setBlocked(username, true), `${first} is blocked. You can undo it on your Trail Mates page.`, () => router.push("/trail-mates"))}>

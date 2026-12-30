@@ -58,7 +58,7 @@ export default function DeleteAccount({ rule }: { rule: ReturnType<typeof deleta
                 <li>your profile, passport, badges and capability scores, with any health answers</li>
                 <li>your wishlist, trips, saved searches and comparisons</li>
                 <li>your reviews, photos, stories and comments, with the likes and replies on them</li>
-                <li>your Trail Mates, requests and posts, and your chats, for both of you</li>
+                <li>your Trail Mates, requests and posts, what you wrote in groups, and your chats, for both of you</li>
               </ul>
               <p>Group Match groups you run pass to another member. Operators keep any quote requests you&apos;ve already sent them, and we keep our email copies, any messages you sent through the contact form and any reports you made, with your name taken off the reports.</p>
               <p><b style={{ color: "var(--text-primary)" }}>We can&apos;t bring any of it back.</b></p>

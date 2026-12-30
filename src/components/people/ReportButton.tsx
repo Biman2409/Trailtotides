@@ -11,7 +11,7 @@ import { hasSession } from "@/lib/signedIn";
 import { loginHref } from "@/lib/loginHref";
 import { SAY } from "@/lib/messages";
 
-const WHAT: Record<ReportKind, string> = { profile: "this person", request: "this request", photo: "this photo", review: "this review", comment: "this comment", message: "this message", company: "this post" };
+const WHAT: Record<ReportKind, string> = { profile: "this person", request: "this request", photo: "this photo", review: "this review", comment: "this comment", message: "this message", company: "this post", group_message: "this message" };
 
 interface DialogProps { kind: ReportKind; target: string; open: boolean; onClose: (sent: { blocked: boolean } | null) => void }
 
@@ -52,7 +52,7 @@ export function ReportDialog({ kind, target, open, onClose }: DialogProps) {
           className="w-full rounded-xl px-3.5 py-2.5 text-[16px] sm:text-[14px] outline-none focus:ring-2 focus:ring-[#ff5100]/40" style={{ background: "var(--bg-page)", border: "1px solid var(--border-default)", color: "var(--text-primary)" }} />
         <label className="flex items-start gap-3 text-[13.5px] cursor-pointer">
           <input type="checkbox" checked={alsoBlock} onChange={(e) => setAlsoBlock(e.target.checked)} className="accent-[#ff5100] mt-1" />
-          <span>Block them too. You won&apos;t be able to open each other&apos;s profiles or ask to be mates.</span>
+          <span>Block them too. You won&apos;t be able to open each other&apos;s profiles or ask to be mates, and you won&apos;t share groups any more.</span>
         </label>
         {error && <p role="alert" className="text-[13px] text-red-500">{error}</p>}
         <button type="button" onClick={send} disabled={sending} className="h-11 rounded-full text-[14px] font-semibold text-[#1c1814] inline-flex items-center justify-center gap-2 disabled:opacity-60" style={{ background: "#ff5100" }}>

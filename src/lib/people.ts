@@ -15,7 +15,7 @@ export const VISIBILITY: { key: Visibility; title: string; body: string }[] = [
   { key: "public", title: "Members", body: "Anyone logged in to Trail to Tides can open your profile from your name." },
 ];
 
-export type ReportKind = "profile" | "request" | "photo" | "review" | "comment" | "message" | "company";
+export type ReportKind = "profile" | "request" | "photo" | "review" | "comment" | "message" | "company" | "group_message";
 export const REPORT_REASONS = [
   { key: "harassment", label: "Harassment or bullying" },
   { key: "safety", label: "Someone could get hurt" },
@@ -25,6 +25,8 @@ export const REPORT_REASONS = [
   { key: "other", label: "Something else" },
 ] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number]["key"];
+
+export const blockWarning = (first: string) => `Block ${first}? You won't be able to open each other's profiles, you'll stop being mates, and you won't share groups any more: ${first} leaves the ones you run, and you leave the rest.`;
 
 /** Where two people stand, from one side. "sent" and "received" are requests still waiting. */
 export type Relation = "self" | "none" | "sent" | "received" | "mates";
