@@ -3,6 +3,8 @@
 import { SAY, passwordProblem } from "@/lib/messages";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { sendPasswordChangedEmail } from "@/lib/email";
 import { findUserByUsername } from "@/lib/resolveUsername";
 import { parseEmail, requestEmailChange } from "@/lib/emailChangeRequest";
 import { MIN_PASSWORD } from "@/lib/password";
@@ -101,6 +103,7 @@ export async function changePassword(formData: FormData): Promise<{ error?: stri
 
   const { error } = await supabase.auth.updateUser({ password: newPassword });
   if (error) return { error: passwordProblem(error) };
+  after(() => sendPasswordChangedEmail(user.email));
 
   return {};
 }

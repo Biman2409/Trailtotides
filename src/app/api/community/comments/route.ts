@@ -5,7 +5,8 @@ import { createClient as createServerClient, createAdminClient } from "@/lib/sup
 import { rateLimitShared } from "@/lib/rateLimit";
 import { MAX_COMMENT, publicName, type CommunityComment } from "@/lib/community";
 import { peopleLinks } from "@/lib/peopleServer";
-import { notify, slugOf } from "@/lib/matesServer";
+import { slugOf } from "@/lib/matesServer";
+import { notify } from "@/lib/newsServer";
 import { column, commentable, commentTarget } from "../target";
 
 const admin = createAdminClient();

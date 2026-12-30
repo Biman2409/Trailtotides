@@ -5,14 +5,16 @@ import { adventures } from "@/lib/data";
 import { prefsOf } from "@/lib/apiUser";
 import { searchMatches, wishlistNews, type AlertState } from "@/lib/alerts";
 import { sendAlertDigest, type AlertItem } from "@/lib/email";
-import { EMAIL_ALERTS, TRIP_ALERTS } from "@/lib/features";
+import { EMAIL_ALERTS, MATE_EMAILS, TRIP_ALERTS } from "@/lib/features";
+import { emailWaitingNews } from "@/lib/newsServer";
 import { offersFor, snapshot, tripNews, type Snapshot } from "@/lib/tripAlerts";
 import { todayInIndia } from "@/lib/operatorPages";
 import { shortDate } from "@/lib/operatorCompare";
 import { SITE_URL } from "@/lib/site";
 
-// The daily alerts job (vercel.json, after the morning operator refresh). Two switches in
-// src/lib/features.ts decide what it covers, and with both off it does nothing: EMAIL_ALERTS for
+// The daily alerts job (vercel.json, after the morning operator refresh). It sends members the news
+// that was held back since their last email (lib/newsServer), then the digests. Switches in
+// src/lib/features.ts decide what those cover: EMAIL_ALERTS for
 // wishlist news (season about to open, price drop) and new matches for saved map searches, and
 // TRIP_ALERTS for trips people asked to hear about. It needs CRON_SECRET, and sends one digest
 // email per person, only when there's something new.
@@ -27,12 +29,14 @@ const WISHLIST_FILE = /^([0-9a-f-]{36})\.json$/;
 type Digest = { trips: AlertItem[]; wishlist: AlertItem[]; searches: { name: string; link: string; items: AlertItem[] }[] };
 
 export async function GET(req: NextRequest) {
-  if (!EMAIL_ALERTS && !TRIP_ALERTS) return NextResponse.json({ skipped: "Email alerts are switched off" });
+  if (!EMAIL_ALERTS && !TRIP_ALERTS && !MATE_EMAILS) return NextResponse.json({ skipped: "Emails are switched off" });
   const secret = process.env.CRON_SECRET;
   if (!secret) return NextResponse.json({ error: "CRON_SECRET is not set" }, { status: 500 });
   if (req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const admin = createAdminClient();
+  // Likes, comments and other news nobody has been told about yet
+  const news = await emailWaitingNews(admin);
   const digests = new Map<string, Digest>();
   const digestFor = (id: string) => digests.get(id) ?? digests.set(id, { trips: [], wishlist: [], searches: [] }).get(id)!;
   const users = new Map<string, User | null>();
@@ -94,7 +98,7 @@ export async function GET(req: NextRequest) {
     if ("error" in res) failed++; else sent++;
   }
 
-  return NextResponse.json({ tripsChecked, wishlistsChecked, searchesChecked: searches?.length ?? 0, sent, failed });
+  return NextResponse.json({ news, tripsChecked, wishlistsChecked, searchesChecked: searches?.length ?? 0, sent, failed });
 }
 
 /** Compares every watched trip with what it looked like last time, and forgets dates gone by */

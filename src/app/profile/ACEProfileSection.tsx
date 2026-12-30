@@ -107,7 +107,7 @@ export default function ACEProfileSection() {
                 <span className="text-[22px] leading-none font-semibold tabular-nums" style={{ color: "var(--text-primary)" }}>{progressPct}%</span>
                 {" "}to <span style={{ color: "var(--text-primary)" }}>{nextRank.label}</span>
               </span>
-              <span className="text-[13px] tabular-nums" style={{ color: "var(--text-tertiary)" }}>{ptsNeeded} pts needed</span>
+              <span className="text-[13px] tabular-nums" style={{ color: "var(--text-tertiary)" }}>{ptsNeeded} {ptsNeeded === 1 ? "point" : "points"} to go</span>
             </div>
           ) : (
             <p className="text-[13px]" style={{ color: "var(--accent-ink)" }}>Top rank reached</p>

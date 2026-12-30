@@ -9,7 +9,7 @@ import { SAY } from "@/lib/messages";
 import { ADULTS_ONLY } from "@/lib/people";
 import { confirmAdult, mateRow, privacyOf } from "@/lib/peopleServer";
 import { linkOwner } from "@/lib/mateLinks";
-import { notify } from "@/lib/matesServer";
+import { notify } from "@/lib/newsServer";
 
 /** Joining through a friend's link counts as brought by them for this long after signing up */
 const NEW_FOR = 7 * 24 * 3600_000;

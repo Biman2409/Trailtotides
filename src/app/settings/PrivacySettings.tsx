@@ -72,10 +72,10 @@ export default function PrivacySettings({ initial, username, adult: alreadyAdult
         </label>
         <label className="flex items-start justify-between gap-4 mt-5 cursor-pointer">
           <span>
-            <span className="block text-sm font-semibold" style={{ color: "var(--text-primary)" }}>Email me about Trail Mates</span>
-            <span className="block text-[13px] mt-0.5 leading-relaxed" style={{ color: "var(--text-secondary)" }}>When someone asks to be mates, invites you to a group, or writes and you&apos;re not around. A few a day at most, and never what they wrote.</span>
+            <span className="block text-sm font-semibold" style={{ color: "var(--text-primary)" }}>Email me when something happens</span>
+            <span className="block text-[13px] mt-0.5 leading-relaxed" style={{ color: "var(--text-secondary)" }}>Trail Mate requests, invites and messages, plus likes, comments and kudos on what you share. A few a day at most, piled into one where we can, and never what anyone wrote.</span>
           </span>
-          <Switch checked={saved.mateEmails} onCheckedChange={(on) => save({ mateEmails: on }, on ? "We'll email you when something's waiting." : "No more Trail Mates emails.")} className="mt-0.5 shrink-0" />
+          <Switch checked={saved.mateEmails} onCheckedChange={(on) => save({ mateEmails: on }, on ? "We'll email you when something's waiting." : "No more activity emails. It all stays on your News page.")} className="mt-0.5 shrink-0" />
         </label>
         <p className="text-[13px] mt-5 leading-relaxed" style={{ color: "var(--text-secondary)" }}>
           Your health answers, email, phone number and private trip notes are never shown to other members, whatever you choose.

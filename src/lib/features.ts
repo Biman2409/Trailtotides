@@ -5,7 +5,7 @@
 /** "Get quotes" on adventure pages: emails the request to operators and a copy to the traveller */
 export const QUOTE_REQUESTS = false;
 
-/** Emails about Trail Mates requests, group invites and unread messages. Each member can turn them off in Settings. */
+/** Emails about what other members do: requests, invites, messages, likes, comments and so on. Each member can turn them off in Settings. */
 export const MATE_EMAILS = true;
 
 /** The daily digest of wishlist news and saved-search matches, and the settings that control it */

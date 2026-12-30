@@ -10,7 +10,8 @@ import type { User } from "@supabase/supabase-js";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { rateLimitShared } from "@/lib/rateLimit";
 import { ADULTS_ONLY, askOutcome, MAX_NOTE, MAX_REPORT, REPORT_REASONS, type Visibility } from "@/lib/people";
-import { findPeople, notify, partWays } from "@/lib/matesServer";
+import { findPeople, partWays } from "@/lib/matesServer";
+import { notify } from "@/lib/newsServer";
 import type { Found } from "@/lib/mates";
 import { accountByUsername, blockedBetween, confirmAdult as adult, mateRow, personFor, privacyOf } from "@/lib/peopleServer";
 

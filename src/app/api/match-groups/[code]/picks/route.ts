@@ -4,7 +4,7 @@ import { z } from "zod";
 import { adventures } from "@/lib/data";
 import type { GroupPick } from "@/lib/matchGroups";
 import { createAdminClient } from "@/lib/supabase/server";
-import { tellGroup } from "@/lib/matesServer";
+import { tellGroup } from "@/lib/newsServer";
 import { badCode, groupIdFor, readJson, requireUser } from "../../shared";
 
 // The group wishlist: adventures the group is considering, and each member's vote.

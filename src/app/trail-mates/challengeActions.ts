@@ -6,7 +6,7 @@ import { rateLimitShared } from "@/lib/rateLimit";
 import { SAY } from "@/lib/messages";
 import { isAdult } from "@/lib/people";
 import { accountByUsername, mateRow } from "@/lib/peopleServer";
-import { notify } from "@/lib/matesServer";
+import { notify } from "@/lib/newsServer";
 import { endChoices, MAX_GOAL, MAX_IN_CHALLENGE, MAX_RUNNING } from "@/lib/challenges";
 import { todayHere } from "@/lib/tripsServer";
 

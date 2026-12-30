@@ -192,7 +192,7 @@ export async function signUpOperator(formData: FormData) {
 
   const userId = data.user.id;
   const link = await callbackLink(data.properties.hashed_token, "signup", "/auth/operator-dashboard");
-  const sent = await sendVerificationEmail(email, link, contact_name.trim().split(/\s+/)[0] || "there");
+  const sent = await sendVerificationEmail(email, link, contact_name.trim().split(/\s+/)[0] || "there", true);
   if ("error" in sent) {
     console.error("operator verification email failed:", sent.error);
     await adminClient.auth.admin.deleteUser(userId);

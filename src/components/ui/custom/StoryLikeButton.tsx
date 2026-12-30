@@ -5,7 +5,8 @@ import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { setStoryLiked, useLikedStories } from "@/lib/storyLikes";
 
-/** Keeps a story in your "Liked" list on the Stories page. Shows no number: likes aren't counted. */
+/** Keeps a story in your "Liked" list on the Stories page, and tells its author when you're logged in.
+ *  Shows no number, so a quiet story doesn't look unloved. */
 export default function StoryLikeButton({ slug }: { slug: string }) {
   const liked = useLikedStories().includes(slug);
   const router = useRouter();
@@ -17,7 +18,11 @@ export default function StoryLikeButton({ slug }: { slug: string }) {
     e.stopPropagation();
     if (!setStoryLiked(slug, !liked)) {
       toast.error("Your browser won't let us keep that like. Private browsing can do that.");
-    } else if (liked) {
+      return;
+    }
+    // The heart is already in place; saving it for the author can finish on its own
+    fetch("/api/stories/like", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, on: !liked }) }).catch(() => {});
+    if (liked) {
       toast("Removed from your liked stories");
     } else {
       toast.success("Added to your liked stories", pathname === "/stories"

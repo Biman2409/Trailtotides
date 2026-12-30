@@ -2,6 +2,7 @@ import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { rateLimitShared, getClientIp } from "@/lib/rateLimit";
+import { notify } from "@/lib/newsServer";
 import { peopleLinks } from "@/lib/peopleServer";
 import { z } from "zod";
 
@@ -90,7 +91,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Write something first, up to 1,000 characters." }, { status: 400 });
   }
   const { slug, body } = parsed.data;
-  const name = String(user.user_metadata?.full_name || user.user_metadata?.username || user.email?.split("@")[0] || "Traveller").slice(0, 60);
+  const name = String(user.user_metadata?.full_name || user.user_metadata?.username || "Traveller").slice(0, 60);
 
   try {
     await ensureBucket();
@@ -103,6 +104,8 @@ export async function POST(req: NextRequest) {
       .upload(path, new TextEncoder().encode(JSON.stringify(newComment)), { contentType: "application/json", upsert: false });
 
     if (error) throw error;
+    const { data: story } = await admin.from("stories").select("submitted_by").eq("slug", slug).eq("status", "published").maybeSingle();
+    if (story?.submitted_by) await notify(admin, { user: story.submitted_by, actor: user.id, kind: "story_comment", ref: newComment.id, slug });
     return NextResponse.json(shown(newComment));
   } catch (e) {
     console.error("story comment post error:", e);

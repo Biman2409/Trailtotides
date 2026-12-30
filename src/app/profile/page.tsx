@@ -278,7 +278,7 @@ export default async function ProfilePage() {
               </div>
 
               {/* Level, XP and the activity behind them */}
-              <div id="level" className="scroll-mt-24">
+              <div id="level">
                 <SectionHead>Level &amp; XP</SectionHead>
                 <ExpeditionProfile />
               </div>

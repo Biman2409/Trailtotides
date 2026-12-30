@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 // Stories you've liked, kept in this browser: a personal list to come back to, not a public count.
+// StoryLikeButton also saves members' likes with us, so the author hears about them.
 // Every heart and the "Liked" filter read the same list, so they change together.
 
 const PREFIX = "story_liked_";

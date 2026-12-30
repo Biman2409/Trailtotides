@@ -4,7 +4,8 @@ import { z } from "zod";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { rateLimitShared } from "@/lib/rateLimit";
 import { communityCounts, NO_COUNTS } from "@/lib/photosServer";
-import { notify, slugOf } from "@/lib/matesServer";
+import { slugOf } from "@/lib/matesServer";
+import { notify } from "@/lib/newsServer";
 import { column, ownerOf, targetSchema } from "../target";
 
 const admin = createAdminClient();

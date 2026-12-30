@@ -89,25 +89,6 @@ async function groupUnread(admin: SupabaseClient, me: string): Promise<Map<strin
   return new Map((data as { group_id: string; unread: number }[]).map((r) => [r.group_id, Number(r.unread)]));
 }
 
-/** Tells someone something happened. Never stops the thing itself, and never crosses a block.
- *  `again`: the same thing can happen twice (another suggestion for the group), so it's news again. */
-export async function notify(admin: SupabaseClient, n: { user: string; actor: string; kind: NewsKind; ref: string; slug?: string | null; again?: boolean }) {
-  if (n.user === n.actor) return;
-  try {
-    if (await blockedBetween(admin, n.user, n.actor)) return;
-    const { error } = await admin.from("notifications")
-      .upsert({ user_id: n.user, actor_id: n.actor, kind: n.kind, ref: n.ref, slug: n.slug ?? null, ...(n.again ? { created_at: new Date().toISOString(), read_at: null } : {}) }, { onConflict: "user_id,actor_id,kind,ref", ignoreDuplicates: !n.again });
-    if (error) throw error;
-  } catch (e) { console.error("notification not saved:", e); }
-}
-
-/** Tells everyone else in a group */
-export async function tellGroup(admin: SupabaseClient, group: string, n: { actor: string; kind: "group_join" | "group_pick" | "group_trip"; slug?: string }) {
-  const { data, error } = await admin.from("match_group_members").select("user_id").eq("group_id", group);
-  if (error) { console.error("group not told:", error.message); return; }
-  await Promise.all(data.map((m) => notify(admin, { ...n, user: m.user_id, ref: group, again: n.kind !== "group_join" })));
-}
-
 /** After a block: out of each other's groups and challenges. The blocked person leaves the ones the
  *  blocker runs; the blocker leaves the rest. Levels and chats in a group are for everyone in it. */
 export async function partWays(admin: SupabaseClient, blocker: string, blocked: string) {
@@ -140,10 +121,12 @@ export async function newsFor(admin: SupabaseClient, me: string): Promise<NewsIt
   const shown = rows.filter((r) => !circle.blocked.has(r.actor_id));
   const asks = shown.filter((r) => r.kind === "together_ask").map((r) => r.ref as string);
   const groupIds = [...new Set(shown.filter((r) => r.kind.startsWith("group_")).map((r) => r.ref as string))];
-  const [faces, pending, groups] = await Promise.all([
+  const storySlugs = [...new Set(shown.filter((r) => r.kind.startsWith("story_")).map((r) => r.slug as string))];
+  const [faces, pending, groups, stories] = await Promise.all([
     facesOf(admin, shown.map((r) => r.actor_id)),
     asks.length ? admin.from("done_together").select("id").in("id", asks).eq("status", "pending").then(must) : [],
     groupIds.length ? admin.from("match_groups").select("id, name, invite_code, match_group_members(user_id, display_name)").in("id", groupIds).then(must) : [],
+    storySlugs.length ? admin.from("stories").select("slug, title").in("slug", storySlugs).eq("status", "published").then(must) : [],
   ]);
   const waiting = new Set(pending.map((p) => p.id as string));
   return shown.flatMap((r): NewsItem[] => {
@@ -157,14 +140,16 @@ export async function newsFor(admin: SupabaseClient, me: string): Promise<NewsIt
     const group = groups.find((g) => g.id === r.ref), seats = (group?.match_group_members ?? []) as { user_id: string; display_name: string }[];
     if (kind.startsWith("group_") && !seats.some((s) => s.user_id === me)) return [];
     const seat = seats.find((s) => s.user_id === r.actor_id)?.display_name;
+    const story = kind.startsWith("story_") ? stories.find((s) => s.slug === r.slug) : undefined;
+    if (kind.startsWith("story_") && !story) return [];
     const profile = canSee(circle, r.actor_id) ? personHref(face.username) : "/trail-mates";
     return [{
       id: r.id, kind, at: r.created_at, fresh: !r.read_at,
       who: like ? "Someone" : seen ? face.name : seat ? seat : kind.endsWith("_comment") ? `@${face.username}` : "Someone",
       face: !like && seen ? face : null,
-      adventure: bySlug.get(r.slug)?.name ?? null,
+      adventure: (story?.title as string | undefined) ?? bySlug.get(r.slug)?.name ?? null,
       ...(group ? { group: group.name as string } : {}),
-      href: group ? `/matchmaker/group/${group.invite_code}` : kind.startsWith("challenge_") ? `${GROUPS}#challenges` : kind === "accepted" ? chatHref(face.username) : kind === "kudos" || kind === "moment_comment" ? "/trail-mates/campfire" : kind.startsWith("together") ? profile : `/experiences/${r.slug}#community`,
+      href: story ? `/stories/${story.slug}${kind === "story_comment" ? "#comments" : ""}` : group ? `/matchmaker/group/${group.invite_code}` : kind.startsWith("challenge_") ? `${GROUPS}#challenges` : kind === "accepted" ? chatHref(face.username) : kind === "kudos" || kind === "moment_comment" ? "/trail-mates/campfire" : kind.startsWith("together") ? profile : `/experiences/${r.slug}#community`,
       ...(kind === "together_ask" ? { answer: r.ref as string } : {}),
     }];
   });

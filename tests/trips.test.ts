@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { bestDate, countdown, daysLong, offerable, phaseOf } from "../src/lib/trips";
 import { challengeLine, endChoices, progress, type Racer } from "../src/lib/challenges";
 import { tripOf } from "../src/lib/tripsServer";
-import { groupLine } from "../src/lib/mates";
-import { mateEmail } from "../src/lib/email";
+import { groupLine, newsLines, type NewsItem, type NewsKind } from "../src/lib/mates";
+import { bannerPhoto, mateEmail, newsEmail } from "../src/lib/email";
 import { adventures } from "../src/lib/data";
 
 test("how long a trip is comes from its page", () => {
@@ -72,4 +72,35 @@ test("emails say who, never what, and a name can't add markup or lines", () => {
   assert.match(m.html, /trail-mates\/chat\/ann_w/);
   assert.match(m.html, /settings#privacy/);
   assert.match(mateEmail({ kind: "invite", hello: "Bo", from: "Ann", username: "ann", group: { name: "Crew", code: "aabbccddeeff" } }).subject, /Ann asked you to join Crew/);
+});
+
+const news = (kind: NewsKind, who: string, adventure: string | null = "Triund Trek", href = "/x"): NewsItem =>
+  ({ id: `${kind}${who}${Math.random()}`, kind, who, face: null, adventure, href, at: "", fresh: true });
+
+test("likes pile into one line and stay unnamed; questions are never merged", () => {
+  const say = (...items: NewsItem[]) => newsLines(items).map((l) => `${l.who} ${l.text}`);
+  assert.deepEqual(say(news("photo_like", "Someone"), news("photo_like", "Someone")), ["2 people liked your photo of Triund Trek."]);
+  assert.deepEqual(say(news("kudos", "Ann"), news("kudos", "Bo"), news("kudos", "Cy")), ["Ann and 2 others gave you kudos for Triund Trek."]);
+  assert.deepEqual(say(news("photo_comment", "Ann"), news("photo_comment", "Ann")), ["Ann commented on your photo of Triund Trek."]);
+  assert.equal(say(news("together_ask", "Ann"), news("together_ask", "Bo")).length, 2);
+  assert.equal(say(news("photo_like", "Someone"), news("photo_like", "Someone", "Hampta Pass")).length, 2);
+});
+
+test("news emails: one thing opens that thing, several share a list, and names can't add markup", () => {
+  const one = newsEmail({ hello: "Bo", lines: newsLines([news("story_like", "Someone", "Night at Photi La", "/stories/photi")]) });
+  assert.equal(one.subject, "Someone liked your story “Night at Photi La”");
+  assert.match(one.html, /href="https:\/\/www\.trailtotides\.com\/stories\/photi"/);
+  assert.match(one.text, /settings#privacy/);
+  const many = newsEmail({ hello: "Bo", lines: newsLines([news("kudos", "Ann <b>hi</b>\r\nBcc: x@y.z"), ...Array.from({ length: 7 }, (_, i) => news("group_join", `P${i}`, null, `/g${i}`))]) });
+  assert.match(many.subject, /, plus 7 more$/);
+  assert.ok(!/[\r\n]/.test(many.subject));
+  assert.ok(!many.html.includes("<b>hi</b>"));
+  assert.match(many.html, /And 3 more on your News page/);
+  assert.match(many.html, /trail-mates\/news/);
+});
+
+test("only photos kept with us go in an email", () => {
+  assert.equal(bannerPhoto("https://tracker.example/x.jpg", ""), undefined);
+  assert.equal(bannerPhoto(null, ""), undefined);
+  assert.match(bannerPhoto("https://a.supabase.co/storage/v1/object/public/b/c.jpg?v=1", "")!.src, /render\/image\/public\/b\/c\.jpg\?width=1120&amp;height=480/);
 });

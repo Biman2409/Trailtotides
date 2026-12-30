@@ -5,7 +5,8 @@ import { SAY, passwordProblem } from "@/lib/messages";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
-import { sendPasswordResetEmail, sendVerificationEmail } from "@/lib/email";
+import { after } from "next/server";
+import { sendPasswordChangedEmail, sendPasswordResetEmail, sendVerificationEmail } from "@/lib/email";
 import { callbackLink, safeNext } from "@/lib/authLinks";
 import { rateLimit } from "@/lib/rateLimit";
 import { findUserByUsername } from "@/lib/resolveUsername";
@@ -101,7 +102,7 @@ export async function resendVerification(email: string, next?: string) {
   if (error || !data?.properties?.hashed_token || data.user.email_confirmed_at) return generic;
 
   const link = await callbackLink(data.properties.hashed_token, "magiclink", safeNext(next, "/"));
-  const sent = await sendVerificationEmail(email, link, firstName(String(data.user.user_metadata?.full_name ?? "")));
+  const sent = await sendVerificationEmail(email, link, firstName(String(data.user.user_metadata?.full_name ?? "")), data.user.user_metadata?.role === "operator");
   if ("error" in sent) console.error("verification resend failed:", sent.error);
   return generic;
 }
@@ -143,6 +144,7 @@ export async function updatePassword(formData: FormData): Promise<ActionResult> 
   if (error) {
     return { error: passwordProblem(error) };
   }
+  after(() => sendPasswordChangedEmail(user.email));
 
   return { success: "New password saved, and you're logged in." };
 }

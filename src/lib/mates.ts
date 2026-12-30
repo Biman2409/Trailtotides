@@ -60,11 +60,29 @@ export function groupLine(g: Pick<MateGroup, "people" | "lead" | "picks"> & Part
 }
 
 export type NewsKind = "accepted" | "photo_like" | "review_like" | "photo_comment" | "review_comment" | "kudos" | "together_ask" | "together_yes"
-  | "moment_comment" | "group_join" | "group_pick" | "group_trip" | "challenge_ask" | "challenge_join";
+  | "moment_comment" | "group_join" | "group_pick" | "group_trip" | "challenge_ask" | "challenge_join" | "story_like" | "story_comment";
 export interface NewsItem {
   id: string; kind: NewsKind; who: string; face: Face | null; adventure: string | null; /** The group it happened in */ group?: string; href: string; at: string; fresh: boolean;
   /** A shared trip still waiting for your answer */
   answer?: string;
+}
+
+/** News as an email tells it: the same thing from several people is one line */
+export interface NewsLine { kind: NewsKind; who: string; text: string; href: string; face: Face | null }
+const TOGETHER_NEWS: NewsKind[] = ["photo_like", "review_like", "story_like", "photo_comment", "review_comment", "story_comment", "moment_comment", "kudos", "group_join", "group_pick"];
+
+export function newsLines(items: NewsItem[]): NewsLine[] {
+  const piles = new Map<string, NewsItem[]>();
+  for (const i of items) {
+    const key = TOGETHER_NEWS.includes(i.kind) ? [i.kind, i.adventure, i.group, i.href].join("|") : i.id;
+    piles.set(key, [...(piles.get(key) ?? []), i]);
+  }
+  return [...piles.values()].map((pile) => {
+    const [i] = pile, names = [...new Set(pile.map((p) => p.who))], others = names.length - 1;
+    // Likes never say whose they are, so they can only be counted
+    const who = i.kind.endsWith("_like") ? (pile.length > 1 ? `${pile.length} people` : i.who) : others ? `${i.who} and ${others} other${others === 1 ? "" : "s"}` : i.who;
+    return { kind: i.kind, who, text: newsText(i.kind, i.adventure, i.group), href: i.href, face: i.face };
+  });
 }
 
 /** What a news item says after the name */
@@ -74,6 +92,8 @@ export function newsText(kind: NewsKind, adventure: string | null, group = "your
     case "accepted": return "is now your Trail Mate. Say hello.";
     case "photo_like": return `liked your photo${on}.`;
     case "review_like": return `liked your review${on}.`;
+    case "story_like": return `liked your story${adventure ? ` “${adventure}”` : ""}.`;
+    case "story_comment": return `commented on your story${adventure ? ` “${adventure}”` : ""}.`;
     case "photo_comment": return `commented on your photo${on}.`;
     case "review_comment": return `commented on your review${on}.`;
     case "kudos": return adventure ? `gave you kudos for ${adventure}.` : "gave you kudos.";

@@ -2,7 +2,7 @@ import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/server";
-import { tellGroup } from "@/lib/matesServer";
+import { tellGroup } from "@/lib/newsServer";
 import { aceSchema, badCode, displayNameSchema, groupIdFor, readJson, requireUser } from "../../shared";
 
 type Ctx = { params: Promise<{ code: string }> };

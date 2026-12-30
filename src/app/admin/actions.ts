@@ -2,8 +2,12 @@
 
 import { createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { requireAdmin } from "@/lib/authz";
 import { logAdmin } from "@/lib/adminLog";
+import { callbackLink } from "@/lib/authLinks";
+import { sendPasswordResetEmail, sendStoryLiveEmail } from "@/lib/email";
+import { faceOf } from "@/lib/peopleServer";
 import { deleteAccount } from "@/lib/deleteAccount";
 import { PHOTO_BUCKET, type PhotoRow } from "@/lib/photosServer";
 
@@ -75,11 +79,14 @@ export async function unbanUser(userId: string) {
 export async function sendPasswordReset(email: string) {
   const authError = await requireAdmin();
   if (authError) return authError;
-  const admin = createAdminClient();
-  const { error } = await admin.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/auth/reset-password`,
-  });
+  // The same email people get when they ask for it themselves
+  const { data, error } = await createAdminClient().auth.admin.generateLink({ type: "recovery", email });
   if (error) return { error: notDone(error) };
+  const sent = await sendPasswordResetEmail(email, await callbackLink(data.properties.hashed_token, "recovery", "/auth/reset-password"));
+  if ("error" in sent) {
+    console.error("admin password reset email failed:", sent.error);
+    return { error: "The email didn't go out, so they have no link yet. Try again in a moment." };
+  }
   await logAdmin("Sent a password reset link", "");
   return { success: true };
 }
@@ -108,6 +115,7 @@ export async function updateStoryStatus(id: string, status: "approved" | "reject
   // 'published' | 'draft' | 'pending' — "draft" stands in for "rejected".
   const targetStatus = status === "approved" ? "published" : "draft";
 
+  const { data: before } = await supabase.from("stories").select("status").eq("id", id).maybeSingle();
   const { data, error } = await supabase
     .from("stories")
     .update({ status: targetStatus, updated_at: new Date().toISOString() })
@@ -141,8 +149,17 @@ export async function updateStoryStatus(id: string, status: "approved" | "reject
 
   revalidatePath("/admin");
   refreshStory(data.slug);
+  // The first time it goes up, whoever wrote it hears the good news
+  if (status === "approved" && before?.status === "pending" && data.submitted_by) after(() => tellAuthor(data));
   await logAdmin(status === "approved" ? "Published the story" : "Took down the story", data.slug);
   return { success: true };
+}
+
+async function tellAuthor(story: { submitted_by: string; title: string; slug: string; hero_image: string }) {
+  const { data: { user } } = await createAdminClient().auth.admin.getUserById(story.submitted_by);
+  if (!user?.email) return;
+  const sent = await sendStoryLiveEmail(user.email, { hello: faceOf(user, null).name.split(/\s+/)[0], title: story.title, slug: story.slug, image: story.hero_image });
+  if ("error" in sent) console.error("story live email:", sent.error);
 }
 
 export async function deleteStory(id: string) {
