@@ -15,7 +15,7 @@ import { shortDate } from "@/lib/operatorCompare";
 import { SITE_URL } from "@/lib/site";
 
 // The daily alerts job (vercel.json, after the morning operator refresh). It sends members the news
-// that was held back since their last email (lib/newsServer), then the digests. Switches in
+// that couldn't be emailed when it happened (lib/newsServer), then the digests. Switches in
 // src/lib/features.ts decide what those cover: EMAIL_ALERTS for
 // wishlist news (season about to open, price drop) and new matches for saved map searches, and
 // TRIP_ALERTS for trips people asked to hear about. The digests need CRON_SECRET, and send one

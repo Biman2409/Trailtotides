@@ -22,8 +22,8 @@ export async function recipient(admin: SupabaseClient, id: string): Promise<{ em
   return { email: data.user.email, hello: faceOf(data.user, profile?.username ?? null).name.split(/\s+/)[0] };
 }
 
-/** Six a day in all, whatever they're about */
-export const underDailyLimit = async (id: string) => (await rateLimitShared(`mate-email:${id}`, 6, 24 * HOUR)).allowed;
+/** A ceiling nobody normal reaches, so one busy person can't fill someone's inbox */
+export const underDailyLimit = async (id: string) => (await rateLimitShared(`mate-email:${id}`, 40, 24 * HOUR)).allowed;
 
 export async function emailMate(admin: SupabaseClient, n: { to: string; from: string; kind: MateEmail["kind"]; group?: { name: string; code: string }; message?: string }) {
   if (!MATE_EMAILS) return;
@@ -37,8 +37,8 @@ export async function emailMate(admin: SupabaseClient, n: { to: string; from: st
       recipient(admin, n.to), admin.auth.admin.getUserById(n.from), admin.from("profiles").select("username").eq("id", n.from).maybeSingle(),
     ]);
     if (!to || !from.user) return;
-    // One about each person and kind every 12 hours
-    if (!(await rateLimitShared(`mate-email:${n.kind}:${n.to}:${n.from}${n.group ? `:${n.group.code}` : ""}`, 1, 12 * HOUR)).allowed) return;
+    // A chat gets one email every half hour, not one per line; the same request or invite, one every 12 hours
+    if (!(await rateLimitShared(`mate-email:${n.kind}:${n.to}:${n.from}${n.group ? `:${n.group.code}` : ""}`, 1, n.kind === "message" ? HOUR / 2 : 12 * HOUR)).allowed) return;
     if (!(await underDailyLimit(n.to))) return;
     const who = faceOf(from.user, name?.username ?? null);
     const res = await sendMateEmail(to.email, { kind: n.kind, hello: to.hello, from: who.name, username: who.username, avatarId: who.avatarId, group: n.group });

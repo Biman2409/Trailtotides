@@ -1,6 +1,6 @@
-// News for members: saved for the News page, and emailed to whoever hasn't seen it there.
-// One thing gets its own email; things that pile up share one, so a popular photo is one email and
-// not twenty. Whatever is held back goes with the next one, or in the morning (api/cron/alerts).
+// News for members: saved for the News page, and emailed as it happens to whoever hasn't seen it
+// there. Things that land in the same few seconds share an email. One that couldn't be sent goes
+// with the next, or in the morning (api/cron/alerts).
 import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendNewsEmail, type NewsEmail } from "@/lib/email";
@@ -9,12 +9,10 @@ import { newsLines, type NewsKind } from "@/lib/mates";
 import { recipient, underDailyLimit } from "@/lib/mateEmails";
 import { adventureCard, newsFor } from "@/lib/matesServer";
 import { blockedBetween } from "@/lib/peopleServer";
-import { rateLimitShared } from "@/lib/rateLimit";
 
-const HOUR = 3600_000;
-/** Someone with the site open sees it there within seconds, and a second like joins the first */
-const GRACE = 25_000;
-/** Someone's waiting for an answer, or it's worth knowing today */
+/** Long enough for a burst of likes to join up, or for someone on the News page to see it there */
+const GRACE = 8_000;
+/** Someone's waiting for an answer, or it's worth knowing first */
 const PROMPT: NewsKind[] = ["together_ask", "challenge_ask", "accepted", "group_trip"];
 
 /** Tells someone something happened. Never stops the thing itself, and never crosses a block.
@@ -39,8 +37,8 @@ export async function tellGroup(admin: SupabaseClient, group: string, n: { actor
   await Promise.all(data.map((m) => notify(admin, { ...n, user: m.user_id, ref: group, again: n.kind !== "group_join" })));
 }
 
-/** Emails someone the news they haven't seen. `morning` is the daily round-up, which doesn't wait its turn. */
-export async function emailNews(admin: SupabaseClient, userId: string, morning = false): Promise<boolean> {
+/** Emails someone the news they haven't seen or been emailed */
+export async function emailNews(admin: SupabaseClient, userId: string): Promise<boolean> {
   if (!MATE_EMAILS) return false;
   try {
     const { data: rows, error } = await admin.from("notifications").select("id, kind, ref, slug").eq("user_id", userId).is("read_at", null).is("emailed_at", null).limit(60);
@@ -52,8 +50,6 @@ export async function emailNews(admin: SupabaseClient, userId: string, morning =
     const waiting = new Set(rows.map((r) => r.id as string));
     const items = (await newsFor(admin, userId)).filter((i) => waiting.has(i.id));
     if (!items.length) return false;
-    const soon = items.some((i) => PROMPT.includes(i.kind));
-    if (!morning && !(await rateLimitShared(`news-email:${soon ? "soon" : "any"}:${userId}`, 1, (soon ? 1 : 6) * HOUR)).allowed) return false;
     if (!(await underDailyLimit(userId))) return false;
     // Taken in one step, so two likes at once can't both send it
     const { data: taken, error: failed } = await admin.from("notifications").update({ emailed_at: new Date().toISOString() })
@@ -88,7 +84,7 @@ async function photoFor(admin: SupabaseClient, n: { kind: NewsKind; ref: string;
   return card && { url: card.image, alt: card.name };
 }
 
-/** The morning round-up: whatever was held back since the last email */
+/** The morning round-up: whatever didn't go out when it happened */
 export async function emailWaitingNews(admin: SupabaseClient): Promise<number> {
   if (!MATE_EMAILS) return 0;
   const { data, error } = await admin.from("notifications").select("user_id").is("read_at", null).is("emailed_at", null)
@@ -96,6 +92,6 @@ export async function emailWaitingNews(admin: SupabaseClient): Promise<number> {
   if (error) { console.error("waiting news:", error.message); return 0; }
   let sent = 0;
   // One at a time: the email service takes a couple a second
-  for (const id of new Set(data.map((r) => r.user_id as string))) if (await emailNews(admin, id, true)) sent++;
+  for (const id of new Set(data.map((r) => r.user_id as string))) if (await emailNews(admin, id)) sent++;
   return sent;
 }
