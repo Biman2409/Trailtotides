@@ -166,9 +166,8 @@ function buildBody(story: ReturnType<typeof mapStory>): string[] | null {
 
 /** The full text and linked hashtags of a story; shared by the page and its metadata */
 function storyContent(story: ReturnType<typeof mapStory>) {
-  // The stored body, unless the hand-written seed copy has more of the story
-  const seed = buildBody(story);
-  const body = seed && seed.join(" ").length > story.body.trim().length ? seed : splitParagraphs(story.body);
+  // The copies above are only for when the database can't be reached: what's stored can be edited
+  const body = story.body.trim() ? splitParagraphs(story.body) : buildBody(story) ?? [];
   const activity = story.pillTags?.[0];
   const tags = storyTags({ tags: story.tags, region: story.region, text: [story.title, story.excerpt, ...body].join(" ") }, activity);
   return { body, activity, tags, keywords: storyKeywords(tags, story.region, activity) };
@@ -275,7 +274,7 @@ export default async function StoryPage({ params }: Props) {
       <div style={{ borderBottom: "1px solid var(--border-subtle)" }}>
         <div className="max-w-3xl mx-auto px-5 lg:px-8 py-4 flex items-center gap-3">
           <div className="relative w-11 h-11 rounded-full overflow-hidden shrink-0" style={{ background: "var(--bg-surface-2)" }}>
-            {story.authorAvatar && <Image src={story.authorAvatar} alt="" fill sizes="44px" className="object-cover" />}
+            {story.authorAvatar && <Image {...storyImage(story.authorAvatar)} alt="" fill sizes="44px" className="object-cover" />}
           </div>
           <div className="min-w-0 mr-auto">
             <p className="text-[15px] font-semibold truncate" style={{ color: "var(--text-primary)" }}><StoryAuthor slug={slug} name={story.author} /></p>
@@ -313,7 +312,7 @@ export default async function StoryPage({ params }: Props) {
         {/* Author card */}
         <div className="mt-10 rounded-2xl p-6 flex items-start gap-4 sm:gap-5" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
           <div className="relative w-14 h-14 rounded-full overflow-hidden shrink-0" style={{ background: "var(--bg-surface-2)", border: "1.5px solid rgba(255,81,0,0.25)" }}>
-            {story.authorAvatar && <Image src={story.authorAvatar} alt="" fill sizes="56px" className="object-cover" />}
+            {story.authorAvatar && <Image {...storyImage(story.authorAvatar)} alt="" fill sizes="56px" className="object-cover" />}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: "var(--accent-ink)" }}>Written by</p>

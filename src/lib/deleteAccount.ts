@@ -42,6 +42,11 @@ async function deleteStories(admin: SupabaseClient, stories: { id: string; slug:
   if (!stories.length) return;
   const { error } = await admin.from("stories").delete().in("id", stories.map((s) => s.id));
   if (error) throw error;
+  await clearAfterStories(admin, stories);
+}
+
+/** What deleted stories leave in Storage: their backup copies and their photos */
+export async function clearAfterStories(admin: SupabaseClient, stories: { slug: string }[]) {
   // The backup copies too, or the stories would come back if the database couldn't be reached
   const { error: backup } = await admin.storage.from("story-data").remove(stories.map((s) => `stories/${s.slug}.json`));
   if (backup) throw backup;

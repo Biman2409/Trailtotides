@@ -50,6 +50,12 @@ export function wordCount(text: string): number {
   return text.trim() ? text.trim().split(/\s+/).length : 0;
 }
 
+/** What a story needs before it can be sent; the form and the server both check it */
+export const STORY_LIMITS = { minWords: 80, title: 120, excerpt: 300, body: 40_000 };
+
+/** A story someone sent in, as they see it: "draft" is one we didn't publish, or took down */
+export interface MyStory { slug: string; title: string; status: "pending" | "published" | "draft"; created_at: string }
+
 export function readMinutes(text: string): number {
   return Math.max(1, Math.round(wordCount(text) / 220));
 }

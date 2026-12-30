@@ -8,7 +8,9 @@ import { logAdmin } from "@/lib/adminLog";
 import { callbackLink } from "@/lib/authLinks";
 import { sendPasswordResetEmail, sendStoryLiveEmail } from "@/lib/email";
 import { faceOf } from "@/lib/peopleServer";
-import { deleteAccount } from "@/lib/deleteAccount";
+import { clearAfterStories, deleteAccount } from "@/lib/deleteAccount";
+import { STORY_LIMITS } from "@/lib/storyView";
+import { z } from "zod";
 import { PHOTO_BUCKET, type PhotoRow } from "@/lib/photosServer";
 
 /** What the admin page shows when the database refuses; the technical reason goes to the log */
@@ -107,6 +109,41 @@ function refreshStory(slug: string) {
   for (const path of ["/", "/stories", `/stories/${slug}`, "/sitemap.xml"]) revalidatePath(path);
 }
 
+/** A copy of a published story for when the database can't be reached. The database row is what counts,
+ *  so a problem here is only noted. */
+async function backUpStory(story: { slug: string }) {
+  const { error } = await createAdminClient().storage.from("story-data").upload(`stories/${story.slug}.json`, new TextEncoder().encode(JSON.stringify(story)), { contentType: "application/json", upsert: true });
+  if (error) console.error("backing up a story:", error);
+}
+
+const storyEdit = z.object({
+  title: z.string().trim().min(1, "Give it a title.").max(STORY_LIMITS.title),
+  excerpt: z.string().trim().min(1, "It needs a hook.").max(STORY_LIMITS.excerpt, `Keep the hook under ${STORY_LIMITS.excerpt} characters.`),
+  body: z.string().trim().min(1, "The story is empty.").max(STORY_LIMITS.body),
+  region: z.string().trim().min(1, "Say where it happened.").max(100),
+  date: z.string().trim().min(1, "Say when it happened.").max(50),
+});
+
+/** Typos and trims, before or after it's published. The web address stays, so shared links keep working. */
+export async function editStory(id: string, changes: z.infer<typeof storyEdit>) {
+  const authError = await requireAdmin();
+  if (authError) return authError;
+  const parsed = storyEdit.safeParse(changes);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const supabase = createAdminClient();
+  const { data: before, error: missing } = await supabase.from("stories").select("region, tags").eq("id", id).maybeSingle();
+  if (missing) return { error: notDone(missing) };
+  if (!before) return { error: "That story is gone. Reload the page." };
+  // The place is one of the hashtags too
+  const tags = (before.tags as string[] | null)?.map((t) => (t === before.region ? parsed.data.region : t));
+  const { data, error } = await supabase.from("stories").update({ ...parsed.data, tags, updated_at: new Date().toISOString() }).eq("id", id).select().single();
+  if (error) return { error: notDone(error) };
+  if (data.status === "published") { await backUpStory(data); refreshStory(data.slug); }
+  revalidatePath("/admin");
+  await logAdmin("Edited the story", data.slug);
+  return { success: true };
+}
+
 export async function updateStoryStatus(id: string, status: "approved" | "rejected") {
   const authError = await requireAdmin();
   if (authError) return authError;
@@ -124,24 +161,7 @@ export async function updateStoryStatus(id: string, status: "approved" | "reject
     .single();
   if (error) return { error: notDone(error) };
 
-  // Best-effort mirror to story-data bucket, purely as an extra fallback for
-  // getPublishedStories() if the DB table is ever unreachable — the DB row
-  // above is the actual source of truth.
-  if (status === "approved" && data) {
-    try {
-      const { data: buckets } = await supabase.storage.listBuckets();
-      if (!buckets?.find(b => b.name === "story-data")) {
-        await supabase.storage.createBucket("story-data", { public: false });
-      }
-      const bytes = new TextEncoder().encode(JSON.stringify(data));
-      await supabase.storage.from("story-data").upload(`stories/${data.slug}.json`, bytes, {
-        contentType: "application/json",
-        upsert: true,
-      });
-    } catch (e) {
-      console.error("Failed to mirror story to story-data bucket:", e);
-    }
-  }
+  if (status === "approved") await backUpStory(data);
   // A story taken down after approval must leave the fallback copy too
   if (status === "rejected" && data) {
     await supabase.storage.from("story-data").remove([`stories/${data.slug}.json`]).catch(() => {});
@@ -166,16 +186,13 @@ export async function deleteStory(id: string) {
   const authError = await requireAdmin();
   if (authError) return authError;
   const supabase = createAdminClient();
-  const { data, error } = await supabase.from("stories").delete().eq("id", id).select("slug");
+  const { data, error } = await supabase.from("stories").delete().eq("id", id).select("*");
   if (error) return { error: notDone(error) };
-  for (const { slug } of data) {
-    // The backup copy goes too, or the story would come back if the database couldn't be reached
-    const { error: backupError } = await supabase.storage.from("story-data").remove([`stories/${slug}.json`]);
-    refreshStory(slug);
-    if (backupError) {
-      console.error("story backup not removed:", slug, backupError);
-      return { error: "The story is deleted, but its backup copy couldn't be removed. Reload this page and tell whoever looks after the site." };
-    }
+  for (const { slug } of data) refreshStory(slug);
+  // The backup copy goes too, or the story would come back if the database couldn't be reached
+  try { await clearAfterStories(supabase, data); } catch (e) {
+    console.error("clearing up after a story:", e);
+    return { error: "The story is deleted, but its photo or backup copy couldn't be removed. Reload this page and tell whoever looks after the site." };
   }
   revalidatePath("/admin");
   await logAdmin("Deleted the story", data.map((s) => s.slug).join(", "));

@@ -9,6 +9,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ScrollToTop from "@/components/ui/custom/ScrollToTop";
 import TripLogSection from "./TripLogSection";
+import MyStories from "@/components/ui/custom/MyStories";
 import WishlistSection from "./WishlistSection";
 import TrekStreakCounter from "./TrekStreakCounter";
 import ACEProfileSection from "./ACEProfileSection";
@@ -277,6 +278,9 @@ export default async function ProfilePage() {
                   </div>
                 </div>
               </div>
+
+              {/* Stories they've sent in, waiting ones included */}
+              <MyStories id="stories" heading={<SectionHead>My Stories</SectionHead>} />
 
               {/* Group Match: every group you're in, straight back to its match and wishlist */}
               <div id="groups">

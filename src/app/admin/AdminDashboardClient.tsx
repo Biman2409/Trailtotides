@@ -5,7 +5,7 @@ import Link from "next/link";
 import NextImage from "next/image";
 import {
   updateUserRole, deleteUser, banUser, unbanUser,
-  sendPasswordReset, deleteMessage, updateStoryStatus, deleteStory,
+  sendPasswordReset, deleteMessage, updateStoryStatus, editStory, deleteStory,
   adminDeleteReview, adminDeletePhoto, adminDeleteComment, adminResetGroupInvite, adminRemoveGroupMember, adminDeleteGroup,
   type AdminGroup, type AdminComment,
 } from "./actions";
@@ -21,8 +21,9 @@ import {
   LayoutDashboard, Users, Building2, Inbox, BookOpen, Star,   Search, Download, ExternalLink, LogOut, Trash2, Ban, UserCheck, RotateCcw, Send,
   CheckCircle2, XCircle, Copy, ChevronDown, ChevronRight, Loader2, Mail, Phone, Globe,
   Image as ImageIcon, MessageSquare, FileText, Clock, Sparkles, Heart, Bookmark, Map as MapIcon,
-  MailOpen, Reply, UsersRound, Crown, Link2, X, MousePointerClick, Activity, Flag, Lock, Eye, HeartHandshake, ShieldCheck } from "lucide-react";
+  PenLine, MailOpen, Reply, UsersRound, Crown, Link2, X, MousePointerClick, Activity, Flag, Lock, Eye, HeartHandshake, ShieldCheck } from "lucide-react";
 import { MAX_GROUP } from "@/lib/fitness";
+import { STORY_LIMITS } from "@/lib/storyView";
 import { format, parseISO, subDays, startOfDay, differenceInCalendarDays, formatDistanceToNowStrict } from "date-fns";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -563,6 +564,11 @@ function Dashboard({
               stories={stories}
               loadingId={loadingId}
               onStatus={(s, action) => run(s.id, () => updateStoryStatus(s.id, action === "publish" ? "approved" : "rejected"), action === "publish" ? "Story published" : "Story moved to drafts", () => setStories((l) => l.map((x) => (x.id === s.id ? { ...x, status: action === "publish" ? "published" : "draft" } : x))))}
+              onEdit={async (s, changes) => {
+                let saved = false;
+                await run(s.id, () => editStory(s.id, changes), "Story saved", () => { saved = true; setStories((l) => l.map((x) => (x.id === s.id ? { ...x, ...changes } : x))); });
+                return saved;
+              }}
               onDelete={(s) => run(s.id, () => deleteStory(s.id), "Story deleted", () => setStories((l) => l.filter((x) => x.id !== s.id)))}
             />
           )}
@@ -1184,13 +1190,38 @@ function InboxSection({ inbox, marks, loadingId, onDelete }: { inbox: Message[];
 
 const STORY_TONE: Record<string, keyof typeof TONE> = { pending: "warn", published: "ok", draft: "muted" };
 
-function StoriesSection({ stories, loadingId, onStatus, onDelete }: {
+type StoryChanges = Pick<StorySubmission, "title" | "excerpt" | "body" | "region" | "date">;
+
+/** Typos and trims. The web address doesn't change with the title, so shared links keep working. */
+function StoryEditor({ story, busy, onSave, onClose }: { story: StorySubmission; busy: boolean; onSave: (c: StoryChanges) => void; onClose: () => void }) {
+  const [form, setForm] = useState<StoryChanges>({ title: story.title, excerpt: story.excerpt, body: story.body, region: story.region, date: story.date });
+  const field = (key: keyof StoryChanges, label: string, max: number, rows = 0) => {
+    const props = { value: form[key], maxLength: max, onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [key]: e.target.value }), className: "mt-1 block w-full rounded-xl px-3 py-2 text-[14px] t-text outline-none focus:ring-2 focus:ring-[#ff5100]/30", style: { background: "var(--bg-page)", border: "1px solid var(--border-subtle)" } };
+    return <label className="block text-[12px] font-semibold t-text-2">{label}{rows ? <textarea rows={rows} {...props} /> : <input {...props} />}</label>;
+  };
+  return (
+    <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); onSave(form); }}>
+      {field("title", "Title", STORY_LIMITS.title)}
+      <div className="grid sm:grid-cols-2 gap-3">{field("region", "Where", 100)}{field("date", "When", 50)}</div>
+      {field("excerpt", "Hook", STORY_LIMITS.excerpt, 3)}
+      {field("body", "Story", STORY_LIMITS.body, 14)}
+      <div className="flex gap-2">
+        <button type="submit" disabled={busy} className="rounded-lg px-4 py-2 text-[13px] font-semibold text-[#1c1814] disabled:opacity-60" style={{ background: "#ff5100" }}>{busy ? "Saving…" : "Save changes"}</button>
+        <button type="button" onClick={onClose} className="rounded-lg px-4 py-2 text-[13px] font-semibold t-text-2" style={{ border: "1px solid var(--border-subtle)" }}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+function StoriesSection({ stories, loadingId, onStatus, onEdit, onDelete }: {
+  onEdit: (s: StorySubmission, changes: StoryChanges) => Promise<boolean>;
   stories: StorySubmission[]; loadingId: string | null;
   onStatus: (s: StorySubmission, a: "publish" | "unpublish") => void; onDelete: (s: StorySubmission) => void;
 }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "pending" | "published" | "draft">(stories.some((s) => s.status === "pending") ? "pending" : "all");
   const [open, setOpen] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
   const list = stories.filter((s) => (filter === "all" || s.status === filter) && (!q || `${s.title} ${s.author_name} ${s.region}`.toLowerCase().includes(q.toLowerCase())));
 
   return (
@@ -1214,16 +1245,21 @@ function StoriesSection({ stories, loadingId, onStatus, onDelete }: {
               <div className="p-5 flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   <Pill tone={STORY_TONE[s.status] ?? "muted"}>{s.status === "draft" ? "Draft" : s.status === "pending" ? "Waiting" : "Published"}</Pill>
-                  <span className="text-[12px] t-text-3">{s.region} · submitted {ago(s.created_at)}</span>
+                  <span className="text-[12px] t-text-3">{s.region} · {s.date} · sent {ago(s.created_at)}{s.submitted_by ? "" : " · no account"}</span>
                 </div>
                 <h3 className="text-[17px] font-semibold t-text" style={{ fontFamily: "var(--font-display), Georgia, serif" }}>{s.title}</h3>
                 <p className="text-[12px] t-text-2 mt-0.5">{s.author_name}{s.author_role ? ` · ${s.author_role}` : ""}</p>
                 <p className="text-[13px] t-text-2 mt-2 line-clamp-2">{s.excerpt}</p>
-                {isOpen && (
-                  <div className="mt-3 max-h-80 overflow-y-auto rounded-xl p-4 text-[13px] t-text-2 leading-relaxed whitespace-pre-line" style={{ background: "var(--bg-page)" }}>{s.body}</div>
+                {isOpen && editing !== s.id && (
+                  <div className="mt-3 max-h-80 overflow-y-auto rounded-xl p-4 text-[13px] t-text-2 leading-relaxed whitespace-pre-line" style={{ background: "var(--bg-page)" }}>
+                    {s.body}
+                    {s.author_bio && <p className="mt-4 pt-3 t-text-3" style={{ borderTop: "1px solid var(--border-subtle)" }}>About {s.author_name}: {s.author_bio}</p>}
+                  </div>
                 )}
+                {editing === s.id && <StoryEditor story={s} busy={loadingId === s.id} onClose={() => setEditing(null)} onSave={async (c) => { if (await onEdit(s, c)) setEditing(null); }} />}
                 <div className="flex flex-wrap gap-2 mt-4">
                   <ActionBtn icon={FileText} onClick={() => setOpen(isOpen ? null : s.id)}>{isOpen ? "Hide story" : "Read story"}</ActionBtn>
+                  {editing !== s.id && <ActionBtn icon={PenLine} onClick={() => setEditing(s.id)}>Edit</ActionBtn>}
                   {s.status === "published" && <ActionBtn icon={ExternalLink} href={`/stories/${s.slug}`}>View</ActionBtn>}
                   {s.status !== "published" && <ActionBtn icon={CheckCircle2} tone="primary" onClick={() => onStatus(s, "publish")} disabled={loadingId === s.id}>Publish</ActionBtn>}
                   {s.status !== "draft" && <ActionBtn icon={XCircle} onClick={() => onStatus(s, "unpublish")} disabled={loadingId === s.id}>{s.status === "pending" ? "Reject" : "Unpublish"}</ActionBtn>}

@@ -10,6 +10,7 @@
 import { SAY } from "@/lib/messages";
 import { createClient as createServerClient, createAdminClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { rateLimitShared } from "@/lib/rateLimit";
 import { bytesMatchType } from "@/lib/imageSniff";
 
@@ -87,6 +88,9 @@ export async function DELETE() {
   await admin.auth.admin.updateUserById(user.id, {
     user_metadata: { ...user.user_metadata, avatar_url: null },
   });
+  // Their stories carry the photo too, and it's gone now
+  const { data: stories } = await admin.from("stories").update({ author_avatar: "" }).eq("submitted_by", user.id).like("author_avatar", `%/${BUCKET}/${user.id}.%`).select("slug");
+  for (const s of stories ?? []) revalidatePath(`/stories/${s.slug}`);
 
   return NextResponse.json({ success: true });
 }

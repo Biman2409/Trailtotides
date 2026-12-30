@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 
 // How a story gets from a writer to the page, shown in the "Write for us" band
 const STEPS = [
-  { icon: PenLine, title: "Write it", text: "What happened, in your own words. No word limit, no polish needed." },
+  { icon: PenLine, title: "Write it", text: "What happened, in your own words. From eighty words to a few thousand, no polish needed." },
   { icon: ShieldCheck, title: "We read every one", text: "An editor checks it within a few days and may tidy spelling or length." },
   { icon: Send, title: "It goes live", text: `Published under your name for the next person to find. It earns you ${XP.story.xp} XP and a badge too.` },
 ];

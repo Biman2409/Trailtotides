@@ -395,6 +395,18 @@ export async function sendStoryLiveEmail(to: string, s: Parameters<typeof storyL
   return send({ to, ...storyLiveEmail(s) });
 }
 
+/** To our own inbox when a story comes in, so nobody waits because we didn't look */
+export async function sendStoryAlert(s: { title: string; author: string; region: string; words: number }) {
+  const link = `${SITE_URL}/admin#stories`, title = clean(s.title, 120), line = `By ${clean(s.author, 100)}, from ${clean(s.region, 100)}. ${s.words} words.`;
+  return send({
+    to: CONTACT_INBOX,
+    subject: `A story is waiting: ${title}`,
+    html: layout("Stories", "A new story is in.", `<p class="c-body" style="${P}"><b class="c-text" style="color: ${C.text};">${escapeHtml(title)}</b><br>${escapeHtml(line)}</p>${actionButton(link, "Read it")}`,
+      "Sent to the team's inbox for each new story.", { art: "story", link }),
+    text: `${title}\n${line}\nRead it: ${link}`,
+  });
+}
+
 /** To our own inbox when a member reports something. The report itself stays in the admin panel. */
 export async function sendReportAlert(r: { what: string; reason: string; urgent: boolean }) {
   const link = `${SITE_URL}/admin`, line = `A member reported ${r.what}. Reason: ${r.reason.toLowerCase()}.`;

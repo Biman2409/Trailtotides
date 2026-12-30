@@ -6,6 +6,7 @@ import { Camera, ChevronLeft, ChevronRight, Heart, Loader2, MessageCircle, Trash
 import Image from "next/image";
 import { toast } from "sonner";
 import { announceEarned, xpChanged } from "@/lib/awardXP";
+import { MAX_PICKED, PHOTO_TYPES, smallerPhoto } from "@/lib/smallerPhoto";
 import { useTripLog } from "@/contexts/TripLogContext";
 import { MAX_PHOTOS_PER_ADVENTURE, timeAgo, type CommunityCounts } from "@/lib/community";
 import CommunityBar from "@/components/ui/custom/CommunityBar";
@@ -92,8 +93,8 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
 
   function handleFileChange(f: File | null) {
     if (!f) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) { setError(SAY.photoType); return; }
-    if (f.size > 8 * 1024 * 1024) { setError(SAY.photoTooBig(8)); return; }
+    if (!PHOTO_TYPES.includes(f.type)) { setError(SAY.photoType); return; }
+    if (f.size > MAX_PICKED) { setError(SAY.photoTooBig(40)); return; }
     setFile(f);
     setError("");
     const reader = new FileReader();
@@ -112,8 +113,10 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
     setUploading(true);
     setError("");
     try {
+      const photo = await smallerPhoto(file);
+      if (!photo) { setError(SAY.photoFake); return; }
       const form = new FormData();
-      form.append("file", file);
+      form.append("file", photo);
       form.append("slug", slug);
       form.append("caption", caption);
       const res = await fetch("/api/photos", { method: "POST", body: form });

@@ -7,8 +7,11 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { createClient } from "@/lib/supabase/client";
 import { ADVENTURE_TYPE_ICONS } from "@/lib/adventureIcons";
-import { STORY_ACTIVITIES, readMinutes, wordCount } from "@/lib/storyView";
+import { STORY_ACTIVITIES, STORY_LIMITS, readMinutes, wordCount } from "@/lib/storyView";
+import { MAX_PICKED, PHOTO_TYPES, smallerPhoto } from "@/lib/smallerPhoto";
+import MyStories from "@/components/ui/custom/MyStories";
 import ActivityPicker from "./ActivityPicker";
+import PhotoLink from "./PhotoLink";
 import { announceEarned } from "@/lib/awardXP";
 import { XP } from "@/lib/xp";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
@@ -37,8 +40,7 @@ const INITIAL: FormData = {
 };
 
 const DRAFT_KEY = "ttt_story_draft";
-const MIN_WORDS = 80;
-const EXCERPT_MAX = 300;
+const { minWords: MIN_WORDS, excerpt: EXCERPT_MAX, body: BODY_MAX } = STORY_LIMITS;
 const serif = { fontFamily: "var(--font-display), Georgia, serif", fontWeight: 600 } as const;
 
 const inputClass =
@@ -65,6 +67,7 @@ function validate(f: FormData, consent: boolean): Partial<Record<Field, string>>
   else if (f.excerpt.length > EXCERPT_MAX) e.excerpt = `Keep it under ${EXCERPT_MAX} characters.`;
   const words = wordCount(f.body);
   if (words < MIN_WORDS) e.body = `A little more, please: at least ${MIN_WORDS} words (you have ${words}).`;
+  else if (f.body.length > BODY_MAX) e.body = `That's a book, and we'd read it. For here, trim it to about ${Math.floor(words * BODY_MAX / f.body.length / 100) * 100} words.`;
   if (!f.authorName.trim()) e.authorName = "Who's telling it?";
   if (!f.authorRole.trim()) e.authorRole = "A few words readers see under your name, like \"Weekend biker from Pune\".";
   if (f.authorBio.trim().length < 20) e.authorBio = "Tell readers a little about yourself (a sentence or two).";
@@ -163,11 +166,14 @@ export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > 8 * 1024 * 1024) { setUpload({ status: "error", msg: SAY.photoTooBig(8) }); return; }
+    if (!PHOTO_TYPES.includes(file.type)) { setUpload({ status: "error", msg: SAY.photoType }); return; }
+    if (file.size > MAX_PICKED) { setUpload({ status: "error", msg: SAY.photoTooBig(40) }); return; }
     setUpload({ status: "uploading" });
     try {
+      const photo = await smallerPhoto(file);
+      if (!photo) { setUpload({ status: "error", msg: SAY.photoFake }); return; }
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", photo);
       const res = await fetch("/api/stories/upload", { method: "POST", body: fd });
       const data = await res.json();
       if (!res.ok || data.error) { setUpload({ status: "error", msg: data.error || SAY.photoFailed }); return; }
@@ -266,8 +272,8 @@ export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
               </p>
               <ol className="mt-6 space-y-4">
                 {[
-                  { icon: ShieldCheck, t: "An editor reads it", d: "Usually within a few days. We may fix typos or trim for length, never your voice." },
-                  { icon: Send, t: "It goes live", d: signedIn ? `It appears on the Stories page and your profile, and earns you ${XP.story.xp} XP. Your first one also unlocks the Campfire Storyteller badge.` : "It appears on the Stories page under the name you gave." },
+                  { icon: ShieldCheck, t: "An editor reads it", d: "Usually within a few days. We may fix typos or trim for length, never your voice." + (signedIn ? " You can see where it stands on your profile." : "") },
+                  { icon: Send, t: "It goes live", d: signedIn ? `We'll email you when it does. It appears on the Stories page and your profile, and earns you ${XP.story.xp} XP. Your first one also unlocks the Campfire Storyteller badge.` : "It appears on the Stories page under the name you gave." },
                 ].map((s) => (
                   <li key={s.t} className="flex gap-3.5">
                     <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(255,81,0,0.12)" }}>
@@ -284,6 +290,7 @@ export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
                 <Link href="/stories" className="group inline-flex items-center gap-2 bg-[#ff5100] hover:bg-[#ff7d47] text-[#1c1814] font-semibold px-5 py-3 rounded-xl text-sm transition-all">
                   Read other stories <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
+                {signedIn && <Link href="/profile#stories" className="inline-flex items-center font-semibold px-5 py-3 rounded-xl text-sm transition-colors hover:border-[#ff5100]/50" style={{ color: "var(--text-primary)", border: "1px solid var(--border-default)" }}>See it on your profile</Link>}
                 <button type="button" onClick={startOver} className="inline-flex items-center gap-2 font-semibold px-5 py-3 rounded-xl text-sm transition-colors hover:border-[#ff5100]/50"
                   style={{ color: "var(--text-primary)", border: "1px solid var(--border-default)" }}>
                   <PenLine className="w-4 h-4" /> Write another
@@ -298,6 +305,8 @@ export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
                     <Link href="/auth/login?next=/stories/submit" className="font-semibold hover:underline" style={{ color: "var(--accent-ink)" }}>Log in</Link> to have the story show on your profile and earn you {XP.story.xp} XP and a badge once it&apos;s published. You can also send it without an account.
                   </p>
                 )}
+
+                {signedIn && <MyStories heading={<p className="text-[13px] font-semibold mb-2" style={{ color: "var(--text-primary)" }}>Stories you&apos;ve sent</p>} />}
 
                 {/* 1 — The trip */}
                 <Step n={1} title="The trip" sub="Where you went, when, and one photo that sums it up.">
@@ -349,27 +358,25 @@ export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
                     ) : (
                       <>
                         <label
-                          className={`flex flex-col items-center justify-center gap-2 w-full rounded-xl px-4 py-8 text-center transition-colors ${upload.status === "uploading" ? "cursor-wait" : "cursor-pointer hover:border-[#ff5100]/50"}`}
+                          className={`flex flex-col items-center justify-center gap-2 w-full rounded-xl px-4 py-8 text-center transition-colors focus-within:ring-2 focus-within:ring-[#ff5100]/40 ${upload.status === "uploading" ? "cursor-wait" : "cursor-pointer hover:border-[#ff5100]/50"}`}
                           style={{ border: `1.5px dashed ${err("heroImageUrl") ? "rgba(239,68,68,0.6)" : "var(--border-default)"}`, background: "var(--bg-card)" }}>
-                          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileUpload} className="sr-only" disabled={upload.status === "uploading"} />
+                          <input type="file" accept={PHOTO_TYPES.join(",")} onChange={handleFileUpload} className="sr-only" disabled={upload.status === "uploading"} {...aria("heroImageUrl")} />
                           {upload.status === "uploading"
                             ? <Loader2 className="w-6 h-6 animate-spin" style={{ color: "var(--accent-ink)" }} />
                             : <Upload className="w-6 h-6" style={{ color: "var(--accent-ink)" }} />}
                           <span className="text-[14px] font-semibold" style={{ color: "var(--text-primary)" }}>
                             {upload.status === "uploading" ? "Uploading…" : "Upload a photo"}
                           </span>
-                          <span className="text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>JPG, PNG or WebP, up to 8 MB. Landscape works best.</span>
+                          <span className="text-[12.5px]" style={{ color: "var(--text-tertiary)" }}>JPG, PNG or WebP, any size. Landscape works best.</span>
                         </label>
-                        {upload.status === "error" && <p className="text-[12.5px] mt-1.5" style={{ color: "#ef4444" }}>{upload.msg}</p>}
+                        {upload.status === "error" && <p role="alert" className="text-[12.5px] mt-1.5" style={{ color: "#ef4444" }}>{upload.msg}</p>}
                         <div className="flex items-center gap-3 my-3">
                           <div className="flex-1 h-px" style={{ background: "var(--border-subtle)" }} />
                           <span className="text-[11px] uppercase tracking-wider font-semibold" style={{ color: "var(--text-tertiary)" }}>or paste a link</span>
                           <div className="flex-1 h-px" style={{ background: "var(--border-subtle)" }} />
                         </div>
-                        <div className="relative">
-                          <ImageIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: "var(--text-tertiary)" }} />
-                          <input name="heroImageUrl" type="url" inputMode="url" value={form.heroImageUrl} onChange={onChange} placeholder="https://…" className={`${inputClass} pl-10 text-[14px]`} style={inputStyle(!!err("heroImageUrl"))} {...aria("heroImageUrl")} />
-                        </div>
+                        <PhotoLink className={inputClass} style={inputStyle(!!err("heroImageUrl"))} describedBy={err("heroImageUrl") ? "e-heroImageUrl" : undefined}
+                          onUse={(url) => { setUpload({ status: "idle" }); set("heroImageUrl", url); }} />
                       </>
                     )}
                     <FieldError id="e-heroImageUrl" msg={err("heroImageUrl")} />

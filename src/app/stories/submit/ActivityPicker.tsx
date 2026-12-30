@@ -64,7 +64,8 @@ export default function ActivityPicker({ id, value, onChange, live, invalid, des
 
   let i = -1;
   return (
-    <div ref={wrap} className="relative">
+    // Tabbing on to the next field closes the list, as clicking elsewhere does
+    <div ref={wrap} className="relative" onBlur={(e) => { if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) { setOpen(false); setQ(""); } }}>
       {value && !open ? (
         // The choice, with a way to change or clear it
         <div className="flex items-center gap-2 rounded-xl pl-3 pr-1.5 py-1.5 border" style={{ background: "var(--bg-card)", borderColor: invalid ? "rgba(239,68,68,0.6)" : "var(--border-subtle)" }}>

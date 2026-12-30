@@ -1,16 +1,18 @@
 import { formProblem } from "@/lib/messages";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { saveStoryToStorage } from "@/lib/stories";
 import { rateLimitShared, getClientIp } from "@/lib/rateLimit";
 import { z } from "zod";
-import { STORY_ACTIVITIES } from "@/lib/storyView";
+import { STORY_ACTIVITIES, STORY_LIMITS, wordCount } from "@/lib/storyView";
+import { storySlug, tagsFor } from "@/lib/storyText";
+import { sendStoryAlert } from "@/lib/email";
 
 // Messages are shown to the writer as-is, so they say what to fix
 const storySubmitSchema = z.object({
-  title: z.string().trim().min(1, "Add a title.").max(200, "The title is too long."),
-  excerpt: z.string().trim().min(1, "Add a short hook.").max(500, "The hook is too long."),
-  body: z.string().trim().min(200, "The story is too short. Tell us a bit more.").max(40000, "The story is too long for one post."),
+  title: z.string().trim().min(1, "Add a title.").max(STORY_LIMITS.title, "The title is too long."),
+  excerpt: z.string().trim().min(1, "Add a short hook.").max(STORY_LIMITS.excerpt, "The hook is too long."),
+  body: z.string().trim().max(STORY_LIMITS.body, "The story is too long for one post.").refine((b) => wordCount(b) >= STORY_LIMITS.minWords, "The story is too short. Tell us a bit more."),
   authorName: z.string().trim().min(1, "Add your name.").max(100),
   authorRole: z.string().trim().min(1, "Add a tagline to show under your name.").max(100),
   authorBio: z.string().trim().min(20, "Add a short bio, a sentence or two.").max(1000),
@@ -22,25 +24,6 @@ const storySubmitSchema = z.object({
     try { return new URL(u).protocol === "https:"; } catch { return false; }
   }, "The photo link must start with https://"),
 });
-
-// The chosen activity leads, so cards and filters show it; then the place, then keywords from the text
-function calcTags(title: string, excerpt: string, region: string, activity?: string): string[] {
-  const tags = activity ? [activity, region] : [region];
-  const words = (title + " " + excerpt).toLowerCase();
-  const keywords = [
-    "trekking", "motorcycling", "cycling", "diving", "kayaking", "skiing",
-    "mountaineering", "rock climbing", "jeep safari", "road trip", "solo",
-    "himalayas", "desert", "coast", "island", "northeast", "urban",
-    "camping", "rafting", "paragliding", "high altitude", "expedition",
-  ];
-  for (const kw of keywords) {
-    // Title case ("Rock Climbing") so it matches the activity names and their icons
-    if (words.includes(kw) && !tags.some((t) => t.toLowerCase() === kw)) {
-      tags.push(kw.replace(/\b\w/g, (c) => c.toUpperCase()));
-    }
-  }
-  return tags.slice(0, 6);
-}
 
 export async function POST(req: NextRequest) {
   const { allowed, retryAfterMs } = await rateLimitShared(`story-submit:${getClientIp(req)}`, 5, 30 * 60_000);
@@ -72,21 +55,12 @@ export async function POST(req: NextRequest) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    // Generate a slug from the title
-    let slug = title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "")
-      .slice(0, 80);
-    if (!slug) slug = `story-${Date.now()}`;
+    const slug = storySlug(title) || `story-${Date.now()}`;
 
-    // Fetch avatar from user's profile picture
-    let authorAvatar = "";
-    const avatarId = user?.user_metadata?.avatar_id;
-    if (avatarId) authorAvatar = `/avatars/avatar-${avatarId}.png`;
-
-    // AI-calculated values
-    const tagList = calcTags(title, excerpt, region, activity);
+    // Their own photo if they've added one, else the drawn face they picked
+    const meta = user?.user_metadata ?? {};
+    const authorAvatar = typeof meta.avatar_url === "string" && meta.avatar_url.startsWith("https://") ? meta.avatar_url : meta.avatar_id ? `/avatars/avatar-${meta.avatar_id}.png` : "";
+    const tagList = tagsFor(`${title} ${excerpt}`, region, activity);
 
     const now = new Date().toISOString();
 
@@ -113,6 +87,11 @@ export async function POST(req: NextRequest) {
     // Save to the `stories` table — the single source of truth for both the
     // admin moderation queue and the public site.
     const adminClient = createAdminClient();
+
+    // Sent again because the first answer never reached them: it's here already
+    const { data: same } = await adminClient.from("stories").select("id, submitted_by").eq("status", "pending").eq("title", title).eq("body", storyBody).limit(5);
+    if (same?.some((s) => s.submitted_by === storyRecord.submitted_by)) return NextResponse.json({ success: true });
+
     let { error } = await adminClient.from("stories").insert(storyRecord);
 
     // `slug` is UNIQUE — two submissions with the same/similar title collide
@@ -124,6 +103,10 @@ export async function POST(req: NextRequest) {
     }
 
     if (!error) {
+      after(async () => {
+        const sent = await sendStoryAlert({ title, author: authorName, region, words: wordCount(storyBody) });
+        if ("error" in sent) console.error("story alert email:", sent.error);
+      });
       return NextResponse.json({ success: true });
     }
 
