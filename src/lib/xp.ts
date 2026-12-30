@@ -4,12 +4,14 @@ export type XPAction =
   | "ace_complete"
   | "review"
   | "photo"
+  | "story"
   | "wishlist"
   | "compare"
   | "trip_log";
 
 export const XP_REWARDS: Record<XPAction, number> = {
   ace_complete: 300,
+  story:        200,
   trip_log:     150,
   review:       100,
   photo:        50,
@@ -22,8 +24,9 @@ export const XP_REWARDS: Record<XPAction, number> = {
 export const XP_CAPS: Record<XPAction, number> = {
   ace_complete: 1,   //   300
   trip_log:     30,  // 4,500
-  review:       20,  // 2,000
-  photo:        40,  // 2,000 (and at most 3 per adventure)
+  review:       15,  // 1,500
+  photo:        30,  // 1,500 (and at most 3 per adventure)
+  story:        5,   // 1,000 (published stories, counted by the server)
   wishlist:     1,   //   100
   compare:      1,   //   100
 };
@@ -34,6 +37,7 @@ export const XP_LABELS: Record<XPAction, string> = {
   ace_complete: "Adventure Matchmaker",
   review:       "Review",
   photo:        "Photo upload",
+  story:        "Story published",
   wishlist:     "Wishlist save",
   compare:      "Compare",
   trip_log:     "Adventure completed",

@@ -28,7 +28,7 @@ export function intentFor(next: string | null | undefined): Intent | null {
     return { icon: Compass, title: "Save your fitness match", body: "Sign in to keep your results and see them on every adventure." };
   }
   if (next.startsWith("/stories/submit")) {
-    return { icon: PenLine, title: "Share your story", body: "Sign in so your story shows on your profile with your avatar." };
+    return { icon: PenLine, title: "Share your story", body: "Sign in so your story shows on your profile, and earns you XP and a badge once it's published." };
   }
   if (next.startsWith("/experiences/")) {
     return { icon: Mountain, title: "Save it, log it, review it", body: "Sign in or create a free account and we'll bring you straight back to the adventure." };

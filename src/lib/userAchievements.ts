@@ -2,11 +2,11 @@ import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { ACE } from "@/lib/ace";
 import { getAchievements, type Achievement, type EngagementStats } from "@/lib/achievements";
-import { xpFromEvents } from "@/lib/xp";
+import { XP_REWARDS, xpFromEvents } from "@/lib/xp";
 
 // The one place that works out which badges someone has earned. The Trophy Cabinet
 // (/api/achievements), the unlock pop-ups and the Adventure Passport all read it, so
-// they can't disagree. Counts come from the real records (trip log, wishlist, reviews),
+// they can't disagree. Counts come from the real records (trip log, wishlist, reviews, published stories),
 // not the XP log, because XP for some actions is only given once.
 
 const ACE_AXES: (keyof ACE)[] = ["stamina", "power", "strength", "agility", "water", "altitude", "focus", "nerve"];
@@ -37,15 +37,18 @@ function accountAce(user: Pick<User, "user_metadata">): ACE | null {
 }
 
 export async function loadUserBadges(admin: SupabaseClient, user: Pick<User, "id" | "user_metadata">): Promise<UserBadges> {
-  const [xpEvents, tripLog, wishlist, reviews] = await Promise.all([
+  const [xpEvents, tripLog, wishlist, reviews, stories] = await Promise.all([
     readJson<XPEvent[]>(admin, "user-data", `xp/${user.id}.json`, []),
     readJson<{ slug: string; date: string }[]>(admin, "wishlists", `triplog-${user.id}.json`, []),
     readJson<string[]>(admin, "wishlists", `${user.id}.json`, []),
     admin.from("reviews").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+    admin.from("stories").select("slug, updated_at").eq("submitted_by", user.id).eq("status", "published"),
   ]);
+  if (stories.error) console.error("stories for badges:", stories.error.message);
+  // A story earns its XP by being published, and loses it if it's taken down. updated_at is when that happened.
+  const published: XPEvent[] = (stories.data ?? []).map((s) => ({ action: "story", adventure_slug: s.slug, xp: XP_REWARDS.story, created_at: s.updated_at }));
 
-  const events = (Array.isArray(xpEvents) ? xpEvents : [])
-    .filter((e) => !e.revoked)
+  const events = [...(Array.isArray(xpEvents) ? xpEvents : []).filter((e) => !e.revoked && e.action !== "story"), ...published]
     .sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime());
   const totalXP = xpFromEvents(events);
   const trips = Array.isArray(tripLog) ? tripLog.filter((t) => typeof t?.slug === "string") : [];
@@ -53,8 +56,9 @@ export async function loadUserBadges(admin: SupabaseClient, user: Pick<User, "id
     completed: trips.length,
     wishlisted: Array.isArray(wishlist) ? wishlist.length : 0,
     reviews: reviews.count ?? 0,
-    // Each photo XP event is one photo (XP stops at 3 per adventure and 40 in all, so this does too)
+    // Each photo XP event is one photo (XP stops at 3 per adventure and 30 in all, so this does too)
     photos: events.filter((e) => e.action === "photo").length,
+    stories: published.length,
     trips,
     wishlist: Array.isArray(wishlist) ? wishlist.filter((s) => typeof s === "string") : [],
     loggedAt: events.filter((e) => e.action === "trip_log" && e.created_at).map((e) => e.created_at!),

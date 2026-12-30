@@ -9,6 +9,8 @@ import { createClient } from "@/lib/supabase/client";
 import { ADVENTURE_TYPE_ICONS } from "@/lib/adventureIcons";
 import { STORY_ACTIVITIES, readMinutes, wordCount } from "@/lib/storyView";
 import ActivityPicker from "./ActivityPicker";
+import { announceNewTrophies } from "@/lib/awardXP";
+import { XP_REWARDS } from "@/lib/xp";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
 import {
   ArrowRight, ArrowLeft, CheckCircle2, Calendar, Image as ImageIcon, MapPin, X, Upload,
@@ -201,6 +203,8 @@ export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
       if (!res.ok || data.error) { setServerError(data.error || SAY.oops); return; }
       try { localStorage.removeItem(DRAFT_KEY); } catch {}
       setSubmitted(true);
+      // Notes the badges they have now, so the one this story earns is news when it's published
+      if (signedIn) announceNewTrophies();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
       setServerError("Couldn't reach us. Your draft is saved on this device, so try again in a moment.");
@@ -263,7 +267,7 @@ export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
               <ol className="mt-6 space-y-4">
                 {[
                   { icon: ShieldCheck, t: "An editor reads it", d: "Usually within a few days. We may fix typos or trim for length, never your voice." },
-                  { icon: Send, t: "It goes live", d: signedIn ? "It appears on the Stories page under your name, and on your profile." : "It appears on the Stories page under the name you gave." },
+                  { icon: Send, t: "It goes live", d: signedIn ? `It appears on the Stories page and your profile, and earns you ${XP_REWARDS.story} XP. Your first one also unlocks the Campfire Storyteller badge.` : "It appears on the Stories page under the name you gave." },
                 ].map((s) => (
                   <li key={s.t} className="flex gap-3.5">
                     <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ background: "rgba(255,81,0,0.12)" }}>
@@ -291,7 +295,7 @@ export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
               <form onSubmit={handleSubmit} noValidate className="space-y-6 min-w-0">
                 {signedIn === false && (
                   <p className="rounded-xl px-4 py-3 text-[13.5px]" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", color: "var(--text-secondary)" }}>
-                    <Link href="/auth/login?next=/stories/submit" className="font-semibold hover:underline" style={{ color: "var(--accent-ink)" }}>Log in</Link> to have the story show on your profile with your avatar. You can also send it without an account.
+                    <Link href="/auth/login?next=/stories/submit" className="font-semibold hover:underline" style={{ color: "var(--accent-ink)" }}>Log in</Link> to have the story show on your profile and earn you {XP_REWARDS.story} XP and a badge once it&apos;s published. You can also send it without an account.
                   </p>
                 )}
 

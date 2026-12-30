@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown, CheckCircle2, Star, Camera, Heart } from "lucide-react";
+import { BookOpen, ChevronDown, CheckCircle2, Star, Camera, Heart } from "lucide-react";
+import { announceNewTrophies } from "@/lib/awardXP";
 import { getTier, getNextTier, getProgressPct, XP_TIERS, MAX_XP } from "@/lib/xp";
 import type { EngagementStats } from "@/lib/achievements";
 
@@ -37,6 +38,8 @@ export default function ExpeditionProfile() {
 
   useEffect(() => {
     fetchXP();
+    // A story is approved while its writer is away, so its badge is announced when they're next here
+    announceNewTrophies();
     window.addEventListener("xp:updated", fetchXP);
     return () => window.removeEventListener("xp:updated", fetchXP);
   }, []);
@@ -135,16 +138,17 @@ export default function ExpeditionProfile() {
       {/* The counts behind it — the same ones the badges use */}
       <div className="mt-5">
         <Label>activity</Label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 rounded-xl overflow-hidden" style={{ border: "1px solid var(--border-subtle)" }}>
+        <div className="grid grid-cols-2 sm:grid-cols-5 rounded-xl overflow-hidden" style={{ border: "1px solid var(--border-subtle)" }}>
           {[
             { value: engagement.completed  ?? 0, label: "completed",  icon: CheckCircle2 },
             { value: engagement.reviews    ?? 0, label: "reviews",    icon: Star         },
             { value: engagement.photos     ?? 0, label: "photos",     icon: Camera       },
             { value: engagement.wishlisted ?? 0, label: "wishlisted", icon: Heart        },
+            { value: engagement.stories    ?? 0, label: "stories",    icon: BookOpen     },
           ].map(({ value, label, icon: Icon }, i) => (
             <div
               key={label}
-              className={`flex items-center gap-2.5 px-3 py-3 min-w-0 ${i % 2 ? "border-l" : ""} ${i >= 2 ? "border-t sm:border-t-0 sm:border-l" : ""}`}
+              className={`flex items-center gap-2.5 px-3 py-3 min-w-0 ${i % 2 ? "border-l" : ""} ${i === 4 ? "col-span-2 sm:col-span-1" : ""} ${i >= 2 ? "border-t sm:border-t-0 sm:border-l" : ""}`}
               style={{ borderColor: "var(--border-subtle)" }}
             >
               <Icon className="w-4 h-4 shrink-0" style={{ color: value > 0 ? ORANGE : "var(--text-muted)" }} />

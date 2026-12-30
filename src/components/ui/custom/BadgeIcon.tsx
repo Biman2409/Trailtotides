@@ -3,7 +3,7 @@ import {
   Zap, Pickaxe, CheckCircle2, Star, Heart, Compass, Award, Camera,
   BicepsFlexed, ChefHat, Clapperboard, Gauge,
   Backpack, Medal, Globe, Map, Route, Flag, Wrench, Flame, PenLine, Aperture, CloudRain, Snowflake, CircleHelp,
-  Moon, Repeat, History, FastForward,
+  Moon, Repeat, History, FastForward, BookOpen, ScrollText,
 } from "@/lib/localIcons";
 import type { Achievement } from "@/lib/achievements";
 
@@ -18,7 +18,7 @@ const ICONS: Record<string, React.ComponentType<{ style?: React.CSSProperties }>
   Zap, Pickaxe, CheckCircle2, Star, Heart, Compass, Award, Camera,
   BicepsFlexed, ChefHat, Clapperboard, Gauge,
   Backpack, Medal, Globe, Map, Route, Flag, Wrench, Flame, PenLine, Aperture, CloudRain, Snowflake, Secret: CircleHelp,
-  Moon, Repeat, History, FastForward,
+  Moon, Repeat, History, FastForward, BookOpen, ScrollText,
 };
 
 /** Secret badges, once found, are inked in gold */

@@ -4,7 +4,7 @@ import { adventures, type AdventureType } from "./data";
 import { MAX_XP } from "./xp";
 
 // Every badge, and the one set of rules that decides who has it. Badges reward what
-// someone has done on the site — adventures logged, reviews, photos, regions — never the
+// someone has done on the site (adventures logged, reviews, photos, stories, regions), never the
 // ACE™ self-assessment, which stays a capability check and nothing more.
 
 export interface Achievement {
@@ -20,7 +20,7 @@ export interface Achievement {
   rule: Rule;
 }
 
-type Stat = "completed" | "reviews" | "photos" | "wishlisted" | "regions";
+type Stat = "completed" | "reviews" | "photos" | "stories" | "wishlisted" | "regions";
 type Flag = "allTypes" | "extreme" | "monsoon" | "winter" | "nightOwl" | "groundhog" | "throwback" | "busyMonth";
 
 type Rule =
@@ -96,6 +96,7 @@ const DOMAIN: Achievement[] = [
   { id: "marco-polo",        name: "Marco Polo",        icon: "Route",        tier: "tier2", description: "Adventures in 6 regions. The map keeps getting bigger.",                rule: { kind: "count", stat: "regions", need: 6 } },
   { id: "gordon-ramsayd",    name: "Trusted Critic",    icon: "ChefHat",      tier: "tier2", description: "10 reviews written. The community reads your every word.",             rule: { kind: "count", stat: "reviews", need: 10 } },
   { id: "nolan-vision",      name: "Lens Master",       icon: "Clapperboard", tier: "tier2", description: "20 adventure photos uploaded. Your feed is the envy of the community.", rule: { kind: "count", stat: "photos", need: 20 } },
+  { id: "red-book",          name: "Trail Chronicler",  icon: "ScrollText",   tier: "tier2", description: "3 stories published. Other people plan trips because of what you wrote.", rule: { kind: "count", stat: "stories", need: 3 } },
 ];
 
 // ─── Tier 3 — expedition badges: skills, first steps, collections, secrets ──
@@ -113,6 +114,7 @@ const EXPEDITION: Achievement[] = [
   { id: "gossip-girl",     name: "Trail Correspondent", icon: "PenLine",      tier: "tier3", description: "5 reviews written. Everyone reads what you post.",              rule: { kind: "count", stat: "reviews", need: 5 } },
   { id: "shutter-bug",     name: "Shutter Bug",       icon: "Camera",       tier: "tier3", description: "Your first adventure photo. Every adventure deserves proof.",         rule: { kind: "count", stat: "photos", need: 1 } },
   { id: "peter-parker",    name: "Trail Photographer", icon: "Aperture",     tier: "tier3", description: "5 adventure photos. Your camera comes on every trip.",              rule: { kind: "count", stat: "photos", need: 5 } },
+  { id: "once-upon-a-time", name: "Campfire Storyteller", icon: "BookOpen",  tier: "tier3", description: "Your first story published. Pull up a log, everyone's listening.",  rule: { kind: "count", stat: "stories", need: 1 } },
   { id: "singin-in-the-rain", name: "Monsoon Walker", icon: "CloudRain", tier: "tier3", secret: true, description: "An adventure in the monsoon, July or August. Rain gear on, and out anyway.", rule: { kind: "flag", flag: "monsoon", hint: "Log an adventure done in July or August" } },
   { id: "frozen",          name: "Deep Winter",       icon: "Snowflake",    tier: "tier3", secret: true, description: "An adventure in the depths of winter. Snow on the trail, frost on the tent.", rule: { kind: "flag", flag: "winter", hint: "Log an adventure done in December, January or February" } },
   { id: "dark-knight",     name: "Night Owl",         icon: "Moon",         tier: "tier3", secret: true, description: "Logged an adventure between midnight and 4am. Logged at the hour most people sleep.", rule: { kind: "flag", flag: "nightOwl", hint: "Log an adventure between midnight and 4am" } },
@@ -136,6 +138,8 @@ export interface EngagementStats {
   reviews?: number;
   wishlisted?: number;
   photos?: number;
+  /** Stories of theirs that we've published */
+  stories?: number;
   /** The adventures they've logged, with the date they did each */
   trips?: { slug: string; date: string }[];
   /** Slugs on their wishlist */
@@ -186,6 +190,7 @@ function factsOf(totalXP: number, e: EngagementStats): Facts {
       completed: e.completed ?? logged.length,
       reviews: e.reviews ?? 0,
       photos: e.photos ?? 0,
+      stories: e.stories ?? 0,
       wishlisted: e.wishlisted ?? 0,
       regions: perState.size,
     },
@@ -217,6 +222,7 @@ const COUNT_HINT: Record<Stat, (n: number) => string> = {
   completed:  (n) => (n === 1 ? "Log your first adventure" : `Log ${n} adventures`),
   reviews:    (n) => (n === 1 ? "Write your first review" : `Write ${n} reviews`),
   photos:     (n) => (n === 1 ? "Upload your first adventure photo" : `Upload ${n} adventure photos`),
+  stories:    (n) => (n === 1 ? "Get your first story published" : `Get ${n} stories published`),
   wishlisted: (n) => (n === 1 ? "Wishlist an adventure" : `Wishlist ${n} adventures`),
   regions:    (n) => `Log adventures in ${n} regions`,
 };

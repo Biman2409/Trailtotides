@@ -90,6 +90,9 @@ async function actionHappened(action: XPAction, slug: string, user: { id: string
       const ace = user.user_metadata?.ace_profile as Record<string, number> | undefined;
       return !!ace && Object.values(ace).some((v) => Number(v) > 0);
     }
+    // Counted from the published stories themselves (loadUserBadges), so nobody can ask for it
+    case "story":
+      return false;
     default:
       return true;
   }
