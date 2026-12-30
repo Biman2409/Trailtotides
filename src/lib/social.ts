@@ -1,5 +1,5 @@
 // Trail to Tides' social accounts, in one place. `live: false` shows the icon as "coming soon"
-// (no link, so nobody lands on a "profile not found" page), and keeps it out of emails and of the
+// (no link, so nobody lands on a "profile not found" page), and keeps it out of the
 // structured data that tells Google which profiles are ours. When an account is made, check the
 // address and set `live: true`.
 export interface SocialAccount {

@@ -1,5 +1,4 @@
 import { Resend } from 'resend';
-import { LIVE_SOCIAL } from './social';
 import { SITE_URL } from "@/lib/site";
 import type { NewsKind, NewsLine } from "@/lib/mates";
 
@@ -45,8 +44,8 @@ export async function sendVerificationEmail(email: string, link: string, name: s
  */
 function actionButton(link: string, label: string, help = false) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 24px 0 0;"><tr><td align="center">
-      <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${link}" style="height:52px;v-text-anchor:middle;width:${WIDTH - 2 * SIDE - 2}px;" arcsize="50%" stroke="f" fillcolor="${C.orange}"><w:anchorlock/><center style="color:${C.ink};font-family:Arial,sans-serif;font-size:16px;font-weight:bold;">${label}</center></v:roundrect><![endif]-->
-      <!--[if !mso]><!--><a href="${link}" style="display: block; padding: 18px 20px; border-radius: 999px; background: ${C.orange}; font: 700 16px/16px ${SANS}; color: ${C.ink}; text-align: center; text-decoration: none; mso-hide: all;">${label}</a><!--<![endif]-->
+      <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${link}" style="height:52px;v-text-anchor:middle;width:${WIDTH - 2 * SIDE - 2}px;" arcsize="50%" stroke="f" fillcolor="${C.button}"><w:anchorlock/><center style="color:${C.onButton};font-family:Arial,sans-serif;font-size:16px;font-weight:bold;">${label}</center></v:roundrect><![endif]-->
+      <!--[if !mso]><!--><a href="${link}" style="display: block; padding: 18px 20px; border-radius: 999px; background: ${C.button}; font: 700 16px/16px ${SANS}; color: ${C.onButton}; text-align: center; text-decoration: none; mso-hide: all;">${label}</a><!--<![endif]-->
     </td></tr></table>${help ? `
     <p class="c-muted" style="font: 400 13px/1.6 ${SANS}; color: ${C.muted}; text-align: center; margin: 12px 0 24px;">Button not working? <a href="${SITE_URL}/contact" ${LINK}>Tell us</a></p>` : ''}`;
 }
@@ -140,21 +139,26 @@ const ASSETS = `${SITE_URL}/email`;
 const WIDTH = 560, SIDE = 32;
 const SANS = "'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 const SERIF = "Fraunces, Georgia, 'Times New Roman', serif";
+/** The "to" in our name: our script where web fonts load, a slanted serif elsewhere */
+const SCRIPT = "italic 600 1.1em/1 Caveat, Georgia, serif";
 // White by default (inline, so every mail app gets it); the site's dark theme when the reader's
 // mail app is in dark mode (DARK_CSS below). Solid colours, so apps without rgba get them right.
 const C = {
   page: '#ffffff', card: '#ffffff', panel: '#f7f4f0', line: '#ebe5de',
   text: '#141210', body: '#4a443e', muted: '#756c62',
-  orange: '#ff5100', ink: '#1c1814', link: '#e04800', orangeTint: '#fff1e9', orangeLine: '#ffd6c2',
+  link: '#e04800', orangeTint: '#fff1e9', orangeLine: '#ffd6c2', tides: '#3b82f6',
+  // Deeper than our orange, with white text: the one pairing that stays readable whether a mail app
+  // leaves the colours alone, darkens the email or flips every colour
+  button: '#d14400', onButton: '#ffffff',
 };
 const D = {
   page: '#0a0a0a', card: '#131110', panel: '#1b1815', line: '#2a2622',
   text: '#ffffff', body: '#b3aca5', muted: '#958d85',
-  link: '#ff7d47', orangeTint: '#2a1408', orangeLine: '#4a2210',
+  link: '#ff7d47', orangeTint: '#2a1408', orangeLine: '#4a2210', tides: '#60a5fa',
 };
 // Each element names its role with a class; dark mode swaps the colours by role. Apple Mail,
 // iOS Mail and Outlook follow prefers-color-scheme; Outlook.com marks its dark mode with
-// data-ogsc / data-ogsb. Gmail ignores both and always shows the white version.
+// data-ogsc / data-ogsb. Gmail ignores both: its phone apps darken the white version themselves.
 const DARK_RULES = `
   .c-page { background: ${D.page} !important; }
   .c-card { background: ${D.card} !important; border-color: ${D.line} !important; }
@@ -165,8 +169,7 @@ const DARK_RULES = `
   .c-body { color: ${D.body} !important; }
   .c-muted { color: ${D.muted} !important; }
   .c-link { color: ${D.link} !important; }
-  .only-light { display: none !important; }
-  .only-dark { display: block !important; max-height: none !important; overflow: visible !important; }`;
+  .c-tides { color: ${D.tides} !important; }`;
 const DARK_CSS = `@media (prefers-color-scheme: dark) {${DARK_RULES}
 }
 ${DARK_RULES.replace(/\n  \./g, '\n[data-ogsc] .').replace(/\[data-ogsc\] \.(c-page|c-card|c-panel|c-chip)/g, '[data-ogsb] .$1')}`;
@@ -228,13 +231,14 @@ export function bannerPhoto(url: string | null | undefined, alt: string) {
 /** Our landscapes, drawn by scripts/build-email-art.mjs */
 type Art = 'welcome' | 'operator' | 'key' | 'shield' | 'mail' | 'mates' | 'tent' | 'vote' | 'pack' | 'chat' | 'stamp' | 'heart' | 'comment' | 'fire' | 'flag' | 'story' | 'bell' | 'quote' | 'news';
 
-/** A pair of images: one for the white email, one for dark mode (e.g. the logo's lettering) */
-function themedImage(light: string, dark: string, attrs: string, style: string) {
-  return `<img class="only-light" src="${light}" ${attrs} style="display: block; margin: 0 auto; ${style}">`
-    + `<!--[if !mso]><!--><img class="only-dark" src="${dark}" ${attrs} style="display: none; margin: 0 auto; max-height: 0; overflow: hidden; mso-hide: all; ${style}"><!--<![endif]-->`;
-}
-// Only accounts that exist (src/lib/social.ts)
-const SOCIAL = LIVE_SOCIAL.map((s) => [s.name, s.href]);
+// Many mail apps (Gmail's among them) darken an email themselves: they recolour text and backgrounds
+// and leave pictures alone. So the logo's lettering is real text, and the sign-off is drawn in
+// colours that read on white and on black.
+const LOGO = `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin: 0 auto;"><tr>
+        <td style="padding-right: 10px;"><a href="${SITE_URL}"><img src="${ASSETS}/logo-icon.png" width="32" height="32" alt="" style="display: block; border: 0;"></a></td>
+        <td style="font: 900 18px/32px ${SANS}; letter-spacing: -0.02em; white-space: nowrap;"><a href="${SITE_URL}" class="c-text" style="color: ${C.text}; text-decoration: none;">TRAIL <span class="c-muted" style="font: ${SCRIPT}; letter-spacing: 0; padding-right: 3px; color: ${C.muted};">to</span> TIDES</a></td>
+      </tr></table>`;
+const SIGNOFF = `<div align="center" style="margin-top: 28px; text-align: center;"><img src="${ASSETS}/signoff-any.png" width="107" height="28" alt="See you out there, Team Trail to Tides" class="c-link" style="display: block; margin: 0 auto; border: 0; color: ${C.link}; font: 700 13px/1.4 ${SANS};"></div>`;
 
 /**
  * One look for every email: white, or the website's dark theme when the reader's mail app is in
@@ -248,7 +252,7 @@ function layout(eyebrow: string, heading: string, body: string, footer: string, 
   return `<!doctype html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${escapeHtml(heading)}</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700;800&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700;800;900&family=Caveat:wght@600&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
 <style>
 :root { color-scheme: light dark; supported-color-schemes: light dark; }
 @media (max-width: 480px) { .card { padding: 26px 20px 28px !important; } .h1 { font-size: 26px !important; } }
@@ -259,7 +263,7 @@ ${opts.preheader ? `<div style="display: none; max-height: 0; overflow: hidden; 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${C.page}" class="c-page" style="background: ${C.page};"><tr><td align="center" style="padding: 32px 12px 40px;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: ${WIDTH}px;">
     <tr><td align="center" style="padding: 0 0 22px;">
-      <a href="${SITE_URL}" style="text-decoration: none;">${themedImage(`${ASSETS}/mark-light.png`, `${ASSETS}/mark.png`, 'width="143" height="30" alt="TRAIL to TIDES"', `border: 0; font: 800 16px/30px ${SANS}; letter-spacing: 0.08em; color: ${C.text};`)}</a>
+      ${LOGO}
     </td></tr>
     <tr><td bgcolor="${C.card}" class="c-card" style="background: ${C.card}; border: 1px solid ${C.line}; border-radius: 24px; overflow: hidden;">
       ${b ? `<div style="line-height: 0; font-size: 0;">${opts.link ? `<a href="${opts.link}">` : ''}<img src="${b.src}" width="560" height="${b.height}" alt="${escapeHtml(b.alt)}" style="display: block; width: 100%; max-width: 560px; height: auto; border: 0; border-radius: 23px 23px 0 0; color: ${C.text}; font: 800 22px/1.3 ${SANS};">${opts.link ? '</a>' : ''}</div>` : ''}
@@ -267,13 +271,13 @@ ${opts.preheader ? `<div style="display: none; max-height: 0; overflow: hidden; 
         <p style="font: 700 13px/1 ${SANS}; color: ${C.link}; text-align: center; margin: 0 0 10px;" class="c-link">${escapeHtml(eyebrow)}</p>
         <h1 class="h1 c-text" style="font: 700 30px/1.2 ${SERIF}; color: ${C.text}; text-align: center; margin: 0 0 14px;">${together(escapeHtml(heading))}</h1>
         ${body}
-        ${opts.signoff ? `<div align="center" style="margin-top: 28px; text-align: center;">${themedImage(`${ASSETS}/signoff-light.png`, `${ASSETS}/signoff.png`, 'width="120" height="31" alt="See you out there, Team Trail to Tides"', `border: 0; color: ${C.link}; font: 700 13px/1.4 ${SANS};`)}</div>` : ''}
+        ${opts.signoff ? SIGNOFF : ''}
       </td></tr></table>
     </td></tr>
     <tr><td align="center" class="c-muted" style="padding: 22px 20px 0; font: 400 13px/1.6 ${SANS}; color: ${C.muted}; text-align: center;">${footer}</td></tr>
     <tr><td align="center" class="c-muted" style="padding: 18px 20px 0; font: 400 12px/1.9 ${SANS}; color: ${C.muted}; text-align: center;">
-      ${[['trailtotides.com', SITE_URL], ...SOCIAL, ['Contact', `${SITE_URL}/contact`]].map(([name, url]) => `<a href="${url}" class="c-body" style="color: ${C.body}; text-decoration: none; font-weight: 700;">${name}</a>`).join(' &nbsp;&middot;&nbsp; ')}<br>
-      Trail to Tides, Mumbai, India
+      ${[['trailtotides.com', SITE_URL], ['Contact', `${SITE_URL}/contact`]].map(([name, url]) => `<a href="${url}" class="c-body" style="color: ${C.body}; text-decoration: none; font-weight: 700;">${name}</a>`).join(' &nbsp;&middot;&nbsp; ')}<br>
+      <span style="font: 700 10px/1.8 ${SANS}; letter-spacing: 0.12em; text-transform: uppercase;">&copy; ${new Date().getFullYear()} <span class="c-link" style="color: ${C.link}; font-weight: 800;">TRAIL</span> <span style="font: ${SCRIPT}; letter-spacing: 0; padding-right: 3px; text-transform: none;">to</span> <span class="c-tides" style="color: ${C.tides}; font-weight: 800;">TIDES</span>. <span style="display: inline-block; white-space: nowrap;">Designed for explorers by explorers</span></span>
     </td></tr>
   </table>
 </td></tr></table>

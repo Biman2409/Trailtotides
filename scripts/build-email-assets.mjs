@@ -3,12 +3,16 @@
 //                                    white lettering for dark mode, dark lettering for white, 3x
 //   signoff.png / signoff-light.png  "See you out there, Team Trail to Tides" in the wordmark's
 //                                    script, the same two ways, 2x
+//   logo-icon.png                    the orange tile on its own; the emails write the name as text
+//   signoff-any.png                  the sign-off in colours that read on white and on black
+// The emails use the last two. The light and dark pairs are for emails already sent.
 // Mail apps don't show SVG or web fonts reliably, so the brand has to arrive as pictures.
 // hero.jpg, welcome.jpg and reset.jpg in that folder are from earlier designs: no email uses
 // them now, but emails already sent still point at them, so they stay.
 // Run: node scripts/build-email-assets.mjs
 
 import { mkdir, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { ImageResponse } from "next/og.js";
 
@@ -89,5 +93,8 @@ const fonts = { caveat, caveatBold };
 await Promise.all([
   logo("logo.png", "#ffffff", "rgba(255,255,255,0.72)"), logo("logo-light.png", "#141210", "#6b655e"),
   signoff(fonts, "signoff.png", "rgba(255,255,255,0.7)", "#ff7d47"), signoff(fonts, "signoff-light.png", "#6b655e", "#e04800"),
+  signoff(fonts, "signoff-any.png", "#857d75", "#e04800"),
 ]);
-console.log("Wrote public/email/: logo.png, logo-light.png, signoff.png, signoff-light.png");
+// The tile is the first 40 x 40 of the lockup, drawn at 3x
+await sharp(fileURLToPath(new URL("logo.png", OUT))).extract({ left: 0, top: 0, width: 120, height: 120 }).png({ compressionLevel: 9 }).toFile(fileURLToPath(new URL("logo-icon.png", OUT)));
+console.log("Wrote public/email/: logo.png, logo-light.png, signoff.png, signoff-light.png, signoff-any.png, logo-icon.png");
