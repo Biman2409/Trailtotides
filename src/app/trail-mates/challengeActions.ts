@@ -8,7 +8,7 @@ import { isAdult } from "@/lib/people";
 import { accountByUsername, mateRow } from "@/lib/peopleServer";
 import { notify } from "@/lib/newsServer";
 import { endChoices, MAX_GOAL, MAX_IN_CHALLENGE, MAX_RUNNING } from "@/lib/challenges";
-import { todayHere } from "@/lib/tripsServer";
+import { todayHere } from "@/lib/userLists";
 
 type Result = { error?: string };
 const GONE = "That challenge isn't there any more. Refresh the page.";

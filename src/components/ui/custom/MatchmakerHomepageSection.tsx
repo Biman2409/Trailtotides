@@ -1,5 +1,6 @@
 "use client";
 
+import { count } from "@/lib/utils";
 import Link from "next/link";
 import { ArrowRight, Mountain, RefreshCw, RotateCcw, TrendingUp, Users } from "lucide-react";
 import { adventures } from "@/lib/data";
@@ -110,7 +111,7 @@ function sampleResults() {
 const SAMPLE_QUESTIONS: StoryQuestion[] = [
   { text: "How long can you keep moving before you need a proper rest?", options: ["1–3 hours", "3–5 hours", "5–8 hours"], pick: 1, axes: ["stamina", "power", "strength"] },
   { text: "On uneven ground, how confident is your footing?", options: ["Very slow", "Cautious, steady", "Confident"], pick: 1, axes: ["agility", "water"] },
-  { text: "The highest you've slept without getting properly sick?", options: ["Under 2,500m", "2,500–3,500m", "3,500–4,500m"], pick: 1, axes: ["altitude", "focus", "nerve"] },
+  { text: "The highest you've slept without getting properly sick?", options: ["Under 2,500 m", "2,500–3,500 m", "3,500–4,500 m"], pick: 1, axes: ["altitude", "focus", "nerve"] },
 ];
 
 // The training step for the example profile: the level up that opens the most, and the trek
@@ -230,7 +231,7 @@ function ProfileSummary({ profile, ace, credits, stale }: { profile: StoredProfi
             )}
           </div>
           <h2 className="t-text text-2xl lg:text-4xl font-bold tracking-tight leading-tight mb-2">
-            You&apos;re ready for <span style={{ color: "#10b981" }}>{counts.ready} adventures</span>
+            You&apos;re ready for <span style={{ color: "#10b981" }}>{count(counts.ready, "adventure")}</span>
           </h2>
           <p className="text-sm leading-relaxed max-w-xl" style={{ color: "var(--text-secondary)" }}>
             Every adventure on the site is rated for your body{credits.length > 0 ? ", and for the trips you've logged" : ""}. Tap a group to see it.

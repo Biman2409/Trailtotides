@@ -9,8 +9,8 @@ type Props = { searchParams: Promise<{ token_hash?: string; type?: string; next?
 
 const COPY: Record<string, { title: string; body: string; button: string }> = {
   recovery: { title: "Reset your password", body: "Continue to choose a new password for your account.", button: "Set a new password" },
-  signup: { title: "Verify your email", body: "One click and your account is ready. You'll be signed in straight away.", button: "Verify my email" },
-  magiclink: { title: "Verify your email", body: "One click and you're signed in.", button: "Verify my email" },
+  signup: { title: "Verify your email", body: "One click and your account is ready. You'll be logged in straight away.", button: "Verify my email" },
+  magiclink: { title: "Verify your email", body: "One click and you're in.", button: "Verify my email" },
 };
 
 /**

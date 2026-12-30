@@ -48,7 +48,7 @@ export default function BotPage() {
       <section className="pt-32 pb-14 px-6 lg:px-8 t-bg-surface2">
         <div className="max-w-3xl mx-auto">
           <p className="text-[#ff5100] text-xs font-semibold tracking-[0.2em] uppercase mb-4">For website owners</p>
-          <h1 className="text-[var(--text-primary)] text-5xl font-bold tracking-tight">TrailToTidesBot</h1>
+          <h1 className="text-[var(--text-primary)] text-[34px] sm:text-5xl font-bold tracking-tight">TrailToTidesBot</h1>
         </div>
       </section>
       <section className="py-16 px-6 lg:px-8">

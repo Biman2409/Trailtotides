@@ -1,3 +1,4 @@
+import { count, kmAway } from "@/lib/utils";
 import type { Metadata } from "next";
 import { jsonLd as ldJson } from "@/lib/jsonLd";
 import Link from "next/link";
@@ -381,7 +382,7 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
               {acc ? (
                 <>
                   <div className="grid grid-cols-3 gap-3 my-5">
-                    {([["Start", acc.startEle], ["Highest night", acc.highestSleep], ["Highest point", trail!.maxEleM]] as [string, number][]).map(([l, v]) => (
+                    {([["Start", acc.startEle], ["Highest night", acc.highestSleep], ["Highest point", g.alt || trail!.maxEleM]] as [string, number][]).map(([l, v]) => (
                       <div key={l} className="rounded-2xl p-3.5 text-center" style={card}>
                         <p className="text-[11.5px] uppercase tracking-wider t-text-3">{l}</p>
                         <p className="text-[20px] font-bold t-text tabular-nums mt-0.5">{fmt(v)} m</p>
@@ -457,7 +458,7 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
             <Section id="booking" kicker="Booking" title="Booking and cost">
               {price ? (
                 <>
-                  <p className="text-[15px] leading-[1.7] t-text-2 mb-4">{price.operators} operators run this trek on Trail to Tides, from <b className="t-text">{price.text}</b> per person. Where the operator lists them, prices are the full trip: fee, GST and transport from the pick-up city. Check permits and offloading.</p>
+                  <p className="text-[15px] leading-[1.7] t-text-2 mb-4">{count(price.operators, "operator")} {price.operators === 1 ? "runs" : "run"} this trek on Trail to Tides, from <b className="t-text">{price.text}</b> per person. Where the operator lists them, prices are the full trip: fee, GST and transport from the pick-up city. Check permits and offloading.</p>
                   <ul className="rounded-2xl overflow-hidden" style={card}>
                     {[...a.operators].sort((x, y) => (operatorPriceOf(a.slug, x)?.price ?? Infinity) - (operatorPriceOf(a.slug, y)?.price ?? Infinity)).map((o, i) => (
                       <li key={o.name} className="flex items-center justify-between gap-3 px-4 py-3" style={{ borderTop: i ? "1px solid var(--border-subtle)" : undefined }}>
@@ -521,7 +522,7 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
                             <span className="block text-[14.5px] font-semibold t-text truncate group-hover:text-[#ff5100]">{x.name}</span>
                             <span className="block text-[12.5px] t-text-3">{x.type} · {x.durationDays}</span>
                           </span>
-                          <span className="shrink-0 text-[13px] tabular-nums t-text-3">{fmt(km)} km away</span>
+                          <span className="shrink-0 text-[13px] tabular-nums t-text-3">{kmAway(km)}</span>
                         </Link>
                       </li>
                     ))}
@@ -581,7 +582,7 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
                 <Link href={`/experiences/${a.slug}#book-this-adventure`} className="block rounded-2xl p-4" style={card}>
                   <p className="text-[12px] uppercase tracking-wider t-text-3">From</p>
                   <p className="text-[22px] font-bold t-text">₹{price.lo.toLocaleString("en-IN")}</p>
-                  <p className="text-[13px] font-semibold mt-1 inline-flex items-center gap-1" style={{ color: "var(--accent-ink)" }}>Compare {price.operators} operators <ArrowRight className="w-3.5 h-3.5" /></p>
+                  <p className="text-[13px] font-semibold mt-1 inline-flex items-center gap-1" style={{ color: "var(--accent-ink)" }}>{price.operators === 1 ? "See the operator" : `Compare ${price.operators} operators`} <ArrowRight className="w-3.5 h-3.5" /></p>
                 </Link>
               )}
               <Link href="/adventurepedia/treks" className="inline-flex items-center gap-1.5 text-[13px] font-semibold" style={{ color: "var(--accent-ink)" }}>

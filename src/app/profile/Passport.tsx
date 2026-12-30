@@ -110,7 +110,7 @@ function IdPage({ data }: { data: PassportData }) {
 
       <div className="grid grid-cols-3 mt-4 py-3" style={{ borderTop: "1px solid var(--pp-line)", borderBottom: "1px solid var(--pp-line)" }}>
         {[
-          { n: data.totalAdventures, l: "adventures" },
+          { n: data.totalAdventures, l: data.totalAdventures === 1 ? "adventure" : "adventures" },
           { n: data.statesCount, l: data.statesCount === 1 ? "region" : "regions" },
           { n: data.totalBadges, l: data.totalBadges === 1 ? "badge" : "badges" },
         ].map((s) => (
@@ -154,7 +154,7 @@ function IdPage({ data }: { data: PassportData }) {
 function MapPage({ data }: { data: PassportData }) {
   const states = data.collection.filter((c) => c.done > 0);
   return (
-    <PageFrame kicker="Where you've been" title={data.totalAdventures ? `${data.totalAdventures} adventures, ${data.statesCount} ${data.statesCount === 1 ? "region" : "regions"}` : "Your map is empty"}>
+    <PageFrame kicker="Where you've been" title={data.totalAdventures ? `${data.totalAdventures} ${data.totalAdventures === 1 ? "adventure" : "adventures"}, ${data.statesCount} ${data.statesCount === 1 ? "region" : "regions"}` : "Your map is empty"}>
       <div className="relative flex-1 min-h-0">
         <svg viewBox="0 0 420 480" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" aria-label="Map of India with your adventures">
           <path d={INDIA_PATH} fill="var(--pp-wash)" stroke="var(--pp-line)" strokeWidth={1.2} />
@@ -536,13 +536,20 @@ export default function Passport({ publicUsername }: { publicUsername?: string }
   const dragged = useRef(false);
 
   useEffect(() => {
-    let cancelled = false;
+    let latest = 0;
+    const load = (again: boolean) => {
+      const mine = ++latest;
+      fetch(publicUsername ? `/api/passport-data?u=${encodeURIComponent(publicUsername)}` : "/api/passport-data")
+        .then((r) => { if (!r.ok) throw new Error("not ok"); return r.json(); })
+        .then((d) => { if (mine === latest) { setData(d); setStatus("ready"); } })
+        .catch(() => { if (mine === latest && !again) setStatus("error"); });
+    };
     setStatus("loading");
-    fetch(publicUsername ? `/api/passport-data?u=${encodeURIComponent(publicUsername)}` : "/api/passport-data")
-      .then((r) => { if (!r.ok) throw new Error("not ok"); return r.json(); })
-      .then((d) => { if (!cancelled) { setData(d); setStatus("ready"); } })
-      .catch(() => { if (!cancelled) setStatus("error"); });
-    return () => { cancelled = true; };
+    load(false);
+    // A trip dated or taken off further down the page shows here straight away
+    const refresh = () => load(true);
+    if (!publicUsername) window.addEventListener("xp:updated", refresh);
+    return () => { latest = -1; window.removeEventListener("xp:updated", refresh); };
   }, [publicUsername, attempt]);
 
   // Size the book to its column. Narrower than a page: lay the pages out narrower (scaling

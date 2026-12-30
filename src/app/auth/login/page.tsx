@@ -1,5 +1,6 @@
 "use client";
 
+import Year from "@/components/ui/custom/Year";
 import { flashNext } from "@/lib/flash";
 import { SAY } from "@/lib/messages";
 import { useState, Suspense } from "react";
@@ -207,7 +208,7 @@ export default function LoginPage() {
             </p>
           </div>
           <div className="flex items-center gap-6 text-white/30 text-[11px] font-bold uppercase tracking-[0.15em]">
-            <span>© 2026 TRAIL TO TIDES</span>
+            <span>© <Year /> TRAIL TO TIDES</span>
             <div className="w-1.5 h-px bg-white/20" />
             <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
             <div className="w-1.5 h-px bg-white/20" />

@@ -47,9 +47,9 @@ const HAZARDS: Hazard[] = [
     label: "Altitude sickness",
     icon: MountainSnow,
     tone: "caution",
-    risk: "Above 2,500m there's less oxygen. Headache, nausea and poor sleep are common; left untreated, it can lead to fluid on the lungs or brain (HAPE/HACE), which can kill.",
+    risk: "Above 2,500 m there's less oxygen. Headache, nausea and poor sleep are common; left untreated, it can lead to fluid on the lungs or brain (HAPE/HACE), which can kill.",
     manage: [
-      "Above 3,000m, sleep no more than 300–500m higher each night, with a rest day every 3–4 days",
+      "Above 3,000 m, sleep no more than 300–500 m higher each night, with a rest day every 3–4 days",
       "Stay hydrated and skip alcohol for the first few days",
       "Ask a doctor about acetazolamide (Diamox) before you go",
       "If symptoms get worse, go down; descent is the treatment",

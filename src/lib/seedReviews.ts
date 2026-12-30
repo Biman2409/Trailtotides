@@ -11,14 +11,14 @@ export const SEED_REVIEWS: Record<string, SeedReview[]> = {
       { id: "sr-manali-3", username: "aditya_b", rating: 4, body: "Landslide near Keylong cost us a full day so keep buffer days. Sarchu camp under the stars was my favourite night. Mid July to mid Aug is packed with bikers, go earlier if you can.", created_at: "2025-07-05T09:30:00Z", user_id: "" },
     ],
   "spiti-valley-cycling": [
-      { id: "sr-spiti-cyc-1", username: "rahulcycles", avatar_id: 8, rating: 5, body: "Kunzum La (4,590m) on a loaded cycle. Still can't believe I pulled that off. Thin air, thin tyres. Carry at least two spare tubes, I used both.", created_at: "2025-08-20T11:05:00Z", user_id: "" },
+      { id: "sr-spiti-cyc-1", username: "rahulcycles", avatar_id: 8, rating: 5, body: "Kunzum La (4,590 m) on a loaded cycle. Still can't believe I pulled that off. Thin air, thin tyres. Carry at least two spare tubes, I used both.", created_at: "2025-08-20T11:05:00Z", user_id: "" },
       { id: "sr-spiti-cyc-2", username: "shruti_iyer", rating: 4, body: "September was a good call. Roads were clear and campsites mostly empty. Day 2 gave me an altitude headache so I took it slow, which helped. Key Monastery in the evening light is lovely from the saddle.", created_at: "2025-09-08T13:20:00Z", user_id: "" },
       { id: "sr-spiti-cyc-3", username: "mihir", rating: 5, body: "Chicham bridge is on the route and most people zip past it. Get off the cycle and look down for a minute! Hardest riding I've done in my life and I'd sign up again tomorrow.", created_at: "2025-09-20T15:48:00Z", user_id: "" },
     ],
   "ladakh-circuit": [
             { id: "sr-ladakh-1", username: "arjun_s", avatar_id: 9, rating: 5, body: "Made it to Umling La. GoPro frosted over, the Bullet misfired twice and I couldn't feel my face. Still the best day of the trip.", created_at: "2025-08-15T17:12:00Z", user_id: "" },
             { id: "sr-ladakh-2", username: "nandini_blr", rating: 5, body: "Five of us from Bangalore, 22 days, a bit over 2,000 km. Pangong at sunrise on day 10 is when it clicked for all of us. Plan 25 days if you can, we felt rushed in places.", created_at: "2025-07-30T19:36:00Z", user_id: "" },
-            { id: "sr-ladakh-3", username: "vivek_lal", rating: 4, body: "My one bit of advice: don't attempt this solo on a rental. Go with a group or an organised trip. A breakdown at 5,000m with no signal is a real problem. With the right people it's the ride of a lifetime.", created_at: "2025-09-01T21:03:00Z", user_id: "" },
+            { id: "sr-ladakh-3", username: "vivek_lal", rating: 4, body: "My one bit of advice: don't attempt this solo on a rental. Go with a group or an organised trip. A breakdown at 5,000 m with no signal is a real problem. With the right people it's the ride of a lifetime.", created_at: "2025-09-01T21:03:00Z", user_id: "" },
           ],
   "zanskar-valley-bike": [
       { id: "sr-zanskar-1", username: "sameer_offroad", avatar_id: 3, rating: 5, body: "Calling it a road is generous. River crossings, loose scree, landslide debris. Valley on the other side is worth it but beginners should skip this one.", created_at: "2025-08-22T22:27:00Z", user_id: "" },
@@ -143,7 +143,7 @@ export const SEED_REVIEWS: Record<string, SeedReview[]> = {
   "markha-valley": [
       { id: "sr-markha-1", username: "kartik_dorje", rating: 5, body: "Five days of walking through what looks like a Ladakhi painting. Hankar village, yak herders on the Nimaling plateau, then Kongmaru La. Each day better than the one before.", created_at: "2025-08-20T08:15:00Z", user_id: "" },
       { id: "sr-markha-2", username: "divya_markha", avatar_id: 5, rating: 5, body: "River crossing at Chilling was thigh deep with a strong current, honestly the most exciting bit. Bring poles. The valley after it is perfect.", created_at: "2025-07-10T09:30:00Z", user_id: "" },
-      { id: "sr-markha-3", username: "suresh", rating: 4, body: "Acclimatise properly in Leh first. Kongmaru La at 5,200m hits even fit people. The plateau just before the pass was my favourite place on the whole trip.", created_at: "2025-09-05T11:05:00Z", user_id: "" },
+      { id: "sr-markha-3", username: "suresh", rating: 4, body: "Acclimatise properly in Leh first. Kongmaru La at 5,200 m hits even fit people. The plateau just before the pass was my favourite place on the whole trip.", created_at: "2025-09-05T11:05:00Z", user_id: "" },
     ],
   "pin-parvati-pass": [
       { id: "sr-pp-1", username: "nitin", avatar_id: 10, rating: 5, body: "Glacier crossing was terrifying and amazing at the same time. 15 Himalayan treks before this and none of them felt this big.", created_at: "2025-07-25T13:20:00Z", user_id: "" },
@@ -192,7 +192,7 @@ export const SEED_REVIEWS: Record<string, SeedReview[]> = {
     ],
   "kareri-lake": [
       { id: "sr-kareri-1", username: "priya_d", avatar_id: 2, rating: 5, body: "My first proper mountain trek. Didn't expect the Dhauladhar to tower over the lake like that, so close to Dharamshala.", created_at: "2025-10-05T08:15:00Z", user_id: "" },
-      { id: "sr-kareri-2", username: "rahul_mc", rating: 4, body: "Classic Dharamshala trek. The last bit to the lake over boulders is fun. Good start if you've never been above 3,000m.", created_at: "2025-06-10T09:30:00Z", user_id: "" },
+      { id: "sr-kareri-2", username: "rahul_mc", rating: 4, body: "Classic Dharamshala trek. The last bit to the lake over boulders is fun. Good start if you've never been above 3,000 m.", created_at: "2025-06-10T09:30:00Z", user_id: "" },
       { id: "sr-kareri-3", username: "nikhil_b", rating: 3, body: "Pretty lake but please go on a weekday. Long weekend meant the shore was packed with groups and there was litter near the camps. Views are still good. Carry your trash back down.", created_at: "2025-05-18T11:05:00Z", user_id: "" },
     ],
   "khopra-danda": [
@@ -207,11 +207,11 @@ export const SEED_REVIEWS: Record<string, SeedReview[]> = {
     ],
   "manaslu-circuit": [
       { id: "sr-manaslu-1", username: "sunil_t", rating: 5, body: "Best long trek in Nepal right now. Larke Pass in the morning with Manaslu and Himlung right above. Prefer it to the Annapurna Circuit these days.", created_at: "2025-10-22T06:42:00Z", user_id: "" },
-      { id: "sr-manaslu-2", username: "kavya_n", avatar_id: 8, rating: 5, body: "Remote villages, big passes, the 8,000m face right there. Barely saw other trekkers for 5 days.", created_at: "2025-04-28T08:15:00Z", user_id: "" },
+      { id: "sr-manaslu-2", username: "kavya_n", avatar_id: 8, rating: 5, body: "Remote villages, big passes, the 8,000 m face right there. Barely saw other trekkers for 5 days.", created_at: "2025-04-28T08:15:00Z", user_id: "" },
       { id: "sr-manaslu-3", username: "vinod_p", rating: 3, body: "Trail and passes are world class, no complaints there. Jeep ride in was rough with landslide sections that added a day, and you need a licensed guide plus a restricted area permit. Teahouse food got repetitive after Samagaon.", created_at: "2025-10-06T09:30:00Z", user_id: "" },
     ],
   "mera-peak": [
-      { id: "sr-mera-1", username: "arjun_thapa", avatar_id: 9, rating: 5, body: "Five 8,000m peaks from the summit. I've trekked a lot in the Himalaya and this panorama tops everything. Glacier approach is tiring but not technical.", created_at: "2025-05-08T11:05:00Z", user_id: "" },
+      { id: "sr-mera-1", username: "arjun_thapa", avatar_id: 9, rating: 5, body: "Five 8,000 m peaks from the summit. I've trekked a lot in the Himalaya and this panorama tops everything. Glacier approach is tiring but not technical.", created_at: "2025-05-08T11:05:00Z", user_id: "" },
       { id: "sr-mera-2", username: "sunita_e", rating: 5, body: "Best day of my life, summit at dawn with Everest right there. Our Sherpa guide was exceptional. Altitude is the real challenge, listen to your guide.", created_at: "2025-10-18T13:20:00Z", user_id: "" },
       { id: "sr-mera-3", username: "neha_summits", rating: 4, body: "Good first trekking peak if you're fit and patient with altitude. Glacier walk to high camp is long rather than technical. Had a rough night at high camp with a headache, take the acclimatisation days seriously.", created_at: "2025-10-28T15:48:00Z", user_id: "" },
     ],
@@ -262,7 +262,7 @@ export const SEED_REVIEWS: Record<string, SeedReview[]> = {
     ],
   "satopanth-lake": [
       { id: "sr-satopanth-1", username: "vivek_b", rating: 5, body: "Most sacred feeling place I've been to in the mountains. Triangle shaped lake with Chaukhamba reflected in it. Hard approach though.", created_at: "2025-06-15T11:05:00Z", user_id: "" },
-      { id: "sr-satopanth-2", username: "indira_g", avatar_id: 6, rating: 4, body: "Demanding but so rewarding. The gorge above Badrinath is spectacular and the lake's shape at 4,600m has to be seen to be believed.", created_at: "2025-10-08T13:20:00Z", user_id: "" },
+      { id: "sr-satopanth-2", username: "indira_g", avatar_id: 6, rating: 4, body: "Demanding but so rewarding. The gorge above Badrinath is spectacular and the lake's shape at 4,600 m has to be seen to be believed.", created_at: "2025-10-08T13:20:00Z", user_id: "" },
       { id: "sr-satopanth-3", username: "yogesh_n", rating: 4, body: "Moraine walk after Chakratirtha is slow and tiring, pace yourself. Permits take time so let your operator start early. Lake with Chaukhamba behind it is worth all of it.", created_at: "2025-06-08T15:48:00Z", user_id: "" },
     ],
   "surya-top": [

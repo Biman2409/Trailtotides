@@ -1,3 +1,4 @@
+import Year from "@/components/ui/custom/Year";
 import Link from "next/link";
 import { Instagram, Youtube, Twitter, Mail, Linkedin } from "lucide-react";
 import { SOCIAL_ACCOUNTS } from "@/lib/social";
@@ -150,7 +151,7 @@ export default function Footer() {
 
         {/* Brand Bottom Bar */}
         <div className="mt-10 lg:mt-12 pt-6 flex flex-col items-center justify-center gap-3 relative z-10 text-[10px] font-bold tracking-[0.12em] lg:tracking-[0.18em] uppercase text-center" style={{ borderTop: "1px solid var(--border-subtle)", color: "var(--text-muted)" }}>
-                <p>© 2026 <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-[#ff5100] to-[#ff8c47]">TRAIL</span> <span style={{fontFamily: "var(--font-script), cursive", fontWeight: 600}} className="text-[var(--text-secondary)] text-[13px] normal-case tracking-normal">to</span> <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-[#3b82f6] to-[#60a5fa]">TIDES</span>. DESIGNED FOR EXPLORERS BY EXPLORERS</p>
+                <p>© <Year /> <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-[#ff5100] to-[#ff8c47]">TRAIL</span> <span style={{fontFamily: "var(--font-script), cursive", fontWeight: 600}} className="text-[var(--text-secondary)] text-[13px] normal-case tracking-normal">to</span> <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-[#3b82f6] to-[#60a5fa]">TIDES</span>. DESIGNED FOR EXPLORERS BY EXPLORERS</p>
         </div>
       </div>
 

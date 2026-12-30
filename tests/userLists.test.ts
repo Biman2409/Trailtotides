@@ -1,23 +1,35 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { changedSlugs, listFrom } from "../src/lib/userLists";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { changedSlugs, pastDay, tripsOf, wishesOf } from "../src/lib/userLists";
+import { statesOf } from "../src/lib/utils";
 
-const blob = (s: string) => new Blob([s]);
+/** A database that answers every question the same way */
+const answering = (answer: { data: unknown; error: { message: string } | null }) => {
+  const q = { select: () => q, eq: () => q, order: () => q, then: (ok: (a: typeof answer) => void) => ok(answer) };
+  return { from: () => q } as unknown as SupabaseClient;
+};
 
-test("a list that isn't there yet is empty", async () => {
-  assert.deepEqual(await listFrom({ data: null, error: { message: "Object not found" } }), []);
+test("a list that couldn't be read is an error, never empty", async () => {
+  const down = answering({ data: null, error: { message: "down" } });
+  await assert.rejects(tripsOf(down, "x"), /down/);
+  await assert.rejects(wishesOf(down, "x"), /down/);
 });
 
-test("a list that couldn't be read is null, never empty", async () => {
-  assert.equal(await listFrom({ data: null, error: { message: "Bucket not found" } }), null);
-  assert.equal(await listFrom({ data: null, error: { message: "fetch failed" } }), null);
-  assert.equal(await listFrom({ data: null, error: {} }), null);
-  assert.equal(await listFrom({ data: blob("not json"), error: null }), null);
-  assert.equal(await listFrom({ data: blob('{"a":1}'), error: null }), null);
+test("trips come back with the day they were done", async () => {
+  const db = answering({ data: [{ slug: "a", done_on: "2025-05-01", logged_at: null }, { slug: "b", done_on: "2024-05-01", logged_at: "2026-01-01T00:00:00Z" }], error: null });
+  assert.deepEqual(await tripsOf(db, "x"), [{ slug: "a", date: "2025-05-01" }, { slug: "b", date: "2024-05-01", at: "2026-01-01T00:00:00Z" }]);
 });
 
-test("a saved list comes back as it was", async () => {
-  assert.deepEqual(await listFrom({ data: blob('["a","b"]'), error: null }), ["a", "b"]);
+test("a trip's day is a real one that has happened", () => {
+  assert.equal(pastDay("2024-02-29", "2026-12-30"), "2024-02-29");
+  assert.equal(pastDay("2026-12-30", "2026-12-30"), "2026-12-30");
+  for (const bad of ["2026-12-31", "2025-02-29", "0202-01-01", "soon", "", undefined, 5]) assert.equal(pastDay(bad, "2026-12-30"), undefined);
+});
+
+test("a trip across two states counts as both, not as a third", () => {
+  assert.deepEqual(statesOf("Himachal Pradesh / Ladakh"), ["Himachal Pradesh", "Ladakh"]);
+  assert.deepEqual(statesOf("Sikkim"), ["Sikkim"]);
 });
 
 test("adding and removing keeps everything else", () => {

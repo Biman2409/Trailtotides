@@ -228,7 +228,7 @@ export async function signUpOperator(formData: FormData) {
     created_at: new Date().toISOString(),
   }, { onConflict: "id" });
 
-  return { success: `Almost there: we've emailed a verification link to ${email}. Open it to sign in and start listing adventures.`, userId };
+  return { success: `Almost there: we've emailed a verification link to ${email}. Open it to log in and start listing adventures.`, userId };
 }
 
 export async function submitOperatorUpdate(formData: FormData) {

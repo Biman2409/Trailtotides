@@ -1,7 +1,7 @@
 // Reading mate challenges, for the people in them
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { canSee, circleOf, facesOf } from "@/lib/matesServer";
-import { tripLogOf, todayHere } from "@/lib/tripsServer";
+import { todayHere, tripsOf } from "@/lib/userLists";
 import { progress, type Challenge } from "@/lib/challenges";
 
 const KEEP_DAYS = 30;
@@ -24,7 +24,7 @@ export async function challengesFor(admin: SupabaseClient, me: string): Promise<
   ]);
   const shown = members.filter((m) => !circle.blocked.has(m.user_id));
   const racing = [...new Set(shown.filter((m) => m.status === "in").map((m) => m.user_id as string))];
-  const [faces, logs] = await Promise.all([facesOf(admin, [...racing, ...rows.map((r) => r.owner_id)]), Promise.all(racing.map((id) => tripLogOf(admin, id)))]);
+  const [faces, logs] = await Promise.all([facesOf(admin, [...racing, ...rows.map((r) => r.owner_id)]), Promise.all(racing.map((id) => tripsOf(admin, id)))]);
   const logOf = new Map(racing.map((id, n) => [id, logs[n]]));
   return rows.flatMap((r): Challenge[] => {
     const status = seats.find((s) => s.challenge_id === r.id)!.status, owner = faces.get(r.owner_id);

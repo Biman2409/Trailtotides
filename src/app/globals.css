@@ -52,6 +52,7 @@
   --text-tertiary:  #736a5f;
   /* Orange used as text: the brand #ff5100 is only 2.6:1 on this page, so text takes a deeper shade */
   --accent-ink:      #b84000;
+  --ready-ink:       #0b7a53;
   --accent-ink-soft: #b84000;
   --text-muted:     #958b80; /* was #c2bcb4: 1.5:1 on the page, unreadable small print */
 
@@ -130,6 +131,7 @@
   /* 0.56 keeps small grey labels above WCAG AA contrast (4.5:1) on the darkest surfaces */
   --text-tertiary:  rgba(240,237,232,0.56);
   --accent-ink:      #ff5100;
+  --ready-ink:       #34d399;
   --accent-ink-soft: #ff7d47;
   --text-muted:     rgba(240,237,232,0.2);
 

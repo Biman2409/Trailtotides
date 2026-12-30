@@ -1,11 +1,9 @@
 "use server";
 
 import { createAdminClient, createClient } from "@/lib/supabase/server";
-import { changedSlugs, listFrom } from "@/lib/userLists";
+import { wishesOf } from "@/lib/userLists";
 
-const BUCKET = "wishlists";
 const MAX_SAVED = 500;
-const path = (userId: string) => `${userId}.json`;
 
 async function userId(): Promise<string | null> {
   const supabase = await createClient();
@@ -17,21 +15,30 @@ async function userId(): Promise<string | null> {
 export async function loadWishlist(): Promise<string[] | null> {
   const id = await userId();
   if (!id) return [];
-  return listFrom<string>(await createAdminClient().storage.from(BUCKET).download(path(id)));
+  return wishesOf(createAdminClient(), id).catch((e) => { console.error(e); return null; });
 }
 
-/**
- * Adds and removes against the saved list, never replacing it with the browser's copy: a stale tab
- * or a failed load can't wipe what was saved elsewhere. Returns the new list, or null if not saved.
- */
+/** Adds and removes one by one, so two changes at once can't undo each other. Returns the new
+ *  list, or null if not saved. */
 export async function changeWishlist(add: string[], remove: string[] = []): Promise<string[] | null> {
   const id = await userId();
   if (!id) return null;
-  const current = await loadWishlist();
-  if (!current) return null;
-  const slugs = (x: unknown) => (Array.isArray(x) ? x.filter((s): s is string => typeof s === "string" && /^[a-z0-9-]{1,120}$/.test(s)) : []);
-  const next = changedSlugs(current, slugs(add), slugs(remove)).slice(0, MAX_SAVED);
-  const blob = new Blob([JSON.stringify(next)], { type: "application/json" });
-  const { error } = await createAdminClient().storage.from(BUCKET).upload(path(id), blob, { upsert: true, contentType: "application/json" });
-  return error ? null : next;
+  const slugs = (x: unknown) => (Array.isArray(x) ? [...new Set(x.filter((s): s is string => typeof s === "string" && /^[a-z0-9-]{1,120}$/.test(s)))] : []);
+  const admin = createAdminClient(), adding = slugs(add), gone = slugs(remove).filter((s) => !adding.includes(s));
+  try {
+    if (gone.length) {
+      const { error } = await admin.from("wishlist_items").delete().eq("user_id", id).in("slug", gone);
+      if (error) throw error;
+    }
+    if (adding.length) {
+      const room = MAX_SAVED - (await wishesOf(admin, id)).length;
+      if (room < 1) return null;
+      const { error } = await admin.from("wishlist_items").upsert(adding.slice(0, room).map((slug) => ({ user_id: id, slug })), { onConflict: "user_id,slug", ignoreDuplicates: true });
+      if (error) throw error;
+    }
+    return await wishesOf(admin, id);
+  } catch (e) {
+    console.error("changing the wishlist:", e);
+    return null;
+  }
 }

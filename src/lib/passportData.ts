@@ -9,6 +9,8 @@ import { photosBy, type PhotoRow } from "@/lib/photosServer";
 import { privacyOf } from "@/lib/peopleServer";
 import type { Section } from "@/lib/people";
 import { loadUserBadges } from "@/lib/userAchievements";
+import { tripsOf } from "@/lib/userLists";
+import { statesOf } from "@/lib/utils";
 import {
   RADAR_AXES, dominantDomain, deriveTripTrophies, project,
   DIFFICULTY_LEVEL, hashSeed, type TripTrophy,
@@ -112,16 +114,13 @@ export async function computePassportData(origin: string, demoMode?: string | nu
   // Sections someone has hidden from their profile stay out of the passport others see, link included
   const shown = publicUserId ? (await privacyOf(admin, publicUserId)).shown : null;
   const shows = (s: Section) => !shown || shown.includes(s);
-  let entries: { slug: string; date: string; note?: string }[] = [];
+  let entries: { slug: string; date: string }[] = [];
   if (DEBUG_DEMO) {
     const count = DEBUG_DEMO === "many" ? 24 : DEBUG_DEMO === "empty" ? 0 : 6;
     // Every other adventure, so the demo spreads across states
     entries = adventures.filter((_, i) => i % 2 === 0).slice(0, count).map((a, i) => ({ slug: a.slug, date: `2024-${String((i % 12) + 1).padStart(2, "0")}-1${i % 9}` }));
   } else {
-    const { data: blob } = await admin.storage.from("wishlists").download(`triplog-${user.id}.json`);
-    if (blob) {
-      try { entries = JSON.parse(await blob.text()); } catch { entries = []; }
-    }
+    entries = await tripsOf(admin, user.id);
   }
 
   const stampsRaw = entries
@@ -129,9 +128,9 @@ export async function computePassportData(origin: string, demoMode?: string | nu
       const adv = adventures.find((a) => a.slug === e.slug);
       if (!adv) return null;
       const difficulty = computeDifficulty(getACE(adv));
-      return { adv, date: e.date, note: e.note, difficulty };
+      return { adv, date: e.date, difficulty };
     })
-    .filter((x): x is { adv: Adventure; date: string; note: string | undefined; difficulty: string } => !!x)
+    .filter((x): x is { adv: Adventure; date: string; difficulty: string } => !!x)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const name = (user.user_metadata?.full_name as string) || (user.user_metadata?.username as string) || "Explorer";
@@ -144,7 +143,7 @@ export async function computePassportData(origin: string, demoMode?: string | nu
   const passportNo = profileRow?.public_id ?? `TT-${user.id.replace(/-/g, "").slice(-6).toUpperCase()}`;
   const issueDateISO = (user.created_at ? new Date(user.created_at) : new Date()).toISOString();
 
-  const statesCount = new Set(stampsRaw.map((s) => s.adv.state)).size;
+  const statesCount = new Set(stampsRaw.flatMap((s) => statesOf(s.adv.state))).size;
   const hardest = stampsRaw.reduce<{ adv: Adventure; difficulty: string; level: number } | null>((best, s) => {
     const level = DIFFICULTY_LEVEL[s.difficulty] ?? 1;
     if (!best || level > best.level) return { adv: s.adv, difficulty: s.difficulty, level };
@@ -208,7 +207,7 @@ export async function computePassportData(origin: string, demoMode?: string | nu
   // (the user's own upload if they made one, else the adventure's own hero
   // shot, so a log page is never empty), 2-3 trip-specific trophies, and a
   // short "memorable moment" line pulled from whatever's most personal: a
-  // trip-log note, a review the user wrote, the photo's own caption, or
+  // review the user wrote, the photo's own caption, or
   // finally the adventure's own tagline.
   const LOG_PAGE_CAP = 8;
   const myPhotosBySlug = DEBUG_DEMO || !shows("photos")
@@ -246,8 +245,7 @@ export async function computePassportData(origin: string, demoMode?: string | nu
       photoUrl: s.photo?.url ?? s.adv.heroImage,
       photoCaption: s.photo?.caption?.trim() || null,
       isPersonalPhoto: !!s.photo,
-      // Trip-log notes are private — a shared passport skips straight to the public sources
-      memorableMoment: (publicUserId ? "" : s.note?.trim()) || reviewBySlug.get(s.adv.slug)?.trim() || s.photo?.caption?.trim() || s.adv.tagline,
+      memorableMoment: reviewBySlug.get(s.adv.slug)?.trim() || s.photo?.caption?.trim() || s.adv.tagline,
       trophies: deriveTripTrophies({
         type: s.adv.type, difficulty: s.difficulty, domain: dominantDomain(getACE(s.adv)),
         altitude: s.adv.altitude, distance: s.adv.distance,

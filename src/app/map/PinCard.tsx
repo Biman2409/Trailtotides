@@ -294,7 +294,7 @@ function Section({ title, aside, children }: { title: string; aside?: string; ch
 /** Duration, distance and height (or depth), from the mapped trail when there is one */
 function Facts({ a, trail }: { a: Adventure; trail: Trail | null }) {
   const high = trail ? trailHighPoint(trail).ele : null;
-  // "4,019m (Tarsar Pass)" reads "4,019 m" here; the full text is its tooltip
+  // "4,019 m (Tarsar Pass)" reads "4,019 m" here; the full text is its tooltip
   const height = (v: string) => v.replace(/\s*\(.*\)\s*$/, "").replace(/(\d)\s*m$/, "$1 m");
   const start = a.baseCamp ?? a.startingPoint ?? (trail ? trail.stops[0]?.name : undefined);
   const cells: [React.ReactNode, string, string, string?][] = [

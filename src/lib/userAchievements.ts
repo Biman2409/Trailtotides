@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { ACE } from "@/lib/ace";
 import { getAchievements, isListed, type Achievement, type EngagementStats } from "@/lib/achievements";
+import { tripsOf, wishesOf } from "@/lib/userLists";
 import { gainsSince, getTier, xpFor, XP_ACTIONS, type Gain, type XPCounts } from "@/lib/xp";
 
 // The one place that works out someone's XP and badges. The profile, the Trophy Cabinet, the
@@ -35,20 +36,13 @@ export interface UserBadges {
   toldBefore: boolean;
 }
 
-async function readJson<T>(admin: SupabaseClient, bucket: string, path: string, fallback: T): Promise<T> {
-  const { data, error } = await admin.storage.from(bucket).download(path);
-  if (error || !data) return fallback;
-  try { return JSON.parse(await data.text()) as T; } catch { return fallback; }
+async function xpLog(admin: SupabaseClient, id: string): Promise<LoggedEvent[]> {
+  // Asked for under a new name each time: Storage serves a saved copy otherwise, up to an hour old
+  const { data, error } = await admin.storage.from(BUCKET).download(`xp/${id}.json`, { cacheNonce: crypto.randomUUID() });
+  if (error && !/object not found/i.test(error.message)) throw new Error(`xp log: ${error.message}`);
+  const log: unknown = data ? JSON.parse(await data.text()) : [];
+  return Array.isArray(log) ? log : [];
 }
-
-async function writeJson(admin: SupabaseClient, path: string, value: unknown) {
-  const blob = new Blob([JSON.stringify(value)], { type: "application/json" });
-  const { error } = await admin.storage.from(BUCKET).upload(path, blob, { upsert: true, contentType: "application/json" });
-  if (error) throw error;
-}
-
-const list = <T,>(x: unknown): T[] => (Array.isArray(x) ? (x as T[]) : []);
-const xpLog = async (admin: SupabaseClient, id: string) => list<LoggedEvent>(await readJson(admin, BUCKET, `xp/${id}.json`, []));
 
 /** The ACE result saved on the account by /api/ace-profile, or null if they haven't taken it */
 function accountAce(user: Pick<User, "user_metadata">): ACE | null {
@@ -58,22 +52,20 @@ function accountAce(user: Pick<User, "user_metadata">): ACE | null {
 }
 
 export async function loadUserBadges(admin: SupabaseClient, user: Pick<User, "id" | "user_metadata">): Promise<UserBadges> {
-  const [log, tripLog, wishes, { data, error }] = await Promise.all([
+  const [log, tripLog, wishlist, { data, error }] = await Promise.all([
     xpLog(admin, user.id),
-    readJson<unknown>(admin, "wishlists", `triplog-${user.id}.json`, []),
-    readJson<unknown>(admin, "wishlists", `${user.id}.json`, []),
+    tripsOf(admin, user.id),
+    wishesOf(admin, user.id),
     admin.rpc("member_activity", { p_user: user.id }),
   ]);
   // Half the picture would show someone a lower level than they have
   if (error) throw new Error(`member activity: ${error.message}`);
   const did = data as Activity;
   const logged = log.filter((e) => !e.revoked);
-  const before = (action: string, slug?: string) => logged.some((e) => e.action === action && (slug === undefined || e.adventure_slug === slug));
+  const before = (action: string) => logged.some((e) => e.action === action);
 
-  // Each adventure once, and only ones that exist (or did when they logged it)
-  const trips = [...new Map(list<{ slug: string; date: string; at?: string }>(tripLog)
-    .filter((t) => typeof t?.slug === "string" && (isListed(t.slug) || before("trip_log", t.slug))).map((t) => [t.slug, t])).values()];
-  const wishlist = list<string>(wishes).filter((s) => typeof s === "string");
+  // Only adventures the site has: the passport can't stamp any others, and the two must agree
+  const trips = tripLog.filter((t) => isListed(t.slug));
   const photos = Object.values(did.photos).reduce((sum, n) => sum + Math.min(n, PHOTOS_PER_ADVENTURE), 0);
   const full = trips.filter((t) => did.reviews.includes(t.slug) && did.photos[t.slug]).length;
   const ace = accountAce(user);
@@ -102,23 +94,28 @@ export async function loadUserBadges(admin: SupabaseClient, user: Pick<User, "id
 export async function noteCompare(admin: SupabaseClient, userId: string): Promise<void> {
   const log = await xpLog(admin, userId);
   if (log.some((e) => e.action === "compare" && !e.revoked)) return;
-  await writeJson(admin, `xp/${userId}.json`, [...log, { action: "compare", adventure_slug: "", created_at: new Date().toISOString() }]);
+  const blob = new Blob([JSON.stringify([...log, { action: "compare", adventure_slug: "", created_at: new Date().toISOString() }])], { type: "application/json" });
+  const { error } = await admin.storage.from(BUCKET).upload(`xp/${userId}.json`, blob, { upsert: true, contentType: "application/json" });
+  if (error) throw error;
 }
 
 export interface News { newIds: string[]; gains: Gain[]; /** The level they've just reached */ level: string | null }
 
 /**
- * What this account has earned since it was last told: badges, XP and perhaps a level. Marks it told.
+ * What this account has earned since it was last told: badges, XP and perhaps a level. Marks it told
+ * in the same step (claim_earned in the database), so each thing is announced once, whatever else
+ * is open. If that step fails, nothing is announced: hearing it later beats hearing it on every page.
  *
  * An account from before this was kept (`toldBefore`) starts with everything it has counted as told,
  * so nobody hears it all again. `known` (the badges this browser announced back then) and `action`
  * (what they did a moment ago) are the exceptions.
  */
 export async function claimNews(admin: SupabaseClient, userId: string, now: UserBadges, known?: string[], action?: string): Promise<News> {
-  const badgesAt = `achievements/${userId}.json`, xpAt = `xp-seen/${userId}.json`;
-  const [stored, seen] = await Promise.all([readJson<string[] | null>(admin, BUCKET, badgesAt, null), readJson<XPCounts | null>(admin, BUCKET, xpAt, null)]);
-
   const earnedIds = now.earned.map((b) => b.id);
+  const { data, error } = await admin.rpc("claim_earned", { p_user: userId, p_badges: earnedIds, p_xp: now.counts });
+  if (error) throw new Error(`claiming what's new: ${error.message}`);
+  const { badges: stored, xp: seen } = data as { badges: string[] | null; xp: XPCounts | null };
+
   const told = new Set(stored ?? known ?? (now.toldBefore ? earnedIds : []));
   const newIds = earnedIds.filter((id) => !told.has(id));
 
@@ -126,12 +123,5 @@ export async function claimNews(admin: SupabaseClient, userId: string, now: User
   const was: XPCounts = seen ?? (!now.toldBefore ? {} : { ...now.counts, ...(just && now.counts[just] ? { [just]: now.counts[just]! - 1 } : {}) });
   const gains = gainsSince(was, now.counts);
   const level = getTier(now.totalXP), risen = gains.length > 0 && level.level > getTier(xpFor(was)).level;
-
-  // Told once even if saving fails: hearing it twice beats an error
-  const save = (path: string, value: unknown) => writeJson(admin, path, value).catch((e) => console.error("saving what's been announced:", e));
-  await Promise.all([
-    (!stored || newIds.length) && save(badgesAt, [...told, ...newIds]),
-    (!seen || XP_ACTIONS.some((a) => (seen[a] ?? 0) !== (now.counts[a] ?? 0))) && save(xpAt, now.counts),
-  ]);
   return { newIds, gains, level: risen ? level.name : null };
 }

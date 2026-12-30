@@ -142,16 +142,15 @@ export default async function ProfilePage() {
               ) : (
                 <>
                   <AvatarPicker />
-                  <div
-                    className="absolute -bottom-2 -right-2 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider"
-                    style={
-                      profile.role === "operator"
-                        ? { background: "rgba(16,185,129,0.15)", color: "#34d399", border: "1px solid rgba(16,185,129,0.25)" }
-                        : { background: "rgba(255,81,0,0.12)", color: "var(--accent-ink-soft)", border: "1px solid rgba(255,81,0,0.2)" }
-                    }
-                  >
-                    {profile.role}
-                  </div>
+                  {/* Only an operator needs telling apart: "user" on everyone else said nothing */}
+                  {isOperator && (
+                    <div
+                      className="absolute -bottom-2 -right-2 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider"
+                      style={{ background: "rgba(16,185,129,0.15)", color: "#34d399", border: "1px solid rgba(16,185,129,0.25)" }}
+                    >
+                      Operator
+                    </div>
+                  )}
                 </>
               )}
             </div>
@@ -264,7 +263,7 @@ export default async function ProfilePage() {
               </div>
 
               {/* My Adventures */}
-              <div>
+              <div id="trips">
                 <SectionHead>My Adventures</SectionHead>
                 <TrekStreakCounter />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

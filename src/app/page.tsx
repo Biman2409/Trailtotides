@@ -1,3 +1,4 @@
+import { count } from "@/lib/utils";
 import type { Metadata } from "next";
 import { fromPrice } from "@/lib/leadPrices";
 import Link from "next/link";
@@ -37,6 +38,7 @@ import PickedForYou from "@/components/ui/custom/PickedForYou";
 import EditorsPicks from "@/components/ui/custom/EditorsPicks";
 import MapDemo, { type MapDemoPin, type MapDemoTour } from "@/components/ui/custom/MapDemo";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
+import { maxAltitudeM } from "@/lib/exploreHelpers";
 import { adventures } from "@/lib/data";
 import { getPublishedStories } from "@/lib/stories";
 import { mapStory } from "@/lib/storyView";
@@ -90,7 +92,7 @@ function buildMapTour(): MapDemoTour {
     .filter((_, i) => i % step === 0 || i === trail.line.length - 1)
     .map((q) => [+q[0].toFixed(5), +q[1].toFixed(5)] as [number, number]);
   const stops = trail.stops.map((s) => ({ name: s.name, lat: s.lat, lng: s.lng }));
-  return { prompt, picks, slug, route, profile, lengthKm: trail.lengthKm, maxEleM: trail.maxEleM, line, stops };
+  return { prompt, picks, slug, route, profile, lengthKm: trail.lengthKm, maxEleM: maxAltitudeM(adventures.find((a) => a.slug === slug)!) ?? trail.maxEleM, line, stops };
 }
 
 function SeasonNote({ monthsLeft, endsIn }: { monthsLeft: number; endsIn: string }) {
@@ -200,7 +202,7 @@ export default async function HomePage() {
           backdrop={<SectionTexture kind="tides" color="#3fc6bd" at="90% 15%" />}
           eyebrow={<><span className="relative flex w-2 h-2"><span className="absolute inline-flex w-full h-full rounded-full bg-emerald-400 opacity-60 animate-ping" /><span className="relative inline-flex w-2 h-2 rounded-full bg-emerald-400" /></span> In season now</>}
           title={`Best in ${MONTH_NAMES[monthIdx]}`}
-          subtitle={`${season.total} adventures are in their prime window right now${closing ? `, ${closing} of them in their last month` : ""}.`}
+          subtitle={`${count(season.total, "adventure")} ${season.total === 1 ? "is in its" : "are in their"} prime window right now${closing ? `, ${closing} of them in their last month` : ""}.`}
           action={{ href: `/explore?month=${MONTHS[monthIdx]}`, label: `See all ${season.total}` }}
           items={season.picks.slice(0, 8).map((p) => ({
             adventure: p.adventure,

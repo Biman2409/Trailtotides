@@ -297,7 +297,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
                         className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs transition-colors"
                         style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)", color: selectedOp ? "var(--text-secondary)" : "var(--text-muted)" }}
                       >
-                        {selectedOp ?? "Select operator\u2026"}
+                        {selectedOp ?? "Select operator…"}
                         <ChevronDown className={`w-3.5 h-3.5 transition-transform ${opDropdownOpen ? "rotate-180" : ""}`} style={{ color: "var(--text-muted)" }} />
                       </button>
                       {opDropdownOpen && (
@@ -331,7 +331,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
                       <input
                         value={customOp}
                         onChange={(e) => setCustomOp(e.target.value)}
-                        placeholder="Operator name\u2026"
+                        placeholder="Operator name…"
                         className="flex-1 px-3 py-2 rounded-lg text-xs focus:outline-none"
                         style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)", color: "var(--text-primary)" }}
                       />

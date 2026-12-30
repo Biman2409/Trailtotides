@@ -287,7 +287,7 @@ export default async function StoryPage({ params }: Props) {
       </div>
 
       {/* Article */}
-      <article id="story-article" className="max-w-2xl mx-auto px-5 lg:px-6 pt-4 pb-12 lg:pb-20">
+      <article id="story-article" className="wrap-anywhere max-w-2xl mx-auto px-5 lg:px-6 pt-4 pb-12 lg:pb-20">
         <div className="-mx-5 lg:-mx-8">
           <Breadcrumbs items={[{ label: "Stories", href: "/stories" }, { label: story.title }]} />
         </div>
@@ -392,9 +392,9 @@ export default async function StoryPage({ params }: Props) {
 
             {suggestedAdventures.length > 0 && (
               <div className="mt-10 pt-8" style={{ borderTop: "1px solid var(--border-subtle)" }}>
-                <h3 className="text-[15px] font-semibold mb-5" style={{ color: "var(--text-primary)" }}>
+                <h2 className="text-[15px] font-semibold mb-5" style={{ color: "var(--text-primary)" }}>
                   Trips like this one
-                </h3>
+                </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                   {suggestedAdventures.map((adventure) => (
                     <AdventureCard key={adventure.id} adventure={adventure} size="default" />

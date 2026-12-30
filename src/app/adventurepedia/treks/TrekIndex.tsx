@@ -38,7 +38,7 @@ export default function TrekIndex({ treks }: { treks: TrekCard[] }) {
   const states = useMemo(() => {
     const n = new Map<string, number>();
     treks.forEach((t) => n.set(t.state, (n.get(t.state) ?? 0) + 1));
-    return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([s]) => s);
+    return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en")).map(([s]) => s);
   }, [treks]);
 
   const shown = useMemo(() => {
@@ -49,7 +49,7 @@ export default function TrekIndex({ treks }: { treks: TrekCard[] }) {
       .filter((t) => !diff || t.difficulty === diff)
       .filter((t) => !month || t.months.includes(month))
       .filter((t) => words.every((w) => `${t.name} ${t.state} ${t.tagline} ${t.keywords}`.toLowerCase().includes(w)))
-      .sort((a, b) => sort === "alt" ? b.altM - a.altM : sort === "short" ? days(a) - days(b) : a.name.localeCompare(b.name));
+      .sort((a, b) => (sort === "alt" ? b.altM - a.altM : sort === "short" ? days(a) - days(b) : 0) || a.name.localeCompare(b.name, "en"));
   }, [treks, q, state, diff, month, sort]);
 
   const filtered = !!(q || state || diff || month);

@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/authz";
 import { logAdmin } from "@/lib/adminLog";
 import { loadUserBadges } from "@/lib/userAchievements";
-import { listFrom } from "@/lib/userLists";
+import { tripsOf, wishesOf } from "@/lib/userLists";
 import { getTier } from "@/lib/xp";
 import type { ReportKind, ReportReason, Visibility } from "@/lib/people";
 import { adminDeleteComment, adminDeletePhoto, adminDeleteReview } from "./actions";
@@ -167,18 +167,18 @@ export async function adminMemberDetails(userId: string): Promise<{ details?: Me
   const authError = await requireAdmin();
   if (authError) return authError;
   if (!isId(userId)) return { error: NOT_DONE };
-  const admin = createAdminClient(), box = admin.storage.from("wishlists");
+  const admin = createAdminClient();
   try {
     const { data: { user } } = await admin.auth.admin.getUserById(userId);
     if (!user) return { error: "That account is gone." };
     const [badges, trips, wishes, searches, quotes] = await Promise.all([
       loadUserBadges(admin, user),
-      box.download(`triplog-${userId}.json`).then((r) => listFrom<{ slug: string }>(r)),
-      box.download(`${userId}.json`).then((r) => listFrom<string>(r)),
+      tripsOf(admin, userId),
+      wishesOf(admin, userId),
       admin.from("saved_searches").select("*", { count: "exact", head: true }).eq("user_id", userId),
       admin.from("quote_requests").select("*", { count: "exact", head: true }).eq("user_id", userId),
     ]);
-    return { details: { trips: trips?.length ?? 0, wishlist: wishes?.length ?? 0, savedSearches: searches.count ?? 0, quotes: quotes.error ? null : quotes.count ?? 0, xp: badges.totalXP, level: getTier(badges.totalXP).name, badges: badges.earned.map((b) => b.name) } };
+    return { details: { trips: trips.length, wishlist: wishes.length, savedSearches: searches.count ?? 0, quotes: quotes.error ? null : quotes.count ?? 0, xp: badges.totalXP, level: getTier(badges.totalXP).name, badges: badges.earned.map((b) => b.name) } };
   } catch (e) {
     console.error("member details:", e);
     return { error: "We couldn't load their activity. Close this row and open it again." };

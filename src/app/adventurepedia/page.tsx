@@ -44,7 +44,7 @@ export default function AdventurepediaPage() {
   const allTreks = trekAdventures();
   // India first (this is a guide to adventure in India), then editor's picks, then featured treks
   const featured: TrekTile[] = [...allTreks]
-    .sort((a, b) => Number(a.state === "Nepal") - Number(b.state === "Nepal") || Number(!!b.editorChoice) - Number(!!a.editorChoice) || Number(b.featured) - Number(a.featured))
+    .sort((a, b) => Number(a.state === "Nepal") - Number(b.state === "Nepal") || Number(!!b.editorChoice) - Number(!!a.editorChoice) || Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name, "en"))
     .slice(0, 4)
     .map((a) => ({ slug: a.slug, name: a.name, state: a.state, days: a.durationDays, image: a.heroImage }));
   const activities: ActivityTile[] = ACTIVITIES.map((a) => ({ slug: a.slug, type: a.type, element: a.element, count: adventures.filter((x) => x.type === a.type).length }));

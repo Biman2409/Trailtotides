@@ -2,6 +2,7 @@ import type { ACE } from "./ace";
 import { getACE, computeDifficulty } from "./ace";
 import { adventures, type AdventureType } from "./data";
 import { TOP_XP } from "./xp";
+import { statesOf } from "./utils";
 
 // Every badge, and the one set of rules that decides who has it. Badges reward what
 // someone has done on the site (adventures logged, reviews, photos, stories, regions, Trail Mates), never the
@@ -212,7 +213,7 @@ function factsOf(totalXP: number, e: EngagementStats): Facts {
 
   const skill = Object.fromEntries((Object.keys(AXIS_NAME) as (keyof ACE)[]).map((ax) => [ax, logged.filter((l) => l.ace[ax] >= SKILL_MIN).length])) as Record<keyof ACE, number>;
   const perState = new Map<string, number>();
-  for (const l of logged) perState.set(l.adv.state, (perState.get(l.adv.state) ?? 0) + 1);
+  for (const l of logged) for (const s of statesOf(l.adv.state)) perState.set(s, (perState.get(s) ?? 0) + 1);
   const types = new Set(logged.map((l) => l.adv.type));
 
   return {

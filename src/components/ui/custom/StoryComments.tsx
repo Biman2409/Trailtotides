@@ -110,9 +110,9 @@ export default function StoryComments({ slug }: Props) {
     <div id="comments" className="mt-10 pt-8 border-t scroll-mt-20" style={{ borderColor: "var(--border-subtle)" }}>
       <div className="flex items-center gap-2 mb-6">
         <MessageSquare className="w-4 h-4" style={{ color: "var(--text-secondary)" }} />
-        <h3 className="text-base font-bold" style={{ color: "var(--text-primary)" }}>
+        <h2 className="text-base font-bold" style={{ color: "var(--text-primary)" }}>
           Comments
-        </h3>
+        </h2>
         {comments.length > 0 && (
           <span className="text-xs px-2 py-0.5 rounded-full font-medium"
             style={{ background: "rgba(255,81,0,0.1)", color: "var(--accent-ink)" }}>
@@ -163,7 +163,7 @@ export default function StoryComments({ slug }: Props) {
             <textarea
               aria-label="Your comment"
               maxLength={1000}
-              placeholder="Share your thoughts..."
+              placeholder="Share your thoughts…"
               value={body}
               onChange={(e) => setBody(e.target.value)}
               rows={3}

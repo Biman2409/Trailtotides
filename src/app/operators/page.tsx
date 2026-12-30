@@ -1,3 +1,4 @@
+import { byName } from "@/lib/exploreHelpers";
 import { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -112,7 +113,9 @@ export default async function OperatorsPage() {
 
   // An operator who signed up and is also listed in data.ts shows once
   const staticKeys = new Set(staticCards.map((c) => c.company_name.trim().toLowerCase()));
-  const allCards = [...staticCards, ...dynamicCards.filter((c) => !staticKeys.has(c.company_name.trim().toLowerCase()))];
+  const allCards = [...staticCards, ...dynamicCards.filter((c) => !staticKeys.has(c.company_name.trim().toLowerCase()))]
+    // Each operator's adventures A–Z, so a long "Show all" list can be scanned
+    .map((c) => ({ ...c, adventureDetails: [...c.adventureDetails].sort(byName) }));
 
   // Headline numbers, all counted from the listings themselves
   const verifiedCards = staticCards.filter((c) => c.verified);

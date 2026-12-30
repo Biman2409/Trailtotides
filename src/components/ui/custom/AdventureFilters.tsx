@@ -33,7 +33,7 @@ export const STATE_COUNTS = Object.entries(
     a.state.split("/").map((s) => s.trim()).forEach((s) => { acc[s] = (acc[s] ?? 0) + 1; });
     return acc;
   }, {})
-).sort((x, y) => y[1] - x[1]);
+).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "en"));
 
 /* ── Type and Region: the two broad categories, as on the home page ────────────── */
 

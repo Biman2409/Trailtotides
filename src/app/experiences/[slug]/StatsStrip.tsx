@@ -109,7 +109,7 @@ export default function StatsStrip({ stats, weather: place, trail, name, slug }:
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[14px] font-semibold leading-tight" style={{ color: "var(--text-primary)" }}>Fly the trail in 3D</span>
-              <span className="block text-[12px] leading-snug mt-0.5" style={{ color: "var(--text-secondary)" }}>Walk all {trail.days.length} days over the real terrain</span>
+              <span className="block text-[12px] leading-snug mt-0.5" style={{ color: "var(--text-secondary)" }}>{trail.days.length === 1 ? "Walk the whole day" : `Walk all ${trail.days.length} days`} over the real terrain</span>
             </span>
             <ArrowRight className="w-4 h-4 shrink-0" style={{ color: "var(--accent-ink)" }} />
           </FlyTrail>

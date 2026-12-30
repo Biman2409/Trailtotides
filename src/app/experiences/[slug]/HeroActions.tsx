@@ -20,6 +20,7 @@ export default function HeroActions({ adventure, hasTrail = false }: { adventure
   const { saved, save } = useSaveAdventure(adventure.slug);
   const { add, remove, isSelected, isFull, selected, openDrawer } = useCompare();
   const inCompare = isSelected(adventure.id);
+  const kind = adventure.type === "Trekking" ? "trek" : "adventure";
   const [shared, setShared] = useState(false);
 
   // Compare is open to everyone; only the wishlist needs an account
@@ -95,7 +96,7 @@ export default function HeroActions({ adventure, hasTrail = false }: { adventure
           <button
             onClick={handleCompare}
             disabled={!inCompare && isFull}
-            aria-label={inCompare ? "Remove from trek comparison" : "Compare with other treks"}
+            aria-label={inCompare ? `Remove from ${kind} comparison` : `Compare with other ${kind}s`}
             className={`${labelled} disabled:opacity-40 disabled:cursor-not-allowed`}
             style={inCompare
               ? { background: "rgba(255,81,0,0.18)", color: "#ff7d47", border: "1px solid rgba(255,81,0,0.4)", boxShadow: "0 0 12px rgba(255,81,0,0.2)" }
@@ -103,11 +104,11 @@ export default function HeroActions({ adventure, hasTrail = false }: { adventure
             }
           >
             {inCompare ? <CheckCheck className="w-4 h-4" aria-hidden /> : <GitCompareArrows className="w-4 h-4" aria-hidden />}
-            {/* "treks" so it isn't mistaken for the operator comparison under Where to book */}
-            {label(inCompare ? "Comparing" : "Compare")}{!inCompare && wideLabel(" treks")}
+            {/* "treks" (or "adventures") so it isn't mistaken for the operator comparison under Where to book */}
+            {label(inCompare ? "Comparing" : "Compare")}{!inCompare && wideLabel(` ${kind}s`)}
           </button>
         </TooltipTrigger>
-        <TooltipContent {...TIP_BELOW}>{inCompare ? "Added to your trek comparison" : isFull ? "Trek comparison is full" : "Compare with other treks"}</TooltipContent>
+        <TooltipContent {...TIP_BELOW}>{inCompare ? `Added to your ${kind} comparison` : isFull ? `Your ${kind} comparison is full` : `Compare with other ${kind}s`}</TooltipContent>
       </Tooltip>
 
       {/* ── Mark as done (third) — beside Wishlist and Compare, the personal actions ── */}

@@ -100,11 +100,12 @@ export default function OperatorsClient({ cards, allTypes, allStates, stats, isO
       return true;
     });
     const byVerified = (a: OperatorCardData, b: OperatorCardData) => Number(b.verified) - Number(a.verified);
+    const byName = (a: OperatorCardData, b: OperatorCardData) => a.company_name.localeCompare(b.company_name, "en");
     return list.sort((a, b) => {
-      if (sort === "name") return a.company_name.localeCompare(b.company_name);
-      if (sort === "most") return b.adventureDetails.length - a.adventureDetails.length || byVerified(a, b);
-      if (sort === "price") return (minPrice(a) ?? Infinity) - (minPrice(b) ?? Infinity) || byVerified(a, b);
-      return byVerified(a, b) || (b.rating ?? 0) - (a.rating ?? 0) || b.adventureDetails.length - a.adventureDetails.length;
+      if (sort === "name") return byName(a, b);
+      if (sort === "most") return b.adventureDetails.length - a.adventureDetails.length || byVerified(a, b) || byName(a, b);
+      if (sort === "price") return (minPrice(a) ?? Infinity) - (minPrice(b) ?? Infinity) || byVerified(a, b) || byName(a, b);
+      return byVerified(a, b) || (b.rating ?? 0) - (a.rating ?? 0) || b.adventureDetails.length - a.adventureDetails.length || byName(a, b);
     });
   }, [cards, query, type, state, verifiedOnly, sort]);
 

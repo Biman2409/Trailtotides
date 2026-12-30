@@ -107,7 +107,7 @@ export function GroupMatchPromo() {
   // Group Match is signed-in only: signed-out visitors go through login first
   const href = loggedIn
     ? "/matchmaker/group"
-    : `/auth/login?next=${encodeURIComponent("/matchmaker/group")}&message=${encodeURIComponent("Sign in to start a Group Match")}`;
+    : `/auth/login?next=${encodeURIComponent("/matchmaker/group")}&message=${encodeURIComponent("Log in to start a Group Match")}`;
 
   return (
     <section className="relative overflow-hidden rounded-3xl p-5 sm:p-7 grid md:grid-cols-[minmax(0,1fr)_300px] gap-5 md:gap-8 items-center"
@@ -122,7 +122,7 @@ export function GroupMatchPromo() {
         </p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4">
           <Link href={href} className="inline-flex items-center gap-2 h-11 px-5 rounded-xl text-[14px] font-semibold text-[#1c1814] bg-[#ff5100] hover:bg-[#ff6a24] transition-colors" style={{ boxShadow: "0 8px 24px rgba(255,81,0,0.28)" }}>
-            <Users className="w-4 h-4" /> {loggedIn === false ? "Sign in to start a group" : "Start a group"} <ArrowRight className="w-4 h-4" />
+            <Users className="w-4 h-4" /> {loggedIn === false ? "Log in to start a group" : "Start a group"} <ArrowRight className="w-4 h-4" />
           </Link>
           <span className="text-[12px]" style={{ color: "var(--text-tertiary)" }}>Private · up to {MAX_GROUP} people · free</span>
         </div>

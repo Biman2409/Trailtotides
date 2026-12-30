@@ -177,10 +177,10 @@ export default function ExpeditionProfile() {
         <div className="grid grid-cols-2 sm:grid-cols-5 rounded-xl overflow-hidden" style={{ border: "1px solid var(--border-subtle)" }}>
           {[
             { value: engagement.completed  ?? 0, label: "completed",  icon: CheckCircle2 },
-            { value: engagement.reviews    ?? 0, label: "reviews",    icon: Star         },
-            { value: engagement.photos     ?? 0, label: "photos",     icon: Camera       },
-            { value: engagement.mates ?? 0, label: "mates made", icon: UsersRound   },
-            { value: engagement.stories    ?? 0, label: "stories",    icon: BookOpen     },
+            { value: engagement.reviews    ?? 0, label: engagement.reviews === 1 ? "review" : "reviews",    icon: Star         },
+            { value: engagement.photos     ?? 0, label: engagement.photos === 1 ? "photo" : "photos",     icon: Camera       },
+            { value: engagement.mates ?? 0, label: engagement.mates === 1 ? "mate made" : "mates made", icon: UsersRound   },
+            { value: engagement.stories    ?? 0, label: engagement.stories === 1 ? "story" : "stories",    icon: BookOpen     },
           ].map(({ value, label, icon: Icon }, i) => (
             <div
               key={label}

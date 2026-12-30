@@ -15,7 +15,7 @@ import { campfire, chatWith, isAdventure, adventureCard, momentFor } from "@/lib
 import { notify } from "@/lib/newsServer";
 import { MAX_COMPANY_NOTE, MAX_MESSAGE, monthChoices, type CampfirePage, type ChatMessage } from "@/lib/mates";
 import { emailMate } from "@/lib/mateEmails";
-import { listFrom } from "@/lib/userLists";
+import { tripsOf } from "@/lib/userLists";
 
 // Problems come back as { error }: Next.js replaces the message of anything thrown here on the live site
 
@@ -41,8 +41,7 @@ async function mateCalled(admin: Admin, me: string, username: string): Promise<s
 }
 
 async function hasDone(admin: Admin, userId: string, slug: string): Promise<boolean> {
-  const log = await listFrom<{ slug: string }>(await admin.storage.from("wishlists").download(`triplog-${userId}.json`));
-  return !!log?.some((t) => t.slug === slug);
+  return (await tripsOf(admin, userId)).some((t) => t.slug === slug);
 }
 
 // ── Chat ───────────────────────────────────────────────────────────────────────

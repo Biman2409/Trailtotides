@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { adventures } from "@/lib/data";
 import { prefsOf } from "@/lib/apiUser";
 import { searchMatches, wishlistNews, type AlertState } from "@/lib/alerts";
+import { wishesOf } from "@/lib/userLists";
 import { sendAlertDigest, type AlertItem } from "@/lib/email";
 import { EMAIL_ALERTS, MATE_EMAILS, TRIP_ALERTS } from "@/lib/features";
 import { isRoundUpTime } from "@/lib/mates";
@@ -25,8 +26,6 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 const bySlug = new Map(adventures.map((a) => [a.slug, a]));
-// Wishlists are stored as <user id>.json in the "wishlists" bucket (trip logs share it as triplog-<id>.json)
-const WISHLIST_FILE = /^([0-9a-f-]{36})\.json$/;
 
 type Digest = { trips: AlertItem[]; wishlist: AlertItem[]; searches: { name: string; link: string; items: AlertItem[] }[] };
 
@@ -56,7 +55,7 @@ export async function GET(req: NextRequest) {
   for (const userId of EMAIL_ALERTS ? await wishlistOwners(admin) : []) {
     const user = await userFor(userId);
     if (!user || !prefsOf(user).wishlistAlerts) continue;
-    const slugs = await readWishlist(admin, userId);
+    const slugs = await wishesOf(admin, userId).catch(() => []);
     if (!slugs.length) continue;
     wishlistsChecked++;
 
@@ -129,21 +128,12 @@ async function checkTrips(admin: SupabaseClient, tell: (userId: string, item: Al
 }
 
 async function wishlistOwners(admin: SupabaseClient): Promise<string[]> {
-  const ids: string[] = [];
-  for (let offset = 0; ; offset += 1000) {
-    const { data, error } = await admin.storage.from("wishlists").list("", { limit: 1000, offset });
-    if (error || !data?.length) break;
-    for (const f of data) {
-      const m = WISHLIST_FILE.exec(f.name);
-      if (m) ids.push(m[1]);
-    }
+  const ids = new Set<string>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin.from("wishlist_items").select("user_id").order("user_id").order("slug").range(from, from + 999);
+    if (error || !data.length) break;
+    for (const w of data) ids.add(w.user_id);
     if (data.length < 1000) break;
   }
-  return ids;
-}
-
-async function readWishlist(admin: SupabaseClient, userId: string): Promise<string[]> {
-  const { data } = await admin.storage.from("wishlists").download(`${userId}.json`);
-  if (!data) return [];
-  try { return JSON.parse(await data.text()) as string[]; } catch { return []; }
+  return [...ids];
 }

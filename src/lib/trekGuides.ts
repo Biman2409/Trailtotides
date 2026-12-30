@@ -3,6 +3,7 @@
 // trails), so it always agrees with the trek's own page. What isn't anywhere else (how to get
 // there, permits) lives here. Travel times are approximate and roads change: guides say so.
 
+import { count } from "@/lib/utils";
 import { adventures, type Adventure, type Month } from "./data";
 import { getTrail } from "./trails";
 import { difficultyOf } from "./ace";
@@ -222,7 +223,7 @@ export function trekSearchIndex(): SearchEntry[] {
       ...(access ? [{ ...base, section: "Getting there", sectionId: "getting-there", text: [a.baseCamp, a.startingPoint, access.gateway, access.air, access.rail, access.drive, access.note].filter(Boolean).join(". ") }] : []),
       ...(trail ? [{ ...base, section: "Day by day", sectionId: "itinerary", text: "Itinerary, day by day. " + trail.days.map((d) => `Day ${d.day}: ${d.from}${d.to ? ` to ${d.to}` : ""}. ${d.note}`).join(" · ") }] : []),
       { ...base, section: "Permits and paperwork", sectionId: "permits", text: permitNotes(a).join(" ") },
-      ...(price ? [{ ...base, section: "Booking and cost", sectionId: "booking", text: `Cost and price: ${price.text} per person from ${price.operators} operators: ${a.operators.map((o) => o.name).join(", ")}.` }] : []),
+      ...(price ? [{ ...base, section: "Booking and cost", sectionId: "booking", text: `Cost and price: ${price.text} per person from ${count(price.operators, "operator")}: ${a.operators.map((o) => o.name).join(", ")}.` }] : []),
       { ...base, section: "When to go", sectionId: "when", text: `Best season and months: ${a.bestSeason}. Best time to go. ${seasonNotes(a).join(" ").replace(/\*\*/g, "")}` },
     ];
   });

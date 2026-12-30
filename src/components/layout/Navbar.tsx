@@ -263,7 +263,7 @@ export default function Navbar() {
                   data-active={isActive || undefined}
                   aria-current={isActive ? "page" : undefined}
                   // Between lg and xl the icons are dropped and padding tightened so the right-hand
-                  // buttons (Log In / Sign Up, or the account menu) still fit at 1024px
+                  // buttons (Log in / Sign up, or the account menu) still fit at 1024px
                   className="relative flex items-center gap-1.5 px-3 xl:px-3.5 py-2 text-sm font-semibold rounded-full transition-colors duration-200"
                   style={{ color: isActive ? "#fff" : isTransparent ? "rgba(255,255,255,0.78)" : "var(--nav-text)", background: "transparent" }}
                   onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = "var(--nav-active-bg)"; }}
@@ -541,14 +541,14 @@ export default function Navbar() {
             ) : (
               <>
                 <Link href={loginHref(pathname)} className="text-xs font-medium px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors duration-200" style={{ color: isTransparent ? "rgba(255,255,255,0.85)" : "var(--nav-text)" }}>
-                  Log In
+                  Log in
                 </Link>
                 <Link
                   href={signupHref(pathname)}
                   className="group flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 rounded-full hover:-translate-y-0.5 transition-all duration-200"
                   style={{ background: "#ff5100", boxShadow: "0 4px 14px rgba(255,81,0,0.3)" }}
                 >
-                  <span className="text-[#1c1814] text-xs font-semibold whitespace-nowrap">Sign Up</span>
+                  <span className="text-[#1c1814] text-xs font-semibold whitespace-nowrap">Sign up</span>
                   <span className="w-6 h-6 rounded-full bg-black/20 group-hover:bg-black/30 flex items-center justify-center transition-colors shrink-0">
                     <ArrowRight className="w-3 h-3 text-[#1c1814]" />
                   </span>
@@ -690,10 +690,10 @@ export default function Navbar() {
           ) : (
             <div className="pt-2 flex flex-col gap-2">
               <Link href={loginHref(pathname)} className="block w-full text-center font-semibold py-3 rounded-xl transition-colors text-sm" style={{ border: "1px solid var(--border-default)", color: "var(--text-primary)" }}>
-                Log In
+                Log in
               </Link>
               <Link href={signupHref(pathname)} className="block w-full text-center bg-[#ff5100] hover:bg-[#ff7d47] text-[#1c1814] font-semibold py-3 rounded-xl transition-colors text-sm">
-                Sign Up
+                Sign up
               </Link>
             </div>
           )}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { fromPrice } from "@/lib/leadPrices";
 import Image from "next/image";
-import { BadgeCheck, GitCompare, Crown } from "lucide-react";
+import { BadgeCheck, CircleCheck, GitCompare, Crown } from "lucide-react";
 import { toast } from "sonner";
 import { announceEarned, xpChanged } from "@/lib/awardXP";
 import { type Adventure, type Month } from "@/lib/data";
@@ -82,7 +82,8 @@ export default function AdventureCard({ adventure, size = "default", badge, fill
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   // Match uses the Matchmaker profile with completed trips folded in
   const { ace: fitnessAce } = useFitnessProfile();
-  const matchScore = fitnessAce ? computeMatchScore(fitnessAce, getACE(adventure)) : null;
+  // Only a "yes" shows on the card; how close a stretch is belongs on the adventure's own page
+  const aceReady = !!fitnessAce && bucketFor(computeMatchScore(fitnessAce, getACE(adventure))).key === "ready";
 
   useEffect(() => {
     import("@/lib/supabase/client").then(({ createClient }) => {
@@ -229,17 +230,18 @@ export default function AdventureCard({ adventure, size = "default", badge, fill
 
         {/* Below the photo, the same on every card (difficulty, duration and season sit on the
             photo; save and compare at its top-right):
-              1. place, type and the type's key number (altitude, distance, rapid grade) in small
+              1. place, type (when there's room) and the type's key number (altitude, distance, rapid grade) in small
                  spaced capitals, the category icon carrying the colour
               2. a hairline, then the starting price large in the display serif, with how many
                  operators offer it as a quiet outlined tag */}
         <div className="px-4 pt-3 pb-4">
+          <div className="flex items-center justify-between gap-3 min-h-[14px]">
           <p className="flex items-center gap-1.5 min-w-0 text-[10px] font-semibold uppercase tracking-[0.14em] leading-none" style={{ color: "var(--text-tertiary)" }}>
             <span className="shrink-0" style={{ color: "var(--cat)" }}>{ADVENTURE_TYPE_ICONS[adventure.type]?.(12)}</span>
             <span className="truncate">{adventure.state}</span>
             {/* Phones drop the type when there's a key number, so the state isn't cut short; the icon still names it */}
-            <span className={stat ? "hidden sm:inline" : undefined} style={{ color: "var(--text-muted)" }}>·</span>
-            <span className={`shrink-0${stat ? " hidden sm:inline" : ""}`}>{adventure.type}</span>
+            <span className={stat ? (aceReady ? "hidden" : "hidden sm:inline") : undefined} style={{ color: "var(--text-muted)" }}>·</span>
+            <span className={`shrink-0${stat ? (aceReady ? " hidden" : " hidden sm:inline") : ""}`}>{adventure.type}</span>
             {stat && (
               <>
                 <span style={{ color: "var(--text-muted)" }}>·</span>
@@ -247,6 +249,13 @@ export default function AdventureCard({ adventure, size = "default", badge, fill
               </>
             )}
           </p>
+          {/* Your ACE Profile covers what this one asks for */}
+          {aceReady && (
+            <span className="inline-flex items-center gap-1 shrink-0 text-[11px] font-semibold leading-none whitespace-nowrap text-[var(--ready-ink)]" title="Your ACE Profile covers what this asks for">
+              <CircleCheck className="w-3.5 h-3.5" aria-hidden />ACE ready
+            </span>
+          )}
+          </div>
           {/* The feature card has room to say why it's worth it (grid sizes only; phones keep the short card) */}
           {fill && (
             <div className="hidden sm:block mt-3 space-y-1.5 max-w-2xl">
@@ -281,35 +290,6 @@ export default function AdventureCard({ adventure, size = "default", badge, fill
             )}
           </div>
         </div>
-
-        {/* Capability match bar */}
-        {/* Capability match: the bucket colour carries the status (percentage + bar), the
-            label stays neutral — and names the actual bucket, not "Ready" for every score */}
-        {matchScore !== null && (() => {
-          const pct = matchScore;
-          const b = bucketFor(pct);
-          return (
-            <div className="px-3 pb-3 pt-0">
-              <div
-                className="rounded-lg px-2.5 py-1.5 flex items-center gap-2"
-                style={{ background: b.bg.replace("0.12", "0.07"), border: `1px solid ${b.bg.replace("0.12", "0.2")}` }}
-              >
-                <span className="text-[10px] font-black tabular-nums shrink-0" style={{ color: b.color }}>{pct}%</span>
-                <div className="flex-1 min-w-0">
-                  <div className="h-1 rounded-full overflow-hidden" style={{ background: "var(--border-subtle)" }}>
-                    <div
-                      className="h-full rounded-full transition-all duration-700"
-                      style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${b.color}99, ${b.color})` }}
-                    />
-                  </div>
-                </div>
-                <span className="text-[9px] font-bold tracking-wide shrink-0" style={{ color: "var(--text-secondary)" }}>
-                  {b.label}
-                </span>
-              </div>
-            </div>
-          );
-        })()}
       </motion.div>
     </div>
   );

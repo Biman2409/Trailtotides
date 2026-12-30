@@ -49,7 +49,7 @@ export default function DestinationsPage() {
             Where do you want to <span style={{ color: "var(--accent-ink)" }}>go?</span>
           </h1>
           <p className="text-base sm:text-[17px] mt-5 leading-relaxed max-w-2xl" style={{ color: "var(--text-secondary)" }}>
-            Every region we cover, with its treks and adventures compared by difficulty, days, season and price.
+            Our main regions, each with its treks and adventures compared by difficulty, days, season and price.
           </p>
         </div>
       </section>

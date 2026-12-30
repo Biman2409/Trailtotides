@@ -112,19 +112,19 @@ function AccountDetails({ profile }: { profile: Profile }) {
     <Section title="Account Details" subtitle="Your personal information.">
       <form action={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>Full Name</label>
+          <label htmlFor="set-fullName" className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>Full Name</label>
           <div className="relative group">
             <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors" style={{ color: "var(--text-muted)" }} />
-            <input name="fullName" type="text" value={fullName} onChange={e => editing && setFullName(e.target.value)}
+            <input id="set-fullName" name="fullName" type="text" value={fullName} onChange={e => editing && setFullName(e.target.value)}
               readOnly={!editing} placeholder="Your full name" required className={fieldClass(editing)} />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>Username</label>
+          <label htmlFor="set-username" className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>Username</label>
           <div className="relative group">
             <AtSign className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors" style={{ color: "var(--text-muted)" }} />
-            <input name="username" type="text" value={username} readOnly={!editing}
+            <input id="set-username" name="username" type="text" value={username} readOnly={!editing}
               onChange={(e) => { if (!editing) return; const v = e.target.value.toLowerCase(); setUsername(v); checkUsername(v); }}
               placeholder="your_username"
               className={`w-full bg-[var(--bg-surface)] border rounded-2xl pl-11 pr-10 py-3 text-sm transition-all text-[var(--text-primary)] ${
@@ -157,20 +157,20 @@ function AccountDetails({ profile }: { profile: Profile }) {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>Email Address</label>
+          <label htmlFor="set-email" className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>Email Address</label>
           <div className="relative group">
             <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors" style={{ color: "var(--text-muted)" }} />
-            <input name="email" type="email" value={email} readOnly={!editing}
+            <input id="set-email" name="email" type="email" value={email} readOnly={!editing}
               onChange={e => editing && setEmail(e.target.value)} placeholder="your@email.com"
               className={fieldClass(editing)} />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>Phone Number</label>
+          <label htmlFor="set-phone" className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>Phone Number</label>
           <div className="relative group">
             <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors" style={{ color: "var(--text-muted)" }} />
-            <input name="phone" type="tel" value={phone} readOnly={!editing}
+            <input id="set-phone" name="phone" type="tel" value={phone} readOnly={!editing}
               onChange={e => editing && setPhone(e.target.value)} placeholder="+91 9876543210"
               className={fieldClass(editing)} />
           </div>
@@ -240,36 +240,36 @@ function ChangePasswordSection() {
     <Section title="Change Password" subtitle="Verify your current password before setting a new one.">
       <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>Current Password</label>
+          <label htmlFor="set-currentPassword" className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>Current Password</label>
           <div className="relative group">
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors" style={{ color: "var(--text-muted)" }} />
-            <input name="currentPassword" type={showCurrent ? "text" : "password"} placeholder="Your current password" required
+            <input id="set-currentPassword" name="currentPassword" type={showCurrent ? "text" : "password"} placeholder="Your current password" required
               className="w-full bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-2xl pl-11 pr-11 py-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:border-[#ff5100]/50 transition-all" />
-            <button type="button" onClick={() => setShowCurrent(v => !v)} className="absolute right-4 top-1/2 -translate-y-1/2 transition-colors" style={{ color: "var(--text-muted)" }}>
+            <button type="button" onClick={() => setShowCurrent(v => !v)} aria-label={showCurrent ? "Hide password" : "Show password"} className="absolute right-4 top-1/2 -translate-y-1/2 transition-colors" style={{ color: "var(--text-muted)" }}>
               {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>New Password</label>
+          <label htmlFor="set-newPassword" className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>New Password</label>
           <div className="relative group">
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors" style={{ color: "var(--text-muted)" }} />
-            <input name="newPassword" type={showNew ? "text" : "password"} placeholder={`Min. ${MIN_PASSWORD} characters`} minLength={MIN_PASSWORD} required
+            <input id="set-newPassword" name="newPassword" type={showNew ? "text" : "password"} placeholder={`Min. ${MIN_PASSWORD} characters`} minLength={MIN_PASSWORD} required
               className="w-full bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-2xl pl-11 pr-11 py-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:border-[#ff5100]/50 transition-all" />
-            <button type="button" onClick={() => setShowNew(v => !v)} className="absolute right-4 top-1/2 -translate-y-1/2 transition-colors" style={{ color: "var(--text-muted)" }}>
+            <button type="button" onClick={() => setShowNew(v => !v)} aria-label={showNew ? "Hide password" : "Show password"} className="absolute right-4 top-1/2 -translate-y-1/2 transition-colors" style={{ color: "var(--text-muted)" }}>
               {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>Confirm New Password</label>
+          <label htmlFor="set-confirmPassword" className="text-[10px] font-bold uppercase tracking-widest pl-1" style={{ color: "var(--text-tertiary)" }}>Confirm New Password</label>
           <div className="relative group">
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors" style={{ color: "var(--text-muted)" }} />
-            <input name="confirmPassword" type={showConfirm ? "text" : "password"} placeholder="Repeat new password" required
+            <input id="set-confirmPassword" name="confirmPassword" type={showConfirm ? "text" : "password"} placeholder="Repeat new password" required
               className="w-full bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-2xl pl-11 pr-11 py-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:outline-none focus:border-[#ff5100]/50 transition-all" />
-            <button type="button" onClick={() => setShowConfirm(v => !v)} className="absolute right-4 top-1/2 -translate-y-1/2 transition-colors" style={{ color: "var(--text-muted)" }}>
+            <button type="button" onClick={() => setShowConfirm(v => !v)} aria-label={showConfirm ? "Hide password" : "Show password"} className="absolute right-4 top-1/2 -translate-y-1/2 transition-colors" style={{ color: "var(--text-muted)" }}>
               {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>

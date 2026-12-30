@@ -306,7 +306,7 @@ function InviteView({ ctx, code, preview }: { ctx: Ctx; code: string; preview: G
   }
 
   const steps = [
-    { label: `Signed in as ${ctx.viewer.name || "you"}`, done: true },
+    { label: `Logged in as ${ctx.viewer.name || "you"}`, done: true },
     { label: ctx.ace ? "Your ACE™ profile is ready" : "Take the 2-minute Adventure Matchmaker", done: !!ctx.ace },
     { label: "Join and see what you can all do", done: false },
   ];
@@ -428,7 +428,7 @@ function StoredView({ ctx, group, mates }: { ctx: Ctx; group: StoredGroup; mates
     setTimeout(() => setCopied(null), 2500);
   }
   async function share() {
-    const text = `Join "${group.name}" on Trail to Tides: sign in, take the 2-minute quick match, and we'll see which adventures we can all do together.`;
+    const text = `Join "${group.name}" on Trail to Tides: log in, take the 2-minute quick match, and we'll see which adventures we can all do together.`;
     if (navigator.share) {
       try { await navigator.share({ title: "Group Match", text, url: inviteUrl }); return; } catch { /* dismissed — fall through to copy */ }
     }

@@ -5,6 +5,7 @@ import { Layers, Globe, Sun, Info } from "lucide-react";
 import { useTripLog } from "@/contexts/TripLogContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { adventures } from "@/lib/data";
+import { statesOf } from "@/lib/utils";
 
 const ORANGE = "#ff5100";
 
@@ -22,7 +23,7 @@ export default function TrekStreakCounter() {
       .map(e => ({ entry: e, adv: adventures.find(a => a.slug === e.slug) }))
       .filter(x => x.adv);
     const total     = entries.length;
-    const doneStates = new Set(entries.map(x => x.adv!.state));
+    const doneStates = new Set(entries.flatMap(x => statesOf(x.adv!.state)));
     const doneTypes  = new Set(entries.map(x => x.adv!.type));
     const states    = doneStates.size;
     const types     = doneTypes.size;
@@ -34,7 +35,7 @@ export default function TrekStreakCounter() {
       .map(slug => adventures.find(a => a.slug === slug))
       .filter(Boolean) as (typeof adventures)[0][];
 
-    const wishStatesNew = new Set(wishEntries.map(a => a.state).filter(s => !doneStates.has(s))).size;
+    const wishStatesNew = new Set(wishEntries.flatMap(a => statesOf(a.state)).filter(s => !doneStates.has(s))).size;
     const wishTypesNew  = new Set(wishEntries.map(a => a.type).filter(t => !doneTypes.has(t))).size;
     const wishDaysMore  = wishEntries.reduce((sum, a) => sum + parseDays(a.durationDays), 0);
 
@@ -50,9 +51,9 @@ export default function TrekStreakCounter() {
     <div className="mb-5 rounded-xl overflow-hidden" style={{ border: "1px solid var(--border-subtle)" }}>
       <div className="grid grid-cols-3">
         {[
-          { value: stats.types,     delta: stats.wishTypesNew,  label: "types",            icon: Layers },
-          { value: stats.states,    delta: stats.wishStatesNew, label: "regions",          icon: Globe  },
-          { value: stats.totalDays, delta: stats.wishDaysMore,  label: "days in the wild", icon: Sun    },
+          { value: stats.types,     delta: stats.wishTypesNew,  label: stats.types === 1 ? "type" : "types",            icon: Layers },
+          { value: stats.states,    delta: stats.wishStatesNew, label: stats.states === 1 ? "region" : "regions",          icon: Globe  },
+          { value: stats.totalDays, delta: stats.wishDaysMore,  label: stats.totalDays === 1 ? "day in the wild" : "days in the wild", icon: Sun    },
         ].map(({ value, delta, label, icon: Icon }, i) => (
           // A third of a phone is too narrow for icon and label side by side: drop the icon, let the label wrap
           <div key={label} className="flex items-center gap-2.5 px-2.5 sm:px-3 py-3 min-w-0" style={i < 2 ? { borderRight: "1px solid var(--border-subtle)" } : {}}>

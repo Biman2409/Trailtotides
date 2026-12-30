@@ -1,5 +1,6 @@
 "use client";
 
+import Year from "@/components/ui/custom/Year";
 import { SAY } from "@/lib/messages";
 import { useState, useRef } from "react";
 import { signUpOperator } from "@/app/auth/operator-actions";
@@ -116,7 +117,7 @@ export default function OperatorSignupPage() {
             </p>
           </div>
           <div className="flex items-center gap-6 text-white/30 text-[11px] font-bold uppercase tracking-[0.15em]">
-            <span>© 2026 TRAIL TO TIDES</span>
+            <span>© <Year /> TRAIL TO TIDES</span>
             <div className="w-1.5 h-px bg-white/20" />
             <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
             <div className="w-1.5 h-px bg-white/20" />
@@ -145,7 +146,7 @@ export default function OperatorSignupPage() {
               List your <span className="text-[#ff5100]">company</span>
             </h1>
             <p className="text-white/40 text-xs font-medium">
-              Create your operator account and start listing adventures instantly.
+              Create your operator account and add your adventures. Our team checks each one before it goes live.
             </p>
           </div>
 

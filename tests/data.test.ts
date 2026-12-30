@@ -1,12 +1,13 @@
 // The adventure catalogue, its operators and prices, and the Explore/Map filters, run on the real data.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adventures, getLowestPrice, allListedOperators } from "../src/lib/data";
+import { adventures, allListedOperators } from "../src/lib/data";
 import { difficultyOf } from "../src/lib/ace";
 import { computeLeadPrices, computeOperatorPrices } from "../src/lib/leadPricesCompute";
 import operatorFullPrices from "../src/lib/operatorFullPrices.json";
 import { priceRange } from "../src/lib/trekGuides";
-import { sortAdventures } from "../src/lib/exploreHelpers";
+import { count, kmAway } from "../src/lib/utils";
+import { DEFAULT_SORT, sortAdventures } from "../src/lib/exploreHelpers";
 import leadPrices from "../src/lib/leadPrices.json";
 import { fromPrice, operatorPriceOf } from "../src/lib/leadPrices";
 import { filterAdventures, filtersFromParams, writeFilterParams, NO_FILTERS } from "../src/lib/adventureFilterState";
@@ -80,12 +81,13 @@ test("Explore's price sort follows the price each card shows", () => {
 test("Explore's order is fixed: every sort gives one order, however the data is listed", () => {
   const slugs = (list: typeof adventures) => list.map((a) => a.slug).join();
   const shuffled = adventures.map((a, i) => ({ a, k: (i * 7919) % 1009 })).sort((x, y) => x.k - y.k).map((x) => x.a);
-  for (const key of ["recommended", "price", "shortest", "highest", "az"] as const) {
+  for (const key of ["az", "price", "shortest", "highest"] as const) {
     assert.equal(slugs(sortAdventures(shuffled, key)), slugs(sortAdventures(adventures, key)), key);
   }
-  // Recommended: nothing you can't book sits above something you can
-  const bookable = sortAdventures(adventures, "recommended").map((a) => getLowestPrice(a) !== null);
-  assert.equal(bookable.lastIndexOf(true) < (bookable.indexOf(false) + 1 || Infinity), true);
+  // It opens A–Z, first name to last, and says so: the default is a sort people can see in the menu
+  assert.equal(DEFAULT_SORT, "az");
+  const names = sortAdventures(adventures, DEFAULT_SORT).map((a) => a.name.toLowerCase());
+  for (let i = 1; i < names.length; i++) assert.ok(names[i - 1] < names[i], `"${names[i]}" is listed after "${names[i - 1]}"`);
 });
 
 test("one 'from' price: cards, filter, map, destination pages all read the page's lead price", () => {
@@ -191,4 +193,53 @@ test("next departure skips dates too close to book", () => {
   assert.equal(getNextDeparture(["2026-11-22", "2026-11-24", "2026-12-05"], now), "5 Dec");
   assert.equal(getNextDeparture(["2026-11-22", "2026-11-25"], now), "25 Nov");
   assert.equal(getNextDeparture(["2026-11-20"], now), null);
+});
+
+test("facts are written one way on every adventure: 3,800 m, 19 km, 4 days, Dec–Apr", () => {
+  const M = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)", run = `${M}(–${M})?`;
+  const ORDER = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const shapes: [keyof (typeof adventures)[number], RegExp][] = [
+    ["altitude", /^\d{1,3}(,\d{3})* m( \(.+\))?$/],
+    ["distance", /^\d{1,3}(,\d{3})* km$/],
+    ["distanceRange", /^[\d,]+(–[\d,]+)? km$/],
+    ["durationDays", /^(1 day|([2-9]|[1-9]\d) days)$/],
+    ["durationRange", /^(1 day|\d+(–\d+)? (days|hours))$/],
+    ["bestSeason", new RegExp(`^${run}(, ${run})*$`)],
+    ["name", /^\S+( \S+)*$/],
+    ["tagline", /[^.\s]$/],
+  ];
+  for (const a of adventures) {
+    for (const [key, shape] of shapes) if (a[key] !== undefined) assert.match(String(a[key]), shape, `${a.slug} ${key}`);
+    // The season in words covers exactly the months the calendar and filters use
+    const said = new Set(a.bestSeason.split(", ").flatMap((part) => {
+      const [from, to = from] = part.split("–").map((m) => ORDER.indexOf(m));
+      return Array.from({ length: ((to - from + 12) % 12) + 1 }, (_, i) => ORDER[(from + i) % 12]);
+    }));
+    assert.deepEqual([...said].sort(), [...new Set<string>(a.bestMonths)].sort(), `${a.slug} season and months`);
+    // No "3,800m" in the writing either
+    assert.doesNotMatch(`${a.tagline} ${a.description} ${a.whoFor}`, /\d(m|km)\b/, `${a.slug} text`);
+  }
+});
+
+test("a count and its word agree", () => {
+  assert.equal(count(1, "operator"), "1 operator");
+  assert.equal(count(0, "operator"), "0 operators");
+  assert.equal(count(2, "person", "people"), "2 people");
+  assert.equal(kmAway(0.4), "Close by");
+  assert.equal(kmAway(12.4), "12 km away");
+});
+
+test("the writing agrees with the facts beside it", () => {
+  // Heights named in the text that are rightly above the trek's own highest point
+  const HIGHER_ON_PURPOSE: Record<string, number[]> = { goechala: [4940] }; // the closed pass above Viewpoint 1
+  for (const a of adventures) {
+    const text = [a.tagline, a.description, a.whoFor].join(" · ");
+    const top = Number(a.altitude?.match(/[\d,]+/)?.[0].replace(/,/g, "") ?? 0), days = parseInt(a.durationDays, 10);
+    for (const [said, n] of [...text.matchAll(/([\d,]{5,}) m\b/g)].map((m) => [m[0], Number(m[1].replace(/,/g, ""))] as const)) {
+      if (!top || n <= top + 40 || n >= top + 700 || n % 1000 === 0 || HIGHER_ON_PURPOSE[a.slug]?.includes(n)) continue; // "8,000 m peaks" are the view
+      assert.fail(`${a.slug} says ${said}, but its highest point is ${a.altitude}`);
+    }
+    for (const m of text.matchAll(/(\d+) on the trail/g)) assert.equal(Number(m[1]), days, `${a.slug}: "${m[0]}" but ${a.durationDays}`);
+    for (const m of a.tagline.matchAll(/in (\d+) days/g)) assert.equal(Number(m[1]), days, `${a.slug}: "${m[0]}" but ${a.durationDays}`);
+  }
 });

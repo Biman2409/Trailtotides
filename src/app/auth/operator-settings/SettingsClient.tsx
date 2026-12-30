@@ -80,46 +80,46 @@ function CompanyDetails({ profile }: { profile: OperatorProfile }) {
     <Section title="Company Details" subtitle="Your operator profile information visible on the platform.">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest pl-1">Contact Name</label>
+          <label htmlFor="set-contact_name" className="text-[10px] font-bold text-white/40 uppercase tracking-widest pl-1">Contact Name</label>
           <div className="relative">
             <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
-            <input name="contact_name" value={contactName} readOnly={ro}
+            <input id="set-contact_name" name="contact_name" value={contactName} readOnly={ro}
               onChange={e => setContactName(e.target.value)} placeholder="Your name" required className={cls} />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest pl-1">Company Name</label>
+          <label htmlFor="set-company_name" className="text-[10px] font-bold text-white/40 uppercase tracking-widest pl-1">Company Name</label>
           <div className="relative">
             <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
-            <input name="company_name" value={companyName} readOnly={ro}
+            <input id="set-company_name" name="company_name" value={companyName} readOnly={ro}
               onChange={e => setCompanyName(e.target.value)} placeholder="Your company" required className={cls} />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest pl-1">Email Address</label>
+          <label htmlFor="set-email" className="text-[10px] font-bold text-white/40 uppercase tracking-widest pl-1">Email Address</label>
           <div className="relative">
             <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
-            <input name="email" type="email" value={email} readOnly={ro}
+            <input id="set-email" name="email" type="email" value={email} readOnly={ro}
               onChange={e => setEmail(e.target.value)} placeholder="contact@company.com" required className={cls} />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest pl-1">Phone Number</label>
+          <label htmlFor="set-phone" className="text-[10px] font-bold text-white/40 uppercase tracking-widest pl-1">Phone Number</label>
           <div className="relative">
             <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
-            <input name="phone" type="tel" value={phone} readOnly={ro}
+            <input id="set-phone" name="phone" type="tel" value={phone} readOnly={ro}
               onChange={e => setPhone(e.target.value)} placeholder="+91 9876543210" required className={cls} />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest pl-1">Website</label>
+          <label htmlFor="set-website" className="text-[10px] font-bold text-white/40 uppercase tracking-widest pl-1">Website</label>
           <div className="relative">
             <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
-            <input name="website" type="url" value={website} readOnly={ro}
+            <input id="set-website" name="website" type="url" value={website} readOnly={ro}
               onChange={e => setWebsite(e.target.value)} placeholder="https://yourcompany.com" className={cls} />
           </div>
         </div>
@@ -194,12 +194,12 @@ function ChangePasswordSection() {
           { name: "confirmPassword", label: "Confirm New Password", show: showConfirm, toggle: () => setShowConfirm(v => !v), placeholder: "Repeat new password" },
         ].map(({ name, label, show, toggle, placeholder }) => (
           <div key={name} className="space-y-1.5">
-            <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest pl-1">{label}</label>
+            <label htmlFor={`set-${name}`} className="text-[10px] font-bold text-white/40 uppercase tracking-widest pl-1">{label}</label>
             <div className="relative">
               <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
-              <input name={name} type={show ? "text" : "password"} placeholder={placeholder} required
+              <input id={`set-${name}`} name={name} type={show ? "text" : "password"} placeholder={placeholder} required
                 minLength={name === "newPassword" ? MIN_PASSWORD : undefined} className={pwField} />
-              <button type="button" onClick={toggle}
+              <button type="button" onClick={toggle} aria-label={show ? "Hide password" : "Show password"}
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-white/20 hover:text-white/60 transition-colors">
                 {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>

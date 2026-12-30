@@ -1,5 +1,6 @@
 // Small sums behind the dates on a trek page: seats left, days of leave, the cheapest start each
 // week, and the message that shares a batch. Plain functions, so they can be tested on their own.
+import { count } from "@/lib/utils";
 import type { OperatorOffer } from "@/lib/operatorOffer";
 import { inr } from "@/lib/utils";
 
@@ -53,7 +54,7 @@ export function whatsappBatch({ trek, operator, date, days, price, seats, pageUr
 }): string {
   const text = [
     `*${trek}* with ${operator}`,
-    `Starts ${longDate(date)}${days ? `, ${days} days` : ""}`,
+    `Starts ${longDate(date)}${days ? `, ${count(days, "day")}` : ""}`,
     [price ? `${inr(price)} per person` : "", seats ?? ""].filter(Boolean).join(", "),
     `${pageUrl}?date=${date}#dates`,
   ].filter(Boolean).join("\n");

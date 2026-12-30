@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  SlidersHorizontal, X, LayoutGrid, List, ChevronRight, Heart, RotateCcw, Map as MapIcon, ArrowRight,
+  SlidersHorizontal, X, LayoutGrid, List, ChevronRight, Heart, RotateCcw, Map as MapIcon, ArrowRight, CircleCheck,
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -22,7 +22,7 @@ import { bucketFor } from "@/lib/fitness";
 import { useFitnessProfile } from "@/lib/useFitnessProfile";
 import { currentMonthIndexIST } from "@/lib/homeCuration";
 import {
-  SORT_LABELS, MONTHS, comingSoonFor, formatAltitude, latestPriceCheck, searchSuggestions, sortAdventures,
+  DEFAULT_SORT, SORT_LABELS, MONTHS, comingSoonFor, formatAltitude, latestPriceCheck, searchSuggestions, sortAdventures,
   type SortKey,
 } from "@/lib/exploreHelpers";
 import {
@@ -63,7 +63,7 @@ export default function ExploreClient() {
   const region = searchParams.get("region"); // from the home page's region cards
 
   // The same fixed order for everyone; "Best match for me" is there to pick, once there's a profile
-  const sortKey: SortKey = sort === "match" && !fitAce ? "recommended" : sort ?? "recommended";
+  const sortKey: SortKey = sort === "match" && !fitAce ? DEFAULT_SORT : sort ?? DEFAULT_SORT;
 
   // The filters, sort and view as they're written in the address
   const query = useMemo(() => {
@@ -341,6 +341,7 @@ export default function ExploreClient() {
 
       {/* ── Results ── */}
       <main className="max-w-7xl mx-auto px-5 lg:px-8 py-6 lg:py-8">
+        <h2 className="sr-only">Results</h2>
         {compass.answer.status !== "idle" && (
           <div id="compass-picks" className="mb-6 max-w-3xl scroll-mt-32">
             <CompassPicks answer={compass.answer} onRetry={() => compass.ask(compass.answer.question)} />
@@ -474,8 +475,7 @@ function ListView({ items, monthIdx, score }: { items: Adventure[]; monthIdx: nu
       {items.map((a, i) => {
         const price = fromPrice(a);
         const checked = latestPriceCheck(a);
-        const s = score?.(a);
-        const b = s !== undefined ? bucketFor(s) : null;
+        const ready = !!score && bucketFor(score(a)).key === "ready";
         return (
           <Link
             key={a.id}
@@ -491,9 +491,10 @@ function ListView({ items, monthIdx, score }: { items: Adventure[]; monthIdx: nu
               </span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold truncate group-hover:text-[#ff5100] transition-colors" style={{ color: "var(--text-primary)" }}>{a.name}</span>
-                <span className="block text-xs truncate" style={{ color: "var(--text-tertiary)" }}>
-                  {a.state} · {a.type}
-                  {b && <span className="ml-1.5 font-semibold" style={{ color: b.color }}>· {s}% {b.label.toLowerCase()}</span>}
+                <span className="flex items-center gap-2 text-xs" style={{ color: "var(--text-tertiary)" }}>
+                  {/* On a phone the place gives way first, so the tick is never the part cut off */}
+                  <span className="truncate">{a.state}<span className={ready ? "hidden md:inline" : undefined}> · {a.type}</span></span>
+                  {ready && <span className="inline-flex items-center gap-1 shrink-0 font-semibold text-[var(--ready-ink)]"><CircleCheck className="w-3.5 h-3.5" aria-hidden />ACE ready</span>}
                 </span>
                 {/* Phone: the key facts on one line */}
                 <span className="md:hidden block text-xs mt-1" style={{ color: "var(--text-secondary)" }}>
@@ -515,7 +516,7 @@ function ListView({ items, monthIdx, score }: { items: Adventure[]; monthIdx: nu
                   <span className="block text-[10px]" style={{ color: "var(--text-tertiary)" }}>from</span>
                   <span className="block text-sm font-semibold text-[#ff5100] tabular-nums">₹{price.toLocaleString("en-IN")}</span>
                 </>
-              ) : <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>—</span>}
+              ) : <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>{a.operators?.length ? "On request" : "Soon"}</span>}
             </span>
             <ChevronRight className="hidden md:block w-4 h-4 opacity-40 group-hover:opacity-80 group-hover:translate-x-0.5 transition-all" style={{ color: "var(--text-secondary)" }} />
           </Link>

@@ -1,3 +1,4 @@
+import { kmAway } from "@/lib/utils";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
@@ -310,7 +311,7 @@ export default async function ExperiencePage({ params }: Props) {
     }] : []),
     ...(easierAlternatives.length > 0 ? [{
       key: "easier", label: "Easier",
-      content: <RelatedRow items={easierAlternatives.map((e) => e.adventure)} pillMode="region" meta={(a) => `${Math.round(easierKm.get(a.id) ?? 0)} km away`} />,
+      content: <RelatedRow items={easierAlternatives.map((e) => e.adventure)} pillMode="region" meta={(a) => kmAway(easierKm.get(a.id) ?? 0)} />,
     }] : []),
   ];
 

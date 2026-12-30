@@ -82,7 +82,7 @@ export function hasRealACE(a: Adventure): boolean {
 
 const DIFFICULTY_LEVEL: Record<string, number> = { Easy: 1, Moderate: 2, Hard: 3, Advanced: 4, Extreme: 5 };
 
-/** Altitude band (1–5) from a string like "5,359m"; 0 when unknown */
+/** Altitude band (1–5) from a string like "5,359 m"; 0 when unknown */
 function altitudeLevel(alt?: string): number {
   const m = alt ? Number(alt.replace(/[^\d.]/g, "")) : NaN;
   if (!m || Number.isNaN(m)) return 0;

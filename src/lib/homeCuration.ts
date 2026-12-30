@@ -1,5 +1,6 @@
 // Picks and orders the adventure rows on the home page. Pure functions, so the server
 // can use them (Editor's Choice, In season now) and the browser can too (Picked for you).
+import { byName } from "@/lib/exploreHelpers";
 import type { Adventure, Month } from "@/lib/data";
 import { getACE, computeDifficulty, computeMatchScore, type ACE } from "@/lib/ace";
 
@@ -33,7 +34,7 @@ export function pickEditorsMix(all: Adventure[], count = 6): Adventure[] {
     if (!tiers.has(l)) tiers.set(l, []);
     tiers.get(l)!.push(a);
   }
-  for (const list of tiers.values()) list.sort((x, y) => Number(isDomestic(y)) - Number(isDomestic(x)));
+  for (const list of tiers.values()) list.sort((x, y) => Number(isDomestic(y)) - Number(isDomestic(x)) || byName(x, y));
 
   const order = [...tiers.keys()].sort((x, y) => x - y);
   const picked: Adventure[] = [];
@@ -43,7 +44,7 @@ export function pickEditorsMix(all: Adventure[], count = 6): Adventure[] {
       if (next && picked.length < count) picked.push(next);
     }
   }
-  return picked.sort((x, y) => level(x) - level(y));
+  return picked.sort((x, y) => level(x) - level(y) || byName(x, y));
 }
 
 export interface SeasonPick {
@@ -78,7 +79,8 @@ export function inSeasonNow(all: Adventure[], monthIdx: number): { picks: Season
     x.monthsLeft - y.monthsLeft ||
     Number(isDomestic(y.adventure)) - Number(isDomestic(x.adventure)) ||
     Number(isBookable(y.adventure)) - Number(isBookable(x.adventure)) ||
-    level(x.adventure) - level(y.adventure)
+    level(x.adventure) - level(y.adventure) ||
+    byName(x.adventure, y.adventure)
   );
   const closing = picks.filter((x) => x.monthsLeft === 1);
   const lasting = picks.filter((x) => x.monthsLeft > 1);
@@ -95,7 +97,7 @@ export function pickedForProfile(all: Adventure[], ace: ACE, monthIdx: number, c
   const month = MONTHS[monthIdx];
   return all
     .map((a) => ({ a, score: computeMatchScore(ace, getACE(a)), inSeason: a.bestMonths.includes(month) }))
-    .sort((x, y) => y.score - x.score || Number(y.inSeason) - Number(x.inSeason))
+    .sort((x, y) => y.score - x.score || Number(y.inSeason) - Number(x.inSeason) || byName(x.a, y.a))
     .slice(0, count)
     .map((x) => x.a);
 }
@@ -116,7 +118,7 @@ export function similarToSaved(all: Adventure[], savedSlugs: Set<string>, count 
       return { a, score };
     })
     .filter((x) => x.score > 0)
-    .sort((x, y) => y.score - x.score)
+    .sort((x, y) => y.score - x.score || byName(x.a, y.a))
     .slice(0, count)
     .map((x) => x.a);
 }

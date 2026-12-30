@@ -23,8 +23,8 @@ function build(): Destination[] {
   }
   return [...byName.entries()]
     .filter(([, list]) => list.length >= MIN_ADVENTURES)
-    .map(([name, list]) => ({ slug: slugify(name), name, adventures: list }))
-    .sort((x, y) => y.adventures.length - x.adventures.length);
+    .map(([name, list]) => ({ slug: slugify(name), name, adventures: [...list].sort((a, b) => a.name.localeCompare(b.name, "en")) }))
+    .sort((x, y) => y.adventures.length - x.adventures.length || x.name.localeCompare(y.name, "en"));
 }
 
 export const DESTINATIONS = build();
@@ -43,9 +43,9 @@ export function lowestPrice(a: Adventure): number {
 }
 
 const days = (a: Adventure) => parseInt(a.durationDays, 10) || 0;
-// "5,359m (Tanglang La)" → 5359
+// "5,359 m (Tanglang La)" → 5359
 const metres = (a: Adventure) => parseInt((a.altitude?.match(/[\d,]+/)?.[0] ?? "").replace(/,/g, ""), 10) || 0;
-/** The altitude without its pass name: "5,359m" */
+/** The altitude without its pass name: "5,359 m" */
 export const altitudeOf = (a: Adventure) => a.altitude?.match(/[\d,]+\s*m/)?.[0] ?? "";
 
 /** The facts a destination page and its description are written from */

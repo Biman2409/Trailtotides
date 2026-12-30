@@ -19,7 +19,7 @@ import { adventures, type Adventure, type Month } from "@/lib/data";
 import type { GroupMember } from "@/lib/fitness";
 import type { GroupSummary, StoredGroup } from "@/lib/matchGroups";
 import { track } from "@/lib/analytics";
-import { SORT_LABELS, sortAdventures, type SortKey } from "@/lib/exploreHelpers";
+import { DEFAULT_SORT, SORT_LABELS, sortAdventures, type SortKey } from "@/lib/exploreHelpers";
 import {
   NO_FILTERS, filtersFromParams, writeFilterParams, filterAdventures, panelCount, anyFilter,
   FilterPanel, type AdventureFilterState,
@@ -194,7 +194,7 @@ export default function MapClient({ trailSlugs = [] }: { trailSlugs?: string[] }
 
   // With a group picked, "Ready" and "A stretch" mean for everyone in it
   const score = useMemo(() => (canFit ? (a: Adventure) => fits.get(a.slug)?.score ?? 0 : undefined), [canFit, fits]);
-  const sortKey: SortKey = sort ?? (canFit ? "match" : "recommended");
+  const sortKey: SortKey = sort ?? (canFit ? "match" : DEFAULT_SORT);
 
   // Explore's filters, then the Near me radius (a map-only filter). The map key counts with it too.
   // Everything but distance: Explore's filters and a group's picks
@@ -497,7 +497,7 @@ export default function MapClient({ trailSlugs = [] }: { trailSlugs?: string[] }
       <div className="ml-auto flex items-center gap-2 text-[11.5px] shrink-0">
         {/* The order, said and changeable where the list is, not only inside Filters */}
         {!nearMe && (
-          <label className="inline-flex items-center gap-1 text-white/50" title={sortKey === "recommended" ? "Bookable first, then easier before harder" : undefined}>
+          <label className="inline-flex items-center gap-1 text-white/50">
             <span className="sr-only sm:not-sr-only">Sort</span>
             <select value={sortKey} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort the list"
               className="bg-transparent font-semibold text-white/75 hover:text-white py-1.5 pr-1 cursor-pointer outline-none [&>option]:text-black">

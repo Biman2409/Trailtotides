@@ -11,30 +11,30 @@ export function intentFor(next: string | null | undefined): Intent | null {
     return {
       icon: UserPlus,
       title: "Your friend wants you as a Trail Mate",
-      body: "Sign in or create a free account and we'll bring you back to their invite. One tap and you're mates.",
+      body: "Log in or create a free account and we'll bring you back to their invite. One tap and you're mates.",
     };
   }
   if (next.startsWith("/trail-mates")) {
-    return { icon: Users, title: "Your Trail Mates are in here", body: "Sign in to see your mates, groups and chats." };
+    return { icon: Users, title: "Your Trail Mates are in here", body: "Log in to see your mates, groups and chats." };
   }
   if (next.startsWith("/matchmaker/group")) {
     return {
       icon: Users,
       title: "You're joining a Group Match",
-      body: "Sign in or create a free account, take the 2-minute quick match, and you'll land straight in the group.",
+      body: "Log in or create a free account, take the 2-minute quick match, and you'll land straight in the group.",
     };
   }
   if (next.startsWith("/matchmaker")) {
-    return { icon: Compass, title: "Save your fitness match", body: "Sign in to keep your results and see them on every adventure." };
+    return { icon: Compass, title: "Save your fitness match", body: "Log in to keep your results and see them on every adventure." };
   }
   if (next.startsWith("/stories/submit")) {
-    return { icon: PenLine, title: "Share your story", body: "Sign in so your story shows on your profile, and earns you XP and a badge once it's published." };
+    return { icon: PenLine, title: "Share your story", body: "Log in so your story shows on your profile, and earns you XP and a badge once it's published." };
   }
   if (next.startsWith("/experiences/")) {
-    return { icon: Mountain, title: "Save it, log it, review it", body: "Sign in or create a free account and we'll bring you straight back to the adventure." };
+    return { icon: Mountain, title: "Save it, log it, review it", body: "Log in or create a free account and we'll bring you straight back to the adventure." };
   }
   if (next.startsWith("/stories/")) {
-    return { icon: BookOpen, title: "Join the conversation", body: "Sign in or create a free account to comment. We'll bring you straight back to the story." };
+    return { icon: BookOpen, title: "Join the conversation", body: "Log in or create a free account to comment. We'll bring you straight back to the story." };
   }
   return null;
 }

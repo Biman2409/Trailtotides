@@ -51,6 +51,9 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Whose list this is: undefined until we know, null when signed out
+  const whose = useRef<string | null | undefined>(undefined);
+
   useEffect(() => {
     const supabase = createClient();
 
@@ -84,8 +87,12 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     // so a weak connection doesn't make a member look signed out; the server checks it on every save.
     // Run after the callback returns: Supabase holds its lock until then.
     const { data: listener } = supabase.auth.onAuthStateChange((_, session) => {
+      // It fires again whenever the tab is looked at: loading again then could put back an older list
+      const uid = session?.user?.id ?? null;
+      if (uid === whose.current) return;
+      whose.current = uid;
       setLoading(true);
-      setTimeout(() => init(session?.user?.id ?? null), 0);
+      setTimeout(() => init(uid), 0);
     });
 
     return () => listener.subscription.unsubscribe();

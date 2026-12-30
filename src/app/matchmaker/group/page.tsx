@@ -26,7 +26,7 @@ export default async function GroupMatchPage({ searchParams }: { searchParams: P
 
   if (!user) {
     const here = m ? `/matchmaker/group?m=${encodeURIComponent(m)}` : "/matchmaker/group";
-    const message = m ? "Sign in to join your group's match" : "Sign in to start a Group Match";
+    const message = m ? "Log in to join your group's match" : "Log in to start a Group Match";
     redirect(`/auth/login?next=${encodeURIComponent(here)}&message=${encodeURIComponent(message)}`);
   }
 

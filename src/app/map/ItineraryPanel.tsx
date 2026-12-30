@@ -1,5 +1,6 @@
 "use client";
 
+import { count } from "@/lib/utils";
 import Link from "next/link";
 import { X, Download, ArrowRight, Box, ArrowUp, ArrowDown, BedDouble, Car, Route, Mountain, CalendarDays, TrendingUp } from "lucide-react";
 import type { Adventure } from "@/lib/data";
@@ -25,7 +26,7 @@ export default function ItineraryPanel({ adventure: a, trail, onClose, phone }: 
     [<Route key="r" className="w-3.5 h-3.5" />, `${trailWalkKm(trail)} km`, "on foot"],
     [<TrendingUp key="t" className="w-3.5 h-3.5" />, `${fmt(trailClimbM(trail))} m`, "of climbing"],
     [<Mountain key="m" className="w-3.5 h-3.5" />, `${fmt(top.ele)} m`, top.name ? `at ${top.name}` : "highest point"],
-    [<CalendarDays key="c" className="w-3.5 h-3.5" />, `${trail.days.length} days`, a.durationDays === `${trail.days.length} days` ? "start to finish" : a.durationDays],
+    [<CalendarDays key="c" className="w-3.5 h-3.5" />, count(trail.days.length, "day"), a.durationDays === count(trail.days.length, "day") ? "start to finish" : a.durationDays],
   ];
 
   return (

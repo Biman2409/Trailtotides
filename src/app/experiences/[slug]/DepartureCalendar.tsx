@@ -1,5 +1,6 @@
 "use client";
 
+import { count } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ExternalLink, CalendarPlus, X } from "lucide-react";
@@ -62,7 +63,7 @@ function downloadIcs(d: Departure, title: string) {
     `DTSTART;VALUE=DATE:${d.date.replace(/-/g, "")}`,
     `DTEND;VALUE=DATE:${addDays(endOf(d), 1).replace(/-/g, "")}`,
     `SUMMARY:${esc(`${title} with ${d.operator}`)}`,
-    `DESCRIPTION:${esc(`${d.days ? `${d.days} days. ` : ""}${d.price ? `${inr(d.price)} per person. ` : ""}Confirm seats on the operator's page before booking travel.`)}`,
+    `DESCRIPTION:${esc(`${d.days ? `${count(d.days, "day")}. ` : ""}${d.price ? `${inr(d.price)} per person. ` : ""}Confirm seats on the operator's page before booking travel.`)}`,
     ...(d.url ? [`URL:${d.url}`] : []),
     "END:VEVENT", "END:VCALENDAR",
   ];
@@ -406,7 +407,7 @@ export default function DepartureCalendar({ departures, slug, today, bookableFro
                       {by === "trek" && d.trekSlug
                         ? <Link href={`/experiences/${d.trekSlug}`} className="hover:text-[#ff5100] underline-offset-2 hover:underline">{d.trek}</Link>
                         : by === "trek" ? d.trek : d.operator}
-                      {d.price ? ` · ${inr(d.price)}` : ""}{d.days ? ` · ${d.days} days` : ""}
+                      {d.price ? ` · ${inr(d.price)}` : ""}{d.days ? ` · ${count(d.days, "day")}` : ""}
                       {lowest !== undefined && d.price === lowest && (
                         <span className="ml-1.5 inline-block rounded-full px-1.5 py-px text-[11.5px] font-semibold align-[1px]" style={{ background: "rgba(63,168,119,0.15)", color: "var(--accent-green)" }}>
                           lowest this month

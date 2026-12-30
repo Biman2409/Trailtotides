@@ -6,16 +6,16 @@ export interface AdventureText { whoNot: string; safetyNotes: string }
 
 const ADVENTURE_TEXT: Record<string, AdventureText> = {
   "manali-leh-bike-expedition": {
-    whoNot: "You'd sleep at Sarchu (4,300m) without acclimatising first: spend 2 nights in Manali · You've never ridden on gravel or through streams · You need phone signal: prepaid SIMs from outside Ladakh and J&K don't work there (postpaid does) · Your dates can't move: landslides close the road for hours or days",
-    safetyNotes: "Carry a basic repair kit, spare clutch cable, and fuel for 150km stretches. Altitude sickness is real — acclimatise in Manali for 2 days minimum. Ride before noon to avoid afternoon weather.",
+    whoNot: "You'd sleep at Sarchu (4,300 m) without acclimatising first: spend 2 nights in Manali · You've never ridden on gravel or through streams · You need phone signal: prepaid SIMs from outside Ladakh and J&K don't work there (postpaid does) · Your dates can't move: landslides close the road for hours or days",
+    safetyNotes: "Carry a basic repair kit, spare clutch cable, and fuel for 150 km stretches. Altitude sickness is real — acclimatise in Manali for 2 days minimum. Ride before noon to avoid afternoon weather.",
   },
   "spiti-valley-cycling": {
     whoNot: "You've never toured loaded: this is not the place to learn · You'd rely on shops along the way: food and spares are far apart · You'd count on Google Maps: download offline maps, it fails here",
     safetyNotes: "Carry CO2 cartridges, a multi-tool, and spare brake cables. First aid kit essential. Download offline maps — Google Maps fails here.",
   },
   "ladakh-circuit": {
-    whoNot: "You'd skip acclimatisation: riding to 5,000m+ passes straight from the plane is dangerous · You won't get an Inner Line Permit: Nubra, Pangong and Hanle need one (operators arrange it online) · You need phone signal: prepaid SIMs from outside Ladakh and J&K don't work there (postpaid does) · You have a heart, lung or blood-pressure condition without a doctor's OK for very high altitude",
-    safetyNotes: "Spend minimum 3 days acclimatising in Leh before starting. Carry oxygen, full repair kit, and satellite communicator. Fuel up whenever possible — stations are 200km+ apart. File a route plan with local police.",
+    whoNot: "You'd skip acclimatisation: riding to 5,000 m+ passes straight from the plane is dangerous · You won't get an Inner Line Permit: Nubra, Pangong and Hanle need one (operators arrange it online) · You need phone signal: prepaid SIMs from outside Ladakh and J&K don't work there (postpaid does) · You have a heart, lung or blood-pressure condition without a doctor's OK for very high altitude",
+    safetyNotes: "Spend minimum 3 days acclimatising in Leh before starting. Carry oxygen, full repair kit, and satellite communicator. Fuel up whenever possible — stations are 200 km+ apart. File a route plan with local police.",
   },
   "zanskar-valley-bike": {
     whoNot: "Your bike has road tyres or low clearance · You've never crossed a river on a bike: cross in the morning, before glacier melt raises them · You'd ride alone",
@@ -35,26 +35,26 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
   },
   "spiti-valley-bike": {
     whoNot: "You're going before late June: Kunzum La can still be snowbound · You don't have proper cold-weather riding gear: passes are near freezing even in summer · Your dates can't move: landslides and snow close roads without warning",
-    safetyNotes: "Kunzum La can be snowbound until late June — check pass status before departure. Carry chain lube, tyre plugs, and a basic toolkit. Fuel up at Kaza — it's the last pump for 130km.",
+    safetyNotes: "Kunzum La can be snowbound until late June — check pass status before departure. Carry chain lube, tyre plugs, and a basic toolkit. Fuel up at Kaza — it's the last pump for 130 km.",
   },
   "ali-bedni-bugyal": {
     whoNot: "Leeches put you off: the forest sections have them in May–Jun · Long drives wreck you: Kathgodam to Lohajung is 10–11 hours each way · Your knees hate long descents: the way down through the forest is steep",
     safetyNotes: "Carry warm layers — nights drop sharply even in summer. Leeches on trail May–Jun; wear gaiters.",
   },
   "annapurna-base-camp": {
-    whoNot: "Your knees hate long descents: much of the way down is steep stone stairs · You have a heart, lung or blood-pressure condition without a doctor's OK for 4,000m · You're going after heavy snow: the Deurali to Machhapuchhre stretch has avalanche risk · You're going in the monsoon (Jun–Aug): leeches, landslides on the road, clouded views",
-    safetyNotes: "Altitude sickness risk above 3,500m. Acclimatise at Chhomrong. Avalanche risk on upper section in heavy snowfall.",
+    whoNot: "Your knees hate long descents: much of the way down is steep stone stairs · You have a heart, lung or blood-pressure condition without a doctor's OK for 4,000 m · You're going after heavy snow: the Deurali to Machhapuchhre stretch has avalanche risk · You're going in the monsoon (Jun–Aug): leeches, landslides on the road, clouded views",
+    safetyNotes: "Altitude sickness risk above 3,500 m. Acclimatise at Chhomrong. Avalanche risk on upper section in heavy snowfall.",
   },
   "annapurna-circuit": {
-    whoNot: "You have a heart, lung or blood-pressure condition without a doctor's OK for 5,400m · You've had HAPE or HACE (fluid on the lungs or brain) at altitude before · Your dates can't move: snow can close Thorong La for days, most often Dec–Feb · You want roadless wilderness: road dust and traffic reach Manang and Muktinath",
-    safetyNotes: "Thorong La (5,399m) crossing should begin by 4am. Acclimatise 2 nights at Manang. Descend immediately at first AMS symptoms.",
+    whoNot: "You have a heart, lung or blood-pressure condition without a doctor's OK for 5,400 m · You've had HAPE or HACE (fluid on the lungs or brain) at altitude before · Your dates can't move: snow can close Thorong La for days, most often Dec–Feb · You want roadless wilderness: road dust and traffic reach Manang and Muktinath",
+    safetyNotes: "Thorong La (5,399 m) crossing should begin by 4am. Acclimatise 2 nights at Manang. Descend immediately at first AMS symptoms.",
   },
   "bagini-glacier": {
     whoNot: "Your ankles are weak: the last stretch to base camp is loose moraine with no trail · You're going in Jul–Aug: monsoon landslides close the route · You plan to go without a local guide: the upper trail is unmarked",
     safetyNotes: "No teahouses — full camping gear required. Glacier moraines are loose near the snout. Go with an experienced local guide from Pipalkoti.",
   },
   "bali-pass": {
-    whoNot: "It's your first Himalayan trek · Steep, exposed snow scares you: the descent towards Yamunotri is steep · You haven't acclimatised: pass day climbs to 4,940m",
+    whoNot: "It's your first Himalayan trek · Steep, exposed snow scares you: the descent towards Yamunotri is steep · You haven't acclimatised: pass day climbs to 4,940 m",
     safetyNotes: "Bali Pass crossing involves snow slopes up to 40°. Crampons and rope may be needed early season. Leave pass camp by 4am on crossing day.",
   },
   "buran-ghati": {
@@ -66,8 +66,8 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
     safetyNotes: "Solang Valley to Dhundi road sometimes closed in heavy rain. Stay on trail near the kund — loose moraine underfoot.",
   },
   "bhrigu-lake": {
-    whoNot: "You've never been to altitude and can't take it slowly: it climbs fast, over 1,000m in two days · Thunderstorms worry you: afternoon storms are common in Jul–Aug",
-    safetyNotes: "Altitude gain from Manali (2,050m) to lake (about 4,156m) is steep — take the ascent slowly. Afternoon thunderstorms common in July–August.",
+    whoNot: "You've never been to altitude and can't take it slowly: it climbs fast, over 1,000 m in two days · Thunderstorms worry you: afternoon storms are common in Jul–Aug",
+    safetyNotes: "Altitude gain from Manali (2,050 m) to lake (about 4,156 m) is steep — take the ascent slowly. Afternoon thunderstorms common in July–August.",
   },
   "brahmatal": {
     whoNot: "You hate being cold: this trek only runs Dec–Mar · Long drives wreck you: Kathgodam to Lohajung is 10–11 hours each way",
@@ -79,10 +79,10 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
   },
   "deoriatal-chandrashila": {
     whoNot: "You want solitude: Tungnath is crowded with pilgrims in May–Jun and on weekends · Long drives make you sick: Rishikesh to Sari is about 8 hours · You're going in Jul–Aug: monsoon landslides block the roads",
-    safetyNotes: "Chandrashila summit (3,690m) can be windy and cold even in April. Start summit attempt by 5am for clear views before cloud builds.",
+    safetyNotes: "Chandrashila summit (3,690 m) can be windy and cold even in April. Start summit attempt by 5am for clear views before cloud builds.",
   },
   "everest-base-camp": {
-    whoNot: "You have a heart or lung condition, or high blood pressure, without a doctor's OK for 5,000m · You've had HAPE or HACE (fluid on the lungs or brain) at altitude before · Your dates can't move: weather cancels Lukla flights often, sometimes for days · Small planes scare you: the only quick way in is a flight to Lukla's mountain airstrip · You want quiet trails in Oct–Nov or Apr–May: Gokyo Lakes is calmer",
+    whoNot: "You have a heart or lung condition, or high blood pressure, without a doctor's OK for 5,000 m · You've had HAPE or HACE (fluid on the lungs or brain) at altitude before · Your dates can't move: weather cancels Lukla flights often, sometimes for days · Small planes scare you: the only quick way in is a flight to Lukla's mountain airstrip · You want quiet trails in Oct–Nov or Apr–May: Gokyo Lakes is calmer",
     safetyNotes: "Acclimatise at Namche (2 nights) and Dingboche (2 nights). Descend immediately at any AMS symptoms. Khumbu Icefall debris occasionally affects BC area — stay aware.",
   },
   "gaumukh-tapovan": {
@@ -90,7 +90,7 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
     safetyNotes: "Gangotri Glacier moraine is loose and slippery. Gaumukh section requires careful footing — no fixed trail on the glacier. Trek with an experienced guide.",
   },
   "goechala": {
-    whoNot: "You'd go without a licensed Sikkim guide: it's mandatory, and permits depend on it · You're going in Jun–Aug: the monsoon closes the route · You have a heart, lung or blood-pressure condition without a doctor's OK for 5,000m",
+    whoNot: "You'd go without a licensed Sikkim guide: it's mandatory, and permits depend on it · You're going in Jun–Aug: the monsoon closes the route · You have a heart, lung or blood-pressure condition without a doctor's OK for 5,000 m",
     safetyNotes: "All trekkers must have inner-line permits for Kanchendzonga NP (arrange in Gangtok or Yuksom). Go with a licensed Sikkim guide — mandatory. No solo trekking permitted.",
   },
   "hampta-pass": {
@@ -103,10 +103,10 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
   },
   "kashmir-great-lakes": {
     whoNot: "You won't carry original ID: army checkposts on the route check it several times · You need phone signal: prepaid SIMs from outside J&K don't work there (postpaid does) · You can only go in June or September: the route is usually closed",
-    safetyNotes: "Gadsar Pass (4,191m) involves snow even in August — carry microspikes. The route requires permits from authorities in Srinagar/Sonamarg. Go with a registered Kashmiri guide.",
+    safetyNotes: "Gadsar Pass (4,191 m) involves snow even in August — carry microspikes. The route requires permits from authorities in Srinagar/Sonamarg. Go with a registered Kashmiri guide.",
   },
   "kedartal": {
-    whoNot: "It's your first Himalayan trek · You're afraid of heights · You want a gentle start: it climbs about 1,300m of steep trail in 2–3 days from Gangotri",
+    whoNot: "It's your first Himalayan trek · You're afraid of heights · You want a gentle start: it climbs about 1,300 m of steep trail in 2–3 days from Gangotri",
     safetyNotes: "Trail involves Class 2 scrambling on loose boulders above Kedarkharak. No rescue access. Go with experienced local guide from Gangotri.",
   },
   "kuari-pass": {
@@ -114,8 +114,8 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
     safetyNotes: "Winter nights drop to -15°C. Carry proper sleeping gear. Trail is well-managed but snow can be deep — go with an operator who carries avalanche safety basics.",
   },
   "markha-valley": {
-    whoNot: "You'd fly into Leh and start straight away: skipping acclimatisation is how people get sick here · You have a heart, lung or blood-pressure condition without a doctor's OK for 5,200m · You need phone signal: prepaid SIMs from outside Ladakh and J&K don't work (postpaid does)",
-    safetyNotes: "River crossings at Chilling and Skiu can be thigh-deep in July — use poles. Acclimatise minimum 3 nights in Leh before starting. Kongmaru La (5,260m) is serious altitude.",
+    whoNot: "You'd fly into Leh and start straight away: skipping acclimatisation is how people get sick here · You have a heart, lung or blood-pressure condition without a doctor's OK for 5,200 m · You need phone signal: prepaid SIMs from outside Ladakh and J&K don't work (postpaid does)",
+    safetyNotes: "River crossings at Chilling and Skiu can be thigh-deep in July — use poles. Acclimatise minimum 3 nights in Leh before starting. Kongmaru La (5,260 m) is serious altitude.",
   },
   "pin-parvati-pass": {
     whoNot: "It would be your first hard trek · You'd go with an operator without certified mountain guides and rope teams · Your dates can't move: weather on the pass decides the crossing day",
@@ -127,7 +127,7 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
   },
   "valley-of-flowers": {
     whoNot: "Your dates can't move: monsoon landslides often block the road to Govindghat · You want to camp in the valley: overnight stays inside the park aren't allowed · Your knees hate long descents and you plan to do Hemkund: the way down is steep",
-    safetyNotes: "Hemkund staircase is steep and relentless. Take it slow — the thin air at 4,329m compounds the effort. Valley of Flowers closed November–April.",
+    safetyNotes: "Hemkund staircase is steep and relentless. Take it slow — the thin air at 4,329 m compounds the effort. Valley of Flowers closed November–April.",
   },
   "bajre-dara": {
     whoNot: "You hate being cold: it's a winter trek · You want rhododendrons in bloom: that's spring, outside this trek's season · Long drives make you sick: Bagdogra to Yuksom is 7–8 hours",
@@ -146,15 +146,15 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
     safetyNotes: "Permits required for foreign nationals. Trail is remote — carry extra food and a guide from Srinagar/Doodhpathri. Weather can change rapidly in August.",
   },
   "gokyo-lakes": {
-    whoNot: "You have a heart, lung or blood-pressure condition without a doctor's OK for 5,300m · You've had HAPE or HACE (fluid on the lungs or brain) at altitude before · Your dates can't move: weather cancels Lukla flights often, sometimes for days · Small planes scare you: the only quick way in is a flight to Lukla's mountain airstrip",
-    safetyNotes: "Altitude sickness risk above 4,000m — strict acclimatisation schedule essential. Ngozumpa Glacier crossing to reach higher lakes is crevassed — do not attempt solo. Nepal trekking permits required.",
+    whoNot: "You have a heart, lung or blood-pressure condition without a doctor's OK for 5,300 m · You've had HAPE or HACE (fluid on the lungs or brain) at altitude before · Your dates can't move: weather cancels Lukla flights often, sometimes for days · Small planes scare you: the only quick way in is a flight to Lukla's mountain airstrip",
+    safetyNotes: "Altitude sickness risk above 4,000 m — strict acclimatisation schedule essential. Ngozumpa Glacier crossing to reach higher lakes is crevassed — do not attempt solo. Nepal trekking permits required.",
   },
   "gulabi-kantha": {
     whoNot: "Long drives make you sick: Dehradun to Hanuman Chatti is 6–7 hours · You're going in the monsoon: the steep trail gets slippery",
-    safetyNotes: "Trail can be slippery after rain in monsoon shoulder months. Night temperatures drop sharply at 4,000m even in summer — sleeping bag essential.",
+    safetyNotes: "Trail can be slippery after rain in monsoon shoulder months. Night temperatures drop sharply at 4,000 m even in summer — sleeping bag essential.",
   },
   "kareri-lake": {
-    whoNot: "You want big Himalayan views or altitude: it tops out under 3,000m · You're going in June without care: snowmelt makes the river crossings strong",
+    whoNot: "You want big Himalayan views or altitude: it tops out under 3,000 m · You're going in June without care: snowmelt makes the river crossings strong",
     safetyNotes: "River crossings above Kareri village can be challenging in June snowmelt — check conditions. Campsite at the lake is exposed — cold nights even in September.",
   },
   "khopra-danda": {
@@ -162,15 +162,15 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
     safetyNotes: "ACAP permit required. Some sections above Swanta are poorly marked — guide recommended. Cold nights at ridge camp even in April.",
   },
   "lobuche-peak": {
-    whoNot: "You've never been above 5,000m: do Everest Base Camp or Gokyo first · Steep exposure scares you: the summit ridge is steep with big drops · You have a heart, lung or blood-pressure condition without a doctor's OK for 6,000m · Your dates can't move: Lukla flights and summit weather both cause delays",
+    whoNot: "You've never been above 5,000 m: do Everest Base Camp or Gokyo first · Steep exposure scares you: the summit ridge is steep with big drops · You have a heart, lung or blood-pressure condition without a doctor's OK for 6,000 m · Your dates can't move: Lukla flights and summit weather both cause delays",
     safetyNotes: "Technical climb requiring professional mountain guide and full climbing equipment. Pre-climb acclimatisation on Kala Patthar or Island Peak strongly recommended. NMA climbing permit required.",
   },
   "manaslu-circuit": {
-    whoNot: "You're going solo or without a guide: permits for this restricted area won't be issued · You have a heart, lung or blood-pressure condition without a doctor's OK for 5,100m · Rough roads wreck you: it's 8–9 hours by jeep on mountain roads to the trailhead · Your dates can't move: snow can close Larke La for days",
-    safetyNotes: "Restricted area permit required (MCAP + MRAP). Must trek with registered guide — no independent trekking permitted. Larke Pass crossing requires early morning start. Altitude illness risk above 4,500m.",
+    whoNot: "You're going solo or without a guide: permits for this restricted area won't be issued · You have a heart, lung or blood-pressure condition without a doctor's OK for 5,100 m · Rough roads wreck you: it's 8–9 hours by jeep on mountain roads to the trailhead · Your dates can't move: snow can close Larke La for days",
+    safetyNotes: "Restricted area permit required (MCAP + MRAP). Must trek with registered guide — no independent trekking permitted. Larke Pass crossing requires early morning start. Altitude illness risk above 4,500 m.",
   },
   "mera-peak": {
-    whoNot: "You've never been above 5,000m: the summit is 6,476m · You've had altitude sickness above 4,500m · You have a heart, lung or blood-pressure condition without a doctor's OK for 6,500m · Your dates can't move: Lukla flights and summit weather both cause delays",
+    whoNot: "You've never been above 5,000 m: the summit is 6,476 m · You've had altitude sickness above 4,500 m · You have a heart, lung or blood-pressure condition without a doctor's OK for 6,500 m · Your dates can't move: Lukla flights and summit weather both cause delays",
     safetyNotes: "NMA permit required. Must be accompanied by certified mountain guide at all times above base camp. Summit push is 8–10 hours on glacier — early start essential. Weather window narrow in Nepal.",
   },
   "panch-kedar": {
@@ -179,7 +179,7 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
   },
   "kedarnath": {
     whoNot: "Crowds bother you: the path is busy with pilgrims and ponies all season · You're going from November to April: the temple is closed · You want a wild, quiet trail",
-    safetyNotes: "Register for the Char Dham yatra before you go. One long climb to about 3,500m: walk slowly, drink well, and come down if a headache gets worse. Rain brings landslides on the road and path in July and August.",
+    safetyNotes: "Register for the Char Dham yatra before you go. One long climb to about 3,500 m: walk slowly, drink well, and come down if a headache gets worse. Rain brings landslides on the road and path in July and August.",
   },
   "madhmaheshwar": {
     whoNot: "You're going from late November to April: the temple is closed and the upper trail snowbound · You want a short, easy walk: it's two days of steep forest climbing · You need phone signal",
@@ -190,7 +190,7 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
     safetyNotes: "The last climb to Chandrashila is steep and icy in winter: microspikes help from December to March. The temple closes in winter, but the walk stays open. Start in the dark for the sunrise with a headlamp and warm layers.",
   },
   "rudranath": {
-    whoNot: "You want an easy pilgrimage: it's close to 2,000m of climbing · You're going from late October to May: the temple is closed · You want lodges: shelters on the meadows are very basic",
+    whoNot: "You want an easy pilgrimage: it's close to 2,000 m of climbing · You're going from late October to May: the temple is closed · You want lodges: shelters on the meadows are very basic",
     safetyNotes: "Inside the Kedarnath Wildlife Sanctuary: a forest permit is checked on the trail. Long, steep climb with little water on the upper meadows; carry enough. Weather turns fast on the open ridge.",
   },
   "kalpeshwar": {
@@ -247,18 +247,18 @@ const ADVENTURE_TEXT: Record<string, AdventureText> = {
   },
   "yulla-kanda": {
     whoNot: "You don't want a long drive: Yulla Khas is a day's drive from Shimla · You'd go at Janmashtami for solitude: the festival brings large crowds",
-    safetyNotes: "At nearly 3,900m, altitude sickness is possible — spend a night at Yulla Khas before going up. The road along the Sutlej through Kinnaur is prone to landslides, especially in the monsoon. Weather changes quickly near the lake; carry warm, waterproof layers.",
+    safetyNotes: "At nearly 3,900 m, altitude sickness is possible — spend a night at Yulla Khas before going up. The road along the Sutlej through Kinnaur is prone to landslides, especially in the monsoon. Weather changes quickly near the lake; carry warm, waterproof layers.",
   },
   "rishikesh-river-rafting": {
     whoNot: "Children under 14 · Pregnancy, heart conditions, recent surgery or seizures · Anyone who panics in water and can't follow the guide's commands · Non-swimmers on the full Kaudiyala run · Travel in July–August, when rafting is closed for the monsoon",
     safetyNotes: "Raft only with a government-licensed operator: helmets, life jackets and a trained guide on every raft, ideally with a safety kayaker. Keep your life jacket fastened at all times, including the calm swims. If you fall in, float on your back, feet first and downstream, and wait for the rope or the kayak. Rafting closes from July to mid-September when the river floods; spring water is cold and autumn flows are higher, so ask for a wetsuit top early in the season. The Kaudiyala run's Grade IV rapids flip rafts more often; most operators set 18 as the minimum age there.",
   },
   "everest-base-camp-gokyo-lakes": {
-    whoNot: "You have a heart or lung condition, or high blood pressure, without a doctor's OK for 5,600m · You've had HAPE or HACE (fluid on the lungs or brain) at altitude before · Your dates can't move: weather cancels Lukla flights often, sometimes for days · You'd go in winter (Dec–Feb): snow and ice on the Cho La often make it unsafe to cross · Small planes scare you: the only quick way in is a flight to Lukla's mountain airstrip",
+    whoNot: "You have a heart or lung condition, or high blood pressure, without a doctor's OK for 5,600 m · You've had HAPE or HACE (fluid on the lungs or brain) at altitude before · Your dates can't move: weather cancels Lukla flights often, sometimes for days · You'd go in winter (Dec–Feb): snow and ice on the Cho La often make it unsafe to cross · Small planes scare you: the only quick way in is a flight to Lukla's mountain airstrip",
     safetyNotes: "Acclimatise properly: two nights at Namche and two at Gokyo before the Cho La. Start the pass before dawn and carry microspikes: the glacier at the top is often icy, and the far side is loose rock. Don't cross in fresh snow or cloud; wait a day at Dragnag. Descend at once at any sign of altitude sickness.",
   },
   "everest-three-passes": {
-    whoNot: "It would be your first high-altitude trek: start with Everest Base Camp or Gokyo · You have a heart or lung condition, or high blood pressure, without a doctor's OK for 5,600m · You've had HAPE or HACE (fluid on the lungs or brain) at altitude before · You'd go in winter (Dec–Feb): snow often closes the passes · Your dates can't move: weather cancels Lukla flights often, sometimes for days",
+    whoNot: "It would be your first high-altitude trek: start with Everest Base Camp or Gokyo · You have a heart or lung condition, or high blood pressure, without a doctor's OK for 5,600 m · You've had HAPE or HACE (fluid on the lungs or brain) at altitude before · You'd go in winter (Dec–Feb): snow often closes the passes · Your dates can't move: weather cancels Lukla flights often, sometimes for days",
     safetyNotes: "Gain height slowly: rest at Namche and at Lungden before the Renjo La, and only cross a pass when you feel well. Start each pass before dawn and carry microspikes: the Cho La top is a glacier, and the Kongma La route crosses the Khumbu glacier on unmarked moraine, so go with a guide who knows it. Don't cross in fresh snow or cloud. Descend at once at any sign of altitude sickness.",
   },
 };

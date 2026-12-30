@@ -42,7 +42,7 @@ export function CheckInbox({ email, next, onRestart }: { email: string; next?: s
       <h1 className="text-3xl font-black text-white mb-2 tracking-tight leading-tight">Check your inbox</h1>
       <p className="text-white/60 text-sm leading-relaxed mb-5">
         We sent a verification link to <span className="text-white font-semibold break-all">{email}</span>. Open it and press
-        <span className="text-white font-semibold"> Verify my email</span>. You&apos;ll be signed in straight away
+        <span className="text-white font-semibold"> Verify my email</span>. You&apos;ll be logged in straight away
         {toGroup ? " and taken back to your group." : "."}
       </p>
       {inbox && (

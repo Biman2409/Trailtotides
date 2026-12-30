@@ -2,20 +2,15 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { adventureCard, canSee, circleOf, facesOf, shows } from "@/lib/matesServer";
 import { adventures } from "@/lib/data";
-import { listFrom } from "@/lib/userLists";
+import { todayHere, tripsOf } from "@/lib/userLists";
 import { isAdult } from "@/lib/people";
 import { countdown, daysLong, phaseOf, type GroupMessage, type GroupPlan } from "@/lib/trips";
 
-export const todayHere = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const CHAT_PAGE = 60;
 
 function must<T>(r: { data: T | null; error: { message: string } | null }): T {
   if (r.error) throw r.error;
   return r.data as T;
-}
-
-export async function tripLogOf(admin: SupabaseClient, userId: string): Promise<{ slug: string; date: string }[]> {
-  return (await listFrom<{ slug: string; date: string }>(await admin.storage.from("wishlists").download(`triplog-${userId}.json`))) ?? [];
 }
 
 /** The trip a group has settled on, with where it stands today */
@@ -64,9 +59,9 @@ async function afterTrip(admin: SupabaseClient, me: string, people: string[], sl
   // Whether someone has logged a trip is theirs to show, so only mates whose profile you can open
   const mates = people.filter((id) => id !== me && circle.mates.has(id) && canSee(circle, id) && shows(circle, id, "passport"));
   const [mine, faces, stamps, logs] = await Promise.all([
-    tripLogOf(admin, me), facesOf(admin, mates),
+    tripsOf(admin, me), facesOf(admin, mates),
     mates.length ? admin.from("done_together").select("asker_id, other_id, status").eq("slug", slug).or(`asker_id.eq.${me},other_id.eq.${me}`).then(must) : [],
-    Promise.all(mates.map((id) => tripLogOf(admin, id))),
+    Promise.all(mates.map((id) => tripsOf(admin, id))),
   ]);
   return {
     done: mine.some((t) => t.slug === slug),

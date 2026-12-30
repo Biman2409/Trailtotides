@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { loginHref } from "@/lib/loginHref";
 import { rememberForSignIn } from "@/lib/afterSignIn";
 import { CheckCircle2 } from "lucide-react";
-import { useTripLog } from "@/contexts/TripLogContext";
+import { LOGGED, useTripLog } from "@/contexts/TripLogContext";
 import { createClient } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -43,7 +43,7 @@ export default function CheckInButton({ slug, className = "" }: Props) {
     } else if (done) {
       toast("Taken out of your log");
     } else {
-      toast.success("Done and dusted. It's in your log.");
+      toast.success(LOGGED.title, LOGGED.options);
       // TripLogContext announces what it earned
     }
   }

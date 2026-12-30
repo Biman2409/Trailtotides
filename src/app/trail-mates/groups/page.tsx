@@ -8,7 +8,7 @@ import ReportButton from "@/components/people/ReportButton";
 import { adventureCard, companyFor, groupsFor, inviteesFor } from "@/lib/matesServer";
 import { askHref, chatHref, groupLine, GROUPS, monthLabel, type CompanyPost, type GroupInvite, type MateGroup } from "@/lib/mates";
 import { challengesFor } from "@/lib/challengesServer";
-import { todayHere } from "@/lib/tripsServer";
+import { todayHere } from "@/lib/userLists";
 import { aceOf } from "@/lib/personPage";
 import { personHref } from "@/lib/people";
 import { MAX_GROUP } from "@/lib/fitness";

@@ -7,9 +7,9 @@ const BY_ALTITUDE = new Set(["Trekking", "Mountaineering", "Scrambling", "Rock C
 const BY_DISTANCE = new Set(["Motorcycling", "Cycling", "Jeep Safari"]);
 const BY_GRADE = new Set(["River Rafting", "Kayaking"]);
 
-/** "5,359m (Tanglang La)" → "5,359m" */
-const altitude = (a: Adventure) => a.altitude?.match(/[\d,]+\s*m/)?.[0]?.replace(/\s+/g, "") ?? "";
-/** "490km" → "490 km" */
+/** "5,359 m (Tanglang La)" → "5,359 m" */
+const altitude = (a: Adventure) => a.altitude?.match(/[\d,]+\s*m/)?.[0]?? "";
+/** "2,358 km" → "2,358 km" */
 const distance = (a: Adventure) => a.distance?.match(/[\d,.]+\s*km/i)?.[0]?.replace(/\s*km/i, " km") ?? "";
 
 export function keyStat(a: Adventure): string {

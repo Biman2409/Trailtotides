@@ -4,7 +4,7 @@ import { adventures, type Adventure } from "@/lib/data";
 import { getACE, type ACE } from "@/lib/ace";
 import { AXES, bucketFor, matchScore } from "@/lib/fitness";
 import { photosBy, type PhotoRow } from "@/lib/photosServer";
-import { listFrom } from "@/lib/userLists";
+import { tripsOf, wishesOf } from "@/lib/userLists";
 import type { Person } from "@/lib/peopleServer";
 import type { Section } from "@/lib/people";
 
@@ -21,12 +21,11 @@ export function aceOf(meta: Record<string, unknown> | undefined): ACE | null {
 
 /** Someone's wishlist and finished adventures. Callers decide what may be shown. */
 export async function saved(admin: SupabaseClient, id: string) {
-  const box = admin.storage.from("wishlists");
   const [wishes, trips] = await Promise.all([
-    box.download(`${id}.json`).then((r) => listFrom<string>(r)),
-    box.download(`triplog-${id}.json`).then((r) => listFrom<{ slug: string }>(r)),
+    wishesOf(admin, id),
+    tripsOf(admin, id),
   ]);
-  return { wishes: wishes ?? [], done: [...new Set((trips ?? []).map((t) => t.slug))] };
+  return { wishes, done: trips.map((t) => t.slug) };
 }
 
 export interface PersonPosts {

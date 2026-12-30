@@ -44,7 +44,7 @@ const AXES = [
   { icon: Dumbbell, group: "Chassis",  desc: "Carrying weight over rough ground.",                  low: "A day pack, with porters or mules for the rest.",        high: "A heavy pack over boulders and moraine for hours." },
   { icon: Compass,  group: "Chassis",  desc: "Keeping your footing.",                               low: "Clear, even paths.",                                     high: "Loose scree, ice and narrow ridges where a slip matters." },
   { icon: Waves,    group: "Elements", desc: "Being at ease in moving water.",                      low: "Calm water with a life jacket on.",                      high: "Big rapids or open water you may have to swim in." },
-  { icon: Mountain, group: "Elements", desc: "Coping with thin air.",                               low: "Staying below about 2,500m.",                            high: "Above 5,000m, with acclimatisation days built in." },
+  { icon: Mountain, group: "Elements", desc: "Coping with thin air.",                               low: "Staying below about 2,500 m.",                            high: "Above 5,000 m, with acclimatisation days built in." },
   { icon: ScanEye,  group: "Mind",     desc: "Staying calm and careful near drops.",                low: "Nothing exposed.",                                       high: "Long stretches on fixed ropes or above big drops." },
   { icon: Ghost,    group: "Mind",     desc: "Staying clear-headed far from help.",                 low: "A road and phone signal close by.",                      high: "Days from the nearest road, no signal, rescue hours away." },
 ];

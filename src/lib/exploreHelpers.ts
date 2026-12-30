@@ -1,20 +1,20 @@
 // Search, sorting and small fact helpers for the Explore page (and its cards / list rows).
-import { getLowestPrice, type Adventure, type Month } from "@/lib/data";
+import { type Adventure, type Month } from "@/lib/data";
 import { fromPrice } from "@/lib/leadPrices";
 import { getACE, computeDifficulty, READY_MIN, STRETCH_MIN } from "@/lib/ace";
 import { editDistance, matchesWords } from "@/lib/textMatch";
 
 export const MONTHS: Month[] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** "4,298m (Hampta Pass)" → 4298. */
-function maxAltitudeM(a: Adventure): number | null {
+/** "4,298 m (Hampta Pass)" → 4298. */
+export function maxAltitudeM(a: Adventure): number | null {
   const m = a.altitude?.match(/([\d,]+)\s*m/i);
   return m ? Number(m[1].replace(/,/g, "")) : null;
 }
 
 export function formatAltitude(a: Adventure): string | null {
   const n = maxAltitudeM(a);
-  return n ? `${n.toLocaleString("en-IN")}m` : null;
+  return n ? `${n.toLocaleString("en-IN")} m` : null;
 }
 
 /** "10 days" / "5–6 Days" → 10 / 5 (shortest stated). */
@@ -23,8 +23,6 @@ export function days(a: Adventure): number {
   return m ? Number(m[0]) : 99;
 }
 
-const LEVEL: Record<string, number> = { Easy: 1, Moderate: 2, Hard: 3, Advanced: 4, Extreme: 5 };
-const difficultyLevel = (a: Adventure) => LEVEL[computeDifficulty(getACE(a))] ?? 3;
 
 // ─── Search ──────────────────────────────────────────────────────────────────
 // Every word must match somewhere (name, place, activity, tags, tagline) — so "himachal trek"
@@ -73,34 +71,27 @@ export function comingSoonFor(query: string): { label: string; icon: string } | 
 
 // ─── Sorting ─────────────────────────────────────────────────────────────────
 
-export type SortKey = "recommended" | "match" | "price" | "shortest" | "highest" | "az";
+export type SortKey = "az" | "match" | "price" | "shortest" | "highest";
 
 export const SORT_LABELS: Record<SortKey, string> = {
-  recommended: "Recommended",
+  az: "A – Z",
   match: "Best match for me",
   price: "Price: low to high",
   shortest: "Shortest first",
   highest: "Highest altitude",
-  az: "A – Z",
 };
 
-/**
- * "Recommended" is one fixed order, the same for everyone on any day: bookable first (an operator
- * and a price, so the list never opens on a trek nobody runs), then easier before harder (so it
- * doesn't open on a wall of Extreme treks), then Editor's Choice, then the most operators, then
- * A–Z. Ties in every other sort fall back to this order, so no list depends on chance.
- */
-function recommendedOrder(x: Adventure, y: Adventure): number {
-  return Number(getLowestPrice(y) !== null) - Number(getLowestPrice(x) !== null) ||
-    difficultyLevel(x) - difficultyLevel(y) ||
-    Number(!!y.editorChoice) - Number(!!x.editorChoice) ||
-    (y.operators?.length ?? 0) - (x.operators?.length ?? 0) ||
-    x.name.localeCompare(y.name, "en");
-}
+/** How a list opens until someone picks a sort: plain A–Z, a rule people can see at a glance.
+ *  (It used to be a hidden mix of bookable, difficulty and Editor's Choice: it read as
+ *  alphabetical, except that it opened on a V.) */
+export const DEFAULT_SORT: SortKey = "az";
+
+/** A–Z by name. Every list of adventures uses this to settle ties, so no order is left to chance */
+export const byName = (x: { name: string }, y: { name: string }) => x.name.localeCompare(y.name, "en", { sensitivity: "base", numeric: true });
 
 export function sortAdventures(list: Adventure[], key: SortKey, opts: { score?: (a: Adventure) => number } = {}): Adventure[] {
-  // Sorting keeps ties in the order they came in, so starting from the fixed order settles them
-  const out = [...list].sort(recommendedOrder);
+  // Sorting keeps ties in the order they came in, so starting from A–Z settles them
+  const out = [...list].sort(byName);
   // The price the card shows (the full trip when known), so the order matches what people read
   const price = (a: Adventure) => fromPrice(a) ?? Number.MAX_SAFE_INTEGER;
   switch (key) {
@@ -115,7 +106,6 @@ export function sortAdventures(list: Adventure[], key: SortKey, opts: { score?: 
     case "price": return out.sort((x, y) => price(x) - price(y));
     case "shortest": return out.sort((x, y) => days(x) - days(y));
     case "highest": return out.sort((x, y) => (maxAltitudeM(y) ?? 0) - (maxAltitudeM(x) ?? 0));
-    case "az": return out.sort((x, y) => x.name.localeCompare(y.name, "en"));
     default: return out;
   }
 }

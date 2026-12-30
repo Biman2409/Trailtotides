@@ -16,7 +16,7 @@ export const TRAINING_TIPS: Record<AceAxis, string> = {
   strength: "Weighted step-ups, squats and loaded carries will develop the strength needed.",
   agility:  "Practice trail running on technical terrain; add balance and proprioception drills.",
   water:    "Swim 2–3 times a week. Progress from pool to open water, then moving water.",
-  altitude: "Spend nights above 3,000m before attempting higher objectives. Acclimatise gradually.",
+  altitude: "Spend nights above 3,000 m before attempting higher objectives. Acclimatise gradually.",
   focus:    "Exposure therapy on smaller heights — via ferrata and scrambling routes build tolerance.",
   nerve:    "Build comfort in remote settings — overnight solo trips and wilderness navigation without phone support.",
 };

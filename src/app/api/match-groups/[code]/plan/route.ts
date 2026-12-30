@@ -10,7 +10,8 @@ import { ADULTS_ONLY, isAdult } from "@/lib/people";
 import { confirmAdult } from "@/lib/peopleServer";
 import { rateLimitShared } from "@/lib/rateLimit";
 import { MAX_DATES, MAX_ITEM, MAX_ITEMS, offerable } from "@/lib/trips";
-import { groupChat, planFor, todayHere } from "@/lib/tripsServer";
+import { groupChat, planFor } from "@/lib/tripsServer";
+import { todayHere } from "@/lib/userLists";
 import { badCode, groupIdFor, readJson, requireUser } from "../../shared";
 
 // A group's trip: days to choose from, the one it settles on, packing and chat. Members only.

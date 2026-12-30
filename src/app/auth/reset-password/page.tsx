@@ -1,5 +1,6 @@
 "use client";
 
+import Year from "@/components/ui/custom/Year";
 import { SAY } from "@/lib/messages";
 import { useState } from "react";
 import { updatePassword } from "@/app/auth/actions";
@@ -51,7 +52,7 @@ export default function ResetPasswordPage() {
                 </div>
 
           <div className="flex items-center gap-6 text-white/30 text-[11px] font-bold uppercase tracking-[0.15em]">
-            <span>© 2026 TRAIL TO TIDES</span>
+            <span>© <Year /> TRAIL TO TIDES</span>
             <div className="w-1.5 h-px bg-white/20" />
             <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
             <div className="w-1.5 h-px bg-white/20" />
@@ -130,7 +131,7 @@ export default function ResetPasswordPage() {
               disabled={loading}
               className="w-full bg-[#ff5100] hover:bg-[#d84315] disabled:opacity-50 disabled:cursor-not-allowed text-[#1c1814] font-bold rounded-2xl py-4 transition-all hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-[#ff5100]/20 mt-2"
             >
-              {loading ? "Updating..." : "Update Password"}
+              {loading ? "Updating…" : "Update password"}
             </button>
           </form>
           )}

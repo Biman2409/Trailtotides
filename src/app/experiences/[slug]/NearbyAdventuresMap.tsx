@@ -1,5 +1,6 @@
 "use client";
 
+import { kmAway } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
@@ -291,7 +292,7 @@ export default function NearbyAdventuresMap({ current, nearby, trail, compact = 
         const km = Math.round(haversineKm(current.lat, current.lng, a.lat, a.lng));
         const marker = L.marker([a.lat, a.lng], {
           icon: makeIcon(color, 32, a.type),
-          title: `${a.name}, ${km} km away. Open its page`,
+          title: `${a.name}, ${kmAway(km).toLowerCase()}. Open its page`,
         }).addTo(map);
 
         marker.bindTooltip(`${a.name} · ${km} km`, {

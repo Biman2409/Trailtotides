@@ -25,7 +25,7 @@ export default async function StoredGroupPage({ params }: { params: Promise<{ co
 
   if (!user) {
     const here = `/matchmaker/group/${encodeURIComponent(code)}`;
-    redirect(`/auth/login?next=${encodeURIComponent(here)}&message=${encodeURIComponent("Sign in to join your group's match")}`);
+    redirect(`/auth/login?next=${encodeURIComponent(here)}&message=${encodeURIComponent("Log in to join your group's match")}`);
   }
 
   const group = await loadGroup(supabase, code);
