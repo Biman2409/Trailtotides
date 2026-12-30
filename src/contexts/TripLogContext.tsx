@@ -6,7 +6,7 @@ import { loadTripLog, changeTripLog } from "@/app/triplog/actions";
 import type { TripEntry } from "@/app/triplog/actions";
 import { toast } from "sonner";
 import { takeAfterSignIn } from "@/lib/afterSignIn";
-import { awardXP, revokeXP } from "@/lib/awardXP";
+import { announceEarned, xpChanged } from "@/lib/awardXP";
 
 export type { TripEntry };
 
@@ -60,7 +60,7 @@ export function TripLogProvider({ children }: { children: React.ReactNode }) {
         if (next) { setLog(next); localStorage.removeItem(LS_KEY); }
         if (waiting && next) {
           toast.success("Done and dusted. It's in your log.");
-          if (fresh.some(e => e.slug === waiting)) awardXP("trip_log", waiting);
+          if (fresh.some(e => e.slug === waiting)) announceEarned("trip_log");
         } else if (waiting) toast.error("That one didn't make it into your log. Tap Done again.");
       } else {
         setLog(lsGet());
@@ -86,7 +86,7 @@ export function TripLogProvider({ children }: { children: React.ReactNode }) {
     if (!userId) { lsSet(next); return true; }
     // Saved before the XP call, which checks badges against the saved log
     if (!(await changeTripLog([entry]).catch(() => null))) { setLog(current); return false; }
-    if (isNew) awardXP("trip_log", slug);
+    if (isNew) announceEarned("trip_log");
     return true;
   }, [userId]);
 
@@ -96,7 +96,7 @@ export function TripLogProvider({ children }: { children: React.ReactNode }) {
     setLog(next);
     if (!userId) { lsSet(next); return true; }
     if (!(await changeTripLog([], [slug]).catch(() => null))) { setLog(current); return false; }
-    revokeXP("trip_log", slug);
+    xpChanged();
     return true;
   }, [userId]);
 

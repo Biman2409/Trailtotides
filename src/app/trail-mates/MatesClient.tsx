@@ -13,6 +13,7 @@ import { chatHref, planHref, type MateExtra } from "@/lib/mates";
 import { personHref } from "@/lib/people";
 import type { MateCard, MateLists } from "@/lib/peopleServer";
 import { timeAgo } from "@/lib/community";
+import { announceEarned } from "@/lib/awardXP";
 import { SAY } from "@/lib/messages";
 
 const card = { background: "var(--bg-card)", border: "1px solid var(--border-subtle)" };
@@ -30,7 +31,7 @@ export default function MatesClient({ lists, extras, isPrivate, children }: { li
     setBusy(id);
     const res = await fn().catch(() => ({ error: SAY.offline }));
     setBusy(null); setRemoving(null);
-    if (res.error) toast.error(res.error); else toast.success(done);
+    if (res.error) toast.error(res.error); else { toast.success(done); announceEarned(); }
     router.refresh();
     window.dispatchEvent(new Event("ttt:mates"));
   }

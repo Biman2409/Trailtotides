@@ -8,7 +8,7 @@ import { computeAceFromAnswers, combineDualAxis, computeDecayMultipliers, NOT_SU
 import { CAPABILITY_QUESTIONS } from "../src/lib/matchmakerQuestions";
 import { AXES, bucketFor, gapsFor, groupMatches, groupFloor, decodeMembers, trainingTip, TRAINING_TIPS, weeksToReady, creditFromTrips } from "../src/lib/fitness";
 import { getTierLabel, TIER_LIST } from "../src/lib/tiers";
-import { XP_TIERS, MAX_XP, xpFromEvents, getTier as getXpTier, getProgressPct } from "../src/lib/xp";
+import { XP, XP_ACTIONS, XP_TIERS, TOP_XP, ALL_XP, xpFor, gainsSince, nextWays, getTier as getXpTier, getProgressPct, type XPCounts, type XPGroup } from "../src/lib/xp";
 import { ALL_BADGES, badgeProgress, getAchievements } from "../src/lib/achievements";
 
 const flat = (n: number): ACE => Object.fromEntries(AXES.map((a) => [a, n])) as unknown as ACE;
@@ -275,15 +275,51 @@ test("group links: bad entries are dropped, the cap holds, names are kept short"
 
 // ── XP tiers ────────────────────────────────────────────────────────────────
 
-test("XP: tiers ascend, every cap filled is exactly the maximum, and revoked events don't count", () => {
+const maxOf = (keep: (a: (typeof XP_ACTIONS)[number]) => boolean) => xpFor(Object.fromEntries(XP_ACTIONS.filter(keep).map((a) => [a, 999])) as XPCounts);
+const inGroup = (...g: XPGroup[]) => maxOf((a) => g.includes(XP[a].group));
+
+test("XP: tiers ascend, caps hold, and there are many ways to the top but no single one", () => {
   for (let i = 1; i < XP_TIERS.length; i++) assert.ok(XP_TIERS[i].minXP > XP_TIERS[i - 1].minXP);
-  assert.equal(MAX_XP, 9000);
-  assert.equal(xpFromEvents(Array(50).fill({ action: "review" })), 1500);
-  assert.equal(xpFromEvents([{ action: "story" }]), 200);
-  assert.equal(xpFromEvents(Array(9).fill({ action: "story" })), 1000);
-  assert.equal(xpFromEvents([{ action: "review", revoked: true }]), 0);
+  assert.equal(maxOf(() => true), ALL_XP);
+  assert.equal(xpFor({ review: 50 }), 2000);
+  assert.equal(xpFor({ mate: 2, story: 1 }), 450);
+  assert.equal(xpFor({}), 0);
+  const expeditioner = XP_TIERS[4].minXP;
+  assert.ok(maxOf((a) => a === "trip_log") < expeditioner, "ticking trips");
+  assert.ok(maxOf((a) => ["mate", "invite", "group_trip", "challenge", "comment", "cheer"].includes(a)) < expeditioner, "sociable, but never gone anywhere");
+  assert.ok(inGroup("first", "trail", "community") >= TOP_XP, "reachable without Trail Mates");
+  assert.ok(ALL_XP > TOP_XP * 1.4);
   assert.equal(getXpTier(0).name, XP_TIERS[0].name);
-  assert.equal(getProgressPct(MAX_XP), 100);
+  assert.equal(getProgressPct(TOP_XP), 100);
+  assert.equal(getProgressPct(TOP_XP + 500), 100);
+});
+
+test("XP: levels never got harder than they were, and no old reward shrank", () => {
+  [0, 300, 1000, 2000, 3500, 5500, 7500, 9000].forEach((old, i) => assert.ok(XP_TIERS[i].minXP <= old, XP_TIERS[i].name));
+  const old = { ace_complete: 300, story: 200, trip_log: 150, review: 100, photo: 50, wishlist: 100, compare: 100 };
+  for (const [a, xp] of Object.entries(old)) assert.ok(XP[a as keyof typeof old].xp >= xp, a);
+});
+
+test("XP news: only what's new, only up to the cap, and nothing for something taken away", () => {
+  assert.deepEqual(gainsSince({ mate: 1 }, { mate: 3, review: 1 }), [{ action: "review", n: 1, xp: 100 }, { action: "mate", n: 2, xp: 200 }]);
+  assert.deepEqual(gainsSince({ mate: 10 }, { mate: 12 }), []);
+  assert.deepEqual(gainsSince({ photo: 3 }, { photo: 1 }), []);
+});
+
+test("next steps: first steps first, nothing that needs a trip before there is one, nothing finished", () => {
+  assert.deepEqual(nextWays({}), ["ace_complete", "wishlist", "compare"]);
+  const fresh = nextWays({ ace_complete: 1, wishlist: 1, compare: 1 }, 20);
+  for (const a of ["review", "photo", "ask_me", "together", "cheer"]) assert.ok(!fresh.includes(a as never), a);
+  assert.ok(nextWays({ trip_log: 1 }, 20).includes("review"));
+  assert.ok(!nextWays({ mate: 10 }, 20).includes("mate"));
+});
+
+test("Trail Mates badges: each has its count, and the big one takes four of the six", () => {
+  const has = (e: Parameters<typeof getAchievements>[1]) => getAchievements(0, e).map((b) => b.id);
+  assert.deepEqual(has({ mates: 1 }), ["first-mate"]);
+  assert.deepEqual(has({ together: 1, groupTrips: 1, challenges: 1, invites: 1, full: 1 }).sort(), ["full-story", "game-on", "out-of-the-chat", "plus-one", "shared-summit"]);
+  assert.ok(!has({ mates: 10, together: 5, invites: 5 }).includes("fellowship"));
+  assert.ok(has({ mates: 10, together: 5, invites: 5, cheers: 25 }).includes("fellowship"));
 });
 
 test("badges: ids and names are unique, and the renamed ones kept their ids", () => {
@@ -306,9 +342,9 @@ test("a published story earns its badge, three earn the next, and the other coun
 test("XP levels are the eight from the brief, Drifter to Immortal, and Immortal is the maximum", () => {
   assert.deepEqual(XP_TIERS.map((t) => t.name), ["Drifter", "Wanderer", "Rover", "Rambler", "Expeditioner", "Summiteer", "Legend", "Immortal"]);
   assert.equal(XP_TIERS[0].minXP, 0);
-  assert.equal(XP_TIERS[XP_TIERS.length - 1].minXP, MAX_XP);
-  assert.equal(getXpTier(MAX_XP).name, "Immortal");
-  assert.equal(getXpTier(MAX_XP - 1).name, "Legend");
+  assert.equal(XP_TIERS[XP_TIERS.length - 1].minXP, TOP_XP);
+  assert.equal(getXpTier(TOP_XP).name, "Immortal");
+  assert.equal(getXpTier(TOP_XP - 1).name, "Legend");
 });
 
 // The rule from the 22 Nov audit: never Ready unless every need is met

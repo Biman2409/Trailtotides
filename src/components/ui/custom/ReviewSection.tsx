@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 import { Star, Trash2, Loader2, ChevronDown, Plus } from "lucide-react";
 import Image from "next/image";
-import { awardXP, revokeXP } from "@/lib/awardXP";
+import { announceEarned, xpChanged } from "@/lib/awardXP";
 import { useTripLog } from "@/contexts/TripLogContext";
 import { timeAgo, type CommunityCounts } from "@/lib/community";
 import CommunityBar from "./CommunityBar";
@@ -183,7 +183,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
       setSelectedOp(null); setCustomOp(""); setOpRating(0); setShowCustomInput(false);
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
-      awardXP("review", slug);
+      announceEarned("review");
       if (!isDone(slug)) markDone(slug);
     } catch {
       setError(SAY.offline);
@@ -200,7 +200,7 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
         setReviews((prev) => prev.filter((r) => r.id !== id));
         toast("Review deleted. You can write a new one any time.");
         // Review XP is once per adventure: give it back when their last review here goes
-        if (!reviews.some((r) => r.id !== id && r.mine)) revokeXP("review", slug);
+        if (!reviews.some((r) => r.id !== id && r.mine)) xpChanged();
       } else toast.error("We couldn't delete your review. Please try again.");
     } catch {
       toast.error(SAY.offline);

@@ -22,7 +22,7 @@ import {
 } from "@/lib/matchmaker";
 import { adventures as ALL_ADVENTURES } from "@/lib/data";
 import { getACE, computeMatchScore, computeDifficulty, READY_MIN, type ACE, type AceAxis } from "@/lib/ace";
-import { awardXP } from "@/lib/awardXP";
+import { announceEarned } from "@/lib/awardXP";
 import FadeInSection from "@/components/ui/custom/FadeInSection";
 import {
   CAPABILITY_QUESTIONS, DECAY_QUESTIONS, MEDICAL_QUESTIONS, buildMedicalFlags,
@@ -1369,7 +1369,7 @@ export default function MatchmakerClient() {
     clearProgress();
     const savedToServer = saveProfileToServer(profile);
     // After the save: badges are checked against the result stored on the account
-    savedToServer.then(() => awardXP("ace_complete"));
+    savedToServer.then(() => announceEarned("ace_complete"));
 
     // Every mode asks the health questions now. The flags go to their own store (they also drive
     // the safety notes on adventure pages). Sequential, not concurrent: user_metadata is a single

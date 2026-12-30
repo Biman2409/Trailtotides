@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import PersonFace from "@/components/people/PersonFace";
 import { newsText, type NewsItem } from "@/lib/mates";
 import { timeAgo } from "@/lib/community";
+import { announceEarned } from "@/lib/awardXP";
 import { SAY } from "@/lib/messages";
 import { answerTogether, seenNews } from "../actions";
 
@@ -24,7 +25,7 @@ export default function NewsClient({ items }: { items: NewsItem[] }) {
     setBusy(true);
     const res = await answerTogether(id, yes).catch(() => ({ error: SAY.offline }));
     setBusy(false);
-    if (res.error) toast.error(res.error); else toast.success(yes ? "Stamped. It's on both your profiles." : "No problem. We won't tell them.");
+    if (res.error) toast.error(res.error); else { toast.success(yes ? "Stamped. It's on both your profiles." : "No problem. We won't tell them."); announceEarned(); }
     router.refresh();
   }
 

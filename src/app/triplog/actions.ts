@@ -12,7 +12,7 @@ async function getAuthUserId(): Promise<string | null> {
   return user?.id ?? null;
 }
 
-export type TripEntry = { slug: string; date: string; note?: string };
+export type TripEntry = { slug: string; date: string; note?: string; /** When it was logged. Set here, never taken from the browser. */ at?: string };
 
 /** null when it couldn't be read, which is not the same as no trips */
 export async function loadTripLog(): Promise<TripEntry[] | null> {
@@ -46,7 +46,10 @@ export async function changeTripLog(set: TripEntry[], remove: string[] = []): Pr
   if (!userId) return null;
   const current = await loadTripLog();
   if (!current) return null;
-  const changed = new Map(set.filter((e) => typeof e?.slug === "string").map((e) => [e.slug, e]));
+  const changed = new Map(set.filter((e) => typeof e?.slug === "string").map(({ slug, date, note }) => {
+    const old = current.find((c) => c.slug === slug), at = old ? old.at : new Date().toISOString();
+    return [slug, { slug, date, note, ...(at && { at }) } as TripEntry];
+  }));
   const next = [
     ...current.filter((e) => !remove.includes(e.slug)).map((e) => changed.get(e.slug) ?? e),
     ...[...changed.values()].filter((e) => !current.some((c) => c.slug === e.slug)),

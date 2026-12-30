@@ -1,6 +1,5 @@
 import { toast } from "sonner";
-import { XP_LABELS, type XPAction } from "@/lib/xp";
-import type { Achievement } from "@/lib/achievements";
+import { XP, type Gain, type XPAction } from "@/lib/xp";
 import { hasSession } from "@/lib/signedIn";
 
 // Before badges were tracked on the account, each browser kept its own list of the ones
@@ -14,79 +13,47 @@ function takeLegacyEarned(): string[] | undefined {
   } catch { return undefined; }
 }
 
-function dispatchXPUpdate() {
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent("xp:updated"));
-  }
+/** Something that earned XP was taken away: whatever shows the total should look again */
+export function xpChanged() {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("xp:updated"));
 }
 
-/** Badges earned since the last check — the account remembers which were already announced */
-async function checkNewTrophies(): Promise<Achievement[]> {
+const gainLine = (gains: Gain[]) => gains.map((g) => (g.n > 1 ? `${XP[g.action].label} × ${g.n}` : XP[g.action].label)).join(", ");
+
+/**
+ * Asks the server what's new since this account was last told, and says so: XP, a level, badges.
+ * `action` is what they just did. Without it, this catches up on what happened while they were
+ * away, like a request someone accepted. The server counts the XP itself.
+ */
+export function announceEarned(action?: XPAction): Promise<void> {
+  // One at a time: a review also logs the trip, and asking twice at once would announce both twice
+  return (last = last.then(() => tell(action)));
+}
+let last: Promise<void> = Promise.resolve();
+
+async function tell(action?: XPAction): Promise<void> {
+  // XP lives on an account: signed out, there's nothing to tell
+  if (!(await hasSession())) return;
   try {
     const known = takeLegacyEarned();
-    const res = await fetch("/api/achievements", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ known }),
-    });
-    if (!res.ok) return [];
+    const res = await fetch("/api/achievements", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ known, action }) });
+    if (!res.ok) return;
     if (known) { try { localStorage.removeItem(LEGACY_EARNED_KEY); } catch {} }
-    const { newIds } = (await res.json()) as { newIds: string[] };
-    if (!newIds?.length) return [];
+    const { newIds, gains, level } = (await res.json()) as { newIds: string[]; gains: Gain[]; level: string | null };
+    if (gains.length) {
+      toast.success(`+${gains.reduce((sum, g) => sum + g.xp, 0)} XP · ${gainLine(gains)}`, { duration: 4500 });
+      xpChanged();
+    }
+    const view = (to: string) => ({ label: "View", onClick: () => { window.location.href = to; } });
+    if (level) toast(`You're a ${level} now`, { description: "New level reached. The view's better from here.", duration: 6000, action: view("/profile#level") });
+    if (!newIds.length) return;
     // Loaded only when there is a badge to announce: the badge list pulls in all the adventure
     // data, and this module is part of every page (the trip log and wishlist use it)
     const { ALL_BADGES } = await import("@/lib/achievements");
-    return ALL_BADGES.filter((b) => newIds.includes(b.id));
-  } catch { return []; }
-}
-
-function showTrophyToast(trophy: Achievement) {
-  toast(`Badge unlocked: ${trophy.name}`, {
-    description: trophy.description,
-    duration: 6000,
-    action: {
-      label: "View",
-      onClick: () => { window.location.href = "/profile#trophies"; },
-    },
-  });
-}
-
-/** Look for newly earned badges and announce them. Also for unlocks that give no XP of their own. */
-export async function announceNewTrophies(): Promise<void> {
-  (await checkNewTrophies()).forEach(showTrophyToast);
-}
-
-export async function awardXP(action: XPAction, slug?: string): Promise<void> {
-  // XP lives on an account: signed out, there's nothing to award it to
-  if (!(await hasSession())) return;
-  try {
-    const res = await fetch("/api/xp", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, slug: slug ?? null }),
-    });
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data.awarded) {
-      toast.success(`+${data.xp} XP · ${XP_LABELS[action]}`, { duration: 2500 });
-      dispatchXPUpdate();
-    }
-    // Even with no XP (e.g. the 10th wishlist save) a count-based badge may have unlocked
-    await announceNewTrophies();
+    const badges = ALL_BADGES.filter((x) => newIds.includes(x.id));
+    if (badges.length > 2) toast(`${badges.length} badges unlocked`, { description: badges.map((b) => b.name).join(", "), duration: 6000, action: view("/profile#trophies") });
+    else for (const b of badges) toast(`Badge unlocked: ${b.name}`, { description: b.description, duration: 6000, action: view("/profile#trophies") });
   } catch {
-    // Silent — XP is non-critical
-  }
-}
-
-export async function revokeXP(action: XPAction, slug?: string): Promise<void> {
-  try {
-    await fetch("/api/xp", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, slug: slug ?? null }),
-    });
-    dispatchXPUpdate();
-  } catch {
-    // Silent
+    // Silent: XP is non-critical
   }
 }

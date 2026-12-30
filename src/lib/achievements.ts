@@ -1,10 +1,10 @@
 import type { ACE } from "./ace";
 import { getACE, computeDifficulty } from "./ace";
 import { adventures, type AdventureType } from "./data";
-import { MAX_XP } from "./xp";
+import { TOP_XP } from "./xp";
 
 // Every badge, and the one set of rules that decides who has it. Badges reward what
-// someone has done on the site (adventures logged, reviews, photos, stories, regions), never the
+// someone has done on the site (adventures logged, reviews, photos, stories, regions, Trail Mates), never the
 // ACE™ self-assessment, which stays a capability check and nothing more.
 
 export interface Achievement {
@@ -20,7 +20,8 @@ export interface Achievement {
   rule: Rule;
 }
 
-type Stat = "completed" | "reviews" | "photos" | "stories" | "wishlisted" | "regions";
+type Stat = "completed" | "reviews" | "photos" | "stories" | "wishlisted" | "regions" | "full"
+  | "mates" | "together" | "groupTrips" | "challenges" | "invites" | "cheers" | "comments" | "asks";
 type Flag = "allTypes" | "extreme" | "monsoon" | "winter" | "nightOwl" | "groundhog" | "throwback" | "busyMonth";
 
 type Rule =
@@ -69,8 +70,13 @@ const PINNACLE: Achievement[] = [
   },
   {
     id: "over-9000", name: "Over 9000 Club", icon: "Gauge", tier: "tier1",
-    description: "Every XP source maxed out. Every adventure logged, reviewed and shared to the cap.",
-    rule: { kind: "xp", need: MAX_XP },
+    description: "9,000 XP, and then some. The scale wasn't built for this.",
+    rule: { kind: "xp", need: TOP_XP },
+  },
+  {
+    id: "fellowship", name: "Soul of the Trail", icon: "Tent", tier: "tier1",
+    description: "Four of the community's biggest badges. Half the people here have a better trip because of you.",
+    rule: { kind: "badges", ids: ["rope-team", "partners-in-climb", "pied-piper", "crowd-favourite", "red-book", "gordon-ramsayd"], need: 4, hint: "Earn any 4 of Rope Team, Partners in Climb, Pied Piper, Crowd Favourite, Trail Chronicler and Trusted Critic" },
   },
   {
     id: "the-mad-titan", name: "All-Rounder", icon: "Award", tier: "tier1",
@@ -97,6 +103,11 @@ const DOMAIN: Achievement[] = [
   { id: "gordon-ramsayd",    name: "Trusted Critic",    icon: "ChefHat",      tier: "tier2", description: "10 reviews written. The community reads your every word.",             rule: { kind: "count", stat: "reviews", need: 10 } },
   { id: "nolan-vision",      name: "Lens Master",       icon: "Clapperboard", tier: "tier2", description: "20 adventure photos uploaded. Your feed is the envy of the community.", rule: { kind: "count", stat: "photos", need: 20 } },
   { id: "red-book",          name: "Trail Chronicler",  icon: "ScrollText",   tier: "tier2", description: "3 stories published. Other people plan trips because of what you wrote.", rule: { kind: "count", stat: "stories", need: 3 } },
+  { id: "nothing-left-out", name: "Nothing Left Out", icon: "ListChecks", tier: "tier2", description: "5 adventures logged, reviewed and photographed. You leave the trail better documented than you found it.", rule: { kind: "count", stat: "full", need: 5 } },
+  { id: "rope-team", name: "Rope Team", icon: "Users", tier: "tier2", description: "10 Trail Mates. Nobody falls far with this lot around.", rule: { kind: "count", stat: "mates", need: 10 } },
+  { id: "partners-in-climb", name: "Partners in Climb", icon: "Stamp", tier: "tier2", description: "5 adventures you and a mate both swear happened.", rule: { kind: "count", stat: "together", need: 5 } },
+  { id: "pied-piper", name: "Pied Piper", icon: "Megaphone", tier: "tier2", description: "5 friends joined through your link. They followed you here, and they'd follow you up a hill.", rule: { kind: "count", stat: "invites", need: 5 } },
+  { id: "crowd-favourite", name: "Crowd Favourite", icon: "ThumbsUp", tier: "tier2", description: "25 hearts and kudos from other people. The Campfire likes you.", rule: { kind: "count", stat: "cheers", need: 25 } },
 ];
 
 // ─── Tier 3 — expedition badges: skills, first steps, collections, secrets ──
@@ -115,6 +126,15 @@ const EXPEDITION: Achievement[] = [
   { id: "shutter-bug",     name: "Shutter Bug",       icon: "Camera",       tier: "tier3", description: "Your first adventure photo. Every adventure deserves proof.",         rule: { kind: "count", stat: "photos", need: 1 } },
   { id: "peter-parker",    name: "Trail Photographer", icon: "Aperture",     tier: "tier3", description: "5 adventure photos. Your camera comes on every trip.",              rule: { kind: "count", stat: "photos", need: 5 } },
   { id: "once-upon-a-time", name: "Campfire Storyteller", icon: "BookOpen",  tier: "tier3", description: "Your first story published. Pull up a log, everyone's listening.",  rule: { kind: "count", stat: "stories", need: 1 } },
+  { id: "full-story", name: "The Full Story", icon: "Layers", tier: "tier3", description: "One adventure logged, reviewed and photographed. That's how it's done.", rule: { kind: "count", stat: "full", need: 1 } },
+  { id: "first-mate", name: "First Mate", icon: "Handshake", tier: "tier3", description: "Your first Trail Mate. Every expedition needs one.", rule: { kind: "count", stat: "mates", need: 1 } },
+  { id: "inner-circle", name: "Inner Circle", icon: "Link2", tier: "tier3", description: "5 Trail Mates. The tent's getting cosy.", rule: { kind: "count", stat: "mates", need: 5 } },
+  { id: "shared-summit", name: "Shared Summit", icon: "Mountain", tier: "tier3", description: "An adventure confirmed with a mate. Now there's a witness.", rule: { kind: "count", stat: "together", need: 1 } },
+  { id: "out-of-the-chat", name: "It Left the Group Chat", icon: "MessagesSquare", tier: "tier3", description: "A group trip with a place and a date. Most never get this far.", rule: { kind: "count", stat: "groupTrips", need: 1 } },
+  { id: "game-on", name: "Game On", icon: "Target", tier: "tier3", description: "Your first challenge with a mate. No backing out now.", rule: { kind: "count", stat: "challenges", need: 1 } },
+  { id: "plus-one", name: "Plus One", icon: "UserPlus", tier: "tier3", description: "A friend joined through your link. Good company, delivered.", rule: { kind: "count", stat: "invites", need: 1 } },
+  { id: "good-company", name: "Good Company", icon: "MessageCircle", tier: "tier3", description: "Comments on 10 other people's posts. You make the place friendlier.", rule: { kind: "count", stat: "comments", need: 10 } },
+  { id: "open-book", name: "Open Book", icon: "Signpost", tier: "tier3", description: "Happy to answer questions on 3 adventures. Someone's trip just got easier.", rule: { kind: "count", stat: "asks", need: 3 } },
   { id: "singin-in-the-rain", name: "Monsoon Walker", icon: "CloudRain", tier: "tier3", secret: true, description: "An adventure in the monsoon, July or August. Rain gear on, and out anyway.", rule: { kind: "flag", flag: "monsoon", hint: "Log an adventure done in July or August" } },
   { id: "frozen",          name: "Deep Winter",       icon: "Snowflake",    tier: "tier3", secret: true, description: "An adventure in the depths of winter. Snow on the trail, frost on the tent.", rule: { kind: "flag", flag: "winter", hint: "Log an adventure done in December, January or February" } },
   { id: "dark-knight",     name: "Night Owl",         icon: "Moon",         tier: "tier3", secret: true, description: "Logged an adventure between midnight and 4am. Logged at the hour most people sleep.", rule: { kind: "flag", flag: "nightOwl", hint: "Log an adventure between midnight and 4am" } },
@@ -140,6 +160,13 @@ export interface EngagementStats {
   photos?: number;
   /** Stories of theirs that we've published */
   stories?: number;
+  /** Adventures logged, reviewed and photographed */
+  full?: number;
+  /** Trail Mates made, trips confirmed with one, group trips settled on, challenges taken on, and
+   *  friends who joined through their link: all kept, whatever happens later */
+  mates?: number; together?: number; groupTrips?: number; challenges?: number; invites?: number;
+  /** Hearts and kudos from others; other people's posts commented on; trips they answer questions about */
+  cheers?: number; comments?: number; asks?: number;
   /** The adventures they've logged, with the date they did each */
   trips?: { slug: string; date: string }[];
   /** Slugs on their wishlist */
@@ -147,6 +174,10 @@ export interface EngagementStats {
   /** When they logged each trip on the site (ISO times) */
   loggedAt?: string[];
 }
+
+const LISTED = new Set(adventures.map((a) => a.slug));
+/** Is this an adventure on the site? */
+export const isListed = (slug: string) => LISTED.has(slug);
 
 interface Facts {
   totalXP: number;
@@ -193,6 +224,9 @@ function factsOf(totalXP: number, e: EngagementStats): Facts {
       stories: e.stories ?? 0,
       wishlisted: e.wishlisted ?? 0,
       regions: perState.size,
+      full: e.full ?? 0,
+      mates: e.mates ?? 0, together: e.together ?? 0, groupTrips: e.groupTrips ?? 0, challenges: e.challenges ?? 0, invites: e.invites ?? 0,
+      cheers: e.cheers ?? 0, comments: e.comments ?? 0, asks: e.asks ?? 0,
     },
     skill,
     flags: {
@@ -225,6 +259,15 @@ const COUNT_HINT: Record<Stat, (n: number) => string> = {
   stories:    (n) => (n === 1 ? "Get your first story published" : `Get ${n} stories published`),
   wishlisted: (n) => (n === 1 ? "Wishlist an adventure" : `Wishlist ${n} adventures`),
   regions:    (n) => `Log adventures in ${n} regions`,
+  full:       (n) => (n === 1 ? "Log, review and photograph one adventure" : `Log, review and photograph ${n} adventures`),
+  mates:      (n) => (n === 1 ? "Make your first Trail Mate" : `Make ${n} Trail Mates`),
+  together:   (n) => (n === 1 ? "Confirm an adventure you did with a mate" : `Confirm ${n} adventures you did with mates`),
+  groupTrips: () => "Settle on a trip and a date with a group",
+  challenges: () => "Take on a challenge with a mate",
+  invites:    (n) => (n === 1 ? "Bring a new member with your invite link" : `Bring ${n} new members with your invite link`),
+  cheers:     (n) => `Get ${n} hearts and kudos from others`,
+  comments:   (n) => `Comment on ${n} posts by other people`,
+  asks:       (n) => `Offer to answer questions on ${n} adventures you've done`,
 };
 
 /** Can anyone earn this with the adventures on the site today? */
@@ -247,7 +290,7 @@ function progressWith(b: Achievement, f: Facts, earned: Set<string>): BadgeProgr
     case "count":
       return { hint: COUNT_HINT[r.stat](r.need), have: Math.min(f.counts[r.stat], r.need), need: r.need };
     case "xp":
-      return { hint: `Max out every XP source (${r.need.toLocaleString("en-IN")} XP)`, have: Math.min(f.totalXP, r.need), need: r.need };
+      return { hint: `Reach ${r.need.toLocaleString("en-IN")} XP`, have: Math.min(f.totalXP, r.need), need: r.need };
     case "flag":
       return { hint: r.hint, have: f.flags[r.flag] ? 1 : 0, need: 1 };
   }

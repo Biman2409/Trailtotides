@@ -1,6 +1,6 @@
 "use server";
 
-import { randomBytes } from "crypto";
+import { createHash, randomBytes } from "crypto";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
@@ -10,6 +10,9 @@ import { ADULTS_ONLY } from "@/lib/people";
 import { confirmAdult, mateRow, privacyOf } from "@/lib/peopleServer";
 import { linkOwner } from "@/lib/mateLinks";
 import { notify } from "@/lib/matesServer";
+
+/** Joining through a friend's link counts as brought by them for this long after signing up */
+const NEW_FOR = 7 * 24 * 3600_000;
 
 // Your personal invite link: whoever opens it can become your Trail Mate in one tap, because
 // sending it was you saying yes.
@@ -79,6 +82,11 @@ export async function acceptInviteLink(input: { code: string; adult?: boolean })
     // Blocked in that same moment reads like a link that's gone
     if (error) { if (/blocked/.test(error.message)) return { error: DEAD }; throw error; }
     await notify(admin, { user: owner.id, actor: user.id, kind: "accepted", ref: data.id });
+    // The first friend to bring a new member gets the credit; a second one's row is turned away
+    if (Date.now() - Date.parse(user.created_at) < NEW_FOR) {
+      const { error: credit } = await admin.from("xp_awards").insert({ user_id: owner.id, action: "invite", ref: createHash("md5").update(user.id).digest("hex") });
+      if (credit && credit.code !== "23505") console.error("invite credit:", credit.message);
+    }
     revalidatePath("/trail-mates");
     return {};
   } catch (e) { console.error("accept invite link:", e); return { error: SAY.oops }; }

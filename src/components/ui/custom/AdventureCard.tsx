@@ -5,7 +5,7 @@ import { fromPrice } from "@/lib/leadPrices";
 import Image from "next/image";
 import { BadgeCheck, GitCompare, Crown } from "lucide-react";
 import { toast } from "sonner";
-import { awardXP, revokeXP } from "@/lib/awardXP";
+import { announceEarned, xpChanged } from "@/lib/awardXP";
 import { type Adventure, type Month } from "@/lib/data";
 import { getACE, computeDifficulty, computeMatchScore } from "@/lib/ace";
 import { useFitnessProfile } from "@/lib/useFitnessProfile";
@@ -99,13 +99,13 @@ export default function AdventureCard({ adventure, size = "default", badge, fill
     if (inCompare) {
       remove(adventure.id);
       toast("Removed from compare");
-      revokeXP("compare", adventure.slug);
+      xpChanged();
     } else if (isFull) {
       toast.error("Three's the limit. Remove one from compare to add this.");
     } else {
       add(adventure);
       toast.success("Added to compare");
-      if (loggedIn) awardXP("compare");
+      if (loggedIn) announceEarned("compare");
     }
   }
   // "In season" needs today's month, which a cached page can't know: the season range shows

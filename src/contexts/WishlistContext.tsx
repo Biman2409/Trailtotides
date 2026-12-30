@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { loadWishlist, changeWishlist } from "@/app/wishlist/actions";
 import { takeAfterSignIn } from "@/lib/afterSignIn";
 import { changedSlugs } from "@/lib/userLists";
-import { awardXP } from "@/lib/awardXP";
+import { announceEarned } from "@/lib/awardXP";
 
 // The wishlist needs an account: signed out, nothing is saved and toggle does nothing,
 // so callers check signedIn and ask the visitor to log in.
@@ -71,7 +71,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
             setSaved(new Set(next));
             localStorage.removeItem(LS_KEY);
           }
-          if (waiting && next) { toast.success("Saved to your wishlist"); awardXP("wishlist", waiting); }
+          if (waiting && next) { toast.success("Saved to your wishlist"); announceEarned("wishlist"); }
           else if (waiting) toast.error("That one slipped off your wishlist. Tap the heart again.");
         }
       } else {

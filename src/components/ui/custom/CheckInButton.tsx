@@ -44,7 +44,7 @@ export default function CheckInButton({ slug, className = "" }: Props) {
       toast("Taken out of your log");
     } else {
       toast.success("Done and dusted. It's in your log.");
-      // XP is awarded by TripLogContext (trip_log action) — no duplicate call needed
+      // TripLogContext announces what it earned
     }
   }
 

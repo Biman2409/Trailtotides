@@ -86,7 +86,7 @@ export async function deleteAccount(admin: SupabaseClient, userId: string): Prom
     try { await job(); } catch (e) { leftovers = true; console.error(`account ${userId} deleted, but not its ${what}:`, e); }
   };
   await Promise.all([
-    // auth.users has no cascade into profiles
+    // It goes with the account; this is for a delete that stopped halfway before it did
     clear("profile", async () => { const { error: e } = await admin.from("profiles").delete().eq("id", userId); if (e) throw e; }),
     clear("files", () => deleteAccountFiles(admin, userId, photos.data!.map((p) => p.path))),
     clear("stories", () => deleteStories(admin, stories.data!)),

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import AdultTick from "@/components/people/AdultTick";
 import { chatHref } from "@/lib/mates";
 import { ADULTS_ONLY } from "@/lib/people";
+import { announceEarned } from "@/lib/awardXP";
 import { SAY } from "@/lib/messages";
 import { acceptInviteLink } from "../../linkActions";
 
@@ -23,6 +24,7 @@ export default function Accept({ code, first, username, adult, isPrivate }: { co
     const res = await acceptInviteLink({ code, adult: over18 || undefined }).catch(() => ({ error: SAY.offline }));
     if (res.error) { setBusy(false); setError(res.error); return; }
     toast.success(`You and ${first} are Trail Mates.`);
+    announceEarned("mate");
     window.dispatchEvent(new Event("ttt:mates"));
     router.push(chatHref(username));
   }

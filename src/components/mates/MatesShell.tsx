@@ -3,6 +3,7 @@ import { Bell, Flame, MessageCircle, Mountain, UsersRound } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import AccountTabs from "@/components/ui/custom/AccountTabs";
+import EarnedNews from "@/components/ui/custom/EarnedNews";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
 import type { MateCounts } from "@/lib/matesServer";
 
@@ -23,6 +24,7 @@ export default function MatesShell({ active, title, line, counts, aside, childre
   return (
     <div className="min-h-screen" style={{ background: "var(--bg-page)" }}>
       <Navbar />
+      <EarnedNews />
       <main className="max-w-5xl mx-auto px-5 lg:px-8 pt-28 sm:pt-32 pb-28">
         <div className="mb-5"><AccountTabs active="/trail-mates" /></div>
         <header className="relative overflow-hidden rounded-[24px] border" style={{ background: "linear-gradient(165deg, var(--bg-surface), var(--bg-card))", borderColor: "var(--border-subtle)" }}>

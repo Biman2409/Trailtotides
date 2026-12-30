@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, ChevronLeft, ChevronRight, Heart, Loader2, MessageCircle, Trash2, X, ZoomIn, Upload } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
-import { awardXP, revokeXP } from "@/lib/awardXP";
+import { announceEarned, xpChanged } from "@/lib/awardXP";
 import { useTripLog } from "@/contexts/TripLogContext";
 import { MAX_PHOTOS_PER_ADVENTURE, timeAgo, type CommunityCounts } from "@/lib/community";
 import CommunityBar from "@/components/ui/custom/CommunityBar";
@@ -125,7 +125,7 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
       setCaption("");
       if (mineCount + 1 >= MAX_PHOTOS_PER_ADVENTURE) setUploadOpen(false);
       toast.success("Nice shot. It's up.", { description: "Other trekkers can now like it and leave a comment.", duration: 3000 });
-      awardXP("photo", slug);
+      announceEarned("photo");
       if (!isDone(slug)) markDone(slug);
     } catch {
       setError(SAY.offline);
@@ -144,7 +144,7 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
       toast("Photo removed");
       // XP counts up to 3 photos per adventure — give one back only once fewer than that remain
       const mineLeft = photos.filter((p) => p.mine && p.id !== id).length;
-      if (mineLeft < 3) revokeXP("photo", slug);
+      if (mineLeft < 3) xpChanged();
     } catch {
       toast.error("That photo is clinging on. Please try removing it again.");
     } finally {

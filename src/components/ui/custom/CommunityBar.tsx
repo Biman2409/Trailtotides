@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Heart, Loader2, MessageCircle, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { announceEarned } from "@/lib/awardXP";
 import PersonName from "@/components/people/PersonName";
 import ReportButton from "@/components/people/ReportButton";
 import { loginHref } from "@/lib/loginHref";
@@ -94,6 +95,7 @@ export default function CommunityBar({ kind, id, mine, signedIn, counts, onCount
       setList((l) => [...(l ?? []), comment]);
       set({ comments: total + 1 });
       setDraft("");
+      announceEarned("comment");
     } catch (err) {
       setError(words(err));
     } finally {

@@ -8,6 +8,7 @@ import { myInviteLink } from "@/app/trail-mates/linkActions";
 import { inviteHref } from "@/lib/mates";
 import { ADULTS_ONLY } from "@/lib/people";
 import { SAY } from "@/lib/messages";
+import { XP } from "@/lib/xp";
 
 const main = "inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full text-[14px] font-semibold text-[#1c1814] disabled:opacity-60";
 
@@ -41,7 +42,7 @@ export default function InviteLink({ code: first, adult, isPrivate }: { code: st
 
   return (
     <div>
-      <p className="text-[14px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>Friends not here yet? Send them your link. They sign up, tap once, and you&apos;re Trail Mates.</p>
+      <p className="text-[14px] leading-relaxed" style={{ color: "var(--text-secondary)" }}>Friends not here yet? Send them your link. They sign up, tap once, and you&apos;re Trail Mates. You earn {XP.invite.xp} XP for each new member, up to {XP.invite.cap}.</p>
       {code ? (
         <>
           <div className="mt-3 flex items-center gap-1 rounded-xl pl-3.5 pr-1 h-12" style={{ background: "var(--bg-page)", border: "1px solid var(--border-default)" }}>

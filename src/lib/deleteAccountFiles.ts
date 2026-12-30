@@ -9,7 +9,7 @@ import { PHOTO_BUCKET } from "./photosServer";
 function accountFiles(userId: string): { bucket: string; paths: string[] }[] {
   return [
     { bucket: "profile-avatars", paths: ["jpg", "png", "webp"].map((e) => `${userId}.${e}`) },
-    { bucket: "user-data", paths: [`xp/${userId}.json`, `achievements/${userId}.json`] },
+    { bucket: "user-data", paths: [`xp/${userId}.json`, `achievements/${userId}.json`, `xp-seen/${userId}.json`] },
     { bucket: "wishlists", paths: [`${userId}.json`, `triplog-${userId}.json`] },
   ];
 }

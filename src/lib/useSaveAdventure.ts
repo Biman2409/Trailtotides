@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { rememberForSignIn } from "@/lib/afterSignIn";
-import { awardXP, revokeXP } from "@/lib/awardXP";
+import { announceEarned, xpChanged } from "@/lib/awardXP";
 import { EMAIL_ALERTS } from "@/lib/features";
 import { loginHref } from "@/lib/loginHref";
 
@@ -30,10 +30,10 @@ export function useSaveAdventure(slug: string) {
     }
     if (saved) {
       toast("Removed from your wishlist");
-      revokeXP("wishlist", slug);
+      xpChanged();
     } else {
       toast.success("Saved to your wishlist", EMAIL_ALERTS ? { description: "We'll email you when its season opens or the price drops." } : undefined);
-      awardXP("wishlist", slug);
+      announceEarned("wishlist");
     }
   }
 

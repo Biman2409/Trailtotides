@@ -1,26 +1,38 @@
 import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { ACE } from "@/lib/ace";
-import { getAchievements, type Achievement, type EngagementStats } from "@/lib/achievements";
-import { XP_REWARDS, xpFromEvents } from "@/lib/xp";
+import { getAchievements, isListed, type Achievement, type EngagementStats } from "@/lib/achievements";
+import { gainsSince, getTier, xpFor, XP_ACTIONS, type Gain, type XPCounts } from "@/lib/xp";
 
-// The one place that works out which badges someone has earned. The Trophy Cabinet
-// (/api/achievements), the unlock pop-ups and the Adventure Passport all read it, so
-// they can't disagree. Counts come from the real records (trip log, wishlist, reviews, published stories),
-// not the XP log, because XP for some actions is only given once.
+// The one place that works out someone's XP and badges. The profile, the Trophy Cabinet, the
+// unlock pop-ups, the Adventure Passport and the admin panel all read it, so they can't disagree.
+// Everything is counted from the real records: what's on the account now, plus the things that
+// took two people, which the database writes down as they happen (xp_awards). A browser can't ask
+// for XP; the one thing taken on its word is having compared adventures, which happens there only.
 
 const ACE_AXES: (keyof ACE)[] = ["stamina", "power", "strength", "agility", "water", "altitude", "focus", "nerve"];
+const BUCKET = "user-data";
+const PHOTOS_PER_ADVENTURE = 3;
 
-export interface XPEvent { action: string; adventure_slug?: string; xp?: number; created_at?: string; revoked?: boolean }
+/** From before XP was counted from the records. Still read for first steps and logging times. */
+interface LoggedEvent { action: string; adventure_slug?: string; created_at?: string; revoked?: boolean }
+
+/** What the database's member_activity() returns */
+export interface Activity {
+  reviews: string[]; photos: Record<string, number>;
+  stories: number; asks: number; comments: number; cheers: number;
+  awards: Partial<Record<"mate" | "together" | "group_trip" | "challenge" | "invite", number>>;
+}
 
 export interface UserBadges {
   /** The account's ACE result, or null before the assessment */
   ace: ACE | null;
   totalXP: number;
-  /** Active XP events, newest first */
-  events: XPEvent[];
+  counts: XPCounts;
   engagement: EngagementStats;
   earned: Achievement[];
+  /** Earned XP before announcements were kept on the account, and was told about it then */
+  toldBefore: boolean;
 }
 
 async function readJson<T>(admin: SupabaseClient, bucket: string, path: string, fallback: T): Promise<T> {
@@ -28,6 +40,15 @@ async function readJson<T>(admin: SupabaseClient, bucket: string, path: string, 
   if (error || !data) return fallback;
   try { return JSON.parse(await data.text()) as T; } catch { return fallback; }
 }
+
+async function writeJson(admin: SupabaseClient, path: string, value: unknown) {
+  const blob = new Blob([JSON.stringify(value)], { type: "application/json" });
+  const { error } = await admin.storage.from(BUCKET).upload(path, blob, { upsert: true, contentType: "application/json" });
+  if (error) throw error;
+}
+
+const list = <T,>(x: unknown): T[] => (Array.isArray(x) ? (x as T[]) : []);
+const xpLog = async (admin: SupabaseClient, id: string) => list<LoggedEvent>(await readJson(admin, BUCKET, `xp/${id}.json`, []));
 
 /** The ACE result saved on the account by /api/ace-profile, or null if they haven't taken it */
 function accountAce(user: Pick<User, "user_metadata">): ACE | null {
@@ -37,52 +58,80 @@ function accountAce(user: Pick<User, "user_metadata">): ACE | null {
 }
 
 export async function loadUserBadges(admin: SupabaseClient, user: Pick<User, "id" | "user_metadata">): Promise<UserBadges> {
-  const [xpEvents, tripLog, wishlist, reviews, stories] = await Promise.all([
-    readJson<XPEvent[]>(admin, "user-data", `xp/${user.id}.json`, []),
-    readJson<{ slug: string; date: string }[]>(admin, "wishlists", `triplog-${user.id}.json`, []),
-    readJson<string[]>(admin, "wishlists", `${user.id}.json`, []),
-    admin.from("reviews").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-    admin.from("stories").select("slug, updated_at").eq("submitted_by", user.id).eq("status", "published"),
+  const [log, tripLog, wishes, { data, error }] = await Promise.all([
+    xpLog(admin, user.id),
+    readJson<unknown>(admin, "wishlists", `triplog-${user.id}.json`, []),
+    readJson<unknown>(admin, "wishlists", `${user.id}.json`, []),
+    admin.rpc("member_activity", { p_user: user.id }),
   ]);
-  if (stories.error) console.error("stories for badges:", stories.error.message);
-  // A story earns its XP by being published, and loses it if it's taken down. updated_at is when that happened.
-  const published: XPEvent[] = (stories.data ?? []).map((s) => ({ action: "story", adventure_slug: s.slug, xp: XP_REWARDS.story, created_at: s.updated_at }));
+  // Half the picture would show someone a lower level than they have
+  if (error) throw new Error(`member activity: ${error.message}`);
+  const did = data as Activity;
+  const logged = log.filter((e) => !e.revoked);
+  const before = (action: string, slug?: string) => logged.some((e) => e.action === action && (slug === undefined || e.adventure_slug === slug));
 
-  const events = [...(Array.isArray(xpEvents) ? xpEvents : []).filter((e) => !e.revoked && e.action !== "story"), ...published]
-    .sort((a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime());
-  const totalXP = xpFromEvents(events);
-  const trips = Array.isArray(tripLog) ? tripLog.filter((t) => typeof t?.slug === "string") : [];
-  const engagement: EngagementStats = {
-    completed: trips.length,
-    wishlisted: Array.isArray(wishlist) ? wishlist.length : 0,
-    reviews: reviews.count ?? 0,
-    // Each photo XP event is one photo (XP stops at 3 per adventure and 30 in all, so this does too)
-    photos: events.filter((e) => e.action === "photo").length,
-    stories: published.length,
-    trips,
-    wishlist: Array.isArray(wishlist) ? wishlist.filter((s) => typeof s === "string") : [],
-    loggedAt: events.filter((e) => e.action === "trip_log" && e.created_at).map((e) => e.created_at!),
+  // Each adventure once, and only ones that exist (or did when they logged it)
+  const trips = [...new Map(list<{ slug: string; date: string; at?: string }>(tripLog)
+    .filter((t) => typeof t?.slug === "string" && (isListed(t.slug) || before("trip_log", t.slug))).map((t) => [t.slug, t])).values()];
+  const wishlist = list<string>(wishes).filter((s) => typeof s === "string");
+  const photos = Object.values(did.photos).reduce((sum, n) => sum + Math.min(n, PHOTOS_PER_ADVENTURE), 0);
+  const full = trips.filter((t) => did.reviews.includes(t.slug) && did.photos[t.slug]).length;
+  const ace = accountAce(user);
+
+  const counts: XPCounts = {
+    // First steps are for having taken them, so emptying a wishlist doesn't take one back
+    ace_complete: ace || before("ace_complete") ? 1 : 0,
+    wishlist: wishlist.length || before("wishlist") ? 1 : 0,
+    compare: before("compare") ? 1 : 0,
+    trip_log: trips.length, review: did.reviews.length, photo: photos, full_story: full,
+    story: did.stories, ask_me: did.asks, comment: did.comments, cheer: did.cheers,
+    ...did.awards,
   };
-
-  return { ace: accountAce(user), totalXP, events, engagement, earned: getAchievements(totalXP, engagement) };
+  const totalXP = xpFor(counts);
+  const engagement: EngagementStats = {
+    completed: trips.length, wishlisted: wishlist.length, reviews: did.reviews.length, photos, stories: did.stories, full,
+    mates: did.awards.mate ?? 0, together: did.awards.together ?? 0, groupTrips: did.awards.group_trip ?? 0,
+    challenges: did.awards.challenge ?? 0, invites: did.awards.invite ?? 0, cheers: did.cheers, comments: did.comments, asks: did.asks,
+    trips, wishlist,
+    loggedAt: [...trips.flatMap((t) => (t.at ? [t.at] : [])), ...logged.flatMap((e) => (e.action === "trip_log" && e.created_at ? [e.created_at] : []))],
+  };
+  return { ace, totalXP, counts, engagement, earned: getAchievements(totalXP, engagement), toldBefore: log.some((e) => e.action !== "compare") };
 }
 
-const announcedPath = (userId: string) => `achievements/${userId}.json`;
+/** Remembers that they've compared adventures, which only their browser sees */
+export async function noteCompare(admin: SupabaseClient, userId: string): Promise<void> {
+  const log = await xpLog(admin, userId);
+  if (log.some((e) => e.action === "compare" && !e.revoked)) return;
+  await writeJson(admin, `xp/${userId}.json`, [...log, { action: "compare", adventure_slug: "", created_at: new Date().toISOString() }]);
+}
+
+export interface News { newIds: string[]; gains: Gain[]; /** The level they've just reached */ level: string | null }
 
 /**
- * Which of `earnedIds` this account hasn't been told about yet; marks them told.
- * The first time an account is seen, `known` (the ids this browser already announced,
- * from before this was stored on the account) seeds the list; with nothing to seed
- * from, everything already earned counts as told so nobody gets a flood of pop-ups.
+ * What this account has earned since it was last told: badges, XP and perhaps a level. Marks it told.
+ *
+ * An account from before this was kept (`toldBefore`) starts with everything it has counted as told,
+ * so nobody hears it all again. `known` (the badges this browser announced back then) and `action`
+ * (what they did a moment ago) are the exceptions.
  */
-export async function claimNewBadges(admin: SupabaseClient, userId: string, earnedIds: string[], known?: string[]): Promise<string[]> {
-  const stored = await readJson<string[] | null>(admin, "user-data", announcedPath(userId), null);
-  const told = new Set(stored ?? known ?? earnedIds);
-  const fresh = earnedIds.filter((id) => !told.has(id));
-  if (stored && fresh.length === 0) return [];
+export async function claimNews(admin: SupabaseClient, userId: string, now: UserBadges, known?: string[], action?: string): Promise<News> {
+  const badgesAt = `achievements/${userId}.json`, xpAt = `xp-seen/${userId}.json`;
+  const [stored, seen] = await Promise.all([readJson<string[] | null>(admin, BUCKET, badgesAt, null), readJson<XPCounts | null>(admin, BUCKET, xpAt, null)]);
 
-  fresh.forEach((id) => told.add(id));
-  const blob = new Blob([JSON.stringify([...told])], { type: "application/json" });
-  await admin.storage.from("user-data").upload(announcedPath(userId), blob, { upsert: true, contentType: "application/json" });
-  return fresh;
+  const earnedIds = now.earned.map((b) => b.id);
+  const told = new Set(stored ?? known ?? (now.toldBefore ? earnedIds : []));
+  const newIds = earnedIds.filter((id) => !told.has(id));
+
+  const just = XP_ACTIONS.find((a) => a === action);
+  const was: XPCounts = seen ?? (!now.toldBefore ? {} : { ...now.counts, ...(just && now.counts[just] ? { [just]: now.counts[just]! - 1 } : {}) });
+  const gains = gainsSince(was, now.counts);
+  const level = getTier(now.totalXP), risen = gains.length > 0 && level.level > getTier(xpFor(was)).level;
+
+  // Told once even if saving fails: hearing it twice beats an error
+  const save = (path: string, value: unknown) => writeJson(admin, path, value).catch((e) => console.error("saving what's been announced:", e));
+  await Promise.all([
+    (!stored || newIds.length) && save(badgesAt, [...told, ...newIds]),
+    (!seen || XP_ACTIONS.some((a) => (seen[a] ?? 0) !== (now.counts[a] ?? 0))) && save(xpAt, now.counts),
+  ]);
+  return { newIds, gains, level: risen ? level.name : null };
 }

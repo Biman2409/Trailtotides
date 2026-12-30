@@ -8,6 +8,7 @@ import MatePicker from "@/components/mates/MatePicker";
 import PersonFace from "@/components/people/PersonFace";
 import { challengeLine, endChoices, endLabel, goalLine, MAX_GOAL, MAX_IN_CHALLENGE, type Challenge } from "@/lib/challenges";
 import type { Invitee } from "@/lib/mates";
+import { announceEarned } from "@/lib/awardXP";
 import { SAY } from "@/lib/messages";
 import { answerChallenge, endChallenge, startChallenge } from "../challengeActions";
 
@@ -25,7 +26,7 @@ export default function Challenges({ list, mates, today }: { list: Challenge[]; 
     setBusy(true);
     const res = await job.catch(() => ({ error: SAY.offline }));
     setBusy(false);
-    if (res.error) toast.error(res.error); else toast.success(done);
+    if (res.error) toast.error(res.error); else { toast.success(done); announceEarned(); }
     router.refresh();
     return !res.error;
   }

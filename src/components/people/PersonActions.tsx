@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { answerRequest, askToBeMates, endMates, setBlocked } from "@/app/people/actions";
 import { ADULTS_ONLY, blockWarning, MAX_NOTE, type Relation } from "@/lib/people";
 import { chatHref } from "@/lib/mates";
+import { announceEarned } from "@/lib/awardXP";
 import { SAY } from "@/lib/messages";
 import AdultTick from "./AdultTick";
 import { ReportDialog } from "./ReportButton";
@@ -40,6 +41,7 @@ export default function PersonActions({ username, name, relation, mateId, note, 
     setBusy(false);
     if (res.error) { setError(res.error); return; }
     toast.success(done);
+    announceEarned();
     window.dispatchEvent(new Event("ttt:mates"));
     setAsking(false); setConfirming(null);
     if (then) then(); else router.refresh();

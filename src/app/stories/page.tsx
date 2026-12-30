@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { XP } from "@/lib/xp";
 import { ArrowRight, Crown, MapPin, PenLine, ShieldCheck, Send, Sparkles } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
 const STEPS = [
   { icon: PenLine, title: "Write it", text: "What happened, in your own words. No word limit, no polish needed." },
   { icon: ShieldCheck, title: "We read every one", text: "An editor checks it within a few days and may tidy spelling or length." },
-  { icon: Send, title: "It goes live", text: "Published under your name for the next person to find. It earns you 200 XP and a badge too." },
+  { icon: Send, title: "It goes live", text: `Published under your name for the next person to find. It earns you ${XP.story.xp} XP and a badge too.` },
 ];
 
 export default async function StoriesPage() {
