@@ -322,6 +322,21 @@ test("Trail Mates badges: each has its count, and the big one takes four of the 
   assert.ok(has({ mates: 10, together: 5, invites: 5, cheers: 25 }).includes("fellowship"));
 });
 
+test("getting likes: badges at 1, 10, 25 and 100, and a next step once there's something to like", () => {
+  const has = (cheers: number) => getAchievements(0, { cheers }).map((b) => b.id).sort();
+  assert.deepEqual(has(0), []);
+  assert.deepEqual(has(1), ["first-fan"]);
+  assert.deepEqual(has(10), ["first-fan", "warm-reception"]);
+  assert.deepEqual(has(25), ["crowd-favourite", "first-fan", "warm-reception"]);
+  assert.deepEqual(has(100), ["crowd-favourite", "first-fan", "trail-famous", "warm-reception"]);
+  const done = { ace_complete: 1, wishlist: 1, compare: 1 };
+  assert.ok(!nextWays({ ...done, trip_log: 1 }, 20).includes("cheer"));
+  for (const a of ["photo", "review", "story"]) assert.ok(nextWays({ ...done, [a]: 1 }, 20).includes("cheer"), a);
+  assert.ok(!nextWays({ ...done, photo: 1, cheer: XP.cheer.cap }, 20).includes("cheer"));
+  // Liking other people's things pays nothing
+  assert.ok(!XP_ACTIONS.some((a) => /^like/i.test(XP[a].how)));
+});
+
 test("badges: ids and names are unique, and the renamed ones kept their ids", () => {
   const ids = ALL_BADGES.map((b) => b.id);
   const names = ALL_BADGES.map((b) => b.name);

@@ -33,6 +33,8 @@ export async function GET(req: NextRequest) {
   // Likes, comments and other news nobody has been told about yet. This part needs no secret: it
   // runs once a day, only in the morning, sends members nothing they weren't due, and says nothing back.
   if (MATE_EMAILS && isRoundUpTime(new Date()) && (await rateLimitShared("news-round-up", 1, 20 * 3600_000)).allowed) await emailWaitingNews(createAdminClient());
+  // Finished request counters hold IP addresses, and the Privacy Policy says they go within two days
+  await createAdminClient().from("rate_limits").delete().lt("reset_at", new Date().toISOString());
   if (!EMAIL_ALERTS && !TRIP_ALERTS) return NextResponse.json({ ok: true });
   const secret = process.env.CRON_SECRET;
   if (!secret) return NextResponse.json({ error: "CRON_SECRET is not set" }, { status: 500 });

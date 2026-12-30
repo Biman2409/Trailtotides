@@ -24,3 +24,10 @@ export function tagsFor(text: string, region: string, activity: string): string[
   }
   return tags.slice(0, 6);
 }
+
+/** The first few stories with as many different writers as there are: everyone's newest first, then the rest */
+export function mixWriters<T extends { author: string; submittedBy?: string }>(stories: T[], howMany: number): T[] {
+  const met = new Set<string>();
+  const first = stories.filter((s) => { const who = s.submittedBy ?? s.author; return !met.has(who) && !!met.add(who); });
+  return [...first, ...stories.filter((s) => !first.includes(s))].slice(0, howMany);
+}

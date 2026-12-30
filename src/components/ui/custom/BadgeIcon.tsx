@@ -4,7 +4,7 @@ import {
   BicepsFlexed, ChefHat, Clapperboard, Gauge,
   Backpack, Medal, Globe, Map, Route, Flag, Wrench, Flame, PenLine, Aperture, CloudRain, Snowflake, CircleHelp,
   Moon, Repeat, History, FastForward, BookOpen, ScrollText,
-  Handshake, Users, Link2, Stamp, MessagesSquare, Target, UserPlus, Megaphone, ThumbsUp, MessageCircle, Signpost, Layers, ListChecks, Tent, Mountain,
+  Handshake, Users, Link2, Stamp, MessagesSquare, Target, UserPlus, Megaphone, ThumbsUp, Smile, HeartHandshake, Sparkles, MessageCircle, Signpost, Layers, ListChecks, Tent, Mountain,
 } from "@/lib/localIcons";
 import type { Achievement } from "@/lib/achievements";
 
@@ -20,7 +20,7 @@ const ICONS: Record<string, React.ComponentType<{ style?: React.CSSProperties }>
   BicepsFlexed, ChefHat, Clapperboard, Gauge,
   Backpack, Medal, Globe, Map, Route, Flag, Wrench, Flame, PenLine, Aperture, CloudRain, Snowflake, Secret: CircleHelp,
   Moon, Repeat, History, FastForward, BookOpen, ScrollText,
-  Handshake, Users, Link2, Stamp, MessagesSquare, Target, UserPlus, Megaphone, ThumbsUp, MessageCircle, Signpost, Layers, ListChecks, Tent, Mountain,
+  Handshake, Users, Link2, Stamp, MessagesSquare, Target, UserPlus, Megaphone, ThumbsUp, Smile, HeartHandshake, Sparkles, MessageCircle, Signpost, Layers, ListChecks, Tent, Mountain,
 };
 
 /** Secret badges, once found, are inked in gold */

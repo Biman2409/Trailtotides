@@ -42,6 +42,7 @@ import { maxAltitudeM } from "@/lib/exploreHelpers";
 import { adventures } from "@/lib/data";
 import { getPublishedStories } from "@/lib/stories";
 import { mapStory } from "@/lib/storyView";
+import { mixWriters } from "@/lib/storyText";
 import { computeDifficulty, computeMatchScore, getACE } from "@/lib/ace";
 import { bucketFor } from "@/lib/fitness";
 import { getTrail } from "@/lib/trails";
@@ -113,7 +114,7 @@ function SeasonNote({ monthsLeft, endsIn }: { monthsLeft: number; endsIn: string
 }
 
 export default async function HomePage() {
-  const featuredStories = (await getPublishedStories()).slice(0, 3).map(mapStory);
+  const featuredStories = mixWriters((await getPublishedStories()).map(mapStory), 3);
   const monthIdx = currentMonthIndexIST();
   const season = inSeasonNow(adventures, monthIdx);
   const closing = season.picks.filter((p) => p.monthsLeft === 1).length;

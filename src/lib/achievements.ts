@@ -108,7 +108,8 @@ const DOMAIN: Achievement[] = [
   { id: "rope-team", name: "Rope Team", icon: "Users", tier: "tier2", description: "10 Trail Mates. Nobody falls far with this lot around.", rule: { kind: "count", stat: "mates", need: 10 } },
   { id: "partners-in-climb", name: "Partners in Climb", icon: "Stamp", tier: "tier2", description: "5 adventures you and a mate both swear happened.", rule: { kind: "count", stat: "together", need: 5 } },
   { id: "pied-piper", name: "Pied Piper", icon: "Megaphone", tier: "tier2", description: "5 friends joined through your link. They followed you here, and they'd follow you up a hill.", rule: { kind: "count", stat: "invites", need: 5 } },
-  { id: "crowd-favourite", name: "Crowd Favourite", icon: "ThumbsUp", tier: "tier2", description: "25 hearts and kudos from other people. The Campfire likes you.", rule: { kind: "count", stat: "cheers", need: 25 } },
+  { id: "crowd-favourite", name: "Crowd Favourite", icon: "ThumbsUp", tier: "tier2", description: "25 likes and kudos from other members. The Campfire likes you.", rule: { kind: "count", stat: "cheers", need: 25 } },
+  { id: "trail-famous", name: "Trail Famous", icon: "Sparkles", tier: "tier2", description: "100 likes and kudos from other members. People you've never met know your summit face.", rule: { kind: "count", stat: "cheers", need: 100 } },
 ];
 
 // ─── Tier 3 — expedition badges: skills, first steps, collections, secrets ──
@@ -134,6 +135,8 @@ const EXPEDITION: Achievement[] = [
   { id: "out-of-the-chat", name: "It Left the Group Chat", icon: "MessagesSquare", tier: "tier3", description: "A group trip with a place and a date. Most never get this far.", rule: { kind: "count", stat: "groupTrips", need: 1 } },
   { id: "game-on", name: "Game On", icon: "Target", tier: "tier3", description: "Your first challenge with a mate. No backing out now.", rule: { kind: "count", stat: "challenges", need: 1 } },
   { id: "plus-one", name: "Plus One", icon: "UserPlus", tier: "tier3", description: "A friend joined through your link. Good company, delivered.", rule: { kind: "count", stat: "invites", need: 1 } },
+  { id: "first-fan", name: "First Fan", icon: "Smile", tier: "tier3", description: "Someone liked what you shared. It's a start. Stay humble.", rule: { kind: "count", stat: "cheers", need: 1 } },
+  { id: "warm-reception", name: "Warm Reception", icon: "HeartHandshake", tier: "tier3", description: "10 likes and kudos from other members. They came for the view and stayed for you.", rule: { kind: "count", stat: "cheers", need: 10 } },
   { id: "good-company", name: "Good Company", icon: "MessageCircle", tier: "tier3", description: "Comments on 10 other people's posts. You make the place friendlier.", rule: { kind: "count", stat: "comments", need: 10 } },
   { id: "open-book", name: "Open Book", icon: "Signpost", tier: "tier3", description: "Happy to answer questions on 3 adventures. Someone's trip just got easier.", rule: { kind: "count", stat: "asks", need: 3 } },
   { id: "singin-in-the-rain", name: "Monsoon Walker", icon: "CloudRain", tier: "tier3", secret: true, description: "An adventure in the monsoon, July or August. Rain gear on, and out anyway.", rule: { kind: "flag", flag: "monsoon", hint: "Log an adventure done in July or August" } },
@@ -166,7 +169,7 @@ export interface EngagementStats {
   /** Trail Mates made, trips confirmed with one, group trips settled on, challenges taken on, and
    *  friends who joined through their link: all kept, whatever happens later */
   mates?: number; together?: number; groupTrips?: number; challenges?: number; invites?: number;
-  /** Hearts and kudos from others; other people's posts commented on; trips they answer questions about */
+  /** Likes and kudos from other members; other people's posts commented on; trips they answer questions about */
   cheers?: number; comments?: number; asks?: number;
   /** The adventures they've logged, with the date they did each */
   trips?: { slug: string; date: string }[];
@@ -266,7 +269,7 @@ const COUNT_HINT: Record<Stat, (n: number) => string> = {
   groupTrips: () => "Settle on a trip and a date with a group",
   challenges: () => "Take on a challenge with a mate",
   invites:    (n) => (n === 1 ? "Bring a new member with your invite link" : `Bring ${n} new members with your invite link`),
-  cheers:     (n) => `Get ${n} hearts and kudos from others`,
+  cheers:     (n) => (n === 1 ? "Get your first like on something you've shared" : `Get ${n} likes and kudos from other members`),
   comments:   (n) => `Comment on ${n} posts by other people`,
   asks:       (n) => `Offer to answer questions on ${n} adventures you've done`,
 };

@@ -3,35 +3,41 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { notify } from "@/lib/newsServer";
-import { rateLimitShared } from "@/lib/rateLimit";
+import { likesAllowed, saveLike, TOO_MANY_LIKES } from "@/lib/likesServer";
 
-const schema = z.object({ slug: z.string().regex(/^[a-z0-9-]{1,120}$/), on: z.boolean() });
+const admin = createAdminClient();
+const schema = z.object({ slug: z.string().regex(/^[a-z0-9-]{1,120}$/), on: z.boolean(), visitor: z.uuid().optional() });
 
-// POST /api/stories/like { slug, on } — the heart on a story. Everyone's list of liked stories lives
-// in their browser (lib/storyLikes); for members it's saved here too, so the author hears about it.
+// GET /api/stories/like — how many likes each published story has: { likes: { [slug]: n } }
+export async function GET() {
+  const { data, error } = await admin.from("stories").select("slug, community_likes(count)").eq("status", "published");
+  if (error) {
+    console.error("story likes:", error);
+    return NextResponse.json({ error: SAY.oops }, { status: 500 });
+  }
+  return NextResponse.json({ likes: Object.fromEntries((data as { slug: string; community_likes: { count: number }[] }[]).map((s) => [s.slug, s.community_likes[0]?.count ?? 0])) });
+}
+
+// POST /api/stories/like { slug, on, visitor? } — the heart on a story, with or without an account.
+// Everyone's own list of liked stories lives in their browser (lib/storyLikes).
 export async function POST(req: NextRequest) {
   const { data: { user } } = await (await createClient()).auth.getUser();
-  if (!user) return NextResponse.json({ saved: false });
-
-  const { allowed } = await rateLimitShared(`community-like:${user.id}`, 120, 10 * 60_000);
-  if (!allowed) return NextResponse.json({ error: "That's a lot of love. Give the heart a rest and try again in a few minutes." }, { status: 429 });
   const parsed = schema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: SAY.stale }, { status: 400 });
-  const { slug, on } = parsed.data;
+  if (!parsed.success || (!user && !parsed.data.visitor)) return NextResponse.json({ error: SAY.stale }, { status: 400 });
+  if (!(await likesAllowed(req, user?.id))) return NextResponse.json({ error: TOO_MANY_LIKES }, { status: 429 });
+  const { slug, on, visitor } = parsed.data;
 
-  const admin = createAdminClient();
   const { data: story, error: missing } = await admin.from("stories").select("id, submitted_by").eq("slug", slug).eq("status", "published").maybeSingle();
+  if (missing) return NextResponse.json({ error: "Your like didn't stick. Please try again." }, { status: 500 });
+  if (!story) return NextResponse.json({ error: "This story has been taken down, so there's nothing left to like." }, { status: 404 });
+
   // Your own story can sit in your list, but it isn't a like
-  if (!missing && (!story || story.submitted_by === user.id)) return NextResponse.json({ saved: false });
-  const likes = admin.from("community_likes");
-  const { error } = missing ? { error: missing } : on
-    ? await likes.insert({ story_id: story!.id, user_id: user.id })
-    : await likes.delete().eq("story_id", story!.id).eq("user_id", user.id);
-  // 23505: already liked, on another device
-  if (error && error.code !== "23505") {
-    console.error("story like error:", error);
-    return NextResponse.json({ error: "Your like didn't stick. Please try again." }, { status: 500 });
+  if (!user || story.submitted_by !== user.id) {
+    const saved = await saveLike(admin, req, { column: "story_id", id: story.id, on, userId: user?.id, visitorId: visitor });
+    if (saved === "too many") return NextResponse.json({ error: TOO_MANY_LIKES }, { status: 429 });
+    if (saved === "failed") return NextResponse.json({ error: "Your like didn't stick. Please try again." }, { status: 500 });
+    if (user && saved === "new" && story.submitted_by) await notify(admin, { user: story.submitted_by, actor: user.id, kind: "story_like", ref: story.id, slug });
   }
-  if (on && !error && story!.submitted_by) await notify(admin, { user: story!.submitted_by, actor: user.id, kind: "story_like", ref: story!.id, slug });
-  return NextResponse.json({ saved: true });
+  const { count } = await admin.from("community_likes").select("id", { count: "exact", head: true }).eq("story_id", story.id);
+  return NextResponse.json({ likes: count ?? 0 });
 }

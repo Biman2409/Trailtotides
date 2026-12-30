@@ -1,9 +1,9 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
-// Stories you've liked, kept in this browser: a personal list to come back to, not a public count.
-// StoryLikeButton also saves members' likes with us, so the author hears about them.
+// Stories you've liked, kept in this browser: a personal list to come back to. StoryLikeButton also
+// saves each like with us, for the number next to the heart, and members' likes reach the author.
 // Every heart and the "Liked" filter read the same list, so they change together.
 
 const PREFIX = "story_liked_";
@@ -36,4 +36,31 @@ export function setStoryLiked(slug: string, liked: boolean): boolean {
   } catch { return false; }
   window.dispatchEvent(new Event(CHANGED));
   return true;
+}
+
+// ── How many likes each story has, asked for once however many hearts are on the page ──
+
+let counts: Record<string, number> = {}, asked = false;
+const COUNTED = "ttt:story-counts";
+export function setStoryLikes(slug: string, likes: number) {
+  counts = { ...counts, [slug]: Math.max(0, likes) };
+  window.dispatchEvent(new Event(COUNTED));
+}
+function onCounts(onChange: () => void) {
+  window.addEventListener(COUNTED, onChange);
+  return () => window.removeEventListener(COUNTED, onChange);
+}
+
+/** Undefined until we know */
+export function useStoryLikes(slug: string): number | undefined {
+  useEffect(() => {
+    if (asked) return;
+    asked = true;
+    fetch("/api/stories/like").then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
+      // A heart tapped while we were asking has the newer number
+      counts = { ...d.likes, ...counts };
+      window.dispatchEvent(new Event(COUNTED));
+    }).catch(() => { asked = false; });
+  }, []);
+  return useSyncExternalStore(onCounts, () => counts[slug], () => undefined);
 }

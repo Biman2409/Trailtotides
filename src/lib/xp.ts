@@ -43,7 +43,7 @@ export const XP = {
   challenge:    source("mates",     50,  4,  "Challenge on",          "Take on a challenge with a mate",             "/trail-mates/groups#challenges"),
   ask_me:       source("community", 25,  4,  "Happy to help",         "Offer to answer questions on a trip you've done", "/profile"),
   comment:      source("community", 10,  30, "Comment",               "Comment on someone's photo, review or trip",  "/explore"),
-  cheer:        source("community", 10,  50, "Cheers from others",    "Get hearts and kudos on what you share",      "/profile"),
+  cheer:        source("community", 10,  50, "Likes and kudos",       "Get likes on your photos, reviews and stories", "/explore"),
 } satisfies Record<string, XPSource>;
 
 export type XPAction = keyof typeof XP;
@@ -74,10 +74,11 @@ export function gainsSince(before: XPCounts, now: XPCounts): Gain[] {
 }
 
 /** A few good things to do next: first steps, then whatever they've done least of for its worth.
- *  Not the ones that depend on other people deciding to. */
+ *  Getting likes joins in once there's something of theirs to like. */
 export function nextWays(counts: XPCounts, howMany = 3): XPAction[] {
-  const open = XP_ACTIONS.filter((a) => a !== "cheer" && a !== "full_story" && counted(counts, a) < XP[a].cap && !(["review", "photo", "ask_me", "together"].includes(a) && !counts.trip_log));
-  const score = (a: XPAction) => (XP[a].group === "first" ? 1000 : 0) + XP[a].xp / (1 + (counts[a] ?? 0));
+  const open = XP_ACTIONS.filter((a) => a !== "full_story" && !(a === "cheer" && !counts.photo && !counts.review && !counts.story) && counted(counts, a) < XP[a].cap && !(["review", "photo", "ask_me", "together"].includes(a) && !counts.trip_log));
+  // Likes are small but come in bunches, so ten are weighed as one thing to do
+  const score = (a: XPAction) => (XP[a].group === "first" ? 1000 : 0) + (a === "cheer" ? (XP.cheer.xp * 10) / (1 + Math.floor((counts.cheer ?? 0) / 10)) : XP[a].xp / (1 + (counts[a] ?? 0)));
   return open.sort((a, b) => score(b) - score(a)).slice(0, howMany);
 }
 

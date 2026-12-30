@@ -9,6 +9,7 @@ import { announceEarned } from "@/lib/awardXP";
 import PersonName from "@/components/people/PersonName";
 import ReportButton from "@/components/people/ReportButton";
 import { loginHref } from "@/lib/loginHref";
+import { setVisitorLiked, useVisitorLikes, visitorId } from "@/lib/visitor";
 import { MAX_COMMENT, timeAgo, type CommunityComment, type CommunityCounts, type CommunityKind } from "@/lib/community";
 
 /** The API's answer, or its own words for what went wrong */
@@ -24,8 +25,8 @@ const words = (e: unknown) => (e instanceof Error ? e.message : SAY.oops);
 const PILL = "inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3 rounded-full text-[13px] font-medium transition-colors disabled:cursor-default";
 
 /**
- * Like and comment on one traveller photo or review, or comment on a mate's trip. Anyone can read; members can like other
- * people's and comment on any, so the person who posted can answer.
+ * Like and comment on one traveller photo or review, or comment on a mate's trip. Anyone can read, and like a photo;
+ * members can like other people's reviews too and comment on any, so the person who posted can answer.
  */
 export default function CommunityBar({ kind, id, mine, signedIn, counts, onCounts, next, lead }: {
   kind: CommunityKind;
@@ -42,7 +43,10 @@ export default function CommunityBar({ kind, id, mine, signedIn, counts, onCount
 }) {
   const router = useRouter();
   const panelId = useId();
-  const { likes, liked, comments: total } = counts;
+  const { likes, comments: total } = counts;
+  // Without an account, the browser remembers which photos you liked
+  const visitorLiked = useVisitorLikes().includes(id);
+  const liked = signedIn ? counts.liked : visitorLiked;
   const [liking, setLiking] = useState(false);
   const [open, setOpen] = useState(false);
   const [list, setList] = useState<CommunityComment[] | null>(null);
@@ -54,7 +58,8 @@ export default function CommunityBar({ kind, id, mine, signedIn, counts, onCount
   const set = (c: Partial<CommunityCounts>) => onCounts({ likes, liked, comments: total, ...c });
 
   async function toggleLike() {
-    if (!signedIn) {
+    const visitor = signedIn && !visitorLiked ? undefined : visitorId();
+    if (!signedIn && (kind !== "photo" || !visitor)) {
       toast.error(`Log in to like this ${kind}.`, { action: { label: "Log in", onClick: () => router.push(loginHref(next)) } });
       return;
     }
@@ -62,7 +67,9 @@ export default function CommunityBar({ kind, id, mine, signedIn, counts, onCount
     setLiking(true);
     set({ liked: !liked, likes: Math.max(0, likes + (liked ? -1 : 1)) });
     try {
-      set(await send<{ likes: number; liked: boolean }>("/api/community/likes", "POST", { kind, id, on: !liked }));
+      set(await send<{ likes: number; liked: boolean }>("/api/community/likes", "POST", { kind, id, on: !liked, visitor }));
+      if (!signedIn) setVisitorLiked(id, !liked);
+      else if (visitorLiked) setVisitorLiked(id, false);
     } catch (e) {
       set({ liked, likes });
       toast.error(words(e));
