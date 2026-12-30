@@ -22,7 +22,8 @@ import {
 import { Rich, BlockView, serif } from "../../blocks";
 import { ArticleLd } from "../../article";
 import { stripEmphasis } from "@/lib/emphasis";
-import { GUIDES_UPDATED } from "@/lib/adventurepedia";
+import { GUIDES_UPDATED, guideBySlug, guideHref } from "@/lib/adventurepedia";
+import { getOperatorPage, operatorSlug } from "@/lib/operatorPages";
 import AskCompassButton from "../../activities/AskCompassButton";
 import TrailElevation from "@/components/ui/custom/TrailElevation";
 import { dayBands } from "@/lib/trails/dayBands";
@@ -132,6 +133,15 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
     "**Packing heavy.** Over about 10 kg, the steep days get much harder. Offload with your operator if they offer it.",
   ].slice(0, 5);
 
+  // The guides that matter most for this trek's height, season and kind of trekker
+  const worthReading = [
+    ...(alt >= 2500 ? ["health-conditions"] : []),
+    ...(winter ? ["snow-and-avalanches", "cold-injuries"] : []),
+    ...(monsoon ? ["monsoon-hazards"] : []),
+    "mountain-weather", "lost-or-separated", "boots-and-feet", "women-on-treks",
+    ...(ace.stamina <= 3 ? ["families-and-older-trekkers"] : []),
+  ].map((s) => guideBySlug(s)).filter((g): g is NonNullable<typeof g> => !!g);
+
   // Treks most like this one: closest in what they ask of you, nearest first on a tie
   const similar = trekAdventures().filter((t) => t.slug !== a.slug)
     .map((t) => {
@@ -188,7 +198,7 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
       <Navbar />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
       {/* The page is an article too, and its breadcrumb trail matches the one in the hero */}
-      <ArticleLd title={`${a.name}: the complete guide`} description={stripEmphasis(a.tagline)} path={trekGuideHref(a.slug)} updated={GUIDES_UPDATED}
+      <ArticleLd title={`${a.name}: the complete guide`} description={stripEmphasis(a.tagline)} path={trekGuideHref(a.slug)} updated={GUIDES_UPDATED} image={a.heroImage}
         crumbs={[{ name: "Adventurepedia", path: "/adventurepedia" }, { name: "Trek guides", path: "/adventurepedia/treks" }, { name: a.name, path: trekGuideHref(a.slug) }]} />
 
       {/* ── Hero ── */}
@@ -443,6 +453,13 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
                 "Signal is scarce beyond the roadhead. Share your itinerary and your operator's emergency number with someone at home.",
               ] }} />
               <p className="text-[14px] t-text-3">See also <Link href="/adventurepedia/trail-craft" className="font-semibold underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>Trail craft</Link> and <Link href="/adventurepedia/insurance-and-emergencies" className="font-semibold underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>Insurance and emergencies</Link>.</p>
+              <p className="text-[14px] t-text-3 mt-4 mb-2">Worth reading for this trek:</p>
+              <ul className="flex flex-wrap gap-2">
+                {worthReading.map((g) => (
+                  <li key={g.slug}><Link href={guideHref(g)} className="inline-flex items-center h-9 px-3.5 rounded-full text-[13.5px] font-medium t-text transition-colors hover:border-[#ff5100]/50" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-default)" }}>{g.short}</Link></li>
+                ))}
+                <li><Link href="/adventurepedia/ready" className="inline-flex items-center h-9 px-3.5 rounded-full text-[13.5px] font-medium t-text transition-colors hover:border-[#ff5100]/50" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-default)" }}>Am I ready?</Link></li>
+              </ul>
 
               <h3 className="text-[18px] t-text mt-8 mb-2" style={serif}>Mistakes people make here</h3>
               <BlockView block={{ list: mistakes }} />
@@ -463,7 +480,7 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
                     {[...a.operators].sort((x, y) => (operatorPriceOf(a.slug, x)?.price ?? Infinity) - (operatorPriceOf(a.slug, y)?.price ?? Infinity)).map((o, i) => (
                       <li key={o.name} className="flex items-center justify-between gap-3 px-4 py-3" style={{ borderTop: i ? "1px solid var(--border-subtle)" : undefined }}>
                         <span className="min-w-0 flex items-center gap-2 text-[14.5px] font-semibold t-text">
-                          <span className="truncate">{o.name}</span>
+                          <span className="truncate">{getOperatorPage(operatorSlug(o.name)) ? <Link href={`/operators/${operatorSlug(o.name)}`} className="underline underline-offset-2 decoration-[var(--border-default)] hover:decoration-[#ff5100]">{o.name}</Link> : o.name}</span>
                           {o.verified && <BadgeCheck className="w-4 h-4 shrink-0" style={{ color: "var(--accent-ink)" }} aria-label="Listing checked" />}
                         </span>
                         <span className="flex items-center gap-4 shrink-0 text-[13.5px] tabular-nums">

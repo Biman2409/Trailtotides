@@ -72,8 +72,8 @@ export default async function ActivityPage({ params }: { params: Promise<{ slug:
 
   return (
     <div className="min-h-screen">
-      <ArticleLd title={`${a.type} in India`} description={describe(a.type)} path={path} updated={updated}
-        crumbs={[{ name: "Adventurepedia", path: "/adventurepedia" }, { name: "Every adventure", path: "/adventurepedia#every-adventure" }, { name: a.type, path }]} />
+      <ArticleLd title={`${a.type} in India`} description={describe(a.type)} path={path} updated={updated} sources={d?.sources} image={`${path}/opengraph-image`}
+        crumbs={[{ name: "Adventurepedia", path: "/adventurepedia" }, { name: a.type, path }]} />
       <MarkRead href={path} />
       <Navbar />
       <main className="pt-28 pb-20 px-5 sm:px-6">

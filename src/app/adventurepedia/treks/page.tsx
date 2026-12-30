@@ -4,15 +4,16 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { trekAdventures, ACCESS, altitudeM } from "@/lib/trekGuides";
+import { trekAdventures, trekGuideHref, ACCESS, altitudeM } from "@/lib/trekGuides";
 import { difficultyOf } from "@/lib/ace";
 import { TRAIL_SLUGS } from "@/lib/trails";
 import TrekIndex, { type TrekCard } from "./TrekIndex";
 import { serif } from "../blocks";
+import { CollectionLd } from "../article";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Trek Guides: Itineraries, Seasons and Permits",
+  title: "Himalayan Trek Guides: Itineraries and Permits",
   description: "Detailed guides to Himalayan treks in India and Nepal: day-by-day itineraries, best season, how to get there, permits, packing, fitness and costs.",
   alternates: { canonical: `${SITE_URL}/adventurepedia/treks` },
   openGraph: { title: "Trek guides — Adventurepedia", url: `${SITE_URL}/adventurepedia/treks`, type: "website", images: [DEFAULT_OG_IMAGE] },
@@ -30,6 +31,9 @@ export default function TrekGuidesPage() {
 
   return (
     <div className="min-h-screen">
+      <CollectionLd name="Trek guides" description={metadata.description!} path="/adventurepedia/treks"
+        items={treks.map((t) => ({ name: t.name, path: trekGuideHref(t.slug) }))}
+        crumbs={[{ name: "Adventurepedia", path: "/adventurepedia" }, { name: "Trek guides", path: "/adventurepedia/treks" }]} />
       <Navbar />
       <main className="pt-24 lg:pt-28 pb-20">
         <section className="pt-8 sm:pt-12 pb-8" style={{ background: "linear-gradient(180deg, rgba(255,81,0,0.07), transparent 85%)" }}>

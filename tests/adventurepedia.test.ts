@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { GUIDES, TOPICS, type Block, type GuideSection } from "../src/lib/adventurepedia";
+import { GUIDE_SEARCH_TITLES } from "../src/lib/guideTitles";
 import { ACTIVITIES } from "../src/lib/activityGuides";
 import { ACTIVITY_DETAILS, TRAINING } from "../src/lib/activityDetails";
 import { trekAdventures } from "../src/lib/trekGuides";
@@ -70,6 +71,12 @@ test("every guide sits on exactly one shelf, in the reading order TOPICS gives",
 test("health and safety guides say where their facts come from", () => {
   const unsourced = GUIDES.filter((g) => (g.topic === "health" || g.topic === "safety") && !g.sources?.length).map((g) => g.slug);
   assert.deepEqual(unsourced, []);
+});
+
+test("every guide has its own search title that fits in a result", () => {
+  assert.deepEqual(GUIDES.filter((g) => !GUIDE_SEARCH_TITLES[g.slug]).map((g) => g.slug), []);
+  assert.deepEqual(Object.values(GUIDE_SEARCH_TITLES).filter((t) => t.length > 48), []);
+  assert.equal(new Set(Object.values(GUIDE_SEARCH_TITLES)).size, Object.keys(GUIDE_SEARCH_TITLES).length);
 });
 
 test("every internal link in the guides leads to a page and section that exist", () => {

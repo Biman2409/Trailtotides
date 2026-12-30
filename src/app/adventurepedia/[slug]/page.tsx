@@ -11,6 +11,7 @@ import { ArticleLd, HealthNote, ShortVersion, Sources, Updated } from "../articl
 import { InlineContents, SideContents } from "../Contents";
 import { MarkRead } from "../readState";
 import { SITE_URL } from "@/lib/site";
+import { GUIDE_SEARCH_TITLES } from "@/lib/guideTitles";
 
 // Guides that give health advice outside the health and safety topics still carry the note
 const HEALTH_ADVICE = new Set(["getting-fit", "boots-and-feet", "families-and-older-trekkers", "riding-the-high-passes", "trail-craft"]);
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!g) return {};
   const url = `${SITE_URL}${guideHref(g)}`;
   return {
-    title: `${g.short}: Adventurepedia`,
+    title: GUIDE_SEARCH_TITLES[g.slug] ?? g.title,
     description: g.summary,
     alternates: { canonical: url },
     openGraph: { title: `${g.title} — Adventurepedia`, description: g.summary, url, type: "article" },
@@ -47,8 +48,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
   return (
     <div className="min-h-screen">
-      <ArticleLd title={g.title} description={g.summary} path={guideHref(g)} updated={updated}
-        crumbs={[{ name: "Adventurepedia", path: "/adventurepedia" }, { name: topic.label, path: `/adventurepedia?topic=${g.topic}` }, { name: g.short, path: guideHref(g) }]} />
+      <ArticleLd title={g.title} description={g.summary} path={guideHref(g)} updated={updated} sources={g.sources} image={`${guideHref(g)}/opengraph-image`}
+        crumbs={[{ name: "Adventurepedia", path: "/adventurepedia" }, { name: g.short, path: guideHref(g) }]} />
       <MarkRead href={guideHref(g)} />
       <Navbar />
       <main className="pt-28 pb-20 px-5 sm:px-6">

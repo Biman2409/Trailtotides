@@ -4,13 +4,14 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { GUIDES, TOPICS, guideBySlug, guideHref, readMinutes } from "@/lib/adventurepedia";
 import { trekAdventures } from "@/lib/trekGuides";
-import { ACTIVITIES, ELEMENTS } from "@/lib/activityGuides";
+import { ACTIVITIES, ELEMENTS, activityHref } from "@/lib/activityGuides";
 import { adventures } from "@/lib/data";
+import { CollectionLd } from "./article";
 import Library, { type ActivityTile, type GuideCard, type PathPhase, type TrekTile } from "./Library";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Adventurepedia: Guides to Adventure in India",
+  title: "Trekking and Adventure Guides for India",
   description: "Guides to every adventure in India, from trekking and rafting to diving and skiing, a guide to every trek, and the essentials: altitude, weather, fitness, permits.",
   alternates: { canonical: `${SITE_URL}/adventurepedia` },
   openGraph: { title: "Adventurepedia — Trail to Tides", url: `${SITE_URL}/adventurepedia`, type: "website", images: [DEFAULT_OG_IMAGE] },
@@ -61,6 +62,8 @@ export default function AdventurepediaPage() {
 
   return (
     <div className="min-h-screen">
+      <CollectionLd name="Adventurepedia" description={metadata.description!} path="/adventurepedia"
+        items={[...GUIDES.map((g) => ({ name: g.title, path: guideHref(g) })), ...ACTIVITIES.map((a) => ({ name: `${a.type} in India`, path: activityHref(a) }))]} />
       <Navbar />
       <main className="pt-24 lg:pt-28 pb-20">
         <Library guides={guides} topics={TOPICS.map(({ id, label, blurb }) => ({ id, label, blurb }))} treks={{ count: allTreks.length, featured }} activities={activities} elements={ELEMENTS} path={path} />

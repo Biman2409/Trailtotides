@@ -5,6 +5,7 @@ import { jsonLd } from "@/lib/jsonLd";
 import type { Guide, Source } from "@/lib/adventurepedia";
 import { Rich } from "./blocks";
 import { SITE_URL } from "@/lib/site";
+import { absoluteUrl } from "@/lib/seo";
 
 export function ShortVersion({ items }: { items: string[] }) {
   return (
@@ -63,21 +64,42 @@ export function HealthNote({ kind = "health", reviewer }: { kind?: "health" | "a
 }
 
 /** Article and breadcrumb structured data for one page */
-export function ArticleLd({ title, description, path, updated, crumbs }: {
-  title: string; description: string; path: string; updated: string; crumbs: { name: string; path: string }[];
+export function ArticleLd({ title, description, path, updated, image, sources, crumbs }: {
+  title: string; description: string; path: string; updated: string; image?: string; sources?: Source[]; crumbs: { name: string; path: string }[];
 }) {
   const url = `${SITE_URL}${path}`;
   const data = [
     {
       "@context": "https://schema.org", "@type": "Article", headline: title, description, url, mainEntityOfPage: url,
       dateModified: updated, inLanguage: "en-IN",
-      author: { "@type": "Organization", name: "Trail to Tides", url: SITE_URL },
-      publisher: { "@type": "Organization", name: "Trail to Tides", url: SITE_URL },
+      ...(image ? { image: absoluteUrl(image) } : {}),
+      // The outside sources listed at the foot of the page
+      ...(sources?.length ? { citation: sources.map((s) => ({ "@type": "CreativeWork", name: s.label, url: s.url })) } : {}),
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      author: { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "Trail to Tides", url: SITE_URL },
+      publisher: { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "Trail to Tides", url: SITE_URL, logo: { "@type": "ImageObject", url: `${SITE_URL}/icon`, width: 512, height: 512 } },
     },
     {
       "@context": "https://schema.org", "@type": "BreadcrumbList",
       itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: `${SITE_URL}${c.path}` })),
     },
+  ];
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />;
+}
+
+/** Structured data for a page that lists other pages: what it is, and the list in order */
+export function CollectionLd({ name, description, path, items, crumbs }: {
+  name: string; description: string; path: string; items: { name: string; path: string }[]; crumbs?: { name: string; path: string }[];
+}) {
+  const list = (entries: { name: string; path: string }[], key: "url" | "item") =>
+    entries.map((e, i) => ({ "@type": "ListItem", position: i + 1, name: e.name, [key]: `${SITE_URL}${e.path}` }));
+  const data = [
+    {
+      "@context": "https://schema.org", "@type": "CollectionPage", name, description, url: `${SITE_URL}${path}`, inLanguage: "en-IN",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      mainEntity: { "@type": "ItemList", numberOfItems: items.length, itemListElement: list(items, "url") },
+    },
+    ...(crumbs ? [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: list(crumbs, "item") }] : []),
   ];
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(data) }} />;
 }

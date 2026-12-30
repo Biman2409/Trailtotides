@@ -9,7 +9,7 @@ import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Am I ready? A pre-trek readiness checklist",
+  title: "Am I Fit to Trek? A Pre-Trek Checklist",
   description: "Check you're ready for a trek or adventure in India: fitness, health, kit, paperwork and safety, with the guide to read for anything you haven't done yet.",
   alternates: { canonical: `${SITE_URL}/adventurepedia/ready` },
   openGraph: { title: "Am I ready? — Adventurepedia", url: `${SITE_URL}/adventurepedia/ready`, type: "website", images: [DEFAULT_OG_IMAGE] },

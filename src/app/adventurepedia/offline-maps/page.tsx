@@ -14,12 +14,15 @@ import {
 import TrekDownloadCard from "./TrekDownloadCard";
 import Checklist from "./Checklist";
 import { SITE_URL } from "@/lib/site";
+import { GUIDE_SEARCH_TITLES } from "@/lib/guideTitles";
+import { GUIDES_UPDATED, guideBySlug } from "@/lib/adventurepedia";
+import { ArticleLd } from "../article";
 
 export const metadata: Metadata = {
-  title: "Adventurepedia: Trek GPX Trails, Offline",
+  title: GUIDE_SEARCH_TITLES["offline-maps"],
   description: "Download a trek's GPX trail, load it into Organic Maps, OsmAnd or Gaia GPS, and follow it with no signal. Plus GPS watches and troubleshooting.",
   alternates: { canonical: `${SITE_URL}/adventurepedia/offline-maps` },
-  openGraph: { title: "Adventurepedia: Take your trek offline", url: `${SITE_URL}/adventurepedia/offline-maps`, type: "article", images: [DEFAULT_OG_IMAGE] },
+  openGraph: { title: "Take your trek offline — Adventurepedia", url: `${SITE_URL}/adventurepedia/offline-maps`, type: "article", images: [DEFAULT_OG_IMAGE] },
 };
 
 // ── Building blocks ──────────────────────────────────────────────────────────
@@ -115,6 +118,8 @@ export default function OfflineMapsPage() {
 
   return (
     <div className="min-h-screen">
+      <ArticleLd title="Take your trek offline" description={metadata.description!} path="/adventurepedia/offline-maps" updated={guideBySlug("offline-maps")?.updated ?? GUIDES_UPDATED} image="/opengraph-image"
+        crumbs={[{ name: "Adventurepedia", path: "/adventurepedia" }, { name: "Offline maps", path: "/adventurepedia/offline-maps" }]} />
       <MarkRead href="/adventurepedia/offline-maps" />
       <Navbar />
       <main className="pt-28 pb-20 px-5 sm:px-6">
