@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
+// Drawn once when the site is built, not on request
 export const alt = "Trail to Tides — Find, Compare & Plan Adventures in India & Nepal";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

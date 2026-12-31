@@ -123,10 +123,10 @@ export async function generateStaticParams() {
   return adventures.map((a) => ({ slug: a.slug }));
 }
 
-// Static HTML, rebuilt at most every 10 minutes to pick up newly approved operators and
-// reviews. Everything per visitor (sign-in, health notes, the Explore page they came from)
+// Static HTML, rebuilt at most every 6 hours so past start dates drop off. Approving or changing an
+// operator listing, and adding or deleting a review, each refresh the page right away. Everything per visitor (sign-in, health notes, the Explore page they came from)
 // is read in the browser, so Google and every visitor get the cached page.
-export const revalidate = 600;
+export const revalidate = 21600;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

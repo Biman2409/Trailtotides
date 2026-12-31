@@ -20,6 +20,16 @@ const CSP = [
   "report-uri /api/csp-report",
 ].join("; ");
 
+// Filtered, searched and map-positioned variants of a listing page show the same page as the clean
+// one (their canonical): keep them out of the index, but follow their links. These are the address
+// parameters the listing pages read; add a new one here when a page starts using it.
+const LISTING_PARAMS = [
+  "q", "type", "state", "subRegion", "difficulty", "dur", "month", "max", "ace", "editor", // shared filters
+  "region", "sort", "view", "show", "saved", "scroll", // Explore
+  "a", "group", "only", "near", "r", "nn", // Map
+  "activity", // Stories
+];
+
 const nextConfig: NextConfig = {
   // Don't advertise the framework in every response
   poweredByHeader: false,
@@ -51,6 +61,11 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: CSP },
         ],
       },
+      ...LISTING_PARAMS.map((key) => ({
+        source: "/(explore|map|stories|operators|destinations|adventurepedia/treks)",
+        has: [{ type: "query" as const, key }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+      })),
       {
         // Sitemap and robots should be cached but refreshed periodically
         source: "/(sitemap.xml|robots.txt|manifest.json)",

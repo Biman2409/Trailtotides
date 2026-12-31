@@ -44,8 +44,18 @@ const sortFrom = (p: URLSearchParams): SortKey | null => {
 };
 
 export default function ExploreClient() {
+  return <ExploreView searchParams={useSearchParams()} />;
+}
+
+/** Explore with nothing picked: what the saved page holds until the browser reads the address */
+export function ExploreDefault() {
+  return <ExploreView searchParams={NO_PARAMS} />;
+}
+
+const NO_PARAMS = new URLSearchParams();
+
+function ExploreView({ searchParams }: { searchParams: URLSearchParams }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const monthIdx = currentMonthIndexIST();
   const { ace: fitAce, ready: profileReady } = useFitnessProfile();
 

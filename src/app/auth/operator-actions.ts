@@ -93,7 +93,8 @@ async function writeJsonFile(
 }
 
 // Operator profiles and listings are JSON files in Storage. Reading them means listing and
-// downloading every file, so the lists are cached and only rebuilt after a write (or hourly).
+// downloading every file, so the lists are cached and only rebuilt after a write (or every 6 hours: a shorter
+// time here would also shorten how long the adventure pages that read them are kept).
 const OPERATOR_DATA_TAG = "operator-data";
 
 async function listAllFiles(
@@ -120,7 +121,7 @@ const cachedOperatorProfiles = unstable_cache(async (): Promise<OperatorProfile[
     files.map((f) => readJsonFile(adminClient, "operator-profiles", f.name))
   );
   return profiles.filter(Boolean) as OperatorProfile[];
-}, ["operator-profiles"], { tags: [OPERATOR_DATA_TAG], revalidate: 3600 });
+}, ["operator-profiles"], { tags: [OPERATOR_DATA_TAG], revalidate: 21600 });
 
 export async function getAllOperatorProfiles(): Promise<OperatorProfile[]> {
   return cachedOperatorProfiles();
@@ -136,7 +137,7 @@ const cachedOperatorSubmissions = unstable_cache(async (): Promise<OperatorSubmi
   return result.sort(
     (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   );
-}, ["operator-submissions"], { tags: [OPERATOR_DATA_TAG], revalidate: 3600 });
+}, ["operator-submissions"], { tags: [OPERATOR_DATA_TAG], revalidate: 21600 });
 
 export async function getAllOperatorSubmissions(): Promise<OperatorSubmission[]> {
   return cachedOperatorSubmissions();
