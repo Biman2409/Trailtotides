@@ -1,6 +1,7 @@
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { adventures } from "@/lib/data";
+import { ACE_AXES, difficultyOf, getACE } from "@/lib/ace";
 import AceContent, { type AceTrek } from "./AceContent";
 import { SITE_URL } from "@/lib/site";
 
@@ -16,25 +17,37 @@ export const metadata = {
   alternates: { canonical: `${SITE_URL}/ace` },
 };
 
-// Scores run stamina, power, strength, agility, water, altitude, focus, nerve.
-// `tone` is the difficulty level whose colour the trek wears (3 moderate … 5 advanced).
-const EXAMPLE_TREKS: Omit<AceTrek, "name" | "image">[] = [
-  { slug: "goechala",         grade: "Moderate", tone: 3, blurb: "Mostly stamina and altitude, on kind ground.",               values: [3, 2, 2, 2, 0, 3, 2, 1] },
-  { slug: "rupin-pass",       grade: "Hard",     tone: 4, blurb: "Harder footing and more exposure: loose snow, steep descents.", values: [4, 3, 3, 4, 0, 4, 3, 3] },
-  { slug: "pin-parvati-pass", grade: "Advanced", tone: 5, blurb: "17,457ft, glaciers and remote crossings.",                   values: [5, 4, 4, 4, 2, 5, 4, 5] },
+// One trek each at Moderate, Hard and Extreme. Their scores and difficulty come from the adventures
+// themselves, so this page always says the same as the trek's own.
+const EXAMPLE_TREKS = [
+  { slug: "kedarkantha-trek", blurb: "Steady climbing on clear trails to a 3,800 m summit." },
+  { slug: "rupin-pass",       blurb: "Harder footing and more exposure: loose snow, steep descents." },
+  { slug: "pin-parvati-pass", blurb: "A 5,319 m pass, glaciers and remote crossings." },
 ];
+
+/** The difficulty level whose colour the trek wears */
+const TONE: Record<string, AceTrek["tone"]> = { Moderate: 3, Hard: 4 };
+
+/** Everything the page needs from one adventure; values run stamina … nerve */
+function example(slug: string) {
+  const adv = adventures.find((a) => a.slug === slug);
+  if (!adv) throw new Error(`ACE page example not found: ${slug}`);
+  const ace = getACE(adv);
+  return { slug, name: adv.name, image: adv.heroImage, grade: difficultyOf(adv), values: ACE_AXES.map((k) => ace[k]) };
+}
 
 export default function ACEPage() {
   // Look the treks up here so the full adventure list stays out of the client bundle
-  const treks: AceTrek[] = EXAMPLE_TREKS.map(t => {
-    const adv = adventures.find(a => a.slug === t.slug);
-    return { ...t, name: adv?.name ?? t.slug, image: adv?.heroImage };
+  const treks: AceTrek[] = EXAMPLE_TREKS.map((t) => {
+    const e = example(t.slug);
+    return { ...e, blurb: t.blurb, tone: TONE[e.grade] ?? 5 };
   });
+  const { image, grade, values } = example("rishikesh-river-rafting");
 
   return (
     <div className="min-h-screen" style={{ background: "var(--bg-page)" }}>
       <Navbar />
-      <AceContent treks={treks} raftingImage={adventures.find(a => a.slug === "rishikesh-river-rafting")?.heroImage} />
+      <AceContent treks={treks} rafting={{ image, grade, values }} />
       <Footer />
     </div>
   );

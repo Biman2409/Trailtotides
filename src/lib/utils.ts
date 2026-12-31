@@ -11,5 +11,8 @@ export const count = (n: number, one: string, many = `${one}s`) => `${n.toLocale
 /** "Close by" up to a kilometre or so, then "12 km away" */
 export const kmAway = (km: number) => (Math.round(km) < 2 ? "Close by" : `${Math.round(km).toLocaleString("en-IN")} km away`);
 
+/** Metres from an altitude as written: "4,607 m (Viewpoint 1)" is 4607. Stripping every non-digit made it 46,071. 0 when unknown */
+export const metresOf = (altitude?: string | null) => Number((altitude?.match(/[\d,]+/)?.[0] ?? "").replace(/,/g, "")) || 0;
+
 /** "Himachal Pradesh / Ladakh" is two places, not a third */
 export const statesOf = (state: string) => state.split(" / ");

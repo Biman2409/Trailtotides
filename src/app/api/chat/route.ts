@@ -9,7 +9,7 @@ import { stripEmphasis } from "@/lib/emphasis";
 import { nextSteps, trainingTip, AXIS_LABEL } from "@/lib/fitness";
 import { fromPrice, operatorPriceOf } from "@/lib/leadPrices";
 import { parseTrip, applyTrip, hasTrip, fitsTrip, failingChecks, tripPhrase, relaxedNote, kmFrom, type Check, type TripAsk } from "@/lib/tripAsk";
-import { inr } from "@/lib/utils";
+import { inr, metresOf } from "@/lib/utils";
 
 // Gemini's free tier via its OpenAI-compatible endpoint — no billing required.
 // https://ai.google.dev/gemini-api/docs/openai
@@ -425,7 +425,7 @@ function pickFallback(query: string, ace: ACE | null, limit = 3) {
   const minAlt = /\b(?:above|over|more than|higher than)\s*(\d[\d,]{2,})\s*m/i.exec(query);
   if (minAlt) {
     const need = Number(minAlt[1].replace(/,/g, ""));
-    const high = adventures.filter((a) => Number((a.altitude ?? "").replace(/[^\d.]/g, "")) >= need);
+    const high = adventures.filter((a) => metresOf(a.altitude) >= need);
     list = [...list.filter((a) => high.includes(a)), ...high.filter((a) => !list.includes(a))];
   }
   if (BEGINNER_WORDS.test(query)) {

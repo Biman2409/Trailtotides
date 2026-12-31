@@ -30,11 +30,10 @@ export type AceTrek = {
 
 type Profile = { id: string; name: string; grade: string; color: string; values: number[]; blurb: string; slug?: string; image?: string };
 
-// Same scores as the adventure page (total 14, Moderate): water is the real ask; low altitude
-// and close to town, so altitude 0 and nerve stays low
-const RISHIKESH_RAFTING: Profile = {
-  id: "rishikesh-river-rafting", name: "Rishikesh River Rafting", grade: "Moderate", color: "var(--ace-water)",
-  values: [2, 2, 1, 2, 4, 0, 2, 1], blurb: "The Ganga's rapids, close to town and at low altitude.",
+// Its photo, difficulty and scores come from the adventure, looked up on the server
+const RISHIKESH_RAFTING = {
+  id: "rishikesh-river-rafting", name: "Rishikesh River Rafting", color: "var(--ace-water)",
+  blurb: "The Ganga's rapids, close to town and at low altitude.",
   slug: "rishikesh-river-rafting",
 };
 
@@ -132,11 +131,10 @@ const panel: React.CSSProperties = { background: "var(--ace-panel)", border: "1p
 
 /* ── Page ─────────────────────────────────────────────────────── */
 
-export default function AceContent({ treks, raftingImage }: { treks: AceTrek[]; raftingImage?: string }) {
+export default function AceContent({ treks, rafting }: { treks: AceTrek[]; rafting: Pick<AceTrek, "image" | "grade" | "values"> }) {
   const profiles: Profile[] = [
     ...treks.map(t => ({ id: t.slug, name: t.name, grade: t.grade, color: `var(--lv-${t.tone})`, values: t.values, blurb: t.blurb, slug: t.slug, image: t.image })),
-    // The adventure's own hero, looked up on the server, so the two always match
-    { ...RISHIKESH_RAFTING, image: raftingImage ?? RISHIKESH_RAFTING.image },
+    { ...RISHIKESH_RAFTING, ...rafting },
   ];
   return (
     <MotionConfig reducedMotion="user">

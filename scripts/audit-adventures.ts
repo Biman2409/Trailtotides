@@ -2,6 +2,7 @@
 // Run: node --import ./tests/register.mjs scripts/audit-adventures.ts
 import { adventures } from "../src/lib/data";
 import { getACE, hasRealACE, computeDifficulty } from "../src/lib/ace";
+import { metresOf } from "../src/lib/utils";
 import { textOf } from "../src/lib/adventureText";
 const rows = adventures.map((a) => {
   const ace = getACE(a);
@@ -26,7 +27,7 @@ for (const a of adventures) {
   if (a.ace && hasRealACE(a)) for (const [k, v] of Object.entries(a.ace)) if (!Number.isInteger(v) || v < 0 || v > 5) problems.push(`${a.slug}: ACE ${k}=${v} out of range`);
   if (["Diving", "River Rafting", "Kayaking"].includes(a.type) && ace.water === 0) problems.push(`${a.slug}: water activity with water 0`);
   if (!["Diving", "River Rafting", "Kayaking"].includes(a.type) && ace.water > 0) problems.push(`${a.slug}: water ${ace.water} on a ${a.type}`);
-  const altM = a.altitude ? Number(a.altitude.replace(/[^\d.]/g, "")) : 0;
+  const altM = metresOf(a.altitude);
   if (altM >= 5000 && ace.altitude < 5) problems.push(`${a.slug}: ${altM}m but altitude axis ${ace.altitude}`);
   if (altM >= 4000 && altM < 5000 && ace.altitude < 4) problems.push(`${a.slug}: ${altM}m but altitude axis ${ace.altitude}`);
   if (altM > 0 && altM < 3000 && ace.altitude > 2) problems.push(`${a.slug}: ${altM}m but altitude axis ${ace.altitude}`);

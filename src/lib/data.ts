@@ -702,7 +702,7 @@ export const adventures: Adventure[] = [
     lat: 27.58704, lng: 88.18714,
     description: "Goechala is Sikkim's premier trek — 9 days through the Kanchendzonga National Park to **Viewpoint 1 at about 4,600 m, facing the south wall of Kangchenjunga** (Goecha La itself, at 4,940 m, is closed to trekkers), the world's third highest mountain, which **fills the entire horizon at arm's reach**. On the way, **the rhododendron forest between Yuksom and Dzongri** is among the most biodiverse — and globally rare — on Earth.",
     whoFor: "You've slept above 4,000 m without getting properly sick · You can take 9 days on the trail, plus a 7–8 hour drive each way from Bagdogra to Yuksom · You'll start at 2–3am for Kangchenjunga at sunrise from View Point 1 · Trekkers' huts and tents are fine: cold nights near 4,000 m",
-    ace: { stamina:5, power:3, strength:4, agility:3, water:1, altitude:5, focus:4, nerve:3 },
+    ace: { stamina:5, power:3, strength:4, agility:3, water:1, altitude:4, focus:4, nerve:3 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹20,000", googleRating: 4.8, website: "https://www.bikatadventures.com/Home/Itinerary/goechala-trek" },
       { name: "Indiahikes", verified: true, priceFrom: "₹20,000", googleRating: 4.8, website: "https://indiahikes.com/goechala" },
@@ -747,7 +747,7 @@ export const adventures: Adventure[] = [
     lat: 31.15113, lng: 78.43218,
     description: "Har Ki Dun — 'valley of gods' — is one of Garhwal's most beautiful cradle valleys, ringed by Swargarohini, Black Peak and the Fateh Parvat massif. **The valley floor with Swargarohini I towering above** is one of the finest campsite views in the Himalaya, and **ancient wooden temples and the sun-worshipping Har Ki Dun village** are a rare window into traditional mountain life, amid pristine forest.",
     whoFor: "You can walk 11–12 km a day on a gradual valley trail · You like old villages and wooden temples: Osla and Seema are on the way · You want a long-season trek without a high pass: it runs Mar–Jun and Sep–Dec · Good walking fitness is enough: nothing technical",
-    ace: { stamina:4, power:2, strength:4, agility:3, water:1, altitude:3, focus:3, nerve:2 },
+    ace: { stamina:4, power:2, strength:3, agility:3, water:1, altitude:3, focus:3, nerve:2 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹14,000", googleRating: 4.8, website: "https://www.bikatadventures.com/Home/Itinerary/har-ki-dun-trek" },
       { name: "Indiahikes", verified: true, priceFrom: "₹15,000", googleRating: 4.8, website: "https://indiahikes.com/har-ki-dun-trek" },
@@ -975,8 +975,8 @@ export const adventures: Adventure[] = [
     region: "Himalayas", state: "Jammu & Kashmir", type: "Trekking", difficulty: "Moderate",
     duration: "3–5 days", durationDays: "4 days", durationRange: "4 days",
     distance: "35 km", distanceRange: "35 km", altitude: "4,196 m",
-    // Hand-set ACE: meadow walking up to the lakes at about 4,200 m (altitude as Kashmir Great Lakes)
-    ace: { stamina:2, power:1, strength:1, agility:1, water:1, altitude:4, focus:1, nerve:1 },
+    // Hand-set ACE: easy meadow ground, but 35 km in 4 days, 6–7 hours a day, nights near 4,000 m and no one around
+    ace: { stamina:3, power:2, strength:2, agility:2, water:1, altitude:4, focus:2, nerve:2 },
     baseCamp: "Doodhpathri",
     bestSeason: "Jul–Aug", bestMonths: ["Jul","Aug"],
     heroImage: "https://eylgddhfxzxwovcodihx.supabase.co/storage/v1/object/public/adventure-images/doodhpathri-v2.jpeg",
@@ -1022,7 +1022,7 @@ export const adventures: Adventure[] = [
     lat: 30.89961, lng: 78.47833,
     description: "Gulabi Kantha — 'pink ridge' — is named for **the spring rhododendron bloom that turns entire hillsides deep pink** against the white Gangotri peaks. From its 3,836 m top the views sweep across **Kedarnath, Kedardome and Meru**, and as **a relatively short, accessible route for its altitude**, it's one of Uttarkashi's most rewarding moderate treks.",
     whoFor: "You have only a few days and want one big climb to over 3,800 m · You can climb steeply for 5–6 hours with a daypack · You want close views of Bandarpunch and Swargarohini · Tent camping is fine: nights near freezing at the top, even in summer",
-    ace: { stamina:2, power:2, strength:2, agility:2, water:1, altitude:4, focus:2, nerve:2 }, // 4,023 m top: altitude 4, like other treks above 4,000 m
+    ace: { stamina:2, power:2, strength:2, agility:2, water:1, altitude:3, focus:2, nerve:2 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹10,900", googleRating: 4.7, website: "https://trekthehimalayas.com/gulabi-kantha-trek" },
     ],
@@ -1062,7 +1062,7 @@ export const adventures: Adventure[] = [
     lat: 28.47208, lng: 83.70860,
     description: "Khopra Danda is a hidden gem of the Annapurna Conservation Area — **a quieter alternative to ABC and the Annapurna Circuit, with far fewer trekkers**. Its ridge teahouse at 3,636 m has a 360° panorama, and **at dawn, Dhaulagiri to the west and the entire Annapurna South face to the east** make it one of Nepal's great unsung viewpoints.",
     whoFor: "You want Annapurna and Dhaulagiri views without the crowds of the big trails · You can climb steep forest trail for 5–6 hours with a daypack · Simple community lodges are fine: dorm rooms, dal bhat, few hot showers · You can take 10–11 days off: 9 on the trail, plus the drive from Pokhara and a spare day · You're Indian: no visa needed, just a passport or voter ID",
-    ace: { stamina:3, power:2, strength:3, agility:2, water:1, altitude:4, focus:2, nerve:2 }, // altitude 4: the Khayer Lake day reaches 4,660 m
+    ace: { stamina:4, power:3, strength:3, agility:2, water:1, altitude:4, focus:2, nerve:2 }, // altitude 4: the Khayer Lake day reaches 4,660 m
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹40,000", googleRating: 4.7, website: "https://trekthehimalayas.com/KhopraRidge" },
     ],
@@ -1134,7 +1134,7 @@ export const adventures: Adventure[] = [
     lat: 30.48841, lng: 79.33252,
     description: "The Panch Kedar pilgrimage links **five ancient Shiva temples** across the Garhwal Himalaya — Kedarnath, Madmaheshwar, Tungnath, Rudranath and Kalpeshwar — over 13 days on foot and by road between the trailheads, through remote villages, alpine meadows and sacred mountain landscape. **Tungnath, the world's highest Shiva temple, with Kedarnath and Chaukhamba behind it**, is among the most powerful moments in Indian trekking, and the circuit **connects Hindu mythology to Himalayan wilderness seamlessly**.",
     whoFor: "The five Shiva temples are the point: Kedarnath, Madhyamaheshwar, Tungnath, Rudranath, Kalpeshwar · You can take 13 days off and walk 10 km or more on most of them · Simple dharamshalas and village homestays are fine · You can handle one hard day to Rudranath: close to 2,000 m of climbing",
-    ace: { stamina:5, power:3, strength:4, agility:3, water:1, altitude:4, focus:4, nerve:3 },
+    ace: { stamina:5, power:3, strength:4, agility:3, water:1, altitude:3, focus:4, nerve:3 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹64,500", googleRating: 4.7, website: "https://trekthehimalayas.com/panchkedar-trek" },
     ],
@@ -1248,8 +1248,8 @@ export const adventures: Adventure[] = [
     region: "Himalayas", state: "Uttarakhand", type: "Trekking", difficulty: "Hard",
     duration: "7+ days", durationDays: "6 days", durationRange: "6 days",
     distance: "26 km", distanceRange: "26 km", altitude: "3,868 m",
-    // Hand-set ACE (was estimated from the grade): 4,115 m high point, remote Garhwal villages
-    ace: { stamina:3, power:2, strength:2, agility:2, water:1, altitude:4, focus:2, nerve:3 },
+    // Hand-set ACE (was estimated from the grade): 3,868 m high point, remote Garhwal villages
+    ace: { stamina:3, power:2, strength:2, agility:2, water:1, altitude:3, focus:2, nerve:3 },
     bestSeason: "May–Jun, Sep–Oct", bestMonths: ["May","Jun","Sep","Oct"],
     heroImage: "https://eylgddhfxzxwovcodihx.supabase.co/storage/v1/object/public/adventure-images/ranthan-kharak-v2.jpeg",
     galleryImages: ["https://eylgddhfxzxwovcodihx.supabase.co/storage/v1/object/public/adventure-images/ranthan-kharak-v2.jpeg"],
@@ -1318,7 +1318,7 @@ export const adventures: Adventure[] = [
     lat: 30.74352, lng: 79.35700,
     description: "Satopanth is one of Uttarakhand's most sacred and isolated high lakes — **a perfectly triangular glacial lake at about 4,350 m**, said to be where **Brahma, Vishnu and Shiva meditate at its three corners**. It's reached along the Badrinath Valley and the spectacular Alaknanda gorge, and **Swargarohini, Chaukhamba and Neelkanth reflected in its clear water** make it one of the most striking high-altitude lakes in the Himalaya.",
     whoFor: "You've slept above 4,000 m without getting properly sick · You're steady on boulders and glacier moraine for whole days · The sacred lake below Chaukhamba and Neelkanth matters to you · Tent camping is fine: sub-zero nights at the lake",
-    ace: { stamina:4, power:3, strength:4, agility:4, water:2, altitude:5, focus:4, nerve:3 },
+    ace: { stamina:4, power:3, strength:4, agility:4, water:2, altitude:4, focus:4, nerve:3 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹22,500", googleRating: 4.7, website: "https://trekthehimalayas.com/Satopanth-Lake-Trek" },
     ],

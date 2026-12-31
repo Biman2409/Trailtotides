@@ -1,6 +1,7 @@
 import { adventures, type Adventure, type Month } from "@/lib/data";
 import { fromPrice } from "@/lib/leadPrices";
 import { getACE, computeDifficulty } from "@/lib/ace";
+import { metresOf } from "@/lib/utils";
 
 // Destination pages (/destinations/<slug>): every region with at least two adventures,
 // built from the adventure data so they stay in step with it. An adventure listed under
@@ -44,7 +45,7 @@ export function lowestPrice(a: Adventure): number {
 
 const days = (a: Adventure) => parseInt(a.durationDays, 10) || 0;
 // "5,359 m (Tanglang La)" → 5359
-const metres = (a: Adventure) => parseInt((a.altitude?.match(/[\d,]+/)?.[0] ?? "").replace(/,/g, ""), 10) || 0;
+const metres = (a: Adventure) => metresOf(a.altitude);
 /** The altitude without its pass name: "5,359 m" */
 export const altitudeOf = (a: Adventure) => a.altitude?.match(/[\d,]+\s*m/)?.[0] ?? "";
 

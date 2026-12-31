@@ -1,4 +1,5 @@
 import type { Adventure, ACEAxes } from "./data";
+import { metresOf } from "./utils";
 
 // ─── Re-export ACEAxes as ACE for convenience ──────────────────────────────────
 
@@ -84,8 +85,8 @@ const DIFFICULTY_LEVEL: Record<string, number> = { Easy: 1, Moderate: 2, Hard: 3
 
 /** Altitude band (1–5) from a string like "5,359 m"; 0 when unknown */
 function altitudeLevel(alt?: string): number {
-  const m = alt ? Number(alt.replace(/[^\d.]/g, "")) : NaN;
-  if (!m || Number.isNaN(m)) return 0;
+  const m = metresOf(alt);
+  if (!m) return 0;
   return m < 1500 ? 1 : m < 2500 ? 2 : m < 3500 ? 3 : m < 4500 ? 4 : 5;
 }
 

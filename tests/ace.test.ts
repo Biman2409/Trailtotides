@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { adventures } from "../src/lib/data";
+import { metresOf } from "../src/lib/utils";
 import { getACE, hasRealACE, computeMatchScore, computeDifficulty, difficultyOf, READY_MIN, STRETCH_MIN, type ACE } from "../src/lib/ace";
 import { computeAceFromAnswers, combineDualAxis, computeDecayMultipliers, NOT_SURE, MIN_TOTAL_MULTIPLIER, QUICK_QUESTION_COUNT, FULL_QUESTION_COUNT } from "../src/lib/matchmakerScoring";
 import { CAPABILITY_QUESTIONS } from "../src/lib/matchmakerQuestions";
@@ -34,7 +35,7 @@ test("water activities need water; nothing on land needs water above 4", () => {
 
 test("adventures above 5,000 m need altitude 5 unless they're an estimate", () => {
   for (const a of adventures) {
-    const m = Number((a.altitude ?? "").replace(/[^\d.]/g, ""));
+    const m = metresOf(a.altitude);
     if (m >= 5000 && hasRealACE(a)) assert.equal(getACE(a).altitude, 5, a.slug);
   }
 });
@@ -55,11 +56,27 @@ test("every adventure has a hand-set ACE profile (no estimates left)", () => {
 
 test("the Altitude axis follows the top altitude (≥4,000 m: 4+; under 3,000 m: 2 or less)", () => {
   for (const a of adventures) {
-    const m = Number((a.altitude ?? "").replace(/[^\d.]/g, ""));
+    const m = metresOf(a.altitude);
     if (!m || a.type === "River Rafting") continue;
     if (m >= 4000) assert.ok(getACE(a).altitude >= 4, `${a.slug} ${m} m, altitude ${getACE(a).altitude}`);
     if (m < 3000) assert.ok(getACE(a).altitude <= 2, `${a.slug} ${m} m, altitude ${getACE(a).altitude}`);
   }
+});
+
+// The hand-set scores had drifted: a 4,346 m lake asked for more than a 4,732 m one, and two treks kept
+// the score of an old, higher altitude after the height was corrected
+test("treks at the same height ask the same of Altitude", () => {
+  for (const a of adventures.filter((x) => x.type === "Trekking")) {
+    const m = metresOf(a.altitude), s = getACE(a).altitude;
+    assert.ok(m > 1000 && m < 7000, `${a.slug} reads as ${m} m`);
+    if (m < 3000) assert.ok(s <= 2, `${a.slug} ${m} m, altitude ${s}`);
+    else assert.equal(s, m < 3900 ? 3 : m < 4750 ? 4 : 5, `${a.slug} ${m} m, altitude ${s}`);
+  }
+});
+
+test("a height with a place name in brackets keeps its own digits", () => {
+  assert.equal(metresOf("4,607 m (Viewpoint 1)"), 4607);
+  assert.equal(metresOf(undefined), 0);
 });
 
 test("difficulty labels sit where the routes do (calibration anchors)", () => {

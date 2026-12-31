@@ -3,7 +3,7 @@
 // trails), so it always agrees with the trek's own page. What isn't anywhere else (how to get
 // there, permits) lives here. Travel times are approximate and roads change: guides say so.
 
-import { count } from "@/lib/utils";
+import { count, metresOf } from "@/lib/utils";
 import { adventures, type Adventure, type Month } from "./data";
 import { getTrail } from "./trails";
 import { difficultyOf } from "./ace";
@@ -150,7 +150,7 @@ export function permitNotes(a: Adventure): string[] {
 export const MONTHS: Month[] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function altitudeM(a: Adventure) {
-  return a.altitude ? parseFloat(a.altitude.replace(/[^0-9.]/g, "")) || 0 : 0;
+  return metresOf(a.altitude);
 }
 
 /** What the months a trek runs in mean for the person going */

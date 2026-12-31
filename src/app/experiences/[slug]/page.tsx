@@ -1,4 +1,4 @@
-import { kmAway } from "@/lib/utils";
+import { kmAway, metresOf } from "@/lib/utils";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
@@ -182,7 +182,7 @@ export default async function ExperiencePage({ params }: Props) {
 
   const ace = getACE(adventure);
   const difficulty = computeDifficulty(ace);
-  const altM = adventure.altitude ? parseFloat(adventure.altitude.replace(/[^0-9.]/g, "")) : 0;
+  const altM = metresOf(adventure.altitude);
   const showAltitudeWarning = ace.altitude >= 4;
   const showFatalFallWarning = ace.focus >= 5;
   const showExtremeIsolationWarning = ace.nerve >= 5;

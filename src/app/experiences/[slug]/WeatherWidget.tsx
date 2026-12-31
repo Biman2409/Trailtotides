@@ -5,6 +5,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useTheme } from "next-themes";
+import { metresOf } from "@/lib/utils";
 import {
   Cloud, CloudRain, CloudSnow, Sun, Wind, Droplets,
   CloudLightning, CloudDrizzle, CloudFog, Thermometer, CalendarDays, MapPin,
@@ -210,7 +211,7 @@ export function WeatherDetails({ weather, lat, lng, locationName, altitude, isBa
   }
 
   const willUseHistorical = !!selectedDate && diffFromToday(selectedDate) > 15;
-  const altM = altitude ? parseFloat(altitude.replace(/[^0-9.]/g, "")) : null;
+  const altM = metresOf(altitude) || null;
   const w = weather.current;
 
   const detail = (icon: React.ReactNode, label: string, value: React.ReactNode) => (
