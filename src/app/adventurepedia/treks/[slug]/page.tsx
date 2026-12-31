@@ -19,6 +19,7 @@ import { sunTimes, clock } from "@/lib/sun";
 import {
   trekAdventures, trekGuide, trekGuideHref, MONTHS, seasonNotes, acclimatisation, profile, packingNotes, permitNotes, priceRange, splitList,
 } from "@/lib/trekGuides";
+import { HERO_SIZES, photoBlur } from "@/lib/photoBlur";
 import { monthListHref } from "@/lib/trekLists";
 import { MONTH_NAMES } from "@/lib/homeCuration";
 import { Rich, BlockView, serif } from "../../blocks";
@@ -205,7 +206,7 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
 
       {/* ── Hero ── */}
       <header className="relative h-[52vh] min-h-[380px] max-h-[560px] overflow-hidden">
-        <Image src={a.heroImage} alt={a.name} fill priority sizes="100vw" className="object-cover" />
+        <Image src={a.heroImage} alt={a.name} fill priority sizes={HERO_SIZES} {...photoBlur(a.heroImage)} className="object-cover" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.1) 35%, rgba(0,0,0,0.75) 100%)" }} />
         <div className="absolute inset-x-0 bottom-0 px-5 sm:px-6 pb-8">
           <div className="max-w-6xl mx-auto">

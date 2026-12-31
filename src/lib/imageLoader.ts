@@ -1,3 +1,5 @@
+import localPhotos from "./localPhotos.json";
+
 // Sizes images without Vercel's image optimizer (the Hobby quota runs out and
 // then every uncached size answers 402). Supabase Storage photos are resized by
 // Supabase's own transform endpoint; Unsplash by its URL parameters; anything
@@ -8,8 +10,19 @@ type LoaderArgs = { src: string; width: number; quality?: number };
 const SUPABASE_PUBLIC = "/storage/v1/object/public/";
 const SUPABASE_RENDER = "/storage/v1/render/image/public/";
 
+// Adventures' main photos have ready-sized copies in public/photos (scripts/build-photos.mjs), which
+// arrive much sooner than one Supabase has to resize first
+const LOCAL = new Set<string>(localPhotos);
+export const LOCAL_WIDTHS = [384, 640, 828, 1280];
+const ADVENTURE_PHOTO = /\/storage\/v1\/object\/public\/adventure-images\/([\w-]+)\.\w+$/;
+
 export default function imageLoader({ src, width, quality }: LoaderArgs): string {
   const q = quality ?? 75;
+
+  const photo = src.match(ADVENTURE_PHOTO)?.[1];
+  if (photo && LOCAL.has(photo)) {
+    return `/photos/${photo}-${LOCAL_WIDTHS.find((w) => w >= width) ?? LOCAL_WIDTHS[LOCAL_WIDTHS.length - 1]}.webp`;
+  }
 
   if (src.includes(".supabase.co" + SUPABASE_PUBLIC)) {
     const url = src.replace(SUPABASE_PUBLIC, SUPABASE_RENDER);

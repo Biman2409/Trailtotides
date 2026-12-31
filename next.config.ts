@@ -67,6 +67,11 @@ const nextConfig: NextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
       })),
       {
+        // Ready-sized adventure photos: a replaced photo gets a new name, so browsers can keep these
+        source: "/photos/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=31536000" }],
+      },
+      {
         // Sitemap and robots should be cached but refreshed periodically
         source: "/(sitemap.xml|robots.txt|manifest.json)",
         headers: [

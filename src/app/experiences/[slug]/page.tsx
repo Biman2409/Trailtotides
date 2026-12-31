@@ -20,6 +20,7 @@ import HeroActions from "./HeroActions";
 import { createAdminClient } from "@/lib/supabase/server";
 import { getACE, computeDifficulty, hasRealACE } from "@/lib/ace";
 import type { Adventure } from "@/lib/data";
+import { HERO_SIZES, photoBlur } from "@/lib/photoBlur";
 import { getApprovedOperatorsForAdventure } from "@/app/auth/operator-actions";
 import MobileBookBar from "./MobileBookBar";
 import AccordionSection from "./AccordionSection";
@@ -414,6 +415,8 @@ export default async function ExperiencePage({ params }: Props) {
           alt={adventure.name}
           fill
           priority
+          sizes={HERO_SIZES}
+          {...photoBlur(adventure.heroImage)}
           className="object-cover"
           style={{ objectFit: "cover" }}
         />
