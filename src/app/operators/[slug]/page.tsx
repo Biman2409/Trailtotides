@@ -109,7 +109,7 @@ export default async function OperatorPage({ params }: Props) {
           <div className="-mx-5 lg:-mx-8 mb-4">
             <Breadcrumbs items={[{ label: "Operators", href: "/operators" }, { label: op.name }]} />
           </div>
-          <p className="font-mono text-[11px] font-bold tracking-[0.24em] uppercase mb-4 flex items-center gap-3" style={{ color: "#e04800" }}>
+          <p className="font-mono text-[11px] font-bold tracking-[0.24em] uppercase mb-4 flex items-center gap-3" style={{ color: "var(--accent-ink)" }}>
             Operator
             {op.verified && (
               <span className="inline-flex items-center gap-1 normal-case tracking-normal font-sans text-[12.5px]" style={{ color: "var(--accent-green)" }}>

@@ -177,7 +177,7 @@ export default function OperatorsClient({ cards, allTypes, allStates, stats, isO
                   return (
                     <button key={t} type="button" onClick={() => setType(t)} aria-pressed={on}
                       className="relative shrink-0 inline-flex items-center gap-2 h-10 px-4 rounded-full text-[14px] font-semibold"
-                      style={{ color: on ? "#fff" : "var(--text-secondary)", border: on ? "1px solid transparent" : "1px solid var(--border-default)" }}>
+                      style={{ color: on ? "#1c1814" : "var(--text-secondary)", border: on ? "1px solid transparent" : "1px solid var(--border-default)" }}>
                       {on && <motion.span layoutId="op-type-pill" className="absolute inset-0 rounded-full" style={{ background: "#ff5100" }} transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
                       <span className="relative flex items-center gap-2">
                         {t !== "all" && ADVENTURE_TYPE_ICONS[t]?.(15)}
@@ -195,7 +195,7 @@ export default function OperatorsClient({ cards, allTypes, allStates, stats, isO
                 Showing <strong style={{ color: "var(--text-primary)" }}>{shown.length}</strong> {shown.length === 1 ? "operator" : "operators"}
               </span>
               {filtersOn && (
-                <button type="button" onClick={clearAll} className="inline-flex items-center gap-1 font-semibold" style={{ color: "#e04800" }}>
+                <button type="button" onClick={clearAll} className="inline-flex items-center gap-1 font-semibold" style={{ color: "var(--accent-ink)" }}>
                   <X className="w-3.5 h-3.5" /> Clear filters
                 </button>
               )}
@@ -362,7 +362,7 @@ function OperatorCard({ op }: { op: OperatorCardData }) {
 
         <div className="mt-3 flex items-center justify-between gap-3">
           {extra > 0 ? (
-            <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="inline-flex items-center gap-1 text-[13.5px] font-semibold" style={{ color: "#e04800" }}>
+            <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="inline-flex items-center gap-1 text-[13.5px] font-semibold" style={{ color: "var(--accent-ink)" }}>
               {open ? "Show fewer" : `Show all ${op.adventureDetails.length}`}
               <ChevronDown className="w-4 h-4 transition-transform" style={{ transform: open ? "rotate(180deg)" : undefined }} />
             </button>

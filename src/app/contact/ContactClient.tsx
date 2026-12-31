@@ -92,7 +92,7 @@ export default function ContactClient() {
             {/* ── Left: who you're writing to ── */}
             <div className="min-w-0 lg:pt-6">
               <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }}
-                className="font-mono text-[11px] font-bold uppercase tracking-[0.24em] mb-4" style={{ color: "var(--accent-strong, #e04800)" }}>
+                className="font-mono text-[11px] font-bold uppercase tracking-[0.24em] mb-4" style={{ color: "var(--accent-ink)" }}>
                 Contact
               </motion.p>
               <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.05 }}

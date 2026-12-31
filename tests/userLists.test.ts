@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { changedSlugs, pastDay, tripsOf, wishesOf } from "../src/lib/userLists";
+import { changedSlugs, pastDay, tripsOf, wishedAgain, wishesOf } from "../src/lib/userLists";
 import { statesOf } from "../src/lib/utils";
 
 /** A database that answers every question the same way */
@@ -36,4 +36,12 @@ test("adding and removing keeps everything else", () => {
   assert.deepEqual(changedSlugs(["a", "b"], ["c", "a"]), ["a", "b", "c"]);
   assert.deepEqual(changedSlugs(["a", "b", "c"], [], ["b"]), ["a", "c"]);
   assert.deepEqual(changedSlugs(["a"], ["a"], ["a"]), ["a"]);
+});
+
+test("only an adventure saved after doing it counts as wished for again", () => {
+  const trips = [{ slug: "a", date: "2026-05-01", at: "2026-05-02T10:00:00+00:00" }, { slug: "old", date: "2020-05-01" }];
+  assert.deepEqual(wishedAgain([
+    { slug: "a", at: "2026-04-01T10:00:00+00:00" }, { slug: "old", at: "2026-04-01T10:00:00+00:00" }, { slug: "new", at: "2026-06-01T10:00:00+00:00" },
+  ], trips), ["old"]);
+  assert.deepEqual(wishedAgain([{ slug: "a", at: "2026-05-03T10:00:00+00:00" }], trips), ["a"]);
 });

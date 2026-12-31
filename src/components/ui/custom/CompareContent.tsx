@@ -13,7 +13,7 @@ import { Adventure, adventures } from "@/lib/data";
 import { useCompare, MAX } from "@/contexts/CompareContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import ACERadar from "@/components/ui/custom/ACERadar";
-import { getACE } from "@/lib/ace";
+import { difficultyOf, getACE } from "@/lib/ace";
 import type { ACE } from "@/lib/ace";
 import { loadProfile } from "@/lib/matchmaker";
 
@@ -28,7 +28,7 @@ const FIELDS: { label: string; key: keyof Adventure | "price" | "rating" | "oper
   { label: "Best Season", key: "bestSeason" },
   { label: "Operators",   key: "operators" },
   { label: "From",        key: "price" },
-  { label: "Rating",      key: "rating" },
+  { label: "Top operator", key: "rating" },
 ];
 
 function getPrice(a: Adventure) {
@@ -38,11 +38,13 @@ function getPrice(a: Adventure) {
 
 function getRating(a: Adventure) {
   const ratings = a.operators.map((op) => op.googleRating).filter((r) => r > 0);
-  return ratings.length ? Math.max(...ratings).toFixed(1) + " / 5" : "–";
+  return ratings.length ? Math.max(...ratings).toFixed(1) + " on Google" : "–";
 }
 
 function getValue(a: Adventure, key: keyof Adventure | "price" | "rating" | "operators"): string {
   if (key === "price")     return getPrice(a);
+  // The rating the rest of the site shows, not the raw data field
+  if (key === "difficulty") return difficultyOf(a);
   if (key === "rating")    return getRating(a);
   if (key === "operators") return `${a.operators.length} op${a.operators.length !== 1 ? "s" : ""}`;
   const val = a[key as keyof Adventure];
@@ -234,7 +236,7 @@ export default function CompareContent({ fixed }: { fixed?: Adventure[] } = {}) 
 
       {/* Hint when nothing selected */}
       {selected.length === 0 && (
-        <p className="text-[11px] text-center py-2" style={{ color: "var(--text-muted)" }}>
+        <p className="text-[11px] text-center py-2" style={{ color: "var(--text-tertiary)" }}>
           Tap <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px]" style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}>
             <GitCompare className="w-2.5 h-2.5" />Compare
           </span> on any card to start.
@@ -293,7 +295,7 @@ export default function CompareContent({ fixed }: { fixed?: Adventure[] } = {}) 
                   ) : (
                     <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl py-6 px-3 text-center"
                       style={{ border: "1px dashed var(--border-subtle)" }}>
-                      <p className="text-[10px]" style={{ color: "var(--text-muted)" }}>No ACE<sup className="tm">™</sup> profile</p>
+                      <p className="text-[10px]" style={{ color: "var(--text-tertiary)" }}>No ACE<sup className="tm">™</sup> profile</p>
                       <a href="/ace" className="text-[#ff5100]/60 text-[10px] hover:text-[#ff5100] transition-colors underline underline-offset-2">Take it →</a>
                     </div>
                   )}

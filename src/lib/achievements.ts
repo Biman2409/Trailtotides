@@ -175,8 +175,8 @@ export interface EngagementStats {
   cheers?: number; comments?: number; asks?: number;
   /** The adventures they've logged, with the date they did each */
   trips?: { slug: string; date: string }[];
-  /** Slugs on their wishlist */
-  wishlist?: string[];
+  /** Slugs they wishlisted after doing them */
+  wishedAgain?: string[];
   /** Badges they've been given before. The wishlist ones stay: it's a list to empty by going */
   given?: string[];
   /** When they logged each trip on the site (ISO times) */
@@ -247,7 +247,7 @@ function factsOf(totalXP: number, e: EngagementStats): Facts {
       winter: logged.some((l) => l.month === 12 || l.month === 1 || l.month === 2),
       // Logged on the site between midnight and 4am India time
       nightOwl: (e.loggedAt ?? []).some((at) => { const h = new Date(Date.parse(at) + IST_OFFSET_MS).getUTCHours(); return h < 4; }),
-      groundhog: given.has("groundhog-day") || (e.wishlist ?? []).some((slug) => seen.has(slug)),
+      groundhog: given.has("groundhog-day") || (e.wishedAgain ?? []).some((slug) => seen.has(slug)),
       throwback: logged.some((l) => l.date && Date.now() - Date.parse(l.date) >= 5 * 365.25 * DAY_MS),
       busyMonth: [...countBy(logged.map((l) => l.date.slice(0, 7)).filter(Boolean)).values()].some((n) => n >= 3),
     },

@@ -148,7 +148,7 @@ export default async function OperatorsPage() {
         <SectionTexture kind="trail" color="#ff5100" at="85% 20%" />
         <div className="relative max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="min-w-0 max-w-2xl">
-            <p className="font-mono text-[11px] font-bold tracking-[0.24em] uppercase mb-4" style={{ color: "#e04800" }}>
+            <p className="font-mono text-[11px] font-bold tracking-[0.24em] uppercase mb-4" style={{ color: "var(--accent-ink)" }}>
               Operators
             </p>
             <h1 className="text-[2.6rem] sm:text-5xl lg:text-6xl leading-[1.02]" style={{ color: "var(--text-primary)", textWrap: "balance" }}>

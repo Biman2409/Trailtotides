@@ -44,14 +44,14 @@ export default function ResetPasswordPage() {
                 <div className="max-w-md">
                   <h2 className="text-6xl font-black text-white leading-[1.1] mb-6 tracking-tight">
                     Wild is calling, <br />
-                    <span className="text-[#ff5100] font-black">answer it.</span>
+                    <span className="text-[#ff6a1f] font-black">answer it.</span>
                   </h2>
                   <p className="text-white/70 text-lg font-medium leading-relaxed max-w-sm">
                     Save the adventures you like, see which ones fit you with ACE<sup className="tm">™</sup>, and compare operators side by side.
                   </p>
                 </div>
 
-          <div className="flex items-center gap-6 text-white/30 text-[11px] font-bold uppercase tracking-[0.15em]">
+          <div className="flex items-center gap-6 text-white/80 text-[11px] font-bold uppercase tracking-[0.15em]">
             <span>© <Year /> TRAIL TO TIDES</span>
             <div className="w-1.5 h-px bg-white/20" />
             <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>

@@ -293,7 +293,7 @@ function InviteView({ ctx, code, preview }: { ctx: Ctx; code: string; preview: G
 
   if (!preview) {
     return (
-      <Shell step={1} subtitle="Find adventures your whole group is ready for.">
+      <Shell step={1} subtitle="Invite friends with a link and see which adventures suit all of you.">
         <Panel className="mt-5">
           <h2 className="t-text text-lg font-bold">This invite link doesn&apos;t work any more</h2>
           <p className="text-sm mt-1" style={{ color: "var(--text-secondary)" }}>

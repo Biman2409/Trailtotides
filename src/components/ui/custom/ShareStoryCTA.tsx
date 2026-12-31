@@ -45,7 +45,7 @@ export default function ShareStoryCTA({ heading = "Got a story to tell?", subtex
 
       <Link
         href="/stories/submit"
-        className={`relative shrink-0 inline-flex items-center gap-1.5 text-white font-semibold rounded-lg transition-all duration-200 hover:brightness-110 hover:-translate-y-0.5 group whitespace-nowrap ${isSm ? "px-3.5 py-1.5 text-xs" : "px-4 py-2 text-xs"}`}
+        className={`relative shrink-0 inline-flex items-center gap-1.5 text-[#1c1814] font-semibold rounded-lg transition-all duration-200 hover:brightness-110 hover:-translate-y-0.5 group whitespace-nowrap ${isSm ? "px-3.5 py-1.5 text-xs" : "px-4 py-2 text-xs"}`}
         style={{ background: "#ff5100", boxShadow: "0 4px 14px rgba(255,81,0,0.25)" }}
       >
         {isSm ? "Share your story" : "Share Your Story"}

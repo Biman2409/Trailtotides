@@ -903,7 +903,7 @@ export default function TrailFlyover({ name, trail: oneWay, onClose }: { name: s
             {walkBands.map((b, i) => (i % every === 0 || day?.n === b.day) && (
               <button key={b.day} type="button" onClick={() => ctl.current?.seekKm(b.from + 0.01)} title={b.label}
                 aria-label={`Go to day ${b.day}`} aria-current={day?.n === b.day || undefined}
-                className={`absolute top-0 -translate-x-1/2 h-5 min-w-5 px-1 rounded-md text-[10px] font-bold tabular-nums transition-colors ${day?.n === b.day ? "bg-[#ff5100] text-white" : i < curBandIdx ? "bg-[#ff5100]/25 text-[#ffc2a3] hover:bg-[#ff5100]/40" : "bg-white/8 text-white/60 hover:bg-white/15 hover:text-white"}`}
+                className={`absolute top-0 -translate-x-1/2 h-5 min-w-5 px-1 rounded-md text-[10px] font-bold tabular-nums transition-colors ${day?.n === b.day ? "bg-[#ff5100] text-[#1c1814]" : i < curBandIdx ? "bg-[#ff5100]/25 text-[#ffc2a3] hover:bg-[#ff5100]/40" : "bg-white/8 text-white/60 hover:bg-white/15 hover:text-white"}`}
                 style={{ left: `${clamp(((eff(b.from) + eff(b.to)) / 2 / effTotal) * 100, 2.5, 97.5)}%` }}>{b.day}</button>
             ))}
           </div>

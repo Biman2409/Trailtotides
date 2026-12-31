@@ -85,7 +85,7 @@ export default async function TrekListPage({ params }: Props) {
           <div className="-mx-5 lg:-mx-8 mb-4">
             <Breadcrumbs items={[{ label: "Destinations", href: "/destinations" }, { label: l.heading }]} />
           </div>
-          <p className="font-mono text-[11px] font-bold tracking-[0.24em] uppercase mb-4" style={{ color: "#e04800" }}>
+          <p className="font-mono text-[11px] font-bold tracking-[0.24em] uppercase mb-4" style={{ color: "var(--accent-ink)" }}>
             {f.count} treks in {listPlace(l.treks)}
           </p>
           <h1 className="text-[2.4rem] sm:text-5xl lg:text-6xl leading-[1.04] max-w-3xl" style={{ color: "var(--text-primary)", textWrap: "balance" }}>

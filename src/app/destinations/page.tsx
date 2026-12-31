@@ -45,7 +45,7 @@ export default function DestinationsPage() {
       <section className="relative overflow-hidden pt-28 lg:pt-36 pb-10 px-5 lg:px-8">
         <SectionTexture kind="trail" color={ORANGE} at="85% 20%" />
         <div className="relative max-w-7xl mx-auto">
-          <p className="font-mono text-[11px] font-bold tracking-[0.24em] uppercase mb-4" style={{ color: "#e04800" }}>Destinations</p>
+          <p className="font-mono text-[11px] font-bold tracking-[0.24em] uppercase mb-4" style={{ color: "var(--accent-ink)" }}>Destinations</p>
           <h1 className="text-[2.6rem] sm:text-5xl lg:text-6xl leading-[1.02] max-w-3xl" style={{ color: "var(--text-primary)", textWrap: "balance" }}>
             Where do you want to <span style={{ color: "var(--accent-ink)" }}>go?</span>
           </h1>

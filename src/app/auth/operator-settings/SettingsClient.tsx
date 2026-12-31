@@ -119,7 +119,7 @@ function CompanyDetails({ profile }: { profile: OperatorProfile }) {
           <label htmlFor="set-website" className="text-[10px] font-bold text-white/40 uppercase tracking-widest pl-1">Website</label>
           <div className="relative">
             <Globe className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/20" />
-            <input id="set-website" name="website" type="url" value={website} readOnly={ro}
+            <input id="set-website" name="website" type="text" inputMode="url" value={website} readOnly={ro}
               onChange={e => setWebsite(e.target.value)} placeholder="https://yourcompany.com" className={cls} />
           </div>
         </div>
@@ -134,7 +134,7 @@ function CompanyDetails({ profile }: { profile: OperatorProfile }) {
             {!editing ? (
               <button type="button" onClick={() => setEditing(true)}
                 className="flex items-center gap-2 border border-white/10 hover:border-white/20 text-white/70 hover:text-white px-5 py-2.5 rounded-xl text-sm font-bold transition-all active:scale-95">
-                Update Details
+                Edit details
               </button>
             ) : (
               <>

@@ -272,7 +272,7 @@ export default function PhotoGallery({ slug, currentUserId, onCount }: Props) {
         null
       ) : (
         <>
-        <div className={`overflow-y-auto no-scrollbar ${currentUserId ? "mt-3" : ""}`} style={{ maxHeight: "340px" }}>
+        <div tabIndex={0} role="group" aria-label="Traveller photos" className={`overflow-y-auto no-scrollbar ${currentUserId ? "mt-3" : ""}`} style={{ maxHeight: "340px" }}>
         <div className="columns-2 gap-2 space-y-2">
           {photos.map((photo, i) => (
             <button

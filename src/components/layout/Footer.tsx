@@ -139,7 +139,7 @@ export default function Footer() {
                         className="group flex items-center justify-center w-10 h-10 -m-2 transition-all duration-300 hover:-translate-y-1.5"
                         aria-label={`Visit our ${name}`}
                       >
-                        <Icon className="w-5.5 h-5.5 group-hover:text-[#ff5100] transition-colors duration-300" strokeWidth={1.25} style={{ color: "var(--text-muted)" }} />
+                        <Icon className="w-5.5 h-5.5 group-hover:text-[#ff5100] transition-colors duration-300" strokeWidth={1.25} style={{ color: "var(--text-tertiary)" }} />
                       </a>
                       );
                     })}
@@ -150,7 +150,7 @@ export default function Footer() {
           </div>
 
         {/* Brand Bottom Bar */}
-        <div className="mt-10 lg:mt-12 pt-6 flex flex-col items-center justify-center gap-3 relative z-10 text-[10px] font-bold tracking-[0.12em] lg:tracking-[0.18em] uppercase text-center" style={{ borderTop: "1px solid var(--border-subtle)", color: "var(--text-muted)" }}>
+        <div className="mt-10 lg:mt-12 pt-6 flex flex-col items-center justify-center gap-3 relative z-10 text-[10px] font-bold tracking-[0.12em] lg:tracking-[0.18em] uppercase text-center" style={{ borderTop: "1px solid var(--border-subtle)", color: "var(--text-tertiary)" }}>
                 <p>© <Year /> <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-[#ff5100] to-[#ff8c47]">TRAIL</span> <span style={{fontFamily: "var(--font-script), cursive", fontWeight: 600}} className="text-[var(--text-secondary)] text-[13px] normal-case tracking-normal">to</span> <span className="font-black text-transparent bg-clip-text bg-gradient-to-r from-[#3b82f6] to-[#60a5fa]">TIDES</span>. DESIGNED FOR EXPLORERS BY EXPLORERS</p>
         </div>
       </div>

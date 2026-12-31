@@ -743,7 +743,7 @@ export default function Passport({ publicUsername }: { publicUsername?: string }
                   onClick={() => go(pages.findIndex((p) => p.section === s))}
                   aria-current={active ? "page" : undefined}
                   className="h-8 px-3 rounded-full text-[13px] transition-colors"
-                  style={active ? { background: ORANGE, color: "#fff" } : { border: "1px solid var(--border-default)", color: "var(--text-secondary)" }}
+                  style={active ? { background: ORANGE, color: "#1c1814" } : { border: "1px solid var(--border-default)", color: "var(--text-secondary)" }}
                 >
                   {SECTION_LABEL[s]}
                 </button>

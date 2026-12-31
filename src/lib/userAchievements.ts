@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { ACE } from "@/lib/ace";
 import { getAchievements, isListed, type Achievement, type EngagementStats } from "@/lib/achievements";
-import { tripsOf, wishesOf } from "@/lib/userLists";
+import { datedWishesOf, tripsOf, wishedAgain } from "@/lib/userLists";
 import { gainsSince, getTier, xpFor, XP_ACTIONS, type Gain, type XPCounts } from "@/lib/xp";
 
 // The one place that works out someone's XP and badges. The profile, the Trophy Cabinet, the
@@ -55,7 +55,7 @@ export async function loadUserBadges(admin: SupabaseClient, user: Pick<User, "id
   const [log, tripLog, wishlist, { data, error }, told] = await Promise.all([
     xpLog(admin, user.id),
     tripsOf(admin, user.id),
-    wishesOf(admin, user.id),
+    datedWishesOf(admin, user.id),
     admin.rpc("member_activity", { p_user: user.id }),
     admin.from("earned_told").select("badges, xp").eq("user_id", user.id).maybeSingle(),
   ]);
@@ -87,7 +87,7 @@ export async function loadUserBadges(admin: SupabaseClient, user: Pick<User, "id
     completed: trips.length, wishlisted: wishlist.length, reviews: did.reviews.length, photos: allPhotos, stories: did.stories, full,
     mates: did.awards.mate ?? 0, together: did.awards.together ?? 0, groupTrips: did.awards.group_trip ?? 0,
     challenges: did.awards.challenge ?? 0, invites: did.awards.invite ?? 0, cheers: did.cheers, comments: did.comments, asks: did.asks,
-    trips, wishlist, given: had?.badges ?? [],
+    trips, wishedAgain: wishedAgain(wishlist, trips), given: had?.badges ?? [],
     loggedAt: [...trips.flatMap((t) => (t.at ? [t.at] : [])), ...logged.flatMap((e) => (e.action === "trip_log" && e.created_at ? [e.created_at] : []))],
   };
   // Comparing once earned XP; its old entries don't mean anything was announced

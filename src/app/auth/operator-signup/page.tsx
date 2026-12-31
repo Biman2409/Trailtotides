@@ -110,13 +110,13 @@ export default function OperatorSignupPage() {
           <div className="max-w-md">
             <h2 className="text-5xl font-black text-white leading-[1.1] mb-6 tracking-tight">
               Grow your<br />
-              <span className="text-[#ff5100]">adventure business.</span>
+              <span className="text-[#ff6a1f]">adventure business.</span>
             </h2>
             <p className="text-white/60 text-base font-medium leading-relaxed max-w-sm">
               List your treks, update prices, manage dates, and connect with thousands of adventure seekers across India.
             </p>
           </div>
-          <div className="flex items-center gap-6 text-white/30 text-[11px] font-bold uppercase tracking-[0.15em]">
+          <div className="flex items-center gap-6 text-white/80 text-[11px] font-bold uppercase tracking-[0.15em]">
             <span>© <Year /> TRAIL TO TIDES</span>
             <div className="w-1.5 h-px bg-white/20" />
             <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
@@ -260,7 +260,8 @@ export default function OperatorSignupPage() {
                   id="op-website"
                   name="website"
                   autoComplete="url"
-                  type="url"
+                  type="text"
+                  inputMode="url"
                   placeholder="https://summitadventures.com"
                   className="w-full bg-white/[0.03] border border-white/10 rounded-2xl pl-11 pr-5 py-2.5 text-white text-sm placeholder-white/30 focus:outline-none focus:border-[#ff5100]/50 focus:bg-white/[0.06] transition-all"
                 />
@@ -384,7 +385,7 @@ export default function OperatorSignupPage() {
                 <button
                   type="button"
                   onClick={() => setShowTermsModal(true)}
-                  className="text-[#ff5100]/70 hover:text-[#ff5100] transition-colors underline underline-offset-2"
+                  className="text-[#ff5100] hover:text-[#ff7d47] transition-colors underline underline-offset-2"
                 >
                   Terms
                 </button>
@@ -392,7 +393,7 @@ export default function OperatorSignupPage() {
                 <button
                   type="button"
                   onClick={() => setShowTermsModal(true)}
-                  className="text-[#ff5100]/70 hover:text-[#ff5100] transition-colors underline underline-offset-2"
+                  className="text-[#ff5100] hover:text-[#ff7d47] transition-colors underline underline-offset-2"
                 >
                   Privacy Policy
                 </button>

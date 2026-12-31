@@ -49,6 +49,13 @@ test("a valid operator sign-up passes and is normalised", () => {
   assert.ok(operatorSignupSchema(SB).safeParse({ ...good, website: "", logo_url: "" }).success);
 });
 
+test("an operator can type their website the short way, but never a script", () => {
+  const site = (website: string) => operatorSignupSchema(SB).safeParse({ ...good, website });
+  assert.equal(site(" summit.com ").data?.website, "https://summit.com");
+  assert.equal(site("http://summit.com/treks").data?.website, "http://summit.com/treks");
+  for (const w of ["javascript:alert(1)", "data:text/html,x.y", "mailto:a@b.com"]) assert.equal(site(w).success, false, w);
+});
+
 test("operator sign-up refuses bad input and logos hosted elsewhere", () => {
   const bad: Partial<typeof good>[] = [
     { email: "not-an-email" }, { phone: "12" }, { phone: "98765abc10" }, { country_code: "91" },

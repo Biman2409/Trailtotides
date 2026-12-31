@@ -39,7 +39,7 @@ export default function WishlistSection() {
             <Link href={`/experiences/${a.slug}`} className="text-[14px] font-medium hover:text-[#ff5100] transition-colors leading-snug line-clamp-1" style={{ color: "var(--text-secondary)" }}>
               {a.name}
             </Link>
-            <p className="text-[12px] mt-0.5 truncate" style={{ color: "var(--text-muted)" }}>{a.state} · {a.type}</p>
+            <p className="text-[12px] mt-0.5 truncate" style={{ color: "var(--text-tertiary)" }}>{a.state} · {a.type}</p>
           </div>
           <button
             onClick={() => toggle(a.slug)}

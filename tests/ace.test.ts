@@ -316,7 +316,7 @@ test("badges: every one can be earned today, except those waiting for more water
   const waiting = ["avatar-state", "little-mermaid", "one-above-all"];
   const every = getAchievements(TOP_XP, {
     completed: 64, reviews: 64, photos: 200, stories: 9, wishlisted: 20, full: 64, mates: 20, together: 9, groupTrips: 5, challenges: 5, invites: 9, cheers: 200, comments: 50, asks: 9,
-    trips: adventures.map((a, i) => ({ slug: a.slug, date: `2015-0${1 + (i % 2) * 6}-15` })), wishlist: [adventures[0].slug], loggedAt: ["2026-01-01T20:00:00Z"],
+    trips: adventures.map((a, i) => ({ slug: a.slug, date: `2015-0${1 + (i % 2) * 6}-15` })), wishedAgain: [adventures[0].slug], loggedAt: ["2026-01-01T20:00:00Z"],
   }).map((b) => b.id);
   assert.deepEqual(ALL_BADGES.map((b) => b.id).filter((id) => !every.includes(id) && !waiting.includes(id)), []);
   for (const b of ALL_BADGES) assert.ok(b.id === "little-mermaid" || !badgeProgress(b.id)!.hint.includes("coming soon"), b.name);

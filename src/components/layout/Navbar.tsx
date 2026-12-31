@@ -230,7 +230,7 @@ export default function Navbar() {
                     data-active={isActive || undefined}
                     aria-current={isActive ? "page" : undefined}
                     className="relative flex items-center justify-center w-9 h-9 rounded-full transition-colors duration-200"
-                    style={{ color: isActive ? "#fff" : isTransparent ? "rgba(255,255,255,0.75)" : "var(--nav-text)", background: "transparent" }}
+                    style={{ color: isActive ? "#1c1814" : isTransparent ? "rgba(255,255,255,0.75)" : "var(--nav-text)", background: "transparent" }}
                     onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = "var(--nav-active-bg)"; }}
                     onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = "transparent"; }}
                   >
@@ -248,7 +248,7 @@ export default function Navbar() {
                   // Between lg and xl the icons are dropped and padding tightened so the right-hand
                   // buttons (Log in / Sign up, or the account menu) still fit at 1024px
                   className="relative flex items-center gap-1.5 px-3 xl:px-3.5 py-2 text-sm font-semibold rounded-full transition-colors duration-200"
-                  style={{ color: isActive ? "#fff" : isTransparent ? "rgba(255,255,255,0.78)" : "var(--nav-text)", background: "transparent" }}
+                  style={{ color: isActive ? "#1c1814" : isTransparent ? "rgba(255,255,255,0.78)" : "var(--nav-text)", background: "transparent" }}
                   onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = "var(--nav-active-bg)"; }}
                   onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = "transparent"; }}
                 >
@@ -277,7 +277,7 @@ export default function Navbar() {
               }}
             >
               <Search className="w-3 h-3 shrink-0" style={{ color: "var(--text-tertiary)" }} />
-              <span className="text-xs whitespace-nowrap font-medium" style={{ color: "var(--text-tertiary)" }}>
+              <span className="text-xs whitespace-nowrap font-medium" style={{ color: "var(--nav-text)" }}>
                 Search
               </span>
             </button>
@@ -352,7 +352,7 @@ export default function Navbar() {
                               <p className="text-sm font-medium leading-tight truncate hover:text-[#ff5100] transition-colors" style={{ color: "var(--text-secondary)" }}>
                                 {a.name}
                               </p>
-                              <p className="text-[10px] mt-0.5 truncate" style={{ color: "var(--text-muted)" }}>
+                              <p className="text-[10px] mt-0.5 truncate" style={{ color: "var(--text-tertiary)" }}>
                                 {a.type} · {a.state}
                               </p>
                             </div>
@@ -440,7 +440,7 @@ export default function Navbar() {
                               <p className="text-sm font-medium leading-tight truncate hover:text-[#ff5100] transition-colors" style={{ color: "var(--text-secondary)" }}>
                                 {a.name}
                               </p>
-                              <p className="text-[10px] mt-0.5 truncate" style={{ color: "var(--text-muted)" }}>
+                              <p className="text-[10px] mt-0.5 truncate" style={{ color: "var(--text-tertiary)" }}>
                                 {a.type} · {a.state}
                               </p>
                             </div>

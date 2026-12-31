@@ -54,6 +54,9 @@ const nextConfig: NextConfig = {
       { source: "/guides/offline-maps", destination: "/adventurepedia/offline-maps", permanent: true },
       { source: "/trailpedia/offline-maps", destination: "/adventurepedia/offline-maps", permanent: true },
       { source: "/trailpedia", destination: "/adventurepedia", permanent: true },
+      // Shortened addresses people try: each has pages under it but none of its own
+      { source: "/experiences", destination: "/explore", permanent: true },
+      { source: "/:list(wishlist|triplog|passport)", destination: "/profile", permanent: false },
     ];
   },
   async headers() {

@@ -127,7 +127,7 @@ function LoginForm() {
         <div>
           <div className="flex justify-between items-center mb-2 ml-1">
             <label htmlFor="login-password" className="block text-[11px] font-bold text-white/60 uppercase tracking-[0.2em]">Password</label>
-            <Link href="/auth/forgot-password" className="text-[11px] font-bold text-[#ff5100]/80 hover:text-[#ff5100] transition-colors uppercase tracking-widest py-2 -my-2">
+            <Link href="/auth/forgot-password" className="text-[11px] font-bold text-[#ff5100] hover:text-[#ff7d47] transition-colors uppercase tracking-widest py-2 -my-2">
               Forgot?
             </Link>
           </div>
@@ -201,13 +201,13 @@ export default function LoginPage() {
           <div className="max-w-md">
             <h2 className="text-6xl font-black text-white leading-[1.1] mb-6 tracking-tight">
               Wild is calling,<br />
-              <span className="text-[#ff5100] font-black">answer it.</span>
+              <span className="text-[#ff6a1f] font-black">answer it.</span>
             </h2>
             <p className="text-white/70 text-lg font-medium leading-relaxed max-w-sm">
               Save the adventures you like, see which ones fit you with ACE<sup className="tm">™</sup>, and compare operators side by side.
             </p>
           </div>
-          <div className="flex items-center gap-6 text-white/30 text-[11px] font-bold uppercase tracking-[0.15em]">
+          <div className="flex items-center gap-6 text-white/80 text-[11px] font-bold uppercase tracking-[0.15em]">
             <span>© <Year /> TRAIL TO TIDES</span>
             <div className="w-1.5 h-px bg-white/20" />
             <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>

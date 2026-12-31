@@ -402,6 +402,9 @@ export default function ReviewSection({ slug, currentUserId, adventureType, adve
             <div
               ref={scrollRef}
               onScroll={updateScrollState}
+              tabIndex={0}
+              role="group"
+              aria-label="Reviews, one at a time"
               className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth"
             >
               {reviews.map((r) => (

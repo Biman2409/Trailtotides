@@ -423,7 +423,7 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
                 {ACE_AXES.map((k) => (
                   <div key={k} className="flex items-center gap-3">
                     <span className="w-16 text-[13px] font-semibold t-text">{ACE_AXIS_LABELS[k]}</span>
-                    <span className="flex-1 flex gap-1" aria-label={`${ACE_AXIS_LABELS[k]} ${ace[k]} of 5`}>
+                    <span className="flex-1 flex gap-1" role="img" aria-label={`${ACE_AXIS_LABELS[k]} ${ace[k]} of 5`}>
                       {[1, 2, 3, 4, 5].map((n) => <span key={n} className="h-2 flex-1 rounded-full" style={{ background: n <= ace[k] ? ACE_AXIS_COLORS[k] : "var(--bg-surface-2)" }} />)}
                     </span>
                     <span className="w-8 text-right text-[12.5px] tabular-nums t-text-3">{ace[k]}/5</span>

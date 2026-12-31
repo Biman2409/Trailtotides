@@ -11,11 +11,19 @@ export async function tripsOf(admin: SupabaseClient, userId: string): Promise<Tr
   return data.map((t) => ({ slug: t.slug, date: t.done_on, ...(t.logged_at && { at: t.logged_at }) }));
 }
 
+export interface Wish { slug: string; /** When they saved it */ at: string }
+
 /** Everything they've saved, in the order they saved it */
-export async function wishesOf(admin: SupabaseClient, userId: string): Promise<string[]> {
-  const { data, error } = await admin.from("wishlist_items").select("slug").eq("user_id", userId).order("saved_at").order("slug");
+export const wishesOf = async (admin: SupabaseClient, userId: string): Promise<string[]> => (await datedWishesOf(admin, userId)).map((w) => w.slug);
+
+/** Adventures saved after they'd been done, for another go. One saved first and done later is a wish come true */
+export const wishedAgain = (wishes: Wish[], trips: Trip[]): string[] =>
+  wishes.filter((w) => trips.some((t) => t.slug === w.slug && Date.parse(w.at) > Date.parse(t.at ?? t.date))).map((w) => w.slug);
+
+export async function datedWishesOf(admin: SupabaseClient, userId: string): Promise<Wish[]> {
+  const { data, error } = await admin.from("wishlist_items").select("slug, saved_at").eq("user_id", userId).order("saved_at").order("slug");
   if (error) throw new Error(`wishlist: ${error.message}`);
-  return data.map((w) => w.slug);
+  return data.map((w) => ({ slug: w.slug, at: w.saved_at }));
 }
 
 /** A day someone could have done a trip: a real date, not in the future */

@@ -25,17 +25,15 @@ function Row({ a, fit, month, active, onPick, onHover }: {
   return (
     <li>
       <div
-        role="button"
-        tabIndex={0}
-        onClick={() => onPick(a.slug)}
         onMouseEnter={() => onHover(a.slug)}
         onMouseLeave={() => onHover(null)}
         onFocus={() => onHover(a.slug)}
         onBlur={() => onHover(null)}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(a.slug); } }}
-        className={`tm-row group ${active ? "is-active" : ""} ${off ? "is-off" : ""}`}
+        className={`tm-row relative group ${active ? "is-active" : ""} ${off ? "is-off" : ""}`}
         style={{ "--g": c } as React.CSSProperties}
       >
+        {/* Covers the row, with the compare button above it: a button can't sit inside a button */}
+        <button type="button" className="tm-pick" onClick={() => onPick(a.slug)} aria-label={`${a.name}, ${a.durationDays}, ${diff}${price !== null ? `, from ${inr(price)}` : ""}`} />
         <span className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0">
           <Image src={a.heroImage} alt="" fill className="object-cover" sizes="56px" />
           {fit && <span className="absolute bottom-1 left-1 text-[9px] font-black px-1 rounded" style={{ background: "rgba(11,13,16,0.85)", color: fit.bucket.color }}>{fit.score}</span>}
@@ -61,8 +59,8 @@ function Row({ a, fit, month, active, onPick, onHover }: {
           aria-label={comparing ? `Remove ${a.name} from compare` : `Compare ${a.name}`}
           aria-pressed={comparing}
           disabled={!comparing && isFull}
-          onClick={(e) => { e.stopPropagation(); if (comparing) remove(a.id); else add(a); }}
-          className={`tm-cmp ${comparing ? "is-on" : ""}`}
+          onClick={() => { if (comparing) remove(a.id); else add(a); }}
+          className={`tm-cmp relative ${comparing ? "is-on" : ""}`}
           title={comparing ? "Comparing" : isFull ? "Compare is full (3)" : "Add to compare"}
         >
           {comparing ? <Check className="w-3.5 h-3.5" /> : <GitCompareArrows className="w-3.5 h-3.5" />}

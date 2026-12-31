@@ -49,11 +49,11 @@
   /* Text — warm charcoal with better contrast hierarchy */
   --text-primary:   #1c1814;
   --text-secondary: #5b5249;
-  --text-tertiary:  #736a5f;
+  --text-tertiary:  #665d53;
   /* Orange used as text: the brand #ff5100 is only 2.6:1 on this page, so text takes a deeper shade */
-  --accent-ink:      #b84000;
+  --accent-ink:      #a83a00;
   --ready-ink:       #0b7a53;
-  --accent-ink-soft: #b84000;
+  --accent-ink-soft: #a83a00;
   --text-muted:     #958b80; /* was #c2bcb4: 1.5:1 on the page, unreadable small print */
 
   /* Borders — warm stone, visibly distinct */
@@ -66,7 +66,7 @@
   /* Nav — clean white */
   --nav-bg:         rgba(255,255,255,0.97);
   --nav-border:     rgba(0,0,0,0.06);
-  --nav-text:       #6b655e;
+  --nav-text:       #5b5249;
   --nav-active-bg:  rgba(0,0,0,0.045);
 
   /* Scrollbar */
@@ -130,7 +130,7 @@
   --text-secondary: rgba(240,237,232,0.6);
   /* 0.56 keeps small grey labels above WCAG AA contrast (4.5:1) on the darkest surfaces */
   --text-tertiary:  rgba(240,237,232,0.56);
-  --accent-ink:      #ff5100;
+  --accent-ink:      #ff6b26;
   --ready-ink:       #34d399;
   --accent-ink-soft: #ff7d47;
   --text-muted:     rgba(240,237,232,0.2);
@@ -326,6 +326,9 @@ main {
 /* The sign-in pages are written white-on-dark (text-white/40, bg-white/[0.03]…). In light mode
    their "white" becomes the page's ink, so every tint flips to the same tint of dark on light. */
 :root:not(.dark) .auth-themed { --color-white: var(--text-primary); }
+/* Their faintest tints are too pale to read as words, in either theme */
+.auth-themed :is(.text-white\/20, .text-white\/25, .text-white\/30, .text-white\/40, .text-white\/50):not(:hover) { color: var(--text-tertiary); }
+.auth-themed .text-white\/60:not(:hover) { color: var(--text-secondary); }
 :root:not(.dark) .auth-themed .text-red-400 { color: #b91c1c; }
 :root:not(.dark) .auth-themed .text-green-400 { color: #15803d; }
 :root:not(.dark) .auth-themed .text-amber-400 { color: #b45309; }

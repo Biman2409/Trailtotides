@@ -905,7 +905,8 @@ const PAGE_CSS = `
   .tm-row:hover { background: rgba(var(--tm-ink),0.04); }
   .tm-row.is-active { background: color-mix(in srgb, var(--g) 9%, transparent); border-color: color-mix(in srgb, var(--g) 35%, transparent); }
   .tm-row.is-off { opacity: 0.5; }
-  .tm-row:focus-visible { outline: 2px solid var(--tm-orange); outline-offset: 1px; }
+  .tm-pick { position: absolute; inset: 0; border-radius: 14px; }
+  .tm-pick:focus-visible { outline: 2px solid var(--tm-orange); outline-offset: 1px; }
   .tm-cmp { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; color: rgba(var(--tm-ink),0.35); border: 1px solid rgba(var(--tm-ink),0.08); transition: all .2s; }
   .tm-row:hover .tm-cmp { color: rgba(var(--tm-ink),0.7); }
   .tm-cmp:hover:not(:disabled) { color: rgb(var(--tm-fg)); border-color: rgba(var(--tm-ink),0.3); }

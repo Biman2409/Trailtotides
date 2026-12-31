@@ -313,7 +313,7 @@ function IntroScreen({
                   className="w-full flex items-center justify-between gap-2 px-5 py-3.5 rounded-xl font-bold text-sm text-[#1c1814] transition-all hover:brightness-110"
                   style={{ background: "#ff5100", boxShadow: "0 4px 20px rgba(255,81,0,0.35)" }}>
                   <span>Pick up where you left off</span>
-                  <span className="text-xs font-semibold opacity-80">{resumeLabel}</span>
+                  <span className="text-xs font-semibold">{resumeLabel}</span>
                 </button>
               )}
               {hasProfile && !onResume && (
@@ -332,7 +332,7 @@ function IntroScreen({
                     ? { background: "#ff5100", color: "#1c1814", boxShadow: "0 4px 20px rgba(255,81,0,0.3)" }
                     : { background: "var(--bg-surface-2)", border: "1px solid var(--border-default)", color: "var(--text-primary)" }}>
                   <span className="text-sm font-bold">Quick match</span>
-                  <span className="text-[11px] opacity-75">{QUICK_QUESTION_COUNT} questions · 2 min</span>
+                  <span className="text-[11px]">{QUICK_QUESTION_COUNT} questions · 2 min</span>
                 </button>
                 <button onClick={onStart}
                   className="flex flex-col items-start gap-0.5 px-4 py-3 rounded-xl text-left transition-all hover:brightness-110"
@@ -427,7 +427,7 @@ function ConsentScreen({ onAccept, onBack }: { onAccept: () => void; onBack: () 
           <Link href="/terms" className="underline hover:text-[#ff5100] transition-colors">Terms</Link>.
         </span>
       </label>
-      <p className="text-xs mb-7" style={{ color: "var(--text-muted)" }}>
+      <p className="text-xs mb-7" style={{ color: "var(--text-tertiary)" }}>
         Adventure sports carry real risk. A separate waiver applies when you book.
       </p>
 
@@ -560,7 +560,7 @@ function ScoreGauge({ score, color }: { score: number; color: string }) {
 function LevelMeter({ value, target, color, size = "md" }: { value: number; target?: number; color: string; size?: "sm" | "md" }) {
   const h = size === "sm" ? "h-1.5" : "h-2";
   return (
-    <div className="flex gap-1" aria-label={`Level ${value} of 5`}>
+    <div className="flex gap-1" role="img" aria-label={`Level ${value} of 5`}>
       {[1, 2, 3, 4, 5].map((l) => {
         const have = l <= value;
         const need = !have && target !== undefined && l <= target;
@@ -1495,10 +1495,10 @@ export default function MatchmakerClient() {
           </div>
         </div>
         {isDecay && (
-          <p className="text-xs" style={{ color: "var(--text-muted)" }}>Two quick questions on recency and current fitness. They fine-tune your ACE<sup className="tm">™</sup> profile.</p>
+          <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>Two quick questions on recency and current fitness. They fine-tune your ACE<sup className="tm">™</sup> profile.</p>
         )}
         {isMedical && (
-          <p className="text-xs" style={{ color: "var(--text-muted)" }}>Every question here is optional. A &ldquo;yes&rdquo; lowers the scores it affects (never by more than half in total) and adds safety notes on the adventures where it matters. Skipping leaves your scores as they are.</p>
+          <p className="text-xs" style={{ color: "var(--text-tertiary)" }}>Every question here is optional. A &ldquo;yes&rdquo; lowers the scores it affects (never by more than half in total) and adds safety notes on the adventures where it matters. Skipping leaves your scores as they are.</p>
         )}
       </div>
 
@@ -1670,7 +1670,7 @@ function AdventureFact({ step }: { step: number }) {
   if (index === null) return null;
   return (
     <div key={index} className="mt-auto pt-12 lg:pt-5 text-center animate-in fade-in duration-500">
-      <p className="text-[10px] font-bold uppercase tracking-[0.24em] mb-1.5 lg:mb-1" style={{ color: "var(--text-muted)" }}>Did you know?</p>
+      <p className="text-[10px] font-bold uppercase tracking-[0.24em] mb-1.5 lg:mb-1" style={{ color: "var(--text-tertiary)" }}>Did you know?</p>
       <p className="text-[19px] lg:text-[17px] leading-snug max-w-md mx-auto" style={{ fontFamily: "var(--font-script), cursive", fontWeight: 600, color: "var(--text-secondary)" }}>
         {ADVENTURE_FACTS[index]}
       </p>

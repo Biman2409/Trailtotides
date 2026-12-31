@@ -186,7 +186,7 @@ function AccountDetails({ profile }: { profile: Profile }) {
             {!editing ? (
               <button type="button" onClick={() => setEditing(true)}
                 className="flex items-center gap-2 bg-[#ff5100] hover:bg-[#ff7d47] text-[#1c1814] px-5 py-2.5 rounded-xl text-sm font-bold transition-all active:scale-95">
-                Update Details
+                Edit details
               </button>
             ) : (
               <>
@@ -304,6 +304,7 @@ function AvatarSection() {
         <button
           type="button"
           onClick={() => setOpen(true)}
+          aria-label="Change your profile picture"
           className="group w-[72px] h-[72px] rounded-2xl relative overflow-hidden shrink-0 focus:outline-none"
           style={{
             border: `1.5px solid ${selected || avatarUrl ? "var(--border-subtle)" : rankColor + "30"}`,
@@ -330,7 +331,7 @@ function AvatarSection() {
             {avatarUrl ? "Your photo" : selected ? selected.label : tm(`${rankName} — ACE™ Rank`)}
           </p>
           {!selected && !avatarUrl && (
-            <p className="text-xs mt-0.5 mb-3" style={{ color: "var(--text-muted)" }}>
+            <p className="text-xs mt-0.5 mb-3" style={{ color: "var(--text-tertiary)" }}>
               Tier badge displayed by default
             </p>
           )}

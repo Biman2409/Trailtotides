@@ -10,7 +10,7 @@ import { callbackLink } from "@/lib/authLinks";
 import { sendVerificationEmail } from "@/lib/email";
 import { parseEmail, requestEmailChange } from "@/lib/emailChangeRequest";
 import { rateLimitShared } from "@/lib/rateLimit";
-import { operatorSignupSchema } from "@/lib/operatorSignup";
+import { operatorSignupSchema, websiteSchema } from "@/lib/operatorSignup";
 
 // Operator sign-up creates an account and sends an email, so it gets the same per-IP limit as
 // traveller sign-up (5 per 15 minutes), and every field is checked before anything is created
@@ -387,7 +387,9 @@ export async function updateOperatorProfile(formData: FormData) {
   const email = parseEmail(formData.get("email"));
   if (!email) return { error: SAY.emailInvalid };
   const phone = field("phone");
-  const website = field("website") || null;
+  const site = websiteSchema.safeParse(field("website"));
+  if (!site.success) return { error: site.error.issues[0].message };
+  const website = site.data || null;
 
   const updated: OperatorProfile = {
     ...existing,
@@ -441,10 +443,9 @@ export async function approveOperatorSubmission(submissionId: string) {
   )) as OperatorSubmission | null;
   if (!sub) return { error: "We can't find that listing. Refresh the page and try again." };
 
-  await writeJsonFile(adminClient, "operator-submissions", `${submissionId}.json`, {
-    ...sub,
-    status: "approved",
-  });
+  if (!(await writeJsonFile(adminClient, "operator-submissions", `${submissionId}.json`, { ...sub, status: "approved" }))) {
+    return { error: "That didn't save, so the listing is still waiting. Please try again in a moment." };
+  }
 
   // Ensure the operator's profile row has role = "operator"
   await adminClient.from("profiles").update({ role: "operator" }).eq("id", sub.operator_id);
@@ -472,10 +473,9 @@ export async function rejectOperatorSubmission(submissionId: string) {
   )) as OperatorSubmission | null;
   if (!sub) return { error: "We can't find that listing. Refresh the page and try again." };
 
-  await writeJsonFile(adminClient, "operator-submissions", `${submissionId}.json`, {
-    ...sub,
-    status: "rejected",
-  });
+  if (!(await writeJsonFile(adminClient, "operator-submissions", `${submissionId}.json`, { ...sub, status: "rejected" }))) {
+    return { error: "That didn't save, so the listing is still waiting. Please try again in a moment." };
+  }
   revalidatePath(`/experiences/${sub.adventure_slug}`);
   await logAdmin("Rejected an operator listing for", sub.adventure_slug);
   return { success: "Rejected." };
