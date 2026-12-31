@@ -309,6 +309,11 @@ export default async function StoryPage({ params }: Props) {
 
         <p className="text-center text-xl mt-12 tracking-[0.6em]" aria-hidden style={{ color: "var(--accent-ink)" }}>···</p>
 
+        <div className="mt-8 flex items-center justify-center gap-3">
+          <p className="text-[16px] leading-snug" style={{ color: "var(--text-secondary)" }}>Enjoyed the journey? Leave {story.author.trim().split(/\s+/)[0]} a heart.</p>
+          <div className="shrink-0"><StoryLikeButton slug={story.slug} /></div>
+        </div>
+
         {/* Author card */}
         <div className="mt-10 rounded-2xl p-6 flex items-start gap-4 sm:gap-5" style={{ background: "var(--bg-surface)", border: "1px solid var(--border-subtle)" }}>
           <div className="relative w-14 h-14 rounded-full overflow-hidden shrink-0" style={{ background: "var(--bg-surface-2)", border: "1.5px solid rgba(255,81,0,0.25)" }}>
