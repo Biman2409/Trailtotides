@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { ACE } from "@/lib/ace";
+import { currentAce } from "@/lib/aceUpgrade";
 import { getAchievements, isListed, type Achievement, type EngagementStats } from "@/lib/achievements";
 import { datedWishesOf, tripsOf, wishedAgain } from "@/lib/userLists";
 import { gainsSince, getTier, xpFor, XP_ACTIONS, type Gain, type XPCounts } from "@/lib/xp";
@@ -48,7 +49,7 @@ async function xpLog(admin: SupabaseClient, id: string): Promise<LoggedEvent[]> 
 function accountAce(user: Pick<User, "user_metadata">): ACE | null {
   const raw = user.user_metadata?.ace_profile as Partial<Record<keyof ACE, number>> | undefined;
   if (!raw || !ACE_AXES.some((ax) => (raw[ax] ?? 0) > 0)) return null;
-  return Object.fromEntries(ACE_AXES.map((ax) => [ax, raw[ax] ?? 0])) as unknown as ACE;
+  return currentAce(Object.fromEntries(ACE_AXES.map((ax) => [ax, raw[ax] ?? 0])) as unknown as ACE, user.user_metadata?.ace_profile_answers);
 }
 
 export async function loadUserBadges(admin: SupabaseClient, user: Pick<User, "id" | "user_metadata">): Promise<UserBadges> {

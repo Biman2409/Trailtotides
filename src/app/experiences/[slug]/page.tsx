@@ -184,11 +184,12 @@ export default async function ExperiencePage({ params }: Props) {
   const difficulty = computeDifficulty(ace);
   const altM = metresOf(adventure.altitude);
   const showAltitudeWarning = ace.altitude >= 4;
-  const showFatalFallWarning = ace.focus >= 5;
+  // On foot, level 4 is already a ledge, a steep snow slope or a rope; on a bike the road itself is the warning
+  const showFatalFallWarning = ace.focus >= (["Trekking", "Mountaineering"].includes(adventure.type) ? 4 : 5);
   const showExtremeIsolationWarning = ace.nerve >= 5;
   const showTechnicalWarning = ace.strength >= 5 || ace.agility >= 5;
   const showPhysicalExhaustionWarning = ace.stamina >= 5 || ace.power >= 5;
-  const showWaterWarning = ace.water >= 4;
+  const showWaterWarning = ace.water >= 3;
   // The same hazards the badges show, for the collapsed Safety section's one-line summary
   const hazards = [
     showAltitudeWarning && "Altitude sickness",

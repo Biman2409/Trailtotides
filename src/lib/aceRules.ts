@@ -9,17 +9,17 @@ import type { AceAxis } from "./ace";
 /** What an adventure asks for at each level, 1 to 5 (0 = it doesn't ask for this at all) */
 export const ACE_SCALE: Record<AceAxis, [string, string, string, string, string]> = {
   stamina: [
-    "An easy day out, about three hours of walking.",
-    "A long day, or two or three short ones.",
-    "Three to five days in a row, five to seven hours on the longest.",
-    "Long days of around eight hours, or a week on the trail.",
-    "A week or more with days of eight hours and up.",
+    "A short day out: up to three hours on the move.",
+    "One long day, or two or three short ones.",
+    "Two to four days with five to eight hours on the longest, or more days that are shorter.",
+    "Three days or more with over eight hours on the longest, or five or more of five to eight hours.",
+    "A week or more with days over eight hours, or five days with one over ten.",
   ],
   power: [
     "Under 500 m of climbing on the biggest day.",
     "Between 500 and 1,000 m of climbing on the biggest day.",
     "A day that climbs over 1,000 m, or a push to a pass or top above 4,500 m.",
-    "Over 1,000 m of climbing to a top above 4,500 m, or three or more big days like it.",
+    "A day that climbs over 1,000 m to a top above 4,500 m, or three or more days over 1,000 m or above 5,000 m.",
     "A mountaineering summit day.",
   ],
   strength: [
@@ -39,8 +39,8 @@ export const ACE_SCALE: Record<AceAxis, [string, string, string, string, string]
   water: [
     "Small streams, crossed on stones.",
     "Wading a cold stream or river, knee-deep or more.",
-    "Calm open water you swim in.",
-    "Rapids or moving water, in a life jacket.",
+    "Calm open water, or easy rapids in a raft with a guide and a life jacket.",
+    "Big rapids, or swimming in moving water.",
     "Strong currents or rough open water.",
   ],
   altitude: [
@@ -59,12 +59,20 @@ export const ACE_SCALE: Record<AceAxis, [string, string, string, string, string]
   ],
   nerve: [
     "Villages, lodges or a road never far away.",
-    "Two or three nights out, a day or two from a road.",
+    "Nights out, but a road within a day or two's walk.",
     "Several nights without a road close by, and little or no signal.",
     "Camping over a high pass or in a wild valley, where turning back is slow.",
     "Days from the nearest road, where rescue is hours away or more.",
   ],
 };
+
+// Rides are scored on the same levels. A motorbike does the climbing, so on one:
+//   Stamina: 3 for one to two weeks of 6–8 hour days, 4 from two weeks. Pedalling is scored as walking is.
+//   Power: 2 on roads, 3 off-road, 4 pedalling long climbs above 3,500 m day after day.
+//   Strength: 3 to handle a loaded bike, 4 when it's off-road for days.
+//   Agility: 3 on gravel and broken road, 4 on boulders, scree or river beds.
+//   Water: 1 for stream crossings on the road, 2 for riding through rivers.
+//   Altitude, Focus and Nerve: exactly as on foot.
 
 export interface RouteDay { km?: number; up?: number; down?: number; kind?: string; topEle?: number }
 

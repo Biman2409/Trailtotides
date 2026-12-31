@@ -2,6 +2,7 @@ import { SAY } from "@/lib/messages";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { z } from "zod";
+import { currentAce, upgradeAnswers } from "@/lib/aceUpgrade";
 
 const aceAxesSchema = z.object({
   stamina: z.number().min(0).max(5),
@@ -39,7 +40,7 @@ export async function GET() {
   const updatedAt = meta.ace_profile_updated_at ?? null;
   return NextResponse.json({
     profile: aceAxes
-      ? { ace: aceAxes, updatedAt, mode: meta.ace_profile_mode ?? undefined, rawAxes: meta.ace_profile_raw ?? undefined, answers: meta.ace_profile_answers ?? undefined }
+      ? { ace: currentAce(aceAxes, meta.ace_profile_answers), updatedAt, mode: meta.ace_profile_mode ?? undefined, rawAxes: meta.ace_profile_raw ?? undefined, answers: meta.ace_profile_answers ? upgradeAnswers(meta.ace_profile_answers) : undefined }
       : null,
   });
 }

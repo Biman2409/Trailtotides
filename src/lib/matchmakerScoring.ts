@@ -33,20 +33,6 @@ export function estimateQuickAnswers(answers: Partial<Record<string, string>>): 
   return est;
 }
 
-// Before 2027 the quiz asked about heights under Nerve and placed altitude one level lower. Its other
-// answers still stand, so refining or resuming an older result keeps them. Remoteness was never asked,
-// and "never above 2,500 m, or sick when I did" was two different answers in one: both get asked afresh.
-const OLD_ALTITUDE: Record<string, string> = { B: "C", C: "D", D: "E", E: "E", [NOT_SURE]: NOT_SURE };
-
-export function upgradeAnswers(answers: Partial<Record<string, string>>): Partial<Record<string, string>> {
-  const { "altitude-1": altitude, "focus-1": _multitasking, "nerve-1": heights, ...rest } = answers;
-  void _multitasking;
-  const out: Partial<Record<string, string>> = { ...rest };
-  if (heights) out["focus-2"] ??= heights;
-  if (altitude && OLD_ALTITUDE[altitude]) out["altitude-2"] ??= OLD_ALTITUDE[altitude];
-  return out;
-}
-
 function clamp(n: number, min = 1, max = 5): number {
   return Math.min(max, Math.max(min, n));
 }

@@ -10,6 +10,7 @@ import { nextSteps, trainingTip, AXIS_LABEL } from "@/lib/fitness";
 import { fromPrice, operatorPriceOf } from "@/lib/leadPrices";
 import { parseTrip, applyTrip, hasTrip, fitsTrip, failingChecks, tripPhrase, relaxedNote, kmFrom, type Check, type TripAsk } from "@/lib/tripAsk";
 import { inr, metresOf } from "@/lib/utils";
+import { suitsBeginners } from "@/lib/trekLists";
 
 // Gemini's free tier via its OpenAI-compatible endpoint — no billing required.
 // https://ai.google.dev/gemini-api/docs/openai
@@ -429,7 +430,7 @@ function pickFallback(query: string, ace: ACE | null, limit = 3) {
     list = [...list.filter((a) => high.includes(a)), ...high.filter((a) => !list.includes(a))];
   }
   if (BEGINNER_WORDS.test(query)) {
-    const gentle = list.filter((a) => LEVEL[computeDifficulty(getACE(a))] <= 2);
+    const gentle = list.filter((a) => (a.type === "Trekking" ? suitsBeginners(a) : LEVEL[computeDifficulty(getACE(a))] <= 2));
     list = gentle.length > 0 ? gentle : list.filter((a) => LEVEL[computeDifficulty(getACE(a))] <= 3);
   }
   if (ace) {
@@ -451,7 +452,8 @@ function fallbackReason(adventure: typeof adventures[0], query: string, ace: ACE
   const q = query.toLowerCase();
   if (q.includes(adventure.state.toLowerCase())) return `Located in ${adventure.state}, matching your region preference.`;
   if (q.includes(adventure.type.toLowerCase())) return `A well-rated ${adventure.type} adventure in India.`;
-  if (LEVEL[computeDifficulty(getACE(adventure))] <= 2) return `Accessible for most fitness levels — a great starting point.`;
+  if (adventure.type === "Trekking" && suitsBeginners(adventure)) return `A good first trek: no technical ground, and it stays below 4,000 m.`;
+  if (LEVEL[computeDifficulty(getACE(adventure))] <= 2) return `Rated ${computeDifficulty(getACE(adventure))}: within reach for most people with a few weeks of training.`;
   return `One of the top ${adventure.type} experiences on Trail to Tides.`;
 }
 

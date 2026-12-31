@@ -26,7 +26,7 @@ for (const a of adventures) {
   if (!hasRealACE(a)) problems.push(`${a.slug}: ACE is an estimate (no hand-set profile)`);
   if (a.ace && hasRealACE(a)) for (const [k, v] of Object.entries(a.ace)) if (!Number.isInteger(v) || v < 0 || v > 5) problems.push(`${a.slug}: ACE ${k}=${v} out of range`);
   if (["Diving", "River Rafting", "Kayaking"].includes(a.type) && ace.water === 0) problems.push(`${a.slug}: water activity with water 0`);
-  if (!["Diving", "River Rafting", "Kayaking"].includes(a.type) && ace.water > 0) problems.push(`${a.slug}: water ${ace.water} on a ${a.type}`);
+  if (!["Diving", "River Rafting", "Kayaking"].includes(a.type) && ace.water > 2) problems.push(`${a.slug}: water ${ace.water} on a ${a.type}`);
   const altM = metresOf(a.altitude);
   if (altM >= 5000 && ace.altitude < 5) problems.push(`${a.slug}: ${altM}m but altitude axis ${ace.altitude}`);
   if (altM >= 4000 && altM < 5000 && ace.altitude < 4) problems.push(`${a.slug}: ${altM}m but altitude axis ${ace.altitude}`);

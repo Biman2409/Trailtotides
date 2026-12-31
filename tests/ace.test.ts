@@ -7,7 +7,9 @@ import { metresOf } from "../src/lib/utils";
 import { getTrail } from "../src/lib/trails";
 import { ACE_SCALE, altitudeFor, powerFor, routeDays, staminaFor, strengthFor } from "../src/lib/aceRules";
 import { getACE, hasRealACE, aceTotal, DIFFICULTY_BANDS, computeMatchScore, computeDifficulty, difficultyOf, READY_MIN, STRETCH_MIN, type ACE } from "../src/lib/ace";
-import { computeAceFromAnswers, upgradeAnswers, combineDualAxis, computeDecayMultipliers, NOT_SURE, MIN_TOTAL_MULTIPLIER, QUICK_QUESTION_COUNT, FULL_QUESTION_COUNT } from "../src/lib/matchmakerScoring";
+import { currentAce, upgradeAnswers } from "../src/lib/aceUpgrade";
+import { suitsBeginners } from "../src/lib/trekLists";
+import { computeAceFromAnswers, combineDualAxis, computeDecayMultipliers, NOT_SURE, MIN_TOTAL_MULTIPLIER, QUICK_QUESTION_COUNT, FULL_QUESTION_COUNT } from "../src/lib/matchmakerScoring";
 import { CAPABILITY_QUESTIONS } from "../src/lib/matchmakerQuestions";
 import { AXES, bucketFor, gapsFor, groupMatches, groupFloor, decodeMembers, trainingTip, TRAINING_TIPS, weeksToReady, creditFromTrips } from "../src/lib/fitness";
 import { getTierLabel, TIER_LIST } from "../src/lib/tiers";
@@ -36,7 +38,10 @@ test("water activities need water; nothing on land needs water above 4", () => {
 });
 
 test("difficultyOf is the one difficulty every page shows", () => {
-  for (const a of adventures) assert.equal(difficultyOf(a), computeDifficulty(getACE(a)));
+  for (const a of adventures) {
+    assert.equal(difficultyOf(a), computeDifficulty(getACE(a)));
+    assert.equal(a.difficulty, difficultyOf(a), `${a.slug}: the label typed in data.ts is out of date`);
+  }
 });
 
 test("difficulty is the total of the eight scores, and the bands leave no gaps", () => {
@@ -86,6 +91,25 @@ test("a healthy first-timer isn't told Not yet for every trek", () => {
   assert.equal(verdict("triund"), "ready");
   assert.equal(verdict("kedarkantha-trek"), "stretch");
   assert.equal(verdict("everest-base-camp"), "not-yet");
+});
+
+test("a result saved from the old quiz is read on today's scale, once", () => {
+  const old: ACE = { stamina: 3, power: 3, strength: 3, agility: 3, water: 2, altitude: 3, focus: 5, nerve: 2 };
+  const answers = { "stamina-1": "C", "altitude-1": "C", "focus-1": "E", "nerve-1": "B" };
+  const now = currentAce(old, answers);
+  assert.deepEqual(now, { ...old, altitude: 4, focus: 2, nerve: 4 });
+  assert.deepEqual(currentAce(now, upgradeAnswers(answers)), now); // never moved twice
+  assert.deepEqual(currentAce(old, undefined), old);
+  assert.deepEqual(currentAce(old, { "altitude-2": "C", "nerve-2": "B" }), old);
+  // What a health answer took off stays off: altitude answered D (4) but scored 3
+  assert.equal(currentAce({ ...old, altitude: 3 }, { "altitude-1": "D", "nerve-1": "B" }).altitude, 4);
+});
+
+test("hard treks aren't offered as gentle ones", () => {
+  for (const a of adventures.filter((x) => x.type === "Trekking" && suitsBeginners(x))) {
+    const ace = getACE(a);
+    assert.ok(["Easy", "Moderate"].includes(difficultyOf(a)) && ace.agility <= 3 && ace.focus <= 2 && ace.water <= 1, a.slug);
+  }
 });
 
 test("answers from the old quiz keep their meaning", () => {

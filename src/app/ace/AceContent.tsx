@@ -447,7 +447,7 @@ function Scale({ profiles }: { profiles: Profile[] }) {
       {/* The eight scores added up are the difficulty */}
       <div className="mx-auto max-w-6xl px-5 lg:px-8 mt-14">
         <h3 className="text-xl font-bold" style={{ color: "var(--ace-ink)" }}>The total gives the difficulty</h3>
-        <p className="text-[15px] mt-1 mb-4" style={{ color: "var(--ace-soft)" }}>We add up an adventure&apos;s eight scores, out of 40. Nothing else goes into the label.</p>
+        <p className="text-[15px] mt-1 mb-4" style={{ color: "var(--ace-soft)" }}>We add up an adventure&apos;s eight scores, out of 40. Nothing else goes into the label. Bike trips use the same levels, counted in hours of riding and the state of the road.</p>
         <ul className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           {DIFFICULTY_BANDS.map((b, k) => (
             <li key={b.label} className="rounded-2xl p-4" style={{ background: "var(--ace-panel-2)", borderTop: `3px solid var(--lv-${k + 1})` }}>

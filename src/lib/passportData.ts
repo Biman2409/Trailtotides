@@ -2,7 +2,8 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { findUserByUsername } from "@/lib/resolveUsername";
 import { adventures, type Adventure } from "@/lib/data";
-import { getACE, computeDifficulty } from "@/lib/ace";
+import { getACE, computeDifficulty, type ACE } from "@/lib/ace";
+import { currentAce } from "@/lib/aceUpgrade";
 import { ALL_BADGES, getAchievements, nextBadges, badgeProgress } from "@/lib/achievements";
 import { getTier } from "@/lib/xp";
 import { photosBy, type PhotoRow } from "@/lib/photosServer";
@@ -152,7 +153,8 @@ export async function computePassportData(origin: string, demoMode?: string | nu
 
   // The explorer's own ACE self-assessment (from the matchmaker quiz), stored
   // flat on user_metadata by /api/ace-profile — not derived from adventures.
-  const userAceRaw = !shows("ace") ? undefined : user.user_metadata?.ace_profile as Record<string, number> | undefined;
+  const savedAce = !shows("ace") ? undefined : user.user_metadata?.ace_profile as ACE | undefined;
+  const userAceRaw: Partial<Record<string, number>> | undefined = savedAce && { ...currentAce(savedAce, user.user_metadata?.ace_profile_answers) };
   const userAce: Record<string, number> = Object.fromEntries(RADAR_AXES.map((ax) => [ax, userAceRaw?.[ax] ?? 0]));
   const hasAceData = RADAR_AXES.some((ax) => userAce[ax] > 0);
   // "" when every axis is the same score: no axis is the strongest then

@@ -1,4 +1,5 @@
 import type { ACE } from "./ace";
+import { currentAce, upgradeAnswers } from "./aceUpgrade";
 import type { MedicalFlags } from "./matchmakerQuestions";
 import { hasSession } from "./signedIn";
 
@@ -43,7 +44,9 @@ export function loadProfile(): StoredProfile | null {
       const { e, r, t } = parsed.ert;
       parsed.ace = { stamina: e, power: Math.max(1, e - 1), strength: e, agility: t, water: 1, altitude: r, focus: t, nerve: t };
     }
-    return parsed.ace ? parsed : null;
+    if (!parsed.ace) return null;
+    if (!parsed.answers) return parsed;
+    return { ...parsed, ace: currentAce(parsed.ace, parsed.answers), answers: upgradeAnswers(parsed.answers as Record<string, string>) };
   } catch { return null; }
 }
 

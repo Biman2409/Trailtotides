@@ -8,6 +8,8 @@ import { getAllOperatorProfiles, getAllOperatorSubmissions } from "@/app/auth/op
 import { adminGetAllReviews, adminGetAllPhotos, adminGetAllComments, adminGetAllGroups } from "./actions";
 import { adminGetMembers } from "./memberActions";
 import { adventures } from "@/lib/data";
+import type { ACE } from "@/lib/ace";
+import { currentAce } from "@/lib/aceUpgrade";
 import { DESTINATIONS } from "@/lib/destinations";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
@@ -96,7 +98,7 @@ export default async function AdminPage() {
         email_confirmed: !!au.email_confirmed_at,
         banned: !!(au.banned_until && new Date(au.banned_until) > new Date()),
         // Saved flat ({ stamina: 3, ... }) by /api/ace-profile
-        ace: ace && typeof ace === "object" ? (ace as Record<string, number>) : null,
+        ace: ace && typeof ace === "object" ? ({ ...currentAce(ace as ACE, au.user_metadata?.ace_profile_answers) } as Record<string, number>) : null,
         ace_updated_at: (au.user_metadata?.ace_profile_updated_at as string | undefined) ?? null,
         has_health_answers: withHealthAnswers.has(au.id) || !!au.user_metadata?.ace_medical,
         avatar_id: au.user_metadata?.avatar_id ?? null,

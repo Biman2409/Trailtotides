@@ -2,6 +2,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adventures, type Adventure } from "@/lib/data";
 import { getACE, type ACE } from "@/lib/ace";
+import { currentAce } from "@/lib/aceUpgrade";
 import { AXES, bucketFor, matchScore } from "@/lib/fitness";
 import { photosBy, type PhotoRow } from "@/lib/photosServer";
 import { tripsOf, wishesOf } from "@/lib/userLists";
@@ -16,7 +17,7 @@ const real = (slugs: string[]) => slugs.flatMap((s) => bySlug.get(s) ?? []);
 export function aceOf(meta: Record<string, unknown> | undefined): ACE | null {
   const raw = meta?.ace_profile as Partial<ACE> | undefined;
   if (!raw || !AXES.some((ax) => (raw[ax] ?? 0) > 0)) return null;
-  return Object.fromEntries(AXES.map((ax) => [ax, Number(raw[ax]) || 0])) as unknown as ACE;
+  return currentAce(Object.fromEntries(AXES.map((ax) => [ax, Number(raw[ax]) || 0])) as unknown as ACE, meta?.ace_profile_answers);
 }
 
 /** Someone's wishlist and finished adventures. Callers decide what may be shown. */

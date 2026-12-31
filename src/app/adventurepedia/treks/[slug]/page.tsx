@@ -20,7 +20,7 @@ import {
   trekAdventures, trekGuide, trekGuideHref, MONTHS, seasonNotes, acclimatisation, profile, packingNotes, permitNotes, priceRange, splitList,
 } from "@/lib/trekGuides";
 import { HERO_SIZES, photoBlur } from "@/lib/photoBlur";
-import { monthListHref } from "@/lib/trekLists";
+import { monthListHref, suitsBeginners } from "@/lib/trekLists";
 import { MONTH_NAMES } from "@/lib/homeCuration";
 import { Rich, BlockView, serif } from "../../blocks";
 import { ArticleLd } from "../../article";
@@ -142,7 +142,7 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
     ...(winter ? ["snow-and-avalanches", "cold-injuries"] : []),
     ...(monsoon ? ["monsoon-hazards"] : []),
     "mountain-weather", "lost-or-separated", "boots-and-feet", "women-on-treks",
-    ...(ace.stamina <= 3 ? ["families-and-older-trekkers"] : []),
+    ...(suitsBeginners(a) ? ["families-and-older-trekkers"] : []),
   ].map((s) => guideBySlug(s)).filter((g): g is NonNullable<typeof g> => !!g);
 
   // Treks most like this one: closest in what they ask of you, nearest first on a tie

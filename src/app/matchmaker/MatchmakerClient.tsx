@@ -28,7 +28,8 @@ import {
   CAPABILITY_QUESTIONS, DECAY_QUESTIONS, MEDICAL_QUESTIONS, buildMedicalFlags,
   type CapabilityQuestion, type DecayQuestion, type MedicalQuestion,
 } from "@/lib/matchmakerQuestions";
-import { computeAceFromAnswers, estimateQuickAnswers, liveAxisScores, upgradeAnswers, NOT_SURE, QUICK_KEYS, QUICK_QUESTION_COUNT, FULL_QUESTION_COUNT } from "@/lib/matchmakerScoring";
+import { upgradeAnswers } from "@/lib/aceUpgrade";
+import { computeAceFromAnswers, estimateQuickAnswers, liveAxisScores, NOT_SURE, QUICK_KEYS, QUICK_QUESTION_COUNT, FULL_QUESTION_COUNT } from "@/lib/matchmakerScoring";
 import AceRadar, { AXIS_KEYS as ACE_AXIS_KEYS } from "@/app/ace/AceRadar";
 import { ACE_THEME_CSS } from "@/app/ace/aceTheme";
 import { profileAgeDays, bucketFor, trainingTip } from "@/lib/fitness";
