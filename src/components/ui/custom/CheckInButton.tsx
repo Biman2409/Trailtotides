@@ -5,7 +5,7 @@ import { loginHref } from "@/lib/loginHref";
 import { rememberForSignIn } from "@/lib/afterSignIn";
 import { CheckCircle2 } from "lucide-react";
 import { LOGGED, useTripLog } from "@/contexts/TripLogContext";
-import { createClient } from "@/lib/supabase/client";
+import { onSession } from "@/lib/supabase/session";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
@@ -22,10 +22,7 @@ export default function CheckInButton({ slug, className = "" }: Props) {
   const router = useRouter();
 
   useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getSession().then(({ data: { session } }) => setLoggedIn(!!session?.user));
-    const { data: listener } = supabase.auth.onAuthStateChange((_, session) => setLoggedIn(!!session?.user));
-    return () => listener.subscription.unsubscribe();
+    return onSession((session) => setLoggedIn(!!session?.user));
   }, []);
 
   async function handleToggle(e: React.MouseEvent) {

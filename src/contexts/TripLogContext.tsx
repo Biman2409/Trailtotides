@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { onSession } from "@/lib/supabase/session";
 import { loadTripLog, changeTripLog } from "@/app/triplog/actions";
 import { todayHere, type Trip } from "@/lib/userLists";
 import { toast } from "sonner";
@@ -51,7 +51,6 @@ export function TripLogProvider({ children }: { children: React.ReactNode }) {
   const whose = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
-    const supabase = createClient();
     async function init(uid: string | null) {
       setUserId(uid);
       if (uid) {
@@ -76,7 +75,7 @@ export function TripLogProvider({ children }: { children: React.ReactNode }) {
     // Fires once with the stored session, then on every sign-in or out. The session is read locally,
     // so a weak connection doesn't make a member look signed out; the server checks it on every save.
     // Run after the callback returns: Supabase holds its lock until then.
-    const { data: listener } = supabase.auth.onAuthStateChange((_, session) => {
+    const stop = onSession((session) => {
       // It fires again whenever the tab is looked at. Loading again then could put back an older
       // list over a trip that's just been ticked.
       const uid = session?.user?.id ?? null;
@@ -85,7 +84,7 @@ export function TripLogProvider({ children }: { children: React.ReactNode }) {
       setLoading(true);
       setTimeout(() => init(uid), 0);
     });
-    return () => listener.subscription.unsubscribe();
+    return stop;
   }, [show]);
 
   const markDone = useCallback(async (slug: string, date?: string) => {

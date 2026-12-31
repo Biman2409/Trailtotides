@@ -7,7 +7,7 @@ import Link from "next/link";
 import { X, ArrowRight, GitCompare, Heart, Plus, ChevronDown, Search, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { useState, useEffect, useRef } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { onSession } from "@/lib/supabase/session";
 import { useRouter } from "next/navigation";
 import { Adventure, adventures } from "@/lib/data";
 import { useCompare, MAX } from "@/contexts/CompareContext";
@@ -199,10 +199,7 @@ export default function CompareContent({ fixed }: { fixed?: Adventure[] } = {}) 
   useEffect(() => {
     const p = loadProfile();
     if (p) setUserAce(p.ace);
-    const supabase = createClient();
-    supabase.auth.getSession().then(({ data: { session } }) => setLoggedIn(!!session?.user));
-    const { data: listener } = supabase.auth.onAuthStateChange((_, session) => setLoggedIn(!!session?.user));
-    return () => listener.subscription.unsubscribe();
+    return onSession((session) => setLoggedIn(!!session?.user));
   }, []);
 
   return (

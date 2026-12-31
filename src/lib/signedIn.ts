@@ -1,5 +1,5 @@
 "use client";
-import { createClient } from "@/lib/supabase/client";
+import { getSession } from "@/lib/supabase/session";
 
 /**
  * Whether this browser holds a signed-in session, read locally (no network). Saves that only
@@ -8,8 +8,7 @@ import { createClient } from "@/lib/supabase/client";
  */
 export async function hasSession(): Promise<boolean> {
   try {
-    const { data } = await createClient().auth.getSession();
-    return !!data.session;
+    return !!(await getSession());
   } catch {
     return false;
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { onSession } from "@/lib/supabase/session";
 import { toast } from "sonner";
 import { loadWishlist, changeWishlist } from "@/app/wishlist/actions";
 import { takeAfterSignIn } from "@/lib/afterSignIn";
@@ -55,7 +55,6 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
   const whose = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
-    const supabase = createClient();
 
     async function init(uid: string | null) {
       setUserId(uid);
@@ -86,7 +85,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
     // Fires once with the stored session, then on every sign-in or out. The session is read locally,
     // so a weak connection doesn't make a member look signed out; the server checks it on every save.
     // Run after the callback returns: Supabase holds its lock until then.
-    const { data: listener } = supabase.auth.onAuthStateChange((_, session) => {
+    const stop = onSession((session) => {
       // It fires again whenever the tab is looked at: loading again then could put back an older list
       const uid = session?.user?.id ?? null;
       if (uid === whose.current) return;
@@ -95,7 +94,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
       setTimeout(() => init(uid), 0);
     });
 
-    return () => listener.subscription.unsubscribe();
+    return stop;
   }, [setSaved]);
 
   const toggle = useCallback(async (slug: string) => {

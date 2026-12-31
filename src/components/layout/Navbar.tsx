@@ -9,7 +9,7 @@ import { Menu, X, LogOut, Shield, User, ChevronDown, GitCompareArrows, Heart, Sh
 import { MatchmakerMark } from "@/components/ui/custom/BrandMarks";
 import { MountainSnow } from "@/lib/localIcons";
 import Image from "next/image";
-import { createClient } from "@/lib/supabase/client";
+import { onSession } from "@/lib/supabase/session";
 import { useCompare, MAX } from "@/contexts/CompareContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import type { Adventure } from "@/lib/data";
@@ -79,42 +79,25 @@ export default function Navbar() {
 
   // Auth state
   useEffect(() => {
-    const supabase = createClient();
-    async function fetchUser() {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) { setUser(null); return; }
-      const authUser = session.user;
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("full_name, role")
-        .eq("id", authUser.id)
-        .single();
-      // Operators are created via admin — their role lives in user_metadata, not profiles
-      const metaRole = authUser.user_metadata?.role as string | undefined;
-      setUser({
-        name: profile?.full_name || authUser.user_metadata?.full_name || authUser.user_metadata?.company_name || authUser.email?.split("@")[0] || "User",
-        email: authUser.email ?? "",
-        role: metaRole ?? profile?.role ?? "user",
-      });
-    }
-    fetchUser();
-    const { data: listener } = supabase.auth.onAuthStateChange((_, session) => {
+    return onSession((session) => {
       if (session?.user) {
         const authUser = session.user;
-        supabase.from("profiles").select("full_name, role").eq("id", authUser.id).single()
-          .then(({ data: profile }) => {
+        // Run after this returns: Supabase holds its lock until then
+        setTimeout(async () => {
+            const { createClient } = await import("@/lib/supabase/client");
+            const { data: profile } = await createClient().from("profiles").select("full_name, role").eq("id", authUser.id).single();
+            // Operators are created via admin — their role lives in user_metadata, not profiles
             const metaRole = authUser.user_metadata?.role as string | undefined;
             setUser({
               name: profile?.full_name || authUser.user_metadata?.full_name || authUser.user_metadata?.company_name || authUser.email?.split("@")[0] || "User",
               email: authUser.email ?? "",
               role: metaRole ?? profile?.role ?? "user",
             });
-          });
+        }, 0);
       } else {
         setUser(null);
       }
     });
-    return () => listener.subscription.unsubscribe();
   }, []);
 
   useEffect(() => { setMenuOpen(false); setUserMenuOpen(false); }, [pathname]);
@@ -166,8 +149,8 @@ export default function Navbar() {
   }, [wishlistOpen]);
 
   async function handleLogout() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+    const { createClient } = await import("@/lib/supabase/client");
+    await createClient().auth.signOut();
     setUser(null);
     toast("Logged out. Happy trails until next time.");
     router.push("/");

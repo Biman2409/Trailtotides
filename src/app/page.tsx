@@ -9,6 +9,7 @@ import MatchmakerHomepageSection from "@/components/ui/custom/MatchmakerHomepage
 import { FadeUp, HeroOrbs, HeroHeadline, HeroCTAWrapper } from "@/components/ui/custom/HomeAnimations";
 import { jakarta } from "./fonts/hero";
 import { SITE_URL } from "@/lib/site";
+import heroBlurs from "@/lib/heroBlurs.json";
 
 export const metadata: Metadata = {
   title: "Trail to Tides — Find, Compare & Plan Adventures in India & Nepal",
@@ -129,7 +130,7 @@ export default async function HomePage() {
       {/* ── HERO ─────────────────────────────────────────── */}
       <section data-hide-compass className={`${jakarta.variable} hero-motion relative h-[100svh] [@media(max-height:560px)]:h-auto flex overflow-hidden`}>
         {/* A different opening photo each day; the server picks it so its preload is the one shown */}
-        <HeroSlider start={heroStart} />
+        <HeroSlider start={heroStart} blur={heroBlurs[heroStart % heroBlurs.length]} />
         <HeroOrbs />
         {/* Scrim: darker on the left where the copy sits, and a deeper band along the bottom
             (pooled behind the promise copy) so the promise and search stay legible over bright photos */}

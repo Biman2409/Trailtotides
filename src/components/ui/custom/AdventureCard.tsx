@@ -14,7 +14,6 @@ import DifficultyMeter from "./DifficultyMeter";
 import SaveButton from "./SaveButton";
 import { useCompare } from "@/contexts/CompareContext";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
-import { motion } from "framer-motion";
 import { keyStat } from "@/lib/keyStat";
 import { useClientMonth } from "@/lib/useClientMonth";
 
@@ -126,15 +125,12 @@ export default function AdventureCard({ adventure, size = "default", badge, fill
       </div>
       )}
 
-      <motion.div
-        className={`${CATEGORY_CLASS[adventure.type] ?? "cat-trek"} rounded-[20px] overflow-hidden flex flex-col ${fill ? "flex-1" : ""}`}
+      <div
+        className={`card-lift ${CATEGORY_CLASS[adventure.type] ?? "cat-trek"} rounded-[20px] overflow-hidden flex flex-col ${fill ? "flex-1" : ""}`}
         style={{
           background: "var(--bg-surface)",
           border: "1px solid var(--border-subtle)",
-          boxShadow: "0 1px 2px rgba(var(--shadow-color), 0.12), 0 8px 24px -12px rgba(var(--shadow-color), 0.35)",
         }}
-        whileHover={{ y: -4, boxShadow: "0 1px 2px rgba(var(--shadow-color), 0.12), 0 22px 44px -18px rgba(var(--shadow-color), 0.55)" }}
-        transition={{ type: "spring", stiffness: 300, damping: 24 }}
       >
       {/* Image area — kept calm: difficulty and save on the photo, everything else below it */}
       {/* Dark base under the photo: while it loads, the card reads as a card and the white title stays legible */}
@@ -147,7 +143,8 @@ export default function AdventureCard({ adventure, size = "default", badge, fill
           priority={priority}
           quality={75}
           className="photo-grade object-cover object-center transition-transform duration-700 group-hover:scale-105"
-          sizes={fill ? "(max-width: 640px) 80vw, (max-width: 1024px) 100vw, 66vw" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"}
+          // 60vw on phones asks for about twice the card's size on screen: sharp, without the weight of three times
+          sizes={fill ? "(max-width: 640px) 60vw, (max-width: 1024px) 100vw, 66vw" : "(max-width: 640px) 60vw, (max-width: 1024px) 50vw, 33vw"}
         />
 
         {/* Shading: a long soft fade under the title, and a faint one at the top for the pills */}
@@ -276,7 +273,7 @@ export default function AdventureCard({ adventure, size = "default", badge, fill
             )}
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

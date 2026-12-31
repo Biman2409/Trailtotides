@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import AceRadar, { AXIS_KEYS } from "@/app/ace/AceRadar";
+import AceRadar from "@/app/ace/LazyAceRadar";
+import { AXIS_KEYS } from "@/app/ace/aceAxes";
 import { ACE_THEME_CSS } from "@/app/ace/aceTheme";
 import { loadProfile } from "@/lib/matchmaker";
 import type { ACE } from "@/lib/ace";

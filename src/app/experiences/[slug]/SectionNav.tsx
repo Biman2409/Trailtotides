@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { OPEN_SECTION_EVENT } from "./AccordionSection";
 const NAV_ITEMS = [
   { id: "overview", label: "Overview" },
@@ -22,6 +21,8 @@ export default function SectionNav({ hasFaq = false, hasDates = false }: { hasFa
   const items = NAV_ITEMS.filter((item) => (item.id !== "faq" || hasFaq) && (item.id !== "dates" || hasDates));
   const [active, setActive] = useState(items[0].id);
   const navRef = useRef<HTMLElement>(null);
+  // Where the orange rule sits: it slides to the active item
+  const [rule, setRule] = useState<{ left: number; width: number } | null>(null);
   // After a tap on the menu, the tapped item stays marked while the page scrolls and the section
   // opens: measuring mid-jump (or when the jump stops a little short) would mark the one above it
   const lockUntil = useRef(0);
@@ -53,6 +54,20 @@ export default function SectionNav({ hasFaq = false, hasDates = false }: { hasFa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasFaq, hasDates]);
 
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const place = () => {
+      const link = nav.querySelector<HTMLElement>(`a[href="#${active}"]`);
+      if (link) setRule({ left: link.offsetLeft, width: link.offsetWidth });
+    };
+    place();
+    // The labels change width when the font arrives or the screen turns
+    const watch = new ResizeObserver(place);
+    for (const a of nav.querySelectorAll("a")) watch.observe(a);
+    return () => watch.disconnect();
+  }, [active, hasFaq, hasDates]);
+
   // On phones the menu scrolls sideways: keep the active item in view
   useEffect(() => {
     const link = navRef.current?.querySelector<HTMLElement>(`a[href="#${active}"]`);
@@ -69,7 +84,7 @@ export default function SectionNav({ hasFaq = false, hasDates = false }: { hasFa
       style={{ background: "var(--bg-page)", borderBottom: "1px solid var(--border-subtle)" }}
     >
       <div className="max-w-7xl mx-auto px-5 lg:px-8">
-        <nav ref={navRef} aria-label="On this page" className="flex items-center gap-6 lg:gap-8 overflow-x-auto no-scrollbar -mx-5 px-5 lg:mx-0 lg:px-0">
+        <nav ref={navRef} aria-label="On this page" className="relative flex items-center gap-6 lg:gap-8 overflow-x-auto no-scrollbar -mx-5 px-5 lg:mx-0 lg:px-0">
           {items.map(({ id, label }) => {
             const isActive = active === id;
             return (
@@ -87,16 +102,16 @@ export default function SectionNav({ hasFaq = false, hasDates = false }: { hasFa
                 style={{ color: isActive ? "var(--text-primary)" : "var(--text-tertiary)" }}
               >
                 {label}
-                {isActive && (
-                  <motion.span
-                    layoutId="sectionNavRule"
-                    className="absolute left-0 right-0 bottom-0 h-[2px] rounded-full bg-[#ff5100]"
-                    transition={{ type: "spring", stiffness: 420, damping: 38 }}
-                  />
-                )}
               </a>
             );
           })}
+          {rule && (
+            <span
+              aria-hidden
+              className="absolute left-0 bottom-0 h-[2px] rounded-full bg-[#ff5100] motion-safe:transition-[transform,width] duration-300 ease-out"
+              style={{ width: rule.width, transform: `translateX(${rule.left}px)` }}
+            />
+          )}
         </nav>
       </div>
     </div>

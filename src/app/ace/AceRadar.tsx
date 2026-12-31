@@ -8,9 +8,9 @@
 import { useEffect, useId, useRef } from "react";
 import { motion, useInView, useSpring, useTransform } from "framer-motion";
 
-export const AXIS_KEYS = ["stamina", "power", "strength", "agility", "water", "altitude", "focus", "nerve"] as const;
-export const AXIS_NAMES = ["Stamina", "Power", "Strength", "Agility", "Water", "Altitude", "Focus", "Nerve"];
-export const axisColor = (i: number) => `var(--ace-${AXIS_KEYS[i]})`;
+import { AXIS_KEYS, AXIS_NAMES, axisColor } from "./aceAxes";
+
+export { AXIS_KEYS, AXIS_NAMES, axisColor };
 
 const C = 220;   // centre
 const R = 140;   // radius of a 5

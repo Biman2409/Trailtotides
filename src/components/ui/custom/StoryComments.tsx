@@ -6,7 +6,7 @@ import PersonName from "@/components/people/PersonName";
 import { loginHref } from "@/lib/loginHref";
 import { useRouter } from "next/navigation";
 import { MessageSquare, Send, LogIn, Clock } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { onSession } from "@/lib/supabase/session";
 
 interface Props {
   slug: string;
@@ -32,15 +32,7 @@ export default function StoryComments({ slug }: Props) {
 
   // Auth + comments load
   useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      const isLogged = !!session?.user;
-      setLoggedIn(isLogged);
-      if (isLogged) {
-        setNameFromSession(session!.user);
-      }
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_, session) => {
+    const stop = onSession((session) => {
       const isLogged = !!session?.user;
       setLoggedIn(isLogged);
       if (isLogged) {
@@ -62,7 +54,7 @@ export default function StoryComments({ slug }: Props) {
       }
     }
     load();
-    return () => listener?.subscription.unsubscribe();
+    return () => stop();
   }, [slug]);
 
   function setNameFromSession(user: { user_metadata?: Record<string, unknown>; email?: string } | null) {

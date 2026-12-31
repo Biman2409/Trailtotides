@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Sparkles, Users, Cloud, TrendingUp, RefreshCw } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { getSession } from "@/lib/supabase/session";
 import { useFitnessProfile } from "@/lib/useFitnessProfile";
 import { AXIS_LABEL, STALE_AFTER_DAYS, PENDING_GROUP_KEY, MAX_GROUP } from "@/lib/fitness";
 
@@ -26,8 +26,7 @@ export default function ResultsNextSteps({
   const { credits } = useFitnessProfile();
 
   useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getSession().then(({ data: { session } }) => setLoggedIn(!!session?.user));
+    getSession().then((session) => setLoggedIn(!!session?.user));
     try {
       const g = localStorage.getItem(PENDING_GROUP_KEY);
       if (g && /^\/(matchmaker\/group|trail-mates\/groups)(?![\w-])/.test(g)) setPendingGroup(g);
@@ -102,7 +101,7 @@ const SAMPLE_GROUP = [
 export function GroupMatchPromo() {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   useEffect(() => {
-    createClient().auth.getSession().then(({ data: { session } }) => setLoggedIn(!!session?.user));
+    getSession().then((session) => setLoggedIn(!!session?.user));
   }, []);
   // Group Match is signed-in only: signed-out visitors go through login first
   const href = loggedIn

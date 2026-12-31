@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { createClient } from "@/lib/supabase/client";
+import { getSession } from "@/lib/supabase/session";
 import { ADVENTURE_TYPE_ICONS } from "@/lib/adventureIcons";
 import { STORY_ACTIVITIES, STORY_LIMITS, readMinutes, wordCount } from "@/lib/storyView";
 import { MAX_PICKED, PHOTO_TYPES, smallerPhoto } from "@/lib/smallerPhoto";
@@ -130,8 +130,7 @@ export default function SubmitClient({ liveTypes }: { liveTypes: string[] }) {
     if (draft) setForm((f) => ({ ...f, ...draft }));
     restored.current = true;
 
-    const supabase = createClient();
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    getSession().then((session) => {
       const u = session?.user;
       setSignedIn(!!u);
       if (!u) return;

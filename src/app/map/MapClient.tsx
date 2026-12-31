@@ -1,6 +1,7 @@
 "use client";
 
 import { SAY } from "@/lib/messages";
+import { getSession } from "@/lib/supabase/session";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { STRETCH_MIN } from "@/lib/ace";
 import { toast } from "sonner";
@@ -134,9 +135,7 @@ export default function MapClient({ trailSlugs = [] }: { trailSlugs?: string[] }
     const update = () => setDesktop(mq.matches);
     update();
     mq.addEventListener("change", update);
-    import("@/lib/supabase/client").then(({ createClient }) => {
-      createClient().auth.getSession().then(({ data: { session } }) => setLoggedIn(!!session?.user));
-    });
+    getSession().then((session) => setLoggedIn(!!session?.user));
     return () => mq.removeEventListener("change", update);
   }, []);
 

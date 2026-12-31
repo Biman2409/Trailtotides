@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight, RotateCcw, Check } from "lucide-react";
-import AceRadar, { AXIS_KEYS, AXIS_NAMES, axisColor } from "@/app/ace/AceRadar";
+import AceRadar from "@/app/ace/LazyAceRadar";
+import { AXIS_KEYS, AXIS_NAMES, axisColor } from "@/app/ace/aceAxes";
 import { ACE_THEME_CSS, BUCKET_VAR, tint } from "@/app/ace/aceTheme";
 import { bucketFor, trainingTip, weeksToReady } from "@/lib/fitness";
 import { computeMatchScore } from "@/lib/ace";

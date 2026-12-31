@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import Image from "next/image";
-import imageLoader from "@/lib/imageLoader";
 
 /** Where a photo's adventure sits between summit and seabed, for the hero's altitude gauge */
 export type HeroMark = { name: string; metres: number; href: string };
@@ -69,8 +68,11 @@ export const HERO_SLIDES: Slide[] = [
   },
 ];
 
-/** A photo behind a dark overlay, always moving: 1920px is plenty, even on a high-density screen */
-const heroLoader = (a: { src: string; width: number; quality?: number }) => imageLoader({ ...a, width: Math.min(a.width, 1920) });
+// The photos are served from public/photos: run scripts/build-photos.mjs after changing the list.
+// Behind a dark overlay and always moving, 1920px is plenty, even on a high-density screen
+const HERO_WIDTHS = [750, 1200, 1920];
+export const heroLoader = ({ src, width }: { src: string; width: number }) =>
+  `/photos/${new URL(src).pathname.slice(1)}-${HERO_WIDTHS.find((w) => w >= width) ?? 1920}.webp`;
 
 // Ken Burns variants — distinct pan+zoom combos so each slide moves differently
 // "from" scale must stay above ~1/(1 - 2*|translate%|) or the pan can shift the
@@ -98,7 +100,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 // Opens on HERO_SLIDES[start]; the rest are shuffled after mount. The first slide stays put so the
 // photo the server preloaded is the one on screen, with no swap after hydration.
-export default function HeroSlider({ start = 0 }: { start?: number }) {
+export default function HeroSlider({ start = 0, blur }: { start?: number; /** The opening photo, tiny and blurred, shown until it's in */ blur?: string }) {
   const [shuffled, setShuffled] = useState<Slide[]>(() => {
     const s = start % HERO_SLIDES.length;
     return [...HERO_SLIDES.slice(s), ...HERO_SLIDES.slice(0, s)];
@@ -202,8 +204,8 @@ export default function HeroSlider({ start = 0 }: { start?: number }) {
                 alt={slide.alt}
                 fill
                 priority={i === 0}
+                {...(i === 0 && blur ? { placeholder: "blur" as const, blurDataURL: blur } : {})}
                 loader={heroLoader}
-                quality={65}
                 sizes="100vw"
                 className="photo-grade object-cover"
                   style={{

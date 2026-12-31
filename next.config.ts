@@ -31,8 +31,20 @@ const LISTING_PARAMS = [
 ];
 
 const nextConfig: NextConfig = {
+  // The styles travel inside the page. It's about 29 KB more on each page loaded, but a phone on a slow
+  // line draws the page in about 1 s instead of 3: nothing shows until the styles are in, and as a
+  // file of their own they share the line with every script (measured 31 Dec 2026)
+  experimental: { inlineCss: true },
   // Don't advertise the framework in every response
   poweredByHeader: false,
+  async rewrites() {
+    return {
+      // Adventure photos: the AVIF copy, about half the size, for browsers that take it (nearly all)
+      beforeFiles: [{ source: "/photos/:name.webp", has: [{ type: "header" as const, key: "accept", value: ".*image/avif.*" }], destination: "/photos/:name.avif" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async redirects() {
     return [
       // The rafting guide now lives on the rafting activity page, with the rest of the full guides
@@ -69,7 +81,7 @@ const nextConfig: NextConfig = {
       {
         // Ready-sized adventure photos: a replaced photo gets a new name, so browsers can keep these
         source: "/photos/:file*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=31536000" }],
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=31536000" }, { key: "Vary", value: "Accept" }],
       },
       {
         // Sitemap and robots should be cached but refreshed periodically
