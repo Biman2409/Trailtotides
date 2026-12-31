@@ -29,15 +29,17 @@ export const metadata: Metadata = {
 // the filtered one. Filtered addresses are kept out of the index by next.config.ts.
 export const revalidate = 86400;
 
-// On a filtered link, hide the unfiltered cards until the right ones are in
+// On a filtered link, show the unfiltered cards as blank loading cards until the right ones are in
 const HIDE_IF_FILTERED = `if(/[?&](q|type|state|subRegion|difficulty|dur|month|max|ace|editor|region|sort|view|show|saved)=/.test(location.search))document.currentScript.parentElement.dataset.filtered=""`;
 
 export default function ExplorePage() {
   return (
     <Suspense fallback={
-      <div className="data-[filtered]:[&_main]:invisible data-[filtered]:[&_header]:invisible">
+      <div className="group/saved">
         <script dangerouslySetInnerHTML={{ __html: HIDE_IF_FILTERED }} />
-        <ExploreDefault />
+        <div className="group-data-[filtered]/saved:[&_header_p:last-child]:invisible group-data-[filtered]/saved:[&_[id^=card-]]:animate-pulse group-data-[filtered]/saved:[&_[id^=card-]]:rounded-2xl group-data-[filtered]/saved:[&_[id^=card-]]:bg-[var(--bg-surface-2)] group-data-[filtered]/saved:[&_[id^=card-]>*]:invisible">
+          <ExploreDefault />
+        </div>
       </div>
     }>
       <ExploreClient />
