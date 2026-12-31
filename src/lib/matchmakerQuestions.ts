@@ -132,45 +132,34 @@ export const CAPABILITY_QUESTIONS: CapabilityQuestion[] = [
   {
     key: "water-1",
     axis: "Water",
-    question: "How far and how confidently can you swim in open water (not a pool)?",
-    hint: "e.g., relevant for river rafting, sea kayaking, scuba diving, or island-hopping adventures.",
+    question: "How comfortable are you in and around water?",
+    hint: "e.g., wading a cold river on a trek, river rafting, sea kayaking or scuba diving.",
     options: [
-      { v: "A", l: "I can't swim" },
-      { v: "B", l: "I can swim in a pool but I'm not confident in open water" },
+      { v: "A", l: "I can't swim, and I avoid moving water" },
+      { v: "B", l: "I can swim in a pool, or I'm fine wading a knee-deep river" },
       { v: "C", l: "Up to 100 m in open water" },
       { v: "D", l: "200 m+ in open water" },
       { v: "E", l: "200 m+, and comfortable in currents or waves" },
     ],
   },
   {
-    key: "altitude-1",
+    // "-2": the first version scored one level too low (a night at 5,500 m to be ready for Base Camp)
+    key: "altitude-2",
     axis: "Altitude",
     question: "What's the highest altitude you've spent a night at without getting properly sick?",
     hint: "A mild headache or breathlessness that passed is normal. \"Properly sick\" means a pounding headache with nausea or vomiting, unusual exhaustion, or having to descend. e.g., Leh is ~3,500 m, Everest Base Camp ~5,360 m.",
     options: [
-      { v: "A", l: "Never slept above 2,500 m — or I got properly sick when I did" },
-      { v: "B", l: "2,500–3,500 m" },
-      { v: "C", l: "3,500–4,500 m" },
-      { v: "D", l: "4,500–5,500 m" },
-      { v: "E", l: "5,500 m+" },
+      { v: "A", l: "I got properly sick below 3,500 m" },
+      { v: "B", l: "I haven't slept above 2,500 m yet" },
+      { v: "C", l: "2,500–3,500 m" },
+      { v: "D", l: "3,500–4,500 m" },
+      { v: "E", l: "Above 4,500 m" },
     ],
   },
   {
-    key: "focus-1",
+    // Focus is keeping calm near drops, on every page and in every adventure's scores
+    key: "focus-2",
     axis: "Focus",
-    question: "When you need to track several things at once — your footing, your surroundings, and instructions from someone else — how well do you manage without getting overwhelmed?",
-    hint: "e.g., managing rope, hand-holds, and a partner's calls while climbing, or reading the water while paddling through a rapid.",
-    options: [
-      { v: "A", l: "I get overwhelmed and need to slow down or stop" },
-      { v: "B", l: "I can manage two things, but a third throws me off" },
-      { v: "C", l: "I can juggle a few things with some effort" },
-      { v: "D", l: "I handle multiple demands comfortably" },
-      { v: "E", l: "I stay sharp and calm no matter how much is happening at once" },
-    ],
-  },
-  {
-    key: "nerve-1",
-    axis: "Nerve",
     question: "How do you react to heights, exposure, or situations where a mistake would matter — even if you're not actually in danger?",
     hint: "e.g., standing at a cliff edge, crossing a high ropeway, or a narrow mountain pass on a bike.",
     options: [
@@ -179,6 +168,20 @@ export const CAPABILITY_QUESTIONS: CapabilityQuestion[] = [
       { v: "C", l: "I feel nervous but can manage on my own" },
       { v: "D", l: "I feel a rush but stay in control" },
       { v: "E", l: "It doesn't faze me — I stay calm and clear-headed" },
+    ],
+  },
+  {
+    // Nerve is being far from help
+    key: "nerve-2",
+    axis: "Nerve",
+    question: "How comfortable are you being far from roads, phone signal and medical help?",
+    hint: "e.g., camping several nights on a trek with a guide, or riding a day through empty country with no signal.",
+    options: [
+      { v: "A", l: "I want a road or phone signal close by" },
+      { v: "B", l: "A night or two away is fine, with a guide and other people around" },
+      { v: "C", l: "Several nights without signal is fine in a guided group" },
+      { v: "D", l: "Days from a road is fine, even where turning back is slow" },
+      { v: "E", l: "I've done long, remote trips and can look after myself and others" },
     ],
   },
 ];

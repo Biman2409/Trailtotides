@@ -28,7 +28,7 @@ import {
   CAPABILITY_QUESTIONS, DECAY_QUESTIONS, MEDICAL_QUESTIONS, buildMedicalFlags,
   type CapabilityQuestion, type DecayQuestion, type MedicalQuestion,
 } from "@/lib/matchmakerQuestions";
-import { computeAceFromAnswers, estimateQuickAnswers, liveAxisScores, NOT_SURE, QUICK_KEYS, QUICK_QUESTION_COUNT, FULL_QUESTION_COUNT } from "@/lib/matchmakerScoring";
+import { computeAceFromAnswers, estimateQuickAnswers, liveAxisScores, upgradeAnswers, NOT_SURE, QUICK_KEYS, QUICK_QUESTION_COUNT, FULL_QUESTION_COUNT } from "@/lib/matchmakerScoring";
 import AceRadar, { AXIS_KEYS as ACE_AXIS_KEYS } from "@/app/ace/AceRadar";
 import { ACE_THEME_CSS } from "@/app/ace/aceTheme";
 import { profileAgeDays, bucketFor, trainingTip } from "@/lib/fitness";
@@ -906,11 +906,11 @@ function ResultsScreen({
   };
   const AXIS_DESC_BY_LEVEL: Record<string, string[]> = {
     stamina:  ["Comfortable moving for under an hour before you need a real break.", "You hold a relaxed pace for 1–2 hours before tiring.", "You keep a steady pace for 2–4 hours with normal rest stops.", "You push through 4–6 hours of hard effort without burning out.", "You sustain 6+ hours of hard effort with barely any drop-off."],
-    power:    ["You manage light loads — comfortably under 5kg — without strain.", "You carry a 5–8kg pack for short stretches without much trouble.", "You handle an 8–12kg load comfortably over longer stretches.", "You haul 12–18kg of gear all day and still perform.", "You move 18kg+ loads with no real ceiling in sight."],
-    strength: ["You manage everyday lifting, but heavier loads wear you down fast.", "You can lift roughly a quarter of your bodyweight without much strain.", "You handle a third to half your bodyweight with solid control.", "You sustain loads close to your own bodyweight without losing form.", "You lift beyond your own bodyweight — genuinely elite raw strength."],
+    power: ["Steep climbs and sudden efforts leave you needing a long rest.","You manage one hard push, then need to slow down.","You handle a steep climb or a few hard pushes in a row.","You keep up hard climbs for a long time with little drop-off.","Hard, repeated efforts come easily, and you recover fast."],
+    strength: ["You haven't carried a real load for long yet.","You're comfortable with a light daypack.","You carry a 5–10 kg pack for hours.","You carry 10–15 kg for hours, and hold on or brace when it's needed.","You carry 15 kg or more all day and still have grip and balance left."],
     agility:  ["Flat, predictable ground is where you move most confidently.", "You pick your way carefully over roots, gravel and minor obstacles.", "You cross loose rock, scree and uneven ground without much hesitation.", "You stay sure-footed scrambling over boulders and steep, broken terrain.", "You move with full control on exposed, technical ground — glaciers, via ferrata, sheer scrambles."],
-    water:    ["You're comfortable wading in calm, shallow water.", "You swim confidently in a calm lake or sheltered sea.", "You hold your own swimming in open water and mild chop.", "You stay in control in moving water and moderate currents.", "You're at home in strong currents and rough, open-ocean conditions."],
-    altitude: ["You've stayed active without issue up to about 1,500 m.", "You acclimatise well between 1,500–2,500 m, with only minor symptoms.", "You handle 2,500–3,500 m for multiple days without it slowing you.", "You stay strong and sharp between 3,500–4,500 m.", "You operate above 4,500 m — thin air barely touches your performance."],
+    water: ["Moving water is something you'd rather avoid.","You're fine in a pool, or wading a knee-deep river.","You can swim a short way in open water.","You swim 200 m or more in open water.","You're at home in currents and waves."],
+    altitude: ["Height has made you unwell before, or your health calls for care: stay low and go up slowly.","You haven't slept above 2,500 m yet, so a first trek under 3,000 m is the place to start.","You've slept well between 2,500 and 3,500 m.","You've slept well between 3,500 and 4,500 m.","You've slept well above 4,500 m."],
     focus:    ["Real exposure — heights, drops, narrow ledges — is genuinely uncomfortable for you.", "You push through exposed sections slowly and carefully.", "You stay composed on exposed terrain once you've got solid footing.", "You perform well even when the margin for error gets slim.", "Sheer drops and high exposure don't rattle your focus at all."],
     nerve:    ["You prefer staying close to help rather than going it alone.", "You're okay with short remote stretches as long as others are nearby.", "You can manage a day or two remote, self-sufficient with basic prep.", "You operate calmly solo for multiple days, far from any help.", "You're built for weeks alone in genuine wilderness, no support needed."],
   };
@@ -1199,7 +1199,7 @@ interface Progress {
 }
 const PROGRESS_KEY = "ttt_matchmaker_progress";
 function loadProgress(): Progress | null {
-  try { const raw = localStorage.getItem(PROGRESS_KEY); return raw ? (JSON.parse(raw) as Progress) : null; } catch { return null; }
+  try { const raw = localStorage.getItem(PROGRESS_KEY); if (!raw) return null; const p = JSON.parse(raw) as Progress; return { ...p, answers: upgradeAnswers(p.answers ?? {}) as Answers }; } catch { return null; }
 }
 function saveProgress(p: Progress) { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch {} }
 function clearProgress() { try { localStorage.removeItem(PROGRESS_KEY); } catch {} }
@@ -1320,7 +1320,7 @@ export default function MatchmakerClient() {
 
   // Refine a quick result: keep the 5 real answers, ask everything else.
   function refine() {
-    const real = (savedProfile?.answers ?? {}) as Answers;
+    const real = upgradeAnswers((savedProfile?.answers ?? {}) as Answers) as Answers;
     const answered = Object.keys(real).filter((k) => QUICK_KEYS.includes(k) || CAPABILITY_QUESTIONS.some((q) => q.key === k) || DECAY_QUESTIONS.some((q) => q.key === k));
     begin("refine", real, answered);
   }

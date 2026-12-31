@@ -13,7 +13,7 @@ export const NOT_SURE = "U";
 // Quick mode: the questions that best separate beginners from veterans, plus Water — it can't be
 // inferred from anything else and gates whole adventure types, so it's always asked. The other
 // answers are estimated from these (see estimateQuickAnswers) until the person refines their profile.
-export const QUICK_KEYS = ["stamina-1", "strength-1", "agility-1", "water-1", "altitude-1", "nerve-1"];
+export const QUICK_KEYS = ["stamina-1", "strength-1", "agility-1", "water-1", "altitude-2", "focus-2"];
 
 // How many questions each way in asks (health questions included; they can be skipped).
 // Every page that quotes a count reads these, so they stay in step with the quiz.
@@ -29,8 +29,22 @@ export function estimateQuickAnswers(answers: Partial<Record<string, string>>): 
   from("power-2", "strength-1");
   from("strength-2", "strength-1");
   from("agility-2", "agility-1");
-  from("focus-1", "agility-1");
+  from("nerve-2", "altitude-2"); // nights spent high are nights spent far from a road
   return est;
+}
+
+// Before 2027 the quiz asked about heights under Nerve and placed altitude one level lower. Its other
+// answers still stand, so refining or resuming an older result keeps them. Remoteness was never asked,
+// and "never above 2,500 m, or sick when I did" was two different answers in one: both get asked afresh.
+const OLD_ALTITUDE: Record<string, string> = { B: "C", C: "D", D: "E", E: "E", [NOT_SURE]: NOT_SURE };
+
+export function upgradeAnswers(answers: Partial<Record<string, string>>): Partial<Record<string, string>> {
+  const { "altitude-1": altitude, "focus-1": _multitasking, "nerve-1": heights, ...rest } = answers;
+  void _multitasking;
+  const out: Partial<Record<string, string>> = { ...rest };
+  if (heights) out["focus-2"] ??= heights;
+  if (altitude && OLD_ALTITUDE[altitude]) out["altitude-2"] ??= OLD_ALTITUDE[altitude];
+  return out;
 }
 
 function clamp(n: number, min = 1, max = 5): number {

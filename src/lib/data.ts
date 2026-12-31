@@ -290,7 +290,7 @@ export const adventures: Adventure[] = [
   description:
     "Kedarkantha is India's most popular winter summit trek — and **for many trekkers, the first summit of their lives**. From the village of Sankri in the Govind Wildlife Sanctuary, the trail climbs through **pine and oak forests dusted in snow** before breaking into open meadows below the summit cone. It's **one of the most accessible winter snow experiences in India**, and the **360° panorama from 3,800 m** takes in Swargarohini and Bandarpunch to Gangotri and Kedarnath.",
   whoFor: "A fit first-timer's Himalayan trek: no technical skill or previous altitude needed · You can climb steadily for 4–5 hours with a daypack, and start summit day around 3am · Tent camping in snow is fine: nights around −10°C in Jan–Feb · You can take 6 days off: 4 on the trail and a day's drive each way between Dehradun and Sankri",
-  ace: { stamina:3, power:2, strength:3, agility:3, water:1, altitude:3, focus:2, nerve:2 },
+  ace: { stamina:3, power:2, strength:2, agility:3, water:0, altitude:3, focus:2, nerve:2 },
     operators: [
     { name: "Indiahikes", verified: true, priceFrom: "₹11,000", googleRating: 4.9, website: "https://indiahikes.com/kedarkantha-trek" },
     { name: "Trek The Himalayas", verified: true, priceFrom: "₹10,900", googleRating: 4.8, website: "https://trekthehimalayas.com/kedarkantha-trek" },
@@ -325,7 +325,7 @@ export const adventures: Adventure[] = [
   description:
     "Sandakphu is the highest point in West Bengal at 3,636 m — and on a clear day its summit shows **Everest, Kangchenjunga, Lhotse and Makalu at once**, four of the world's five highest peaks. At sunrise the Kangchenjunga massif forms **the Sleeping Buddha**, one of the most iconic mountain views in Asia. The route along **the Singalila ridge, lined with rhododendrons in bloom from March to May**, is one of India's most scenic long-distance trails.",
   whoFor: "You want a lodge trek: beds and meals every night, no camping · You can walk up to 17 km a day along a ridge, for 5 days · You want Everest, Kangchenjunga, Lhotse and Makalu in view from one ridge · You'll carry ID: the trail weaves in and out of Nepal",
-  ace: { stamina:3, power:2, strength:3, agility:2, water:1, altitude:3, focus:2, nerve:2 },
+  ace: { stamina:4, power:2, strength:3, agility:2, water:0, altitude:3, focus:1, nerve:1 },
     operators: [
     { name: "Indiahikes", verified: true, priceFrom: "₹13,000", googleRating: 4.9, website: "https://indiahikes.com/sandakphu-phalut" },
     { name: "Trek The Himalayas", verified: true, priceFrom: "₹13,900", googleRating: 4.8, website: "https://trekthehimalayas.com/sandakphu-trek" },
@@ -358,7 +358,7 @@ export const adventures: Adventure[] = [
   description:
     "The Tarsar Marsar trek takes you to **two of Kashmir's most beautiful alpine lakes**, through meadows and passes above the Aru and Pahalgam valleys. From the green Aru Valley it reaches **the glacially carved bowl of Tarsar at 3,978 m**, crosses Tarsar Pass (4,019 m) above it and descends to **the wild, remote Marsar lake** — less visited and arguably more dramatic — with **the Kolahoi glacier glinting in the distance**. The margs and shepherd encampments along the way give an authentic slice of Kashmiri high-altitude life: Kashmir trekking at its finest.",
   whoFor: "You've done a multi-day trek before · You can manage two pass days around 4,000 m back to back · 6 nights of tent camping beside alpine lakes is what you want · You can go in Jul–Aug, the only reliable window",
-  ace: { stamina:3, power:2, strength:3, agility:2, water:2, altitude:4, focus:2, nerve:2 },
+  ace: { stamina:4, power:2, strength:3, agility:3, water:1, altitude:4, focus:2, nerve:3 },
     operators: [
     { name: "Indiahikes", verified: true, priceFrom: "₹16,000", googleRating: 4.9, website: "https://indiahikes.com/tarsar-marsar" },
     { name: "Trek The Himalayas", verified: true, priceFrom: "₹17,000", googleRating: 4.8, website: "https://trekthehimalayas.com/tarsar-marsar-trek" },
@@ -414,7 +414,7 @@ export const adventures: Adventure[] = [
     lat: 30.20635, lng: 79.66694,
     description: "Ali and Bedni Bugyal are **two of the most expansive alpine meadows in the Himalayas**, above Lohajung in Uttarakhand. The trail winds through dense oak and rhododendron forest before **opening suddenly onto vast grasslands** — one of the most dramatic moments in Himalayan trekking — with panoramic views of **Trishul and Nanda Ghunti**. In spring the meadows **blaze with rhododendron; in autumn they turn gold**.",
     whoFor: "You can walk 5–6 hours on steady climbs with a daypack · Tent camping is fine: there are no lodges, and nights are near freezing even in summer · You want huge meadows facing Trishul and Nanda Ghunti, without crowds · First Himalayan trek: no technical terrain",
-    ace: { stamina:3, power:2, strength:3, agility:2, water:1, altitude:3, focus:2, nerve:2 },
+    ace: { stamina:3, power:3, strength:2, agility:2, water:0, altitude:3, focus:1, nerve:2 },
     operators: [
       { name: "Indiahikes", verified: true, priceFrom: "₹11,950", googleRating: 4.8, website: "https://indiahikes.com/ali-bedni-bugyal-trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹9,800", googleRating: 4.7, website: "https://trekthehimalayas.com/ali-bedni-bugyal-trek" },
@@ -436,7 +436,7 @@ export const adventures: Adventure[] = [
     lat: 28.53075, lng: 83.87784,
     description: "The Annapurna Base Camp trek takes you into the heart of the Annapurna Sanctuary — **a glacial amphitheatre ringed by eight peaks above 7,000 m**. The route climbs through terraced farmland, subtropical forest and rhododendron woodland into the high alpine zone, and ends in a morning few treks on Earth can match: **waking up at ABC surrounded by Annapurna I (8,091 m), Machhapuchhre and Hiunchuli** on all sides.",
     whoFor: "You can climb stone stairs for hours: Chhomrong alone is thousands of steps · You've slept above 3,000 m without getting properly sick · You can take 11–12 days off: 9 on the trail, the drive from Pokhara to Nayapul and back, and a spare day · Teahouse lodges are fine: shared toilets, cold rooms near base camp · You're Indian: no visa needed, just a passport or voter ID",
-    ace: { stamina:4, power:2, strength:3, agility:3, water:1, altitude:4, focus:2, nerve:2 },
+    ace: { stamina:5, power:3, strength:3, agility:2, water:0, altitude:4, focus:2, nerve:2 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹35,000", googleRating: 4.8, website: "https://www.bikatadventures.com/Home/Itinerary/Annapurna-Base-Camp-Trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹37,500", googleRating: 4.7, website: "https://trekthehimalayas.com/annapurna-base-camp-trek" },
@@ -458,7 +458,7 @@ export const adventures: Adventure[] = [
     lat: 28.79354, lng: 83.93865,
     description: "The Annapurna Circuit walks around the north of the Annapurna massif, about 76 km on foot from Dharapani, where the jeep road ends, to Muktinath, plus an acclimatisation walk at Manang. Its diversity is unmatched — **pine forest to arid Tibetan plateau in a week** — and it crosses **the legendary Thorong La at 5,399 m**, where a clear October morning with **the whole Annapurna range below** is a life milestone.",
     whoFor: "You can walk 8–10 hours on pass day: about 1,000 m up and 1,600 m down from 5,399 m · You've slept above 4,000 m, or will take the 2 acclimatisation nights at Manang · You can take 12–13 days off: 7 on the trail, 2 days' drive in from Kathmandu to Dharapani, 2 back via Jomsom and Pokhara, and a spare day for weather · You don't mind jeeps: roads now run along much of the lower circuit · You're Indian: no visa needed, just a passport or voter ID",
-    ace: { stamina:5, power:2, strength:4, agility:3, water:1, altitude:5, focus:3, nerve:3 },
+    ace: { stamina:5, power:3, strength:3, agility:3, water:0, altitude:5, focus:3, nerve:3 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹75,000", googleRating: 4.8, website: "https://trekthehimalayas.com/annapurna-circuit-trek" },
     ],
@@ -478,7 +478,7 @@ export const adventures: Adventure[] = [
     lat: 30.58123, lng: 79.92157,
     description: "The Bagini Glacier trek leads through the remote Dronagiri valley, across glacial moraines and boulder fields, to the base camp at about 4,400 m on the Bagini glacier, at the foot of **Changbang's north face**. That **granite wall rising above a fractured icefall** is one of the most dramatic glacial views accessible to non-climbers in India — and there are **virtually no crowds, just wilderness**.",
     whoFor: "You've slept above 4,000 m without getting properly sick · You're steady on loose boulders and moraine for hours at a time · A week of tent camping with no lodges is fine · You want Changabang's north face up close, on a trail few people walk",
-    ace: { stamina:4, power:3, strength:4, agility:4, water:2, altitude:4, focus:4, nerve:3 },
+    ace: { stamina:3, power:2, strength:4, agility:4, water:1, altitude:4, focus:3, nerve:3 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹14,800", googleRating: 4.7, website: "https://trekthehimalayas.com/bagini-glacier-and-changbang-base-camp" },
     ],
@@ -498,7 +498,7 @@ export const adventures: Adventure[] = [
     lat: 31.03299, lng: 78.43803,
     description: "Bali Pass links the Har Ki Dun valley to Yamunotri across **a 4,940 m crossing — one of the highest trekking passes in Uttarakhand** — over glaciated terrain with Swargarohini, Bandarpunch and Black Peak in view. From the top, **Swargarohini I, II and III line up like ramparts with Bandarpunch beyond**: one of the most iconic summit panoramas in Garhwal.",
     whoFor: "You've crossed a high pass before (Rupin, Buran Ghati) and slept above 4,000 m · You can do a 10–12 hour pass day on snow slopes up to 40° · You can walk in microspikes or crampons and follow a guide's rope on steep snow · You can take 8 days off: 6 on the trail, and a long drive each way, in to Taluka via Sankri and out from Janki Chatti",
-    ace: { stamina:4, power:3, strength:4, agility:4, water:2, altitude:5, focus:4, nerve:4 },
+    ace: { stamina:4, power:3, strength:4, agility:4, water:1, altitude:5, focus:4, nerve:4 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹21,500", googleRating: 4.8, website: "https://www.bikatadventures.com/Home/Itinerary/bali-pass-trek" },
       { name: "Indiahikes", verified: true, priceFrom: "₹22,000", googleRating: 4.8, website: "https://indiahikes.com/bali-pass-ruinsara-tal" },
@@ -521,7 +521,7 @@ export const adventures: Adventure[] = [
     lat: 31.38753, lng: 78.14575,
     description: "Buran Ghati is one of the few Himalayan treks with **a rope rappel on the descent** — down **a near-vertical snow wall on the Sangla side**. It isn't technical climbing, but it is genuine exposure on a steep snow face, and unique for a trekking route. The approach through **the Rupin valley** is lush and dramatic.",
     whoFor: "You've slept above 4,000 m on a trek before · You're OK going down a steep snow wall on a fixed rope, with the guide's help · You can do a 10–11 hour pass day · You want big meadows and the Pabbar valley without the Manali crowds",
-    ace: { stamina:4, power:3, strength:4, agility:4, water:2, altitude:4, focus:4, nerve:4 },
+    ace: { stamina:3, power:3, strength:4, agility:4, water:1, altitude:4, focus:4, nerve:4 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹16,000", googleRating: 4.8, website: "https://www.bikatadventures.com/Home/Itinerary/buran-ghati-trek" },
       { name: "Indiahikes", verified: true, priceFrom: "₹16,000", googleRating: 4.8, website: "https://indiahikes.com/buran-ghati-trek" },
@@ -546,7 +546,7 @@ export const adventures: Adventure[] = [
     lat: 32.36058, lng: 77.08136,
     description: "Beas Kund is **the glacial lake that gives birth to the Beas River**, in a high bowl above the Solang Valley. The kund itself — **a perfectly still tarn reflecting Shitidhar peak, framed by the Dhauladhar and Pir Panjal ranges** — is one of the most serene spots in Himachal, and **the short trail through alpine meadows makes it ideal for beginners** stepping into the Himalaya for the first time.",
     whoFor: "A fit first-timer's Himalayan trek: 3 days on the trail, starting from Manali · You can walk 5–6 hours a day with a daypack · You want Hanuman Tibba and Friendship Peak right above camp · A good warm-up before a harder trek in the area",
-    ace: { stamina:2, power:2, strength:2, agility:3, water:2, altitude:3, focus:3, nerve:2 },
+    ace: { stamina:2, power:1, strength:2, agility:3, water:1, altitude:3, focus:2, nerve:2 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹8,000", googleRating: 4.8, website: "https://www.bikatadventures.com/Home/Itinerary/beas-kund-trek" },
       { name: "Indiahikes", verified: true, priceFrom: "₹8,000", googleRating: 4.8, website: "https://indiahikes.com/beas-kund-trek" },
@@ -568,7 +568,7 @@ export const adventures: Adventure[] = [
     lat: 32.29326, lng: 77.24250,
     description: "Bhrigu Lake sits at about 4,156 m above Manali, believed in Hindu mythology to be where **sage Bhrigu meditated**. Its **deep blue waters, ringed by snowfields in a high meadow bowl**, look unlike any landscape near Manali, and the surrounding **'garden of gods' meadows are carpeted with alpine flowers** in summer, with sweeping views of the Pir Panjal range. It's **accessible enough for beginners but high enough for genuine Himalayan atmosphere**.",
     whoFor: "You want a short high trek from Manali: 3 days from Gulaba to a 4,156 m lake · You can walk 5–6 hours a day with a daypack · Tent camping is fine: cold nights near the lake · You like wide alpine meadows with big peaks behind",
-    ace: { stamina:3, power:2, strength:3, agility:3, water:1, altitude:4, focus:2, nerve:2 },
+    ace: { stamina:3, power:2, strength:2, agility:3, water:0, altitude:4, focus:2, nerve:2 },
     operators: [
       { name: "Indiahikes", verified: true, priceFrom: "₹7,000", googleRating: 4.8, website: "https://indiahikes.com/bhrigu-lake-trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹7,500", googleRating: 4.7, website: "https://trekthehimalayas.com/bhrigu-lake-trek" },
@@ -590,7 +590,7 @@ export const adventures: Adventure[] = [
     lat: 30.17779, lng: 79.58802,
     description: "Brahmatal is Uttarakhand's finest winter trek, and **one of the best in India for first-timers on snow**. In a single 4-day route it combines **snow-laden oak and rhododendron forest, a frozen alpine lake**, and a summit ridge with **a 270° panorama of Mt Trishul, Nanda Ghunti and the Kumaon Himalaya**.",
     whoFor: "First winter trek: snow walking with microspikes, no technical skill · You can walk 5–6 hours in snow with a daypack · Winter camping is fine: nights of −10 to −15°C in a sleeping bag rated −15°C · You want Trishul and Nanda Ghunti right in front of a frozen lake",
-    ace: { stamina:3, power:2, strength:3, agility:2, water:1, altitude:3, focus:2, nerve:2 },
+    ace: { stamina:3, power:2, strength:2, agility:3, water:0, altitude:3, focus:2, nerve:2 },
     operators: [
       { name: "Indiahikes", verified: true, priceFrom: "₹10,000", googleRating: 4.8, website: "https://indiahikes.com/brahmatal-trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹10,900", googleRating: 4.7, website: "https://trekthehimalayas.com/brahmatal-trek" },
@@ -612,7 +612,7 @@ export const adventures: Adventure[] = [
     lat: 30.83415, lng: 78.55024,
     description: "Dayara Bugyal is one of **the widest high-altitude meadows in the Garhwal Himalaya** — a grassland plateau so vast **you can see the horizon curve**, with unobstructed 360° views of Bandarpunch, Srikanth and the Gangotri group. The approach from Raithal through forest is equally beautiful, and **every season is a different world**: amber and rust in October, under snow by December.",
     whoFor: "A fit first-time trekker: wide meadows, a well-marked trail, nothing technical, but steady climbing to 3,600 m · You can walk 4–5 hours a day with a daypack · Tent camping is fine: nights near or below freezing · You can take 6 days off: 4 on the trail and a day's drive each way between Dehradun and Raithal",
-    ace: { stamina:3, power:2, strength:3, agility:2, water:1, altitude:3, focus:2, nerve:2 },
+    ace: { stamina:3, power:2, strength:2, agility:2, water:0, altitude:3, focus:1, nerve:2 },
     operators: [
       { name: "Indiahikes", verified: true, priceFrom: "₹7,000", googleRating: 4.8, website: "https://indiahikes.com/dayara-bugyal-trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹10,500", googleRating: 4.7, website: "https://trekthehimalayas.com/dayara-bugyal-trek" },
@@ -634,7 +634,7 @@ export const adventures: Adventure[] = [
     lat: 30.48642, lng: 79.22123,
     description: "This compact 4-day route combines **Deoria Tal, famous for its mirror reflections of Chaukhamba**, with the Chandrashila summit and extraordinary altitude gain. **At dawn on Chandrashila, Kedarnath, Chaukhamba, Nanda Devi, Trishul and Bandarpunch are all visible at once** — one of the finest summit panoramas on **a moderate Himalayan trek**.",
     whoFor: "A fit first-timer's Himalayan summit: no technical terrain · You can walk 5–6 hours with a daypack, and start the summit climb at 4–5am · You'd like Tungnath, the world's highest Shiva temple, on the way up · You want a 270° view of Chaukhamba, Nanda Devi and Kedarnath peaks",
-    ace: { stamina:3, power:2, strength:3, agility:2, water:1, altitude:3, focus:2, nerve:2 },
+    ace: { stamina:3, power:2, strength:2, agility:2, water:0, altitude:3, focus:2, nerve:2 },
     operators: [
       { name: "Indiahikes", verified: true, priceFrom: "₹10,000", googleRating: 4.8, website: "https://indiahikes.com/deoriatal-chandrashila-trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹9,500", googleRating: 4.7, website: "https://trekthehimalayas.com/chopta-chandrashila-deoria-tal-trek" },
@@ -656,7 +656,7 @@ export const adventures: Adventure[] = [
     lat: 27.99967, lng: 86.84879,
     description: "The Everest Base Camp trek is one of the most iconic journeys on Earth — 11 days from Lukla through the Khumbu valley, past **Sherpa villages and the monasteries of Namche and Tengboche**, beneath a parade of 8,000 m peaks to **the base of Everest at 5,364 m**. Standing at EBC with **the Khumbu Icefall crashing above you and Nuptse, Lhotse and Everest filling the sky** is a genuinely overwhelming experience, and the journey there is as memorable as the destination.",
     whoFor: "You can hike 6 hours with 1,000 m of climbing and feel fine the next morning · You've slept above 3,500 m (Leh, Spiti) without getting properly sick · You can take 14–15 days off: 11 on the trail, a day in Kathmandu each side, and 1–2 spare days for Lukla flights · Basic lodges are fine: shared toilets, unheated rooms, nights of −10°C up high · You're Indian: no visa needed, just a passport or voter ID",
-    ace: { stamina:5, power:3, strength:4, agility:3, water:1, altitude:5, focus:4, nerve:3 },
+    ace: { stamina:5, power:3, strength:3, agility:3, water:0, altitude:5, focus:3, nerve:3 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹85,000", googleRating: 4.9, website: "https://www.bikatadventures.com/Home/Itinerary/Everest-Base-Camp-Trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹75,500", googleRating: 4.8, website: "https://trekthehimalayas.com/everest-base-camp-trek" },
@@ -680,7 +680,7 @@ export const adventures: Adventure[] = [
     lat: 30.91455, lng: 79.07659,
     description: "Gaumukh is the snout of the Gangotri Glacier — **the source of the holy Ganga**. From there the trail climbs a boulder-strewn glacier tongue to **Tapovan, a green oasis at about 4,311 m** at the base of Shivling's south face, with **Shivling, Bhagirathi I/II/III and Meru all within touching distance**. That meeting of **spiritual significance and raw mountain beauty** is found nowhere else in India.",
     whoFor: "You've slept above 4,000 m without getting properly sick · You're steady on loose moraine, including crossing the glacier to Tapovan · The source of the Ganga matters to you · Tent camping above Bhojbasa is fine: few beds, sub-zero nights",
-    ace: { stamina:4, power:3, strength:4, agility:4, water:2, altitude:4, focus:4, nerve:3 },
+    ace: { stamina:3, power:2, strength:3, agility:4, water:1, altitude:4, focus:3, nerve:3 },
     operators: [
       { name: "Indiahikes", verified: true, priceFrom: "₹17,000", googleRating: 4.8, website: "https://indiahikes.com/gaumukh-tapovan" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹17,000", googleRating: 4.7, website: "https://trekthehimalayas.com/gaumukh-tapovan-trek" },
@@ -702,7 +702,7 @@ export const adventures: Adventure[] = [
     lat: 27.58704, lng: 88.18714,
     description: "Goechala is Sikkim's premier trek — 9 days through the Kanchendzonga National Park to **Viewpoint 1 at about 4,600 m, facing the south wall of Kangchenjunga** (Goecha La itself, at 4,940 m, is closed to trekkers), the world's third highest mountain, which **fills the entire horizon at arm's reach**. On the way, **the rhododendron forest between Yuksom and Dzongri** is among the most biodiverse — and globally rare — on Earth.",
     whoFor: "You've slept above 4,000 m without getting properly sick · You can take 9 days on the trail, plus a 7–8 hour drive each way from Bagdogra to Yuksom · You'll start at 2–3am for Kangchenjunga at sunrise from View Point 1 · Trekkers' huts and tents are fine: cold nights near 4,000 m",
-    ace: { stamina:5, power:3, strength:4, agility:3, water:1, altitude:4, focus:4, nerve:3 },
+    ace: { stamina:4, power:3, strength:3, agility:3, water:0, altitude:4, focus:3, nerve:3 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹20,000", googleRating: 4.8, website: "https://www.bikatadventures.com/Home/Itinerary/goechala-trek" },
       { name: "Indiahikes", verified: true, priceFrom: "₹20,000", googleRating: 4.8, website: "https://indiahikes.com/goechala" },
@@ -725,7 +725,7 @@ export const adventures: Adventure[] = [
     lat: 32.26950, lng: 77.34678,
     description: "Hampta Pass is one of India's great trek contrasts: **the Kullu side lush, green and flowery, the Spiti side barren, stark and Mars-like**. The crossing at 4,270 m joins the two worlds in a single dramatic day, and **the landscape flips from green to bare brown in one step** as you crest it — one of the sharpest ecological transitions in Himalayan trekking. **Adding Chandratal** makes it a complete experience.",
     whoFor: "You want your first pass crossing, starting from Manali · You can walk 5–7 hours a day, including one long snowy pass day · Wading knee-deep through cold streams is fine (poles help) · You want green Kullu turning into desert Lahaul in a day, often with Chandratal added",
-    ace: { stamina:3, power:3, strength:3, agility:3, water:3, altitude:4, focus:3, nerve:2 },
+    ace: { stamina:3, power:2, strength:2, agility:3, water:2, altitude:4, focus:3, nerve:2 },
     operators: [
       { name: "Indiahikes", verified: true, priceFrom: "₹14,000", googleRating: 4.8, website: "https://indiahikes.com/hampta-pass" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹12,500", googleRating: 4.7, website: "https://trekthehimalayas.com/hampta-pass-trek" },
@@ -747,7 +747,7 @@ export const adventures: Adventure[] = [
     lat: 31.15113, lng: 78.43218,
     description: "Har Ki Dun — 'valley of gods' — is one of Garhwal's most beautiful cradle valleys, ringed by Swargarohini, Black Peak and the Fateh Parvat massif. **The valley floor with Swargarohini I towering above** is one of the finest campsite views in the Himalaya, and **ancient wooden temples and the sun-worshipping Har Ki Dun village** are a rare window into traditional mountain life, amid pristine forest.",
     whoFor: "You can walk 11–12 km a day on a gradual valley trail · You like old villages and wooden temples: Osla and Seema are on the way · You want a long-season trek without a high pass: it runs Mar–Jun and Sep–Dec · Good walking fitness is enough: nothing technical",
-    ace: { stamina:4, power:2, strength:3, agility:3, water:1, altitude:3, focus:3, nerve:2 },
+    ace: { stamina:3, power:2, strength:2, agility:2, water:0, altitude:3, focus:2, nerve:2 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹14,000", googleRating: 4.8, website: "https://www.bikatadventures.com/Home/Itinerary/har-ki-dun-trek" },
       { name: "Indiahikes", verified: true, priceFrom: "₹15,000", googleRating: 4.8, website: "https://indiahikes.com/har-ki-dun-trek" },
@@ -770,7 +770,7 @@ export const adventures: Adventure[] = [
     lat: 34.40481, lng: 75.09588,
     description: "The Kashmir Great Lakes trek circuits **seven alpine lakes — Vishansar, Krishansar, Gangabal, Nundkol and more** — through remote valleys, high passes and wildflower meadows. Each lake is **a different shade of turquoise, emerald and cobalt**, set among glacier-polished peaks, and **the 6–8 week season (July–August)** keeps crowds manageable and snow on the passes dramatic.",
     whoFor: "You can walk 9–13 km a day for 6 days, with three passes · You've slept above 3,500 m without getting properly sick · A week of tent camping is fine · You can go in Jul–Aug, the only window",
-    ace: { stamina:4, power:3, strength:4, agility:3, water:2, altitude:4, focus:3, nerve:3 },
+    ace: { stamina:4, power:3, strength:3, agility:3, water:1, altitude:4, focus:3, nerve:3 },
     operators: [
       { name: "Indiahikes", verified: true, priceFrom: "₹20,000", googleRating: 4.9, website: "https://indiahikes.com/kashmir-great-lakes-trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹21,000", googleRating: 4.8, website: "https://trekthehimalayas.com/kashmir-great-lakes-trek" },
@@ -790,7 +790,7 @@ export const adventures: Adventure[] = [
     lat: 30.91536, lng: 78.95745,
     description: "Kedartal (Shiva's Lake) sits at 4,720 m in the Gangotri region — **a dark glacial tarn reflecting the perfect pyramid of Thalaysagar**, at its most stunning in the still water at dawn. The trail from Gangotri is **among the most demanding non-technical routes in Garhwal, climbing 2,500 m over boulder-strewn terrain**, so reaching it is genuinely earned.",
     whoFor: "You've slept above 4,000 m without getting properly sick · Scrambling over boulders, using your hands, doesn't faze you · Heights are fine: the Spider Wall traverse is a narrow path above a big drop · Camping only: sub-zero nights at the lake",
-    ace: { stamina:4, power:3, strength:4, agility:4, water:2, altitude:4, focus:4, nerve:4 },
+    ace: { stamina:3, power:3, strength:4, agility:4, water:1, altitude:5, focus:4, nerve:4 },
     operators: [
       { name: "Indiahikes", verified: true, priceFrom: "₹15,000", googleRating: 4.8, website: "https://indiahikes.com/kedartal" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹16,000", googleRating: 4.7, website: "https://trekthehimalayas.com/kedar-tal-trek" },
@@ -812,7 +812,7 @@ export const adventures: Adventure[] = [
     lat: 30.44526, lng: 79.57533,
     description: "Kuari Pass — **formerly Lord Curzon's Trail** — offers arguably **the finest single view on a moderate Himalayan trek**: from the 3,812 m pass, **Nanda Devi, Dronagiri, Kamet, Hathi Parbat and Dunagiri** — the whole Garhwal Himalaya — line one horizon. It's also **a superb winter trek with reliable snow**.",
     whoFor: "First winter trek: snow walking, no technical skill · You can walk 5–6 hours in snow with a daypack · Winter camping is fine: nights down to −15°C · You want Nanda Devi, Dronagiri and Kamet in one view",
-    ace: { stamina:3, power:2, strength:3, agility:2, water:1, altitude:3, focus:2, nerve:2 },
+    ace: { stamina:3, power:2, strength:2, agility:3, water:0, altitude:3, focus:2, nerve:2 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹10,500", googleRating: 4.8, website: "https://www.bikatadventures.com/Home/Itinerary/Kuari-pass-trek" },
       { name: "Indiahikes", verified: true, priceFrom: "₹12,000", googleRating: 4.8, website: "https://indiahikes.com/kuari-pass" },
@@ -835,7 +835,7 @@ export const adventures: Adventure[] = [
     lat: 33.79046, lng: 77.61753,
     description: "The Markha Valley trek crosses the heart of Ladakh on foot, past **poplars, monasteries, chortens and nomadic herder camps** — like walking through a living thangka painting — with river crossings and isolation found nowhere else in India. It tops out at **Kongmaru La (5,260 m), with Stok Kangri and the Karakoram behind you** — one of the great Ladakhi summit moments.",
     whoFor: "You can spend 3 nights in Leh acclimatising before you start · You can cross Kongmaru La at 5,260 m: a long day starting before dawn · Village homestays suit you: beds, home cooking, very basic toilets · Wading cold rivers, sometimes thigh-deep in July, is fine (poles help)",
-    ace: { stamina:4, power:2, strength:4, agility:3, water:3, altitude:5, focus:3, nerve:2 },
+    ace: { stamina:4, power:3, strength:3, agility:3, water:2, altitude:5, focus:3, nerve:3 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹22,500", googleRating: 4.8, website: "https://trekthehimalayas.com/markha-valley-trek" },
     ],
@@ -855,7 +855,7 @@ export const adventures: Adventure[] = [
     lat: 31.83550, lng: 77.84444,
     description: "Pin Parvati is **India's most technically demanding high-altitude trek** — 9 days over **a 5,319 m glaciated pass dividing the green Parvati Valley from the arid, lunar Pin Valley** in Spiti. The route involves glacier traversal, crevasse navigation and near-vertical snow ascents, and **the glacier crossing itself** is one of the most dramatic non-mountaineering experiences in the Indian Himalaya.",
     whoFor: "You've crossed a snow pass above 5,000 m before · You can use crampons and an ice axe, and walk roped on a crevassed glacier · You can do a 10–14 hour pass day after a week of walking · You can take 11–12 days off: 9 on the trail, the drive in to Barshaini and out from Mud, and a spare day for weather",
-    ace: { stamina:5, power:4, strength:5, agility:5, water:4, altitude:5, focus:5, nerve:5 },
+    ace: { stamina:5, power:4, strength:5, agility:5, water:2, altitude:5, focus:5, nerve:5 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹40,000", googleRating: 4.8, website: "https://www.bikatadventures.com/Home/Itinerary/Pin-parwati-pass-trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹45,000", googleRating: 4.7, website: "https://trekthehimalayas.com/pin-parvati-pass-trek" },
@@ -877,7 +877,7 @@ export const adventures: Adventure[] = [
     lat: 31.35415, lng: 78.15442,
     description: "Rupin Pass is one of India's most visually spectacular routes — through hanging meadows, natural snow bridges and a steep gully climb to a 4,650 m pass facing **the Kinnaur Kailash range**. **The Upper Waterfall campsite, with a 1,500 ft cascade beside your tent**, is one of the most dramatic camps in India, and **the snow tunnel crossing below the pass (May–June)** is unique and exhilarating.",
     whoFor: "You've done a multi-day trek before and slept above 4,000 m · You can manage a 10–12 hour pass day up a steep snow gully · You can walk on snow slopes in microspikes, following the guide's line · You want variety: a village built on a cliff, waterfall camps, snowfields",
-    ace: { stamina:4, power:3, strength:4, agility:4, water:2, altitude:4, focus:4, nerve:4 },
+    ace: { stamina:4, power:3, strength:4, agility:4, water:1, altitude:4, focus:4, nerve:4 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹16,650", googleRating: 4.8, website: "https://www.bikatadventures.com/Home/Itinerary/rupin-pass-trek" },
       { name: "Indiahikes", verified: true, priceFrom: "₹16,000", googleRating: 4.8, website: "https://indiahikes.com/rupin-pass" },
@@ -900,7 +900,7 @@ export const adventures: Adventure[] = [
     lat: 30.72680, lng: 79.59554,
     description: "The Valley of Flowers is **a UNESCO World Heritage Site** — an 87.5 sq km alpine meadow in the Zanskar range where **over 500 species of wildflowers** bloom in the monsoon. In July–August it's **a wall-to-wall carpet of Himalayan blue poppy, Brahmakamal, cobra lily** and hundreds more, with nowhere else on Earth like it. Combined with **the sacred Hemkund Sahib Gurudwara at 4,329 m**, it is one of India's most spiritually and botanically extraordinary treks.",
     whoFor: "Walking in rain is fine: the valley is only open in the monsoon, Jul–Sep · You can walk about 10 km uphill from Pulna to Ghangaria, then do day hikes from there · Lodge beds suit you: you stay in Ghangaria village, not in tents · You want the flowers at their peak: late July to mid-August · Hemkund Sahib is an optional hard day: about 1,200 m of steep climbing to 4,329 m",
-    ace: { stamina:3, power:2, strength:3, agility:2, water:1, altitude:4, focus:2, nerve:2 },
+    ace: { stamina:4, power:3, strength:2, agility:2, water:0, altitude:4, focus:2, nerve:1 },
     operators: [
       { name: "Indiahikes", verified: true, priceFrom: "₹11,000", googleRating: 4.8, website: "https://indiahikes.com/valley-of-flowers-trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹11,800", googleRating: 4.7, website: "https://trekthehimalayas.com/valley-of-flowers-trek" },
@@ -922,7 +922,7 @@ export const adventures: Adventure[] = [
     lat: 27.25, lng: 88.25,
     description: "Bajre Dara is one of Sikkim's lesser-known winter treks, through dense rhododendron and oak forest, ancient monasteries and traditional Sikkimese villages to a high meadow ridgeline. Its **winter views of the Kangchenjunga massif, framed by frost-silvered rhododendrons**, are among the finest in Sikkim, and **the near-total absence of other trekkers** makes it feel entirely your own.",
     whoFor: "You want a quiet Sikkim trek in winter, away from the Goechala crowds · You can walk 5–6 hours a day with a daypack · Winter camping is fine: nights below freezing, icy trail in Jan–Feb · You'd like Yuksom's monasteries and villages along with Kangchenjunga views",
-    ace: { stamina:3, power:2, strength:3, agility:2, water:1, altitude:3, focus:2, nerve:2 },
+    ace: { stamina:3, power:2, strength:3, agility:2, water:0, altitude:3, focus:1, nerve:2 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹12,600", googleRating: 4.7, website: "https://trekthehimalayas.com/Bajre-Dara-trek" },
     ],
@@ -942,7 +942,7 @@ export const adventures: Adventure[] = [
     lat: 32.06970, lng: 77.24295,
     description: "Chandrakhani Pass climbs steeply through deodar forest and alpine pasture from the Kullu Valley, with **panoramic views of Deo Tibba, Indrasan and the Parvati Valley peaks** and across the whole Kullu Valley from the top. It then descends into **Malana, a village with its own distinct language, customs and self-governance** — one of India's most isolated and culturally unique settlements, unlike anywhere else in the Himalaya.",
     whoFor: "A fit first-timer's Himalayan trek, with one steep climb to 3,650 m · You can walk 5–6 hours a day with a daypack · You're curious about Malana, a village with its own laws and customs · You want Deo Tibba and the Pir Panjal from the pass",
-    ace: { stamina:3, power:2, strength:3, agility:3, water:1, altitude:3, focus:3, nerve:3 },
+    ace: { stamina:3, power:3, strength:2, agility:2, water:0, altitude:3, focus:2, nerve:2 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹11,200", googleRating: 4.7, website: "https://trekthehimalayas.com/chandrakhani-pass-trek" },
     ],
@@ -962,7 +962,7 @@ export const adventures: Adventure[] = [
     lat: 30.90859, lng: 78.50183,
     description: "Dodital is one of Uttarakhand's most sacred freshwater lakes, **said to be the birthplace of Lord Ganesha** — **clear, serene water framed by dense forest and snow peaks**. The trek weaves through magnificent oak, rhododendron and walnut forest to the lake, then adds real mountain drama over **Darwa Pass (3,976 m)**, whose **views of Bandarpunch and Black Peak** are among the finest in the Uttarkashi region.",
     whoFor: "You like forest walking that opens out to a 3,976 m pass with Bandarpunch views · You can walk 5–6 hours a day with a daypack · Tent camping is fine: cold nights near the pass · A shorter drive suits you: Uttarkashi is about 6 hours from Rishikesh",
-    ace: { stamina:3, power:2, strength:3, agility:2, water:2, altitude:4, focus:2, nerve:2 },
+    ace: { stamina:4, power:2, strength:3, agility:2, water:0, altitude:4, focus:2, nerve:2 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹11,500", googleRating: 4.7, website: "https://trekthehimalayas.com/dodital-darwa-pass-trek" },
     ],
@@ -976,7 +976,7 @@ export const adventures: Adventure[] = [
     duration: "3–5 days", durationDays: "4 days", durationRange: "4 days",
     distance: "35 km", distanceRange: "35 km", altitude: "4,196 m",
     // Hand-set ACE: easy meadow ground, but 35 km in 4 days, 6–7 hours a day, nights near 4,000 m and no one around
-    ace: { stamina:3, power:2, strength:2, agility:2, water:1, altitude:4, focus:2, nerve:2 },
+    ace: { stamina:3, power:2, strength:2, agility:2, water:1, altitude:4, focus:2, nerve:3 },
     baseCamp: "Doodhpathri",
     bestSeason: "Jul–Aug", bestMonths: ["Jul","Aug"],
     heroImage: "https://eylgddhfxzxwovcodihx.supabase.co/storage/v1/object/public/adventure-images/doodhpathri-v2.jpeg",
@@ -1003,7 +1003,7 @@ export const adventures: Adventure[] = [
     lat: 27.95409, lng: 86.69459,
     description: "The Gokyo Lakes trek crosses the Khumbu to **a string of turquoise glacial lakes above 4,700 m below the Ngozumpa Glacier** — one of Nepal's most photographed high-altitude scenes. It culminates on **Gokyo Ri (5,357 m)**, where sunrise puts **four 8,000 m peaks — Everest, Lhotse, Makalu and Cho Oyu — in one panorama**.",
     whoFor: "You can hike 6 hours with 1,000 m of climbing, two days running · You've slept above 3,500 m (Leh, Spiti) without getting properly sick · You can take 13–14 days off: 10 on the trail, a day in Kathmandu each side, and 1–2 spare days for Lukla flights · You want Everest views with fewer people than the Base Camp trail · Basic lodges are fine: shared toilets, unheated rooms, nights of −10°C at Gokyo",
-    ace: { stamina:4, power:3, strength:4, agility:3, water:1, altitude:5, focus:4, nerve:3 },
+    ace: { stamina:5, power:3, strength:3, agility:3, water:0, altitude:5, focus:3, nerve:3 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹97,000", googleRating: 4.8, website: "https://trekthehimalayas.com/everest-base-camp-via-gokyo-ri" },
     ],
@@ -1022,7 +1022,7 @@ export const adventures: Adventure[] = [
     lat: 30.89961, lng: 78.47833,
     description: "Gulabi Kantha — 'pink ridge' — is named for **the spring rhododendron bloom that turns entire hillsides deep pink** against the white Gangotri peaks. From its 3,836 m top the views sweep across **Kedarnath, Kedardome and Meru**, and as **a relatively short, accessible route for its altitude**, it's one of Uttarkashi's most rewarding moderate treks.",
     whoFor: "You have only a few days and want one big climb to over 3,800 m · You can climb steeply for 5–6 hours with a daypack · You want close views of Bandarpunch and Swargarohini · Tent camping is fine: nights near freezing at the top, even in summer",
-    ace: { stamina:2, power:2, strength:2, agility:2, water:1, altitude:3, focus:2, nerve:2 },
+    ace: { stamina:3, power:3, strength:2, agility:2, water:0, altitude:3, focus:2, nerve:2 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹10,900", googleRating: 4.7, website: "https://trekthehimalayas.com/gulabi-kantha-trek" },
     ],
@@ -1041,7 +1041,7 @@ export const adventures: Adventure[] = [
     lat: 32.32565, lng: 76.27389,
     description: "Kareri Lake sits in a glacial cirque at 2,936 m **directly below the snow-clad Dhauladhar**, just 3 days from Dharamshala. The trail passes oak and rhododendron forest, open meadows and **a traditional Gaddi shepherd village** before reaching the **blue-green lake**, and **the contrast of green hills below and the stark snowline above** makes it one of Himachal's most dramatic short treks — and **a perfect first Himalayan trek**.",
     whoFor: "You're in Dharamshala or McLeod Ganj and have 3 days · You can walk 5–6 hours a day with a daypack · First trek: a lake under the Dhauladhar range, no altitude worries · Tent camping is fine: cold nights at the lake, even in September",
-    ace: { stamina:3, power:2, strength:3, agility:3, water:2, altitude:2, focus:2, nerve:2 }, // tops out at 2,936 m: altitude 2
+    ace: { stamina:3, power:2, strength:2, agility:3, water:1, altitude:2, focus:2, nerve:2 }, // tops out at 2,936 m: altitude 2
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹8,000", googleRating: 4.7, website: "https://www.bikatadventures.com/Home/Itinerary/kareri-lake-trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹5,500", googleRating: 4.7, website: "https://trekthehimalayas.com/kareri-lake-trek" },
@@ -1062,7 +1062,7 @@ export const adventures: Adventure[] = [
     lat: 28.47208, lng: 83.70860,
     description: "Khopra Danda is a hidden gem of the Annapurna Conservation Area — **a quieter alternative to ABC and the Annapurna Circuit, with far fewer trekkers**. Its ridge teahouse at 3,636 m has a 360° panorama, and **at dawn, Dhaulagiri to the west and the entire Annapurna South face to the east** make it one of Nepal's great unsung viewpoints.",
     whoFor: "You want Annapurna and Dhaulagiri views without the crowds of the big trails · You can climb steep forest trail for 5–6 hours with a daypack · Simple community lodges are fine: dorm rooms, dal bhat, few hot showers · You can take 10–11 days off: 9 on the trail, plus the drive from Pokhara and a spare day · You're Indian: no visa needed, just a passport or voter ID",
-    ace: { stamina:4, power:3, strength:3, agility:2, water:1, altitude:4, focus:2, nerve:2 }, // altitude 4: the Khayer Lake day reaches 4,660 m
+    ace: { stamina:5, power:4, strength:3, agility:2, water:0, altitude:4, focus:2, nerve:2 }, // altitude 4: the Khayer Lake day reaches 4,660 m
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹40,000", googleRating: 4.7, website: "https://trekthehimalayas.com/KhopraRidge" },
     ],
@@ -1098,7 +1098,7 @@ export const adventures: Adventure[] = [
     lat: 28.66392, lng: 84.52031,
     description: "The Manaslu Circuit is Nepal's most compelling alternative to the Annapurna Circuit — 11 days around **the 8,163 m Manaslu massif**, through **remote Gurung and Tibetan-influenced villages largely untouched by mass tourism**. Camp puts **Manaslu's ice-and-rock face across your entire field of vision**, and **the Larkya La (5,160 m) rivals Thorong La for views and surpasses it for solitude**.",
     whoFor: "You've done a high trek before (EBC, Annapurna) and slept above 4,000 m fine · You can walk 8–10 hours on pass day over Larkya La (5,160 m), starting before dawn · You're going with at least one other trekker: the permit needs two people and a licensed guide · You can take 14–15 days off: 11 on the trail, a day in Kathmandu for the permit, a long jeep day in to Machha Khola and one out from Dharapani, and a spare day · You want quiet trails and simple village lodges",
-    ace: { stamina:5, power:3, strength:4, agility:3, water:1, altitude:5, focus:4, nerve:3 },
+    ace: { stamina:5, power:4, strength:3, agility:3, water:0, altitude:5, focus:3, nerve:3 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹88,000", googleRating: 4.8, website: "https://trekthehimalayas.com/manaslu-circuit-trek" },
     ],
@@ -1111,7 +1111,7 @@ export const adventures: Adventure[] = [
     duration: "7+ days", durationDays: "15 days", durationRange: "15 days",
     distance: "100 km", distanceRange: "100 km", altitude: "6,476 m",
     // Hand-set ACE (was estimated from the grade): 6,476 m glaciated trekking peak, less technical than Lobuche
-    ace: { stamina:5, power:5, strength:4, agility:4, water:0, altitude:5, focus:4, nerve:5 },
+    ace: { stamina:5, power:5, strength:5, agility:5, water:0, altitude:5, focus:4, nerve:5 },
     bestSeason: "Apr–May, Oct", bestMonths: ["Apr","May","Oct"],
     heroImage: "https://eylgddhfxzxwovcodihx.supabase.co/storage/v1/object/public/adventure-images/mera-peak-v2.jpeg",
     galleryImages: ["https://eylgddhfxzxwovcodihx.supabase.co/storage/v1/object/public/adventure-images/mera-peak-v2.jpeg"],
@@ -1134,7 +1134,7 @@ export const adventures: Adventure[] = [
     lat: 30.48841, lng: 79.33252,
     description: "The Panch Kedar pilgrimage links **five ancient Shiva temples** across the Garhwal Himalaya — Kedarnath, Madmaheshwar, Tungnath, Rudranath and Kalpeshwar — over 13 days on foot and by road between the trailheads, through remote villages, alpine meadows and sacred mountain landscape. **Tungnath, the world's highest Shiva temple, with Kedarnath and Chaukhamba behind it**, is among the most powerful moments in Indian trekking, and the circuit **connects Hindu mythology to Himalayan wilderness seamlessly**.",
     whoFor: "The five Shiva temples are the point: Kedarnath, Madhyamaheshwar, Tungnath, Rudranath, Kalpeshwar · You can take 13 days off and walk 10 km or more on most of them · Simple dharamshalas and village homestays are fine · You can handle one hard day to Rudranath: close to 2,000 m of climbing",
-    ace: { stamina:5, power:3, strength:4, agility:3, water:1, altitude:3, focus:4, nerve:3 },
+    ace: { stamina:5, power:4, strength:3, agility:3, water:0, altitude:3, focus:2, nerve:3 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹64,500", googleRating: 4.7, website: "https://trekthehimalayas.com/panchkedar-trek" },
     ],
@@ -1154,7 +1154,7 @@ export const adventures: Adventure[] = [
     lat: 30.42367, lng: 79.59214,
     description: "Pangarchulla (4,590 m) is a winter and spring trekking peak above Auli, climbed with crampons and ice axe in snow — **a true summit without the commitment of a mountaineering expedition**. Its 360° panorama, best in **March–April snow with white Garhwal peaks in every direction**, takes in **Nanda Devi's double pyramid**, Dronagiri, Kamet, Mana and Hathi Ghoda: an elite viewpoint without the technical barriers of higher peaks.",
     whoFor: "You've slept above 3,500 m (Kuari Pass, Kedarkantha) and want your first real snow summit · You can do a 10–12 hour summit day on snow, starting around 2am · You'll walk in microspikes or crampons (operators train you on the approach) · You can take 6–7 days off, Rishikesh to Rishikesh: 4 on the trail, a day's drive each way, and a spare summit day in Mar–Apr snow",
-    ace: { stamina:4, power:3, strength:4, agility:4, water:1, altitude:4, focus:4, nerve:3 },
+    ace: { stamina:4, power:4, strength:3, agility:4, water:0, altitude:4, focus:4, nerve:3 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹13,250", googleRating: 4.7, website: "https://trekthehimalayas.com/pangarchulla-peak-trek" },
     ],
@@ -1173,7 +1173,7 @@ export const adventures: Adventure[] = [
     lat: 30.56968, lng: 78.86745,
     description: "Panwali Kantha is a sweeping high meadow ridge in Uttarkashi with **an open camp at 3,258 m** facing the Gangotri group — **Kedarnath Dome, Thalaysagar and Jogin**. The wide ridge is **a rolling carpet of wildflowers in spring and golden grass in autumn**, the kind of view that makes you want to camp for a week, and it sees **very few other trekkers** — a meadow trekker's dream.",
     whoFor: "You want huge meadows and Kedarnath peak views with almost nobody else there · You can walk 5–6 hours a day with a daypack · Camping on an exposed meadow is fine: wind and cold at night",
-    ace: { stamina:3, power:2, strength:3, agility:2, water:1, altitude:3, focus:2, nerve:2 },
+    ace: { stamina:3, power:3, strength:2, agility:2, water:0, altitude:3, focus:1, nerve:2 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹14,000", googleRating: 4.7, website: "https://www.bikatadventures.com/Home/Itinerary/panwali-kantha-trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹14,500", googleRating: 4.7, website: "https://trekthehimalayas.com/panwali-kantha" },
@@ -1193,7 +1193,7 @@ export const adventures: Adventure[] = [
     lat: 31.02900, lng: 78.22100,
     description: "Phulara Ridge is one of Uttarakhand's finest ridgeline treks: from Sankri, you spend **a full day walking an open ridge at about 3,400–3,550 m with a 270° mountain panorama**, Swargarohini, Bandarpunch and the Har Ki Dun peaks as constant companions. Most treks briefly visit ridges — **Phulara Ridge is the ridge**, and that's genuinely unique in Indian trekking.",
     whoFor: "You want a long walk along an open ridge with Swargarohini in view · You can walk 5–6 hours a day with a daypack · You'd like to pair it with Kedarkantha: both start from Sankri",
-    ace: { stamina:3, power:2, strength:3, agility:3, water:1, altitude:3, focus:2, nerve:3 },
+    ace: { stamina:3, power:3, strength:2, agility:2, water:0, altitude:3, focus:3, nerve:2 },
     operators: [
       { name: "Indiahikes", verified: true, priceFrom: "₹9,000", googleRating: 4.8, website: "https://indiahikes.com/phulara-ridge-trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹9,500", googleRating: 4.7, website: "https://trekthehimalayas.com/phulara-ridge-trek" },
@@ -1214,7 +1214,7 @@ export const adventures: Adventure[] = [
     lat: 31.78047, lng: 77.99672,
     description: "Pin Bhaba Pass (4,865 m) connects **the lush, forested Bhaba Valley in Kinnaur to the barren high-altitude Spiti Valley**. The moment you crest it, **the whole Spiti Valley unfolds below — a vast brown moonscape replacing the green forest behind** — one of the most dramatic transformations and greatest reveals in Indian trekking.",
     whoFor: "You've slept above 4,000 m on a trek before · You can cross snowfields in microspikes and come down a long, steep scree slope · You want green Kinnaur forest on one side and Spiti's desert on the other · You can take 8 days off, plus a long drive to Kafnu",
-    ace: { stamina:5, power:3, strength:4, agility:4, water:2, altitude:5, focus:4, nerve:3 },
+    ace: { stamina:4, power:3, strength:4, agility:4, water:2, altitude:5, focus:3, nerve:4 },
     operators: [
       { name: "Indiahikes", verified: true, priceFrom: "₹18,000", googleRating: 4.8, website: "https://indiahikes.com/pin-bhaba-pass-trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹17,900", googleRating: 4.7, website: "https://trekthehimalayas.com/pin-bhaba-pass-trek" },
@@ -1235,7 +1235,7 @@ export const adventures: Adventure[] = [
     lat: 30.25968, lng: 79.99849,
     description: "The Pindari Glacier trek follows the Pindari river through **ancient oak and rhododendron forests** to the snout of the Pindari Glacier at **Zero Point (3,658 m)**, where **Nanda Devi, Nanda Khat and Nanda Kot** tower overhead in a spectacular high-mountain cirque. The **gradual reveal of the high peaks** makes the journey as memorable as the destination — one of Uttarakhand's classic, most accessible glacier treks.",
     whoFor: "You want to walk right up to a glacier without any technical terrain · You can walk 5–7 hours a day, about 42 km over the trek · Simple rest houses and dhabas suit you: little or no camping · You like old Kumaon forests and villages",
-    ace: { stamina:3, power:2, strength:3, agility:2, water:1, altitude:3, focus:2, nerve:2 },
+    ace: { stamina:4, power:2, strength:2, agility:2, water:0, altitude:3, focus:2, nerve:2 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹14,500", googleRating: 4.7, website: "https://trekthehimalayas.com/pindari-glacier-trek" },
       { name: "Trekup India", verified: false, priceFrom: "₹14,000", googleRating: 4.3, website: "https://www.trekupindia.com/pindari-glacier-trek" },
@@ -1249,7 +1249,7 @@ export const adventures: Adventure[] = [
     duration: "7+ days", durationDays: "6 days", durationRange: "6 days",
     distance: "26 km", distanceRange: "26 km", altitude: "3,868 m",
     // Hand-set ACE (was estimated from the grade): 3,868 m high point, remote Garhwal villages
-    ace: { stamina:3, power:2, strength:2, agility:2, water:1, altitude:3, focus:2, nerve:3 },
+    ace: { stamina:3, power:2, strength:3, agility:2, water:0, altitude:3, focus:2, nerve:3 },
     bestSeason: "May–Jun, Sep–Oct", bestMonths: ["May","Jun","Sep","Oct"],
     heroImage: "https://eylgddhfxzxwovcodihx.supabase.co/storage/v1/object/public/adventure-images/ranthan-kharak-v2.jpeg",
     galleryImages: ["https://eylgddhfxzxwovcodihx.supabase.co/storage/v1/object/public/adventure-images/ranthan-kharak-v2.jpeg"],
@@ -1277,7 +1277,7 @@ export const adventures: Adventure[] = [
     lat: 30.26210, lng: 79.73172,
     description: "Roopkund is India's most mythologised trek — **a glacial lake at 4,785 m holding ancient human skeletons**, visible through the clear water when the snow melts: a genuinely unique and unsettling natural mystery. The 6-day route from Lohajung passes oak forest, **the stunning Ali Bedni Bugyal meadow** and a high ridge, and **the Trishul North face towers directly above** the haunting lake.",
     whoFor: "You've slept above 4,000 m without getting properly sick · You can climb steep snow to 4,785 m, often in crampons, starting at 3am · 6 days of tent camping is fine: nights well below freezing at Bhagwabasa · You'd love Ali Bedni Bugyal's meadows, which are on the way",
-    ace: { stamina:4, power:3, strength:4, agility:3, water:1, altitude:5, focus:4, nerve:3 },
+    ace: { stamina:4, power:3, strength:4, agility:4, water:0, altitude:5, focus:4, nerve:3 },
     operators: [
       { name: "Indiahikes", verified: true, priceFrom: "₹18,000", googleRating: 4.8, website: "https://indiahikes.com/roopkund" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹18,000", googleRating: 4.7, website: "https://trekthehimalayas.com/roopkund-trek" },
@@ -1298,7 +1298,7 @@ export const adventures: Adventure[] = [
     lat: 31.96247, lng: 77.38869,
     description: "Sar Pass (4,200 m) is one of India's most popular **first Himalayan pass treks** — 5 days from Kasol through the Parvati Valley to a snow pass with **excellent Kullu mountain panoramas**. The far side is famous for **its snow descent — a glissade down a steep snowfield** on your back or sitting — one of the most purely joyful moments in Himalayan trekking.",
     whoFor: "You're new to trekking and want one snowy pass, starting from Kasol · You'd enjoy sliding down the snow on the descent · You can walk 5–6 hours a day, with one long pass day · You're happy in a big organised group: most people cross it with one",
-    ace: { stamina:4, power:2, strength:3, agility:3, water:2, altitude:4, focus:3, nerve:2 },
+    ace: { stamina:4, power:3, strength:3, agility:3, water:0, altitude:4, focus:3, nerve:2 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹12,000", googleRating: 4.7, website: "https://www.bikatadventures.com/Home/Itinerary/Sar-Pass-Trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹11,300", googleRating: 4.7, website: "https://trekthehimalayas.com/sar-pass-trek" },
@@ -1318,7 +1318,7 @@ export const adventures: Adventure[] = [
     lat: 30.74352, lng: 79.35700,
     description: "Satopanth is one of Uttarakhand's most sacred and isolated high lakes — **a perfectly triangular glacial lake at about 4,350 m**, said to be where **Brahma, Vishnu and Shiva meditate at its three corners**. It's reached along the Badrinath Valley and the spectacular Alaknanda gorge, and **Swargarohini, Chaukhamba and Neelkanth reflected in its clear water** make it one of the most striking high-altitude lakes in the Himalaya.",
     whoFor: "You've slept above 4,000 m without getting properly sick · You're steady on boulders and glacier moraine for whole days · The sacred lake below Chaukhamba and Neelkanth matters to you · Tent camping is fine: sub-zero nights at the lake",
-    ace: { stamina:4, power:3, strength:4, agility:4, water:2, altitude:4, focus:4, nerve:3 },
+    ace: { stamina:3, power:2, strength:4, agility:4, water:1, altitude:4, focus:3, nerve:3 },
     operators: [
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹22,500", googleRating: 4.7, website: "https://trekthehimalayas.com/Satopanth-Lake-Trek" },
     ],
@@ -1331,7 +1331,7 @@ export const adventures: Adventure[] = [
     duration: "3–5 days", durationDays: "4 days", durationRange: "4 days",
     distance: "18 km", distanceRange: "18 km", altitude: "3,893 m",
     // Hand-set ACE (was estimated from the grade): 3,901 m summit, a week in remote Garhwal
-    ace: { stamina:3, power:2, strength:2, agility:2, water:1, altitude:3, focus:2, nerve:3 },
+    ace: { stamina:3, power:3, strength:2, agility:2, water:0, altitude:3, focus:2, nerve:2 },
     bestSeason: "May–Jun, Oct–Nov", bestMonths: ["May","Jun","Oct","Nov"],
     heroImage: "https://eylgddhfxzxwovcodihx.supabase.co/storage/v1/object/public/adventure-images/surya-top-v2.jpeg",
     galleryImages: ["https://eylgddhfxzxwovcodihx.supabase.co/storage/v1/object/public/adventure-images/surya-top-v2.jpeg"],
@@ -1360,7 +1360,7 @@ export const adventures: Adventure[] = [
     lat: 32.26144, lng: 76.35455,
     description: "Triund is a grassy ridge at 2,821 m, **a half-day climb from McLeod Ganj** through oak and rhododendron forest. From the top **the Dhauladhar rises straight up in front of you** while the Kangra valley falls away behind, and most people camp on the ridge for **sunset over the plains and sunrise on the snow**. It's the classic **first Himalayan overnight trek**.",
     whoFor: "First trek, or a weekend away from Dharamshala or McLeod Ganj · You can climb steadily for 3–5 hours with a daypack · You'd like a night in a tent with a big mountain view, without altitude worries",
-    ace: { stamina:2, power:1, strength:1, agility:1, water:0, altitude:1, focus:1, nerve:1 },
+    ace: { stamina:2, power:2, strength:1, agility:1, water:0, altitude:2, focus:1, nerve:1 },
     operators: [],
     tags: ["Triund", "Dhauladhar", "McLeod Ganj", "Dharamshala", "Himachal Pradesh", "beginner", "weekend"], featured: false,
   },
@@ -1377,7 +1377,7 @@ export const adventures: Adventure[] = [
     lat: 30.51861, lng: 79.31838,
     description: "This trek links **two of the five Panch Kedar temples**. It starts in the Urgam valley at **Kalpeshwar, the one Panch Kedar shrine open all year**, then climbs through oak forest to **the old Vishnu temple at Bansi Narayan**, down to Dumak and up again to **the wide meadows of Panar bugyal**. The last climb reaches **Rudranath at about 3,600 m, a rock shrine where Shiva is worshipped as a face**, with Nanda Devi, Trishul and Hathi Parvat along the horizon. It's **long, quiet and little-trekked** — village trails one day, empty ridges the next.",
     whoFor: "You want a week-long pilgrimage trek, with two Panch Kedar temples and big Garhwal views · You can climb steeply for 6–9 hours a day, several days in a row · Simple village homestays, dhabas and tents are fine",
-    ace: { stamina:4, power:2, strength:3, agility:2, water:1, altitude:3, focus:2, nerve:2 },
+    ace: { stamina:5, power:3, strength:3, agility:3, water:0, altitude:3, focus:2, nerve:2 },
     operators: [],
     tags: ["Rudranath", "Kalpeshwar", "Panch Kedar", "Bansi Narayan", "Urgam valley", "Chamoli", "Garhwal", "pilgrimage", "Uttarakhand"], featured: false,
   },
@@ -1397,7 +1397,7 @@ export const adventures: Adventure[] = [
     lat: 30.73389, lng: 79.06686,
     description: "Kedarnath is **the first and greatest of the five Panch Kedar temples** and one of the twelve Jyotirlingas. The **stone-paved pilgrim path from Gaurikund** climbs about 16 km up the Mandakini valley, past Rambara and Linchauli, to **the temple standing alone on a glacial plain below the Kedarnath peaks**. It's a busy, well-served route in season, with dhabas, ponies and shelters along the way, and **one long day of steady climbing**.",
     whoFor: "You want the Kedarnath darshan on foot, not by helicopter · You can climb steadily for 7–9 hours on a paved path · Crowds of pilgrims, ponies and simple lodges are fine",
-    ace: { stamina:3, power:2, strength:2, agility:1, water:1, altitude:3, focus:1, nerve:1 },
+    ace: { stamina:3, power:3, strength:1, agility:1, water:0, altitude:3, focus:1, nerve:1 },
     operators: [],
     tags: ["Kedarnath", "Panch Kedar", "Jyotirlinga", "Gaurikund", "Mandakini", "Rudraprayag", "pilgrimage", "Uttarakhand"], featured: false,
   },
@@ -1414,7 +1414,7 @@ export const adventures: Adventure[] = [
     lat: 30.63474, lng: 79.22166,
     description: "Madhmaheshwar is **the second Panch Kedar temple**, where Shiva is worshipped as the navel. From the road at Ransi the trail drops to the Madhmaheshwar Ganga and climbs **through Gaundar, Bantoli and Nanu, in oak and rhododendron forest**, to **a temple on an open meadow facing Chaukhamba**. Above it, **Budha Madhmaheshwar** is a small shrine on a ridge with one of Garhwal's widest views. **Quieter than Kedarnath**, with village homestays along the way.",
     whoFor: "You want a Panch Kedar temple without Kedarnath's crowds · You can walk 6–8 hours a day on forest trails, up and down · Simple homestays and dharamshalas are fine",
-    ace: { stamina:3, power:2, strength:3, agility:2, water:1, altitude:3, focus:2, nerve:1 },
+    ace: { stamina:3, power:3, strength:2, agility:2, water:0, altitude:3, focus:1, nerve:1 },
     operators: [],
     tags: ["Madhmaheshwar", "Madmaheshwar", "Panch Kedar", "Budha Madhmaheshwar", "Chaukhamba", "Ukhimath", "pilgrimage", "Uttarakhand"], featured: false,
   },
@@ -1431,7 +1431,7 @@ export const adventures: Adventure[] = [
     lat: 30.48642, lng: 79.22123,
     description: "Tungnath is **the third Panch Kedar temple and the highest Shiva temple in the world**. A **paved path climbs from the Chopta meadows** to the temple, and a short, steeper climb above it reaches **the Chandrashila summit, with Chaukhamba, Kedarnath, Trishul and Nanda Devi in one sweep**. It's **the easiest of the five**, done in a day, and a good first Himalayan summit. The temple closes in winter, but the walk stays open in snow.",
     whoFor: "You want a Himalayan summit and a Panch Kedar temple in one day · You can climb about 900 m on a paved path, then a steeper last bit · You're fine with a cold, early start for the sunrise",
-    ace: { stamina:2, power:2, strength:1, agility:1, water:1, altitude:3, focus:1, nerve:1 },
+    ace: { stamina:2, power:2, strength:1, agility:1, water:0, altitude:3, focus:1, nerve:1 },
     operators: [],
     tags: ["Tungnath", "Chandrashila", "Chopta", "Panch Kedar", "highest Shiva temple", "Rudraprayag", "pilgrimage", "Uttarakhand"], featured: false,
   },
@@ -1448,7 +1448,7 @@ export const adventures: Adventure[] = [
     lat: 30.51861, lng: 79.31838,
     description: "Rudranath is **the fourth Panch Kedar temple, a natural rock shrine where Shiva is worshipped as a face**. From Sagar village the trail climbs **nearly 2,000 m through oak forest to the Lyuti and Panar meadows**, over the cairns of Pitradhar and along a high ridge to the temple, with **Nanda Devi, Trishul and Hathi Parvat on the horizon**. It's **the hardest of the five to reach** and the least visited.",
     whoFor: "You want the toughest and quietest of the Panch Kedar temples · You can climb close to 2,000 m over two days · Simple shelters and tents high on the meadows are fine",
-    ace: { stamina:4, power:3, strength:3, agility:2, water:1, altitude:3, focus:2, nerve:2 },
+    ace: { stamina:4, power:3, strength:2, agility:2, water:0, altitude:3, focus:2, nerve:2 },
     operators: [],
     tags: ["Rudranath", "Panch Kedar", "Sagar", "Panar bugyal", "Gopeshwar", "Chamoli", "pilgrimage", "Uttarakhand"], featured: false,
   },
@@ -1465,7 +1465,7 @@ export const adventures: Adventure[] = [
     lat: 30.54961, lng: 79.44892,
     description: "Kalpeshwar is **the fifth Panch Kedar temple and the only one open all year**: a small shrine in a cave where Shiva is worshipped as his matted hair. It's a short walk from the Urgam valley's terraced fields, so the trek carries on **up through oak forest to Bansi Narayan, an old Vishnu temple on a meadow** with views over the Garhwal ranges, and back down the next day. **Gentle, green and rarely crowded.**",
     whoFor: "You want a Panch Kedar temple you can visit in any season · You can climb about 1,500 m over a day on forest trail · You'd like quiet villages and a night on a high meadow",
-    ace: { stamina:3, power:2, strength:2, agility:2, water:1, altitude:3, focus:1, nerve:1 },
+    ace: { stamina:3, power:3, strength:1, agility:2, water:0, altitude:3, focus:1, nerve:1 },
     operators: [],
     tags: ["Kalpeshwar", "Bansi Narayan", "Panch Kedar", "Urgam valley", "Helang", "Chamoli", "pilgrimage", "Uttarakhand"], featured: false,
   },
@@ -1482,7 +1482,7 @@ export const adventures: Adventure[] = [
     lat: 31.59052, lng: 78.14098,
     description: "Yulla Kanda is a high lake at 3,891 m above the village of Yulla Khas in Kinnaur, with **a small Krishna temple on a stone platform at the water's edge** that's often called **the highest Krishna temple in the world**. The trail climbs through pine and birch to **open meadows below the Kinnaur peaks**. On Janmashtami, **villagers gather at the lake for a festival**, and turning a Kinnauri cap upside down on the water is said to tell your fortune.",
     whoFor: "You want a short, quiet trek in Kinnaur · You can climb for 5–6 hours a day with a daypack · You'd like a lake and a temple at nearly 3,900 m without a long expedition",
-    ace: { stamina:2, power:2, strength:2, agility:2, water:1, altitude:3, focus:1, nerve:1 },
+    ace: { stamina:3, power:3, strength:1, agility:2, water:0, altitude:3, focus:1, nerve:1 },
     operators: [],
     tags: ["Yulla Kanda", "Kinnaur", "Krishna temple", "Janmashtami", "high-altitude lake", "Himachal Pradesh"], featured: false,
   },
@@ -1529,7 +1529,7 @@ export const adventures: Adventure[] = [
     lat: 27.99966, lng: 86.84879,
     description: "This trek joins **the two great viewpoints of the Khumbu**. It goes up the quieter Gokyo valley to **the turquoise Gokyo lakes beside the Ngozumpa glacier**, where **Gokyo Ri (5,357 m) at dawn puts Everest, Lhotse, Makalu and Cho Oyu in one view**. Then it crosses **the Cho La pass at 5,420 m**, a steep scramble with a short glacier walk at the top, into the Khumbu valley for **Everest Base Camp and Kala Patthar (5,645 m)**, and comes down past Pheriche and Tengboche. About **two weeks on foot**, with half of it away from the busy Base Camp trail.",
     whoFor: "You can hike 6–8 hours with up to 900 m of climbing, several days running · You've slept above 3,500 m (Leh, Spiti) without getting properly sick · You can take 17–18 days off: 14 on the trail, a day in Kathmandu each side, and 1–2 spare days for Lukla flights · You're steady on steep, loose rock: the Cho La has a short scramble and a glacier crossing · Basic lodges are fine: shared toilets, unheated rooms, nights of −10°C up high · You're Indian: no visa needed, just a passport or voter ID",
-    ace: { stamina:5, power:3, strength:4, agility:4, water:1, altitude:5, focus:4, nerve:4 },
+    ace: { stamina:5, power:4, strength:4, agility:4, water:0, altitude:5, focus:4, nerve:3 },
     operators: [
       { name: "Bikat Adventures", verified: true, priceFrom: "₹1,10,000", googleRating: 0, website: "https://www.bikatadventures.com/Home/Itinerary/Everest-Base-Camp-Gokyo-Ri-Trek" },
       { name: "Trek The Himalayas", verified: true, priceFrom: "₹1,01,000", googleRating: 0, website: "https://trekthehimalayas.com/everest-base-camp-via-gokyo-ri" },
@@ -1552,7 +1552,7 @@ export const adventures: Adventure[] = [
     lat: 27.99580, lng: 86.82844,
     description: "The **hardest of the classic Everest treks**: a loop over **three passes above 5,300 m**. **Renjo La (5,360 m)** climbs out of the quiet Thame valley with **Everest and the Gokyo lakes laid out below**, **Cho La (5,420 m)** crosses from Gokyo to the Khumbu with a short glacier walk, and **Kongma La (5,535 m), the highest**, goes from Lobuche across the Khumbu glacier to Chhukung. Between them it takes in **the Gokyo lakes and Gokyo Ri, Everest Base Camp and Kala Patthar (5,645 m)**, so it sees **every big valley of the Khumbu**. About **17 days on foot**, many of them long and high.",
     whoFor: "You've done a trek above 5,000 m before and want the hardest classic trek in the Khumbu · You can walk 7–9 hours over a high pass, several times in two weeks · You can take 20–21 days off: 17 on the trail, a day in Kathmandu each side, and spare days for Lukla flights · You're steady on scree, loose rock and some ice: all three passes have steep sections · Basic lodges are fine: shared toilets, unheated rooms, nights of −10°C or colder up high",
-    ace: { stamina:5, power:4, strength:4, agility:4, water:1, altitude:5, focus:5, nerve:4 },
+    ace: { stamina:5, power:4, strength:4, agility:4, water:0, altitude:5, focus:4, nerve:3 },
     operators: [
       { name: "WhiteMagic Adventure", verified: false, priceFrom: "On request", googleRating: 0, website: "https://whitemagicadventure.com/trek-trekking-expeditions/everest-three-passes-trek-0" },
     ],

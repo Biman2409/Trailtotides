@@ -7,7 +7,8 @@ import { motion, MotionConfig, AnimatePresence, useInView, useReducedMotion } fr
 import { ArrowRight, Check, Waves as WavesIcon } from "lucide-react";
 import { Flame, Zap, Dumbbell, Compass, Waves, Mountain, ScanEye, Ghost } from "@/lib/localIcons";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
-import { computeMatchScore, type ACE } from "@/lib/ace";
+import { computeMatchScore, DIFFICULTY_BANDS, type ACE } from "@/lib/ace";
+import { ACE_SCALE } from "@/lib/aceRules";
 import { bucketFor, TRAINING_TIPS } from "@/lib/fitness";
 import { TIER_LIST, getTierLabel } from "@/lib/tiers";
 import { RANK_ICONS } from "@/lib/rankIcons";
@@ -38,14 +39,14 @@ const RISHIKESH_RAFTING = {
 };
 
 const AXES = [
-  { icon: Flame,    group: "Engine",   desc: "Keeping going, day after day.",                       low: "A few hours of walking with plenty of rest.",            high: "Eight hours or more a day, for a week, with no rest day." },
-  { icon: Zap,      group: "Engine",   desc: "Short, all-out efforts.",                             low: "Steady effort with nothing steep.",                      high: "Repeated hard pushes: a steep summit day, a big rapid." },
-  { icon: Dumbbell, group: "Chassis",  desc: "Carrying weight over rough ground.",                  low: "A day pack, with porters or mules for the rest.",        high: "A heavy pack over boulders and moraine for hours." },
-  { icon: Compass,  group: "Chassis",  desc: "Keeping your footing.",                               low: "Clear, even paths.",                                     high: "Loose scree, ice and narrow ridges where a slip matters." },
-  { icon: Waves,    group: "Elements", desc: "Being at ease in moving water.",                      low: "Calm water with a life jacket on.",                      high: "Big rapids or open water you may have to swim in." },
-  { icon: Mountain, group: "Elements", desc: "Coping with thin air.",                               low: "Staying below about 2,500 m.",                            high: "Above 5,000 m, with acclimatisation days built in." },
-  { icon: ScanEye,  group: "Mind",     desc: "Staying calm and careful near drops.",                low: "Nothing exposed.",                                       high: "Long stretches on fixed ropes or above big drops." },
-  { icon: Ghost,    group: "Mind",     desc: "Staying clear-headed far from help.",                 low: "A road and phone signal close by.",                      high: "Days from the nearest road, no signal, rescue hours away." },
+  { icon: Flame,    group: "Engine",   desc: "Keeping going, day after day." },
+  { icon: Zap,      group: "Engine",   desc: "Short, all-out efforts." },
+  { icon: Dumbbell, group: "Chassis",  desc: "Carrying weight over rough ground." },
+  { icon: Compass,  group: "Chassis",  desc: "Keeping your footing." },
+  { icon: Waves,    group: "Elements", desc: "Being at ease in moving water." },
+  { icon: Mountain, group: "Elements", desc: "Coping with thin air." },
+  { icon: ScanEye,  group: "Mind",     desc: "Staying calm and careful near drops." },
+  { icon: Ghost,    group: "Mind",     desc: "Staying clear-headed far from help." },
 ];
 
 const GROUPS = [
@@ -328,17 +329,15 @@ function Scores({ profiles }: { profiles: Profile[] }) {
                   </div>
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-3 mb-7">
-                  {[{ n: 1, t: a.low }, { n: 5, t: a.high }].map(({ n, t }) => (
-                    <div key={n} className="rounded-2xl p-4" style={{ background: "var(--ace-panel-2)" }}>
-                      <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-wider mb-1.5" style={{ color: `var(--lv-${n})` }}>
-                        <span className="w-5 h-5 rounded-md flex items-center justify-center text-[11px] text-white" style={{ background: `var(--lv-${n})` }}>{n}</span>
-                        {n === 1 ? "Scores 1 when" : "Scores 5 when"}
-                      </p>
-                      <p className="text-[14px] leading-snug" style={{ color: "var(--ace-ink)" }}>{t}</p>
-                    </div>
+                {/* What each level means, the same words every trek is scored against */}
+                <ol className="mb-7 rounded-2xl px-4 py-1.5" style={{ background: "var(--ace-panel-2)" }}>
+                  {ACE_SCALE[AXIS_KEYS[axis]].map((text, k) => (
+                    <li key={k} className="flex items-start gap-3 py-2" style={{ borderTop: k ? "1px solid var(--ace-line)" : undefined }}>
+                      <span className="w-5 h-5 mt-px shrink-0 rounded-md flex items-center justify-center text-[11px] font-bold text-white" style={{ background: `var(--lv-${k + 1})` }}>{k + 1}</span>
+                      <span className="text-[14px] leading-snug" style={{ color: "var(--ace-ink)" }}>{text}</span>
+                    </li>
                   ))}
-                </div>
+                </ol>
               </motion.div>
             </AnimatePresence>
 
@@ -443,6 +442,20 @@ function Scale({ profiles }: { profiles: Profile[] }) {
           </div>
           {auto && <span className="sr-only">Stepping through levels every {Math.round(period / 1000)} seconds</span>}
         </div>
+      </div>
+
+      {/* The eight scores added up are the difficulty */}
+      <div className="mx-auto max-w-6xl px-5 lg:px-8 mt-14">
+        <h3 className="text-xl font-bold" style={{ color: "var(--ace-ink)" }}>The total gives the difficulty</h3>
+        <p className="text-[15px] mt-1 mb-4" style={{ color: "var(--ace-soft)" }}>We add up an adventure&apos;s eight scores, out of 40. Nothing else goes into the label.</p>
+        <ul className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          {DIFFICULTY_BANDS.map((b, k) => (
+            <li key={b.label} className="rounded-2xl p-4" style={{ background: "var(--ace-panel-2)", borderTop: `3px solid var(--lv-${k + 1})` }}>
+              <span className="block text-[15px] font-bold" style={{ color: "var(--ace-ink)" }}>{b.label}</span>
+              <span className="block text-[13.5px] tabular-nums" style={{ color: "var(--ace-soft)" }}>{k === 0 ? `Up to ${b.max}` : k === 4 ? `${b.min} and up` : `${b.min} to ${b.max}`}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -574,7 +587,7 @@ function Matching({ profiles }: { profiles: Profile[] }) {
     .sort((x, y) => (y.need - y.have) - (x.need - x.have));
 
   const steps = [
-    { t: "We score the adventure", d: "Our team rates each one on all eight, using route data: altitude, terrain and trip reports." },
+    { t: "We score the adventure", d: "We rate each one on all eight: the longest day, the climbing and the height from the route, and how rough, wet, exposed and remote it is." },
     { t: "You answer a few questions", d: "The quick match takes about two minutes, the full one about three. Your answers become your eight scores." },
     { t: "You get a verdict", d: "Ready when you meet every need. Stretch when one capability is a level short. Not yet for anything more. Each comes with what to work on." },
   ];

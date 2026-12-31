@@ -4,8 +4,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { adventures } from "../src/lib/data";
 import { metresOf } from "../src/lib/utils";
-import { getACE, hasRealACE, computeMatchScore, computeDifficulty, difficultyOf, READY_MIN, STRETCH_MIN, type ACE } from "../src/lib/ace";
-import { computeAceFromAnswers, combineDualAxis, computeDecayMultipliers, NOT_SURE, MIN_TOTAL_MULTIPLIER, QUICK_QUESTION_COUNT, FULL_QUESTION_COUNT } from "../src/lib/matchmakerScoring";
+import { getTrail } from "../src/lib/trails";
+import { ACE_SCALE, altitudeFor, powerFor, routeDays, staminaFor, strengthFor } from "../src/lib/aceRules";
+import { getACE, hasRealACE, aceTotal, DIFFICULTY_BANDS, computeMatchScore, computeDifficulty, difficultyOf, READY_MIN, STRETCH_MIN, type ACE } from "../src/lib/ace";
+import { computeAceFromAnswers, upgradeAnswers, combineDualAxis, computeDecayMultipliers, NOT_SURE, MIN_TOTAL_MULTIPLIER, QUICK_QUESTION_COUNT, FULL_QUESTION_COUNT } from "../src/lib/matchmakerScoring";
 import { CAPABILITY_QUESTIONS } from "../src/lib/matchmakerQuestions";
 import { AXES, bucketFor, gapsFor, groupMatches, groupFloor, decodeMembers, trainingTip, TRAINING_TIPS, weeksToReady, creditFromTrips } from "../src/lib/fitness";
 import { getTierLabel, TIER_LIST } from "../src/lib/tiers";
@@ -33,45 +35,67 @@ test("water activities need water; nothing on land needs water above 4", () => {
   }
 });
 
-test("adventures above 5,000 m need altitude 5 unless they're an estimate", () => {
-  for (const a of adventures) {
-    const m = metresOf(a.altitude);
-    if (m >= 5000 && hasRealACE(a)) assert.equal(getACE(a).altitude, 5, a.slug);
-  }
-});
-
 test("difficultyOf is the one difficulty every page shows", () => {
   for (const a of adventures) assert.equal(difficultyOf(a), computeDifficulty(getACE(a)));
 });
 
-test("difficulty bands cover every total with no gaps", () => {
-  const seen = new Set<string>();
-  for (let t = 0; t <= 40; t++) seen.add(computeDifficulty({ ...flat(0), stamina: Math.min(t, 5), power: Math.min(Math.max(t - 5, 0), 5), strength: Math.min(Math.max(t - 10, 0), 5), agility: Math.min(Math.max(t - 15, 0), 5), water: Math.min(Math.max(t - 20, 0), 5), altitude: Math.min(Math.max(t - 25, 0), 5), focus: Math.min(Math.max(t - 30, 0), 5), nerve: Math.min(Math.max(t - 35, 0), 5) }));
-  assert.deepEqual([...seen], ["Easy", "Moderate", "Hard", "Advanced", "Extreme"]);
+test("difficulty is the total of the eight scores, and the bands leave no gaps", () => {
+  assert.equal(DIFFICULTY_BANDS[0].min, 0);
+  assert.equal(DIFFICULTY_BANDS.at(-1)!.max, 40);
+  for (let i = 1; i < DIFFICULTY_BANDS.length; i++) assert.equal(DIFFICULTY_BANDS[i].min, DIFFICULTY_BANDS[i - 1].max + 1);
+  for (const a of adventures) {
+    const total = aceTotal(getACE(a)), band = DIFFICULTY_BANDS.find((b) => b.label === difficultyOf(a))!;
+    assert.ok(total >= band.min && total <= band.max, `${a.slug} ${total} is ${band.label}`);
+  }
+  // One high score doesn't change the label: only the total does
+  assert.equal(computeDifficulty({ ...flat(1), altitude: 5 }), "Easy");
 });
 
 test("every adventure has a hand-set ACE profile (no estimates left)", () => {
   assert.deepEqual(adventures.filter((a) => !hasRealACE(a)).map((a) => a.slug), []);
 });
 
-test("the Altitude axis follows the top altitude (≥4,000 m: 4+; under 3,000 m: 2 or less)", () => {
-  for (const a of adventures) {
+test("altitude follows the highest point, the same way for every adventure on land", () => {
+  for (const a of adventures.filter((x) => x.type !== "River Rafting")) {
     const m = metresOf(a.altitude);
-    if (!m || a.type === "River Rafting") continue;
-    if (m >= 4000) assert.ok(getACE(a).altitude >= 4, `${a.slug} ${m} m, altitude ${getACE(a).altitude}`);
-    if (m < 3000) assert.ok(getACE(a).altitude <= 2, `${a.slug} ${m} m, altitude ${getACE(a).altitude}`);
+    assert.ok(m > 1000 && m < 7000, `${a.slug} reads as ${m} m`);
+    assert.equal(getACE(a).altitude, altitudeFor(m), `${a.slug} ${m} m`);
   }
 });
 
-// The hand-set scores had drifted: a 4,346 m lake asked for more than a 4,732 m one, and two treks kept
-// the score of an old, higher altitude after the height was corrected
-test("treks at the same height ask the same of Altitude", () => {
+test("stamina, power and strength are what each trek's route works out to", () => {
+  let checked = 0;
   for (const a of adventures.filter((x) => x.type === "Trekking")) {
-    const m = metresOf(a.altitude), s = getACE(a).altitude;
-    assert.ok(m > 1000 && m < 7000, `${a.slug} reads as ${m} m`);
-    if (m < 3000) assert.ok(s <= 2, `${a.slug} ${m} m, altitude ${s}`);
-    else assert.equal(s, m < 3900 ? 3 : m < 4750 ? 4 : 5, `${a.slug} ${m} m, altitude ${s}`);
+    const trail = getTrail(a.slug), ace = getACE(a);
+    if (!trail) continue;
+    const days = routeDays(trail, metresOf(a.altitude));
+    assert.deepEqual([ace.stamina, ace.power, ace.strength], [staminaFor(days), powerFor(days), strengthFor(days, ace.agility)], a.slug);
+    checked++;
   }
+  assert.ok(checked > 50, `${checked} treks checked`);
+});
+
+test("on foot, water is wading at most: nobody needs to swim for a trek", () => {
+  for (const a of adventures.filter((x) => ["Trekking", "Mountaineering"].includes(x.type))) assert.ok(getACE(a).water <= 2, a.slug);
+});
+
+test("a healthy first-timer isn't told Not yet for every trek", () => {
+  // Fit, never slept above 2,500 m, can't swim but fine wading
+  const first: ACE = { stamina: 3, power: 3, strength: 3, agility: 3, water: 2, altitude: 2, focus: 3, nerve: 2 };
+  const verdict = (slug: string) => bucketFor(computeMatchScore(first, getACE(adventures.find((a) => a.slug === slug)!))).key;
+  assert.equal(verdict("triund"), "ready");
+  assert.equal(verdict("kedarkantha-trek"), "stretch");
+  assert.equal(verdict("everest-base-camp"), "not-yet");
+});
+
+test("answers from the old quiz keep their meaning", () => {
+  assert.deepEqual(upgradeAnswers({ "stamina-1": "C", "altitude-1": "C", "focus-1": "E", "nerve-1": "B" }), { "stamina-1": "C", "focus-2": "B", "altitude-2": "D" });
+  assert.deepEqual(upgradeAnswers({ "altitude-1": "A" }), {}); // asked again: it was two answers in one
+  assert.deepEqual(upgradeAnswers({ "altitude-2": "B", "nerve-2": "D" }), { "altitude-2": "B", "nerve-2": "D" });
+});
+
+test("every score has five written levels, all different", () => {
+  for (const ax of AXES) assert.equal(new Set(ACE_SCALE[ax]).size, 5, ax);
 });
 
 test("a height with a place name in brackets keeps its own digits", () => {
@@ -86,8 +110,7 @@ test("difficulty labels sit where the routes do (calibration anchors)", () => {
   for (const s of ["everest-base-camp", "goechala", "kashmir-great-lakes", "manali-leh-bike-expedition"]) assert.equal(d(s), "Hard", s);
   assert.equal(d("pin-parvati-pass"), "Extreme");
   assert.equal(d("lobuche-peak"), "Extreme");
-  // A 5 on any axis is never below Hard, whatever the total
-  assert.equal(computeDifficulty({ ...flat(1), altitude: 5 }), "Hard");
+  assert.equal(d("bali-pass"), "Advanced");
 });
 
 test("difficulty spread: no band holds more than 60% of adventures", () => {

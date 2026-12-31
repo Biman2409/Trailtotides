@@ -1,4 +1,5 @@
 import type { Adventure, ACEAxes } from "./data";
+import { altitudeFor } from "./aceRules";
 import { metresOf } from "./utils";
 
 // ─── Re-export ACEAxes as ACE for convenience ──────────────────────────────────
@@ -46,25 +47,26 @@ export const STRETCH_MIN = 55;
 
 // ─── Difficulty computation from ACE sum ──────────────────────────────────
 
-const DIFFICULTY_LABELS = ["Easy", "Moderate", "Hard", "Advanced", "Extreme"] as const;
-
 /**
- * The difficulty label, from the total of the eight ACE scores and the single hardest demand.
- *
- * Recalibrated 2026-11-16. The old bands (≤8, ≤14, ≤20, ≤26) put 54 of 59 adventures at Hard or
- * above, because a Himalayan trek scores about 2 on every axis before it asks anything hard of
- * you: Kedarkantha, a standard first Himalayan trek, was "Hard", and Everest Base Camp shared
- * "Extreme" with Mera Peak. The bands below are wider at the top, and a 5 on any axis (5,000 m+,
- * a technical climb) keeps an adventure at Hard or above whatever its total. Only labels change:
- * people's scores and every Ready / Stretch / Not yet verdict are worked out per axis, not from this.
+ * Difficulty is the total of the eight ACE scores (0–40) and nothing else. The bands were set on
+ * 2027-01-01, when every trek was rescored against the written scale in aceRules.ts, and checked
+ * against what operators call each trek: Triund Easy, Kedarkantha and Hampta Pass Moderate, Everest
+ * Base Camp Hard, Bali Pass Advanced, Pin Parvati Extreme. People's Ready / Stretch / Not yet
+ * verdicts don't use this: they compare each score on its own.
  */
+export const DIFFICULTY_BANDS = [
+  { label: "Easy", min: 0, max: 12 },
+  { label: "Moderate", min: 13, max: 22 },
+  { label: "Hard", min: 23, max: 28 },
+  { label: "Advanced", min: 29, max: 33 },
+  { label: "Extreme", min: 34, max: 40 },
+] as const;
+
+export const aceTotal = (ace: ACE) => ACE_AXES.reduce((sum, k) => sum + (ace[k] ?? 0), 0);
+
 export function computeDifficulty(ace: ACE): string {
-  const values = Object.values(ace);
-  const total = values.reduce((a, b) => a + b, 0);
-  const peak = Math.max(...values);
-  const byTotal = total <= 12 ? 1 : total <= 24 ? 2 : total <= 29 ? 3 : total <= 34 ? 4 : 5;
-  const floor = peak >= 5 ? 3 : peak >= 4 ? 2 : 1;
-  return DIFFICULTY_LABELS[Math.max(byTotal, floor) - 1];
+  const total = aceTotal(ace);
+  return (DIFFICULTY_BANDS.find((b) => total <= b.max) ?? DIFFICULTY_BANDS[4]).label;
 }
 
 /**
@@ -83,13 +85,6 @@ export function hasRealACE(a: Adventure): boolean {
 
 const DIFFICULTY_LEVEL: Record<string, number> = { Easy: 1, Moderate: 2, Hard: 3, Advanced: 4, Extreme: 5 };
 
-/** Altitude band (1–5) from a string like "5,359 m"; 0 when unknown */
-function altitudeLevel(alt?: string): number {
-  const m = metresOf(alt);
-  if (!m) return 0;
-  return m < 1500 ? 1 : m < 2500 ? 2 : m < 3500 ? 3 : m < 4500 ? 4 : 5;
-}
-
 /**
  * A cautious ACE estimate for adventures whose profile hasn't been set yet, from their type,
  * difficulty and top altitude. Without it, a blank profile has no demands and rates every
@@ -97,7 +92,7 @@ function altitudeLevel(alt?: string): number {
  */
 function estimateACE(a: Adventure): ACE {
   const d = DIFFICULTY_LEVEL[a.difficulty] ?? 3;
-  const alt = altitudeLevel(a.altitude);
+  const alt = altitudeFor(metresOf(a.altitude));
   const c = (n: number) => Math.min(5, Math.max(0, Math.round(n)));
   switch (a.type) {
     case "Mountaineering":
