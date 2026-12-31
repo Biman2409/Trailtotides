@@ -60,8 +60,7 @@ const frauncesExt = localFont({
   preload: false,
 });
 
-// A bolder, more legible script for small personal-touch text (author role labels etc.), where
-// Great Vibes' thin strokes disappear at tiny sizes
+// A legible script for small personal-touch text (author role labels etc.)
 const caveat = localFont({
   variable: "--font-script-latin",
   src: [
@@ -85,26 +84,6 @@ const caveatExt = localFont({
   preload: false,
 });
 
-const greatVibes = localFont({
-  variable: "--font-cursive",
-  src: [
-    { path: "./great-vibes-latin.woff2", weight: "400" },
-  ],
-  adjustFontFallback: "Arial",
-  // A few decorative words: not worth loading ahead of the main photo
-  preload: false,
-});
-
-// Hand-painted marker for accent words in display headlines (hero "Trail" / "Tides")
-const permanentMarker = localFont({
-  variable: "--font-marker",
-  src: [
-    { path: "./permanent-marker-latin.woff2", weight: "400" },
-  ],
-  adjustFontFallback: "Arial",
-  preload: false,
-});
-
 /** Goes on <body>: makes every --font-* variable available */
-export const fontVariables = [dmSans, dmSansExt, fraunces, frauncesExt, caveat, caveatExt, greatVibes, permanentMarker]
+export const fontVariables = [dmSans, dmSansExt, fraunces, frauncesExt, caveat, caveatExt]
   .map((f) => f.variable).join(" ");

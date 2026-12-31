@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import ChatBubble from "@/components/ChatBubble";
+import ChatBubble from "@/components/LazyChatBubble";
 import { getACE, difficultyOf, ACE_AXES, ACE_AXIS_LABELS, ACE_AXIS_COLORS } from "@/lib/ace";
 import { operatorPriceOf, operatorPriceText } from "@/lib/leadPrices";
 import { adventures } from "@/lib/data";

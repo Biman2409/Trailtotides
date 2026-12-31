@@ -29,6 +29,8 @@ export type Section = (typeof SECTIONS)[number]["key"];
 export const isSection = (s: unknown): s is Section => SECTIONS.some((x) => x.key === s);
 
 export type ReportKind = "profile" | "request" | "photo" | "review" | "comment" | "message" | "company" | "group_message";
+/** What's being reported, in words */
+export const REPORT_WHAT: Record<ReportKind, string> = { profile: "this person", request: "this request", photo: "this photo", review: "this review", comment: "this comment", message: "this message", company: "this post", group_message: "this message" };
 export const REPORT_REASONS = [
   { key: "harassment", label: "Harassment or bullying" },
   { key: "safety", label: "Someone could get hurt" },

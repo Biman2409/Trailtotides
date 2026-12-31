@@ -87,7 +87,7 @@ function PickCard({ adventure, reason, ace }: { adventure: Adventure; reason?: s
   );
 }
 
-export default function ChatBubble({ alwaysVisible = false }: { alwaysVisible?: boolean; opaque?: boolean }) {
+export default function ChatBubble({ alwaysVisible = false, onReady }: { alwaysVisible?: boolean; /** Called once it's listening for questions */ onReady?: () => void }) {
   const [visible, setVisible] = useState(alwaysVisible);
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<CompassMessage[]>([]);
@@ -230,8 +230,9 @@ export default function ChatBubble({ alwaysVisible = false }: { alwaysVisible?: 
       if (text) send(text);
     };
     window.addEventListener(COMPASS_ASK_EVENT, onAsk);
+    onReady?.();
     return () => window.removeEventListener(COMPASS_ASK_EVENT, onAsk);
-  }, [send]);
+  }, [send, onReady]);
 
   function reset() {
     setMessages([]);

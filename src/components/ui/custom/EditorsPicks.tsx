@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { ArrowRight, Crown } from "lucide-react";
-import { adventures, type Adventure } from "@/lib/data";
+import type { Adventure } from "@/lib/data";
 import AdventureCard from "./AdventureCard";
 import { FadeUp } from "./HomeAnimations";
 
 // The home page's Editor's Choice: the editors' six, nothing else. (Fitness matches have their
 // own place in the Adventure Matchmaker and on Explore.)
 
-export default function EditorsPicks({ slugs, editorCount }: { slugs: string[]; editorCount: number }) {
-  const editors = slugs.map((s) => adventures.find((a) => a.slug === s)).filter(Boolean) as Adventure[];
+export default function EditorsPicks({ picks: editors, editorCount }: { picks: Adventure[]; editorCount: number }) {
   const seeAll = { href: "/explore?editor=1", label: `See all ${editorCount} picks` };
 
   return (

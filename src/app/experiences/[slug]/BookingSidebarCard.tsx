@@ -2,7 +2,10 @@
 
 import { ChevronRight, Clock3, Sparkles } from "lucide-react";
 import type { SeasonUrgency } from "@/lib/seasonUrgency";
-import QuoteRequestButton from "./QuoteRequestButton";
+import dynamic from "next/dynamic";
+
+// Off for now (QUOTE_REQUESTS): not worth every visitor's download
+const QuoteRequestButton = dynamic(() => import("./QuoteRequestButton"));
 import { openOperator } from "@/lib/outbound";
 import { OPEN_COMPARE_EVENT } from "./OperatorsSection";
 import { MAX_COMPARE } from "@/lib/operatorCompare";

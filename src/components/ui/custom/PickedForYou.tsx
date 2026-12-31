@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import AdventureRail, { type RailItem } from "./AdventureRail";
 import SectionTexture from "./SectionTexture";
-import { adventures } from "@/lib/data";
+import { useAdventures } from "@/lib/useAdventures";
 import { useFitnessProfile } from "@/lib/useFitnessProfile";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { currentMonthIndexIST, pickedForProfile, similarToSaved } from "@/lib/homeCuration";
@@ -20,9 +20,11 @@ type Mode = { kind: "profile"; items: RailItem[] } | { kind: "saved"; items: Rai
 export default function PickedForYou() {
   const { saved } = useWishlist();
   const { ace } = useFitnessProfile(); // completed trips included
+  const adventures = useAdventures(!!ace || saved.size > 0);
   const [mode, setMode] = useState<Mode>(null);
 
   useEffect(() => {
+    if (!adventures) return;
     const month = currentMonthIndexIST();
     if (ace) {
       setMode({ kind: "profile", items: pickedForProfile(adventures, ace, month).map((adventure) => ({ adventure })) });
@@ -30,7 +32,7 @@ export default function PickedForYou() {
     }
     const similar = similarToSaved(adventures, saved);
     setMode(similar.length > 0 ? { kind: "saved", items: similar.map((adventure) => ({ adventure })) } : null);
-  }, [saved, ace]);
+  }, [saved, ace, adventures]);
 
   if (!mode) return null;
 

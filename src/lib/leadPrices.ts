@@ -1,10 +1,18 @@
 // The one "from" price per adventure, shared by every page that shows one, so a card, the price
 // filter, the map and the adventure page never disagree. Built by scripts/build-lead-prices.ts.
 import type { Adventure, Operator } from "./data";
-import { getLowestPrice } from "./data";
 import leadPrices from "./leadPrices.json";
 import operatorFullPrices from "./operatorFullPrices.json";
 import { parsePrice } from "./price";
+
+/** Cheapest operator price for an adventure, or null if none parse. */
+export function getLowestPrice(adventure: Pick<Adventure, "operators">): number | null {
+  return adventure.operators?.reduce<number | null>((min, o) => {
+    const p = parseInt(o.priceFrom.replace(/[^\d]/g, ""), 10);
+    if (isNaN(p)) return min;
+    return min === null ? p : Math.min(min, p);
+  }, null) ?? null;
+}
 
 export interface LeadPrice {
   /** Per person, in rupees */

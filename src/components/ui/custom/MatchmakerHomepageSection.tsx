@@ -3,16 +3,18 @@
 import { count } from "@/lib/utils";
 import Link from "next/link";
 import { ArrowRight, Mountain, RefreshCw, RotateCcw, TrendingUp, Users } from "lucide-react";
-import { adventures } from "@/lib/data";
+import type { Adventure } from "@/lib/data";
+import type { MatchmakerSample } from "@/lib/matchmakerSample";
+import { useAdventures } from "@/lib/useAdventures";
 import { type StoredProfile } from "@/lib/matchmaker";
 import { useFitnessProfile } from "@/lib/useFitnessProfile";
-import { AXES, AXIS_LABEL, trainingTip, bestNextStep, nextSteps, type TripCredit } from "@/lib/fitness";
+import { AXES, AXIS_LABEL, trainingTip, bestNextStep, type TripCredit } from "@/lib/fitness";
 import { getACE, computeMatchScore, READY_MIN, STRETCH_MIN, type ACE } from "@/lib/ace";
 import { SAMPLE_ACE } from "@/lib/homeCuration";
 import ACERadar from "@/components/ui/custom/ACERadar";
 import RankBar from "@/components/ui/custom/RankBar";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
-import MatchmakerStory, { type StoryQuestion, type StoryTrain } from "@/components/ui/custom/MatchmakerStory";
+import MatchmakerStory, { type StoryQuestion } from "@/components/ui/custom/MatchmakerStory";
 const RANKS = [
   {
     label: "Uncharted", color: "#6b7280", stars: 0, minScore: 0,
@@ -67,43 +69,15 @@ function Eyebrow({ className = "mb-2" }: { className?: string }) {
   return <p className={`text-[#ff5100] text-xs font-semibold tracking-[0.22em] uppercase ${className}`}>Adventure Matchmaker</p>;
 }
 
-export default function MatchmakerHomepageSection() {
+export default function MatchmakerHomepageSection({ sample }: { sample: MatchmakerSample }) {
   const { profile, ace, credits, stale, ready } = useFitnessProfile();
-  if (!ready || !profile?.ace || !ace) return <DefaultCTA />;
-  return <ProfileSummary profile={profile} ace={ace} credits={credits} stale={stale} />;
+  const adventures = useAdventures(!!ace);
+  if (!ready || !profile?.ace || !ace || !adventures) return <DefaultCTA sample={sample} />;
+  return <ProfileSummary adventures={adventures} profile={profile} ace={ace} credits={credits} stale={stale} />;
 }
 
 /* ── First-time visitors: what you get, how long it takes, one clear action ── */
 
-
-// A sample group on the trek the example profile is ready for: one friend fitter, one less so,
-// so the preview shows the group being held to its least-ready member.
-const FRIENDS: { name: string; shift: Partial<Record<keyof ACE, number>> }[] = [
-  { name: "Aarav", shift: { stamina: 1, power: 1, strength: 1, altitude: 1, nerve: 1 } },
-  { name: "Meera", shift: { stamina: -2, power: -1, strength: -1, altitude: -2, nerve: -1 } },
-];
-function sampleGroup(samples: ReturnType<typeof sampleResults>) {
-  const pick = samples.find((s) => s.score >= READY_MIN) ?? samples[0];
-  const trekAce = getACE(pick.a);
-  const members = [{ name: "You", ace: SAMPLE_ACE as ACE }, ...FRIENDS.map((f) => ({
-    name: f.name,
-    ace: Object.fromEntries(Object.entries(SAMPLE_ACE).map(([k, v]) => [k, Math.max(0, Math.min(5, v + (f.shift[k as keyof ACE] ?? 0)))])) as unknown as ACE,
-  }))];
-  return { trek: { name: pick.a.name, ace: trekAce }, members: members.map((m) => ({ ...m, score: computeMatchScore(m.ace, trekAce) })) };
-}
-
-// One real trek per bucket for the sample profile, so the preview shows the full range:
-// the best "ready", the best "stretch", and the clearest "not yet".
-function sampleResults() {
-  // Skip treks without real capability data — an empty shape can't show a comparison
-  const pool = adventures.filter((a) => !/nepal|bhutan/i.test(a.state) && a.type === "Trekking"
-    && Object.values(getACE(a)).reduce((s: number, v) => s + (v as number), 0) >= 10);
-  const scored = pool.map((a) => ({ a, score: computeMatchScore(SAMPLE_ACE, getACE(a)) }));
-  const inRange = (min: number, max: number) => scored.filter((s) => s.score >= min && s.score < max);
-  const best = (list: typeof scored) => [...list].sort((x, y) => y.score - x.score)[0];
-  const worst = (list: typeof scored) => [...list].sort((x, y) => x.score - y.score)[0];
-  return [best(inRange(80, 101)), best(inRange(55, 80)), worst(inRange(0, 55))].filter(Boolean);
-}
 
 // Three of the Matchmaker's own questions, answered as the example profile would (it is 3 on
 // stamina and agility, 2 on altitude). They go round the radar clockwise, each filling in the
@@ -114,32 +88,7 @@ const SAMPLE_QUESTIONS: StoryQuestion[] = [
   { text: "The highest you've slept without getting properly sick?", options: ["Under 2,500 m", "2,500–3,500 m", "3,500–4,500 m"], pick: 1, axes: ["altitude", "focus", "nerve"] },
 ];
 
-// The training step for the example profile: the level up that opens the most, and the trek
-// from the sample pool it turns from a stretch into ready
-function sampleTrain(): StoryTrain | null {
-  const pool = adventures.filter((a) => a.type === "Trekking" && !/nepal|bhutan/i.test(a.state));
-  // The level up that opens the most and has a trek to show it on
-  for (const step of nextSteps(SAMPLE_ACE, adventures)) {
-    const lifted = { ...SAMPLE_ACE, [step.axis]: step.to } as ACE;
-    const f = pool
-      .map((a) => {
-        const req = getACE(a);
-        // What's still short after the level up, so the demo can show the gap closing cleanly
-        const left = AXES.reduce((s, k) => s + Math.max(0, req[k] - lifted[k]), 0);
-        return { a, req, left, before: computeMatchScore(SAMPLE_ACE, req), after: computeMatchScore(lifted, req) };
-      })
-      // A stretch that turns ready and was short on this capability; best if the new level is
-      // exactly what it needs, then the fewest gaps left
-      .filter((x) => x.before >= STRETCH_MIN && x.before < READY_MIN && x.after >= READY_MIN && x.req[step.axis] >= step.to)
-      .sort((x, y) => Number(x.req[step.axis] !== step.to) - Number(y.req[step.axis] !== step.to) || x.left - y.left || y.after - x.after)[0];
-    if (f) return { ...step, trek: { name: f.a.name, ace: f.req, before: f.before, after: f.after } };
-  }
-  return null;
-}
-
-function DefaultCTA() {
-  const samples = sampleResults();
-
+function DefaultCTA({ sample }: { sample: MatchmakerSample }) {
   return (
     <Band>
       {/* Text and sample sit together as a centred pair, lined up with the map section below */}
@@ -174,9 +123,9 @@ function DefaultCTA() {
           <MatchmakerStory
             you={SAMPLE_ACE}
             questions={SAMPLE_QUESTIONS}
-            train={sampleTrain()}
-            samples={samples.map(({ a, score }) => ({ id: a.id, name: a.name, image: a.heroImage, ace: getACE(a), score }))}
-            group={sampleGroup(samples)}
+            train={sample.train}
+            samples={sample.samples}
+            group={sample.group}
             cta={{ href: "/matchmaker", label: "Start", note: "Sample. Yours takes 2 min." }}
           />
         </div>
@@ -193,7 +142,7 @@ const BUCKETS = [
   { key: "notyet", label: "Not yet", color: "#f43f5e", href: "/explore?ace=out-of-range" },
 ] as const;
 
-function ProfileSummary({ profile, ace, credits, stale }: { profile: StoredProfile; ace: ACE; credits: TripCredit[]; stale: boolean }) {
+function ProfileSummary({ adventures, profile, ace, credits, stale }: { adventures: Adventure[]; profile: StoredProfile; ace: ACE; credits: TripCredit[]; stale: boolean }) {
   // Rank, counts, radar and the training step all use the trip-adjusted profile, so logging a
   // trip moves them together
   const totalScore = AXES.reduce((s, k) => s + ace[k], 0);

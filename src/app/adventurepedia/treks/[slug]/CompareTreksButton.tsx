@@ -1,8 +1,10 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import { toast } from "sonner";
+import { SAY } from "@/lib/messages";
 import { useCompare } from "@/contexts/CompareContext";
-import { adventures } from "@/lib/data";
+import { loadAdventures } from "@/lib/useAdventures";
 
 // Puts this trek and its closest match into the site's compare (the same one as the Compare
 // button on every adventure) and opens it. Anything already in compare stays, unless it needs
@@ -12,9 +14,11 @@ const MAX = 3;
 
 export default function CompareTreksButton({ slugs, label }: { slugs: string[]; label: string }) {
   const { selected, add, remove, openDrawer } = useCompare();
-  const pair = slugs.map((s) => adventures.find((a) => a.slug === s)).filter((a) => !!a);
 
-  function go() {
+  async function go() {
+    const adventures = await loadAdventures().catch(() => null);
+    if (!adventures) { toast.error(SAY.offline); return; }
+    const pair = slugs.map((s) => adventures.find((a) => a.slug === s)).filter((a) => !!a);
     const missing = pair.filter((a) => !selected.some((s) => s.id === a.id));
     const others = selected.filter((s) => !pair.some((a) => a.id === s.id));
     const over = selected.length + missing.length - MAX;

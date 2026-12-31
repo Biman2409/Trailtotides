@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, CalendarDays, Check, ChevronRight, Clock, MapPin, Search, Sparkles } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import ChatBubble from "@/components/ChatBubble";
+import ChatBubble from "@/components/LazyChatBubble";
 import AdventureCard from "@/components/ui/custom/AdventureCard";
 import { ADVENTURE_TYPE_ICONS } from "@/lib/adventureIcons";
 import { ACTIVITIES, ELEMENTS, activityBySlug, activityHref } from "@/lib/activityGuides";

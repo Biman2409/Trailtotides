@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { adventures } from "@/lib/data";
+import { useAdventures } from "@/lib/useAdventures";
 import { loadProfile, type StoredProfile } from "@/lib/matchmaker";
 import { useTripLog } from "@/contexts/TripLogContext";
 import { creditFromTrips, isStale, type TripCredit } from "@/lib/fitness";
@@ -35,9 +35,12 @@ export function useFitnessProfile(): {
 
   const completed = useMemo(() => log.map((e) => e.slug), [log]);
 
+  // Only someone with both a profile and logged trips needs the catalogue
+  const adventures = useAdventures(!!profile?.ace && completed.length > 0);
+
   return useMemo(() => {
     if (!profile?.ace) return { profile, ace: null, credits: [], stale: false, ready };
-    const { ace, credits } = creditFromTrips(profile.ace, completed, adventures);
+    const { ace, credits } = creditFromTrips(profile.ace, adventures ? completed : [], adventures ?? []);
     return { profile, ace, credits, stale: isStale(profile.updatedAt), ready };
-  }, [profile, completed, ready]);
+  }, [profile, completed, ready, adventures]);
 }

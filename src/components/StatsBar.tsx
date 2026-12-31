@@ -2,22 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { adventures, allListedOperators } from "@/lib/data";
 
-const totalAdventures = adventures.length;
-// Areas as the "Discover by region" section counts them: "Himachal Pradesh / Ladakh" is two
-const totalAreas = new Set(adventures.flatMap((a) => a.state.split(/\s*[/,]\s*/).map((s) => s.trim()).filter(Boolean))).size;
-const totalTypes = new Set(adventures.map((a) => a.type)).size;
-// The same list the Operators page shows
-const totalOperators = allListedOperators.length;
-
-// Each stat links to where that number lives on the site
-const STATS = [
-  { value: totalAdventures, label: "Adventures", href: "/explore" },
-  { value: totalAreas,      label: "Areas",      href: "#regions" },
-  { value: totalTypes,      label: "Activities", href: "#styles" },
-  { value: totalOperators,  label: "Operators",  href: "/operators" },
-];
+/** One number and where it lives on the site; the home page counts them (src/lib/siteStats.ts) */
+export type SiteStat = { value: number; label: string; href: string };
 
 function useCountUp(target: number, duration = 1600, started = false) {
   const [count, setCount] = useState(0);
@@ -94,7 +81,7 @@ function StatItem({ value, label, href, mode, index }: { value: number; label: s
   );
 }
 
-export default function StatsBar() {
+export default function StatsBar({ stats }: { stats: SiteStat[] }) {
   const ref = useRef<HTMLElement>(null);
   const [mode, setMode] = useState<Mode>("static");
 
@@ -126,7 +113,7 @@ export default function StatsBar() {
             className="grid grid-cols-2 md:grid-cols-4"
             style={{ borderLeft: "1px solid rgba(255,255,255,0.05)" }}
           >
-            {STATS.map(({ value, label, href }, i) => (
+            {stats.map(({ value, label, href }, i) => (
               <div
                 key={label}
                 style={{ borderRight: "1px solid rgba(255,255,255,0.05)" }}

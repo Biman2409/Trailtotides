@@ -9,6 +9,8 @@ import MatchmakerHomepageSection from "@/components/ui/custom/MatchmakerHomepage
 import { FadeUp, HeroOrbs, HeroHeadline, HeroCTAWrapper } from "@/components/ui/custom/HomeAnimations";
 import { jakarta } from "./fonts/hero";
 import { SITE_URL } from "@/lib/site";
+import { SITE_STATS } from "@/lib/siteStats";
+import { matchmakerSample } from "@/lib/matchmakerSample";
 import heroBlurs from "@/lib/heroBlurs.json";
 
 export const metadata: Metadata = {
@@ -30,7 +32,7 @@ import Footer from "@/components/layout/Footer";
 import HeroSlider from "@/components/ui/custom/HeroSlider";
 import HeroGauge from "@/components/ui/custom/HeroGauge";
 import FindYourFormat from "@/components/ui/custom/FindYourFormat";
-import ChatBubble from "@/components/ChatBubble";
+import ChatBubble from "@/components/LazyChatBubble";
 import StatsBar from "@/components/StatsBar";
 import StoryCard from "@/components/ui/custom/StoryCard";
 import FindByRegion from "@/components/ui/custom/FindByRegion";
@@ -192,7 +194,7 @@ export default async function HomePage() {
 
         {/* ── STATS BAR ────────────────────────────────────── */}
         <div id="after-hero" className="scroll-mt-16" />
-        <StatsBar />
+        <StatsBar stats={SITE_STATS} />
 
         {/* ── PICKED FOR YOU (returning visitors only) ─────── */}
         <PickedForYou />
@@ -216,12 +218,12 @@ export default async function HomePage() {
         {/* ── PICKS: the editors' six, one large feature, five around it ── */}
         <section id="featured-adventures" className="py-6 lg:py-10 px-5 lg:px-8 t-bg-surface2 topo">
           <div className="max-w-7xl mx-auto">
-            <EditorsPicks slugs={featuredAdventures.map((a) => a.slug)} editorCount={editorPickCount} />
+            <EditorsPicks picks={featuredAdventures} editorCount={editorPickCount} />
           </div>
         </section>
 
         {/* ── ADVENTURE MATCHMAKER ─────────────────────────── */}
-        <MatchmakerHomepageSection />
+        <MatchmakerHomepageSection sample={matchmakerSample()} />
 
         {/* ── MAP CTA — a green band (as the Matchmaker's is warm), dot grid and a glow behind
                the demo; edges fade into the page ── */}

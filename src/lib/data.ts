@@ -147,15 +147,6 @@ export interface Story {
   submittedBy?: string; // user ID of the TTT member who submitted the story
 }
 
-/** Cheapest operator price for an adventure, or null if none parse. */
-export function getLowestPrice(adventure: Pick<Adventure, "operators">): number | null {
-  return adventure.operators?.reduce<number | null>((min, o) => {
-    const p = parseInt(o.priceFrom.replace(/[^\d]/g, ""), 10);
-    if (isNaN(p)) return min;
-    return min === null ? p : Math.min(min, p);
-  }, null) ?? null;
-}
-
 export const adventures: Adventure[] = [
 {
       id: "3",

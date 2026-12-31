@@ -14,7 +14,7 @@ import AdventureCard from "@/components/ui/custom/AdventureCard";
 import DifficultyMeter from "@/components/ui/custom/DifficultyMeter";
 import SeasonStrip from "@/components/ui/custom/SeasonStrip";
 import EmptyState from "@/components/ui/custom/EmptyState";
-import ChatBubble from "@/components/ChatBubble";
+import ChatBubble from "@/components/LazyChatBubble";
 import { adventures } from "@/lib/data";
 import type { Adventure } from "@/lib/data";
 import { getACE, computeDifficulty, computeMatchScore } from "@/lib/ace";

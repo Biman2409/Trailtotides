@@ -48,7 +48,10 @@ function trace(level) {
 }
 
 const f = (n) => String(Math.round(n * 10) / 10), pt = ([x, y]) => `${f(x)} ${f(y)}`, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-function path({ points: p, closed }) {
+// Every other point is enough: the lines curve gently, and the file is half the size
+const thin = (p, closed) => p.filter((_, i) => i % 2 === 0 || (!closed && (i === p.length - 1)));
+function path({ points, closed }) {
+  const p = points.length > 12 ? thin(points, closed) : points;
   if (closed) return `M${pt(mid(p.at(-1), p[0]))}${p.map((q, i) => `Q${pt(q)} ${pt(mid(q, p[(i + 1) % p.length]))}`).join("")}Z`;
   return `M${pt(p[0])}${p.slice(1, -1).map((q, i) => `Q${pt(q)} ${i === p.length - 3 ? pt(p.at(-1)) : pt(mid(q, p[i + 2]))}`).join("")}`;
 }

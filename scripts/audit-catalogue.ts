@@ -1,7 +1,8 @@
 // Audit: catalogue data quality — duplicates, coordinates, seasons, prices, images, operators, cross-surface lead price.
 // Run: node --import ./tests/register.mjs scripts/audit-catalogue.ts
 import fs from "node:fs";
-import { adventures, getLowestPrice } from "../src/lib/data";
+import { adventures } from "../src/lib/data";
+import { getLowestPrice } from "../src/lib/leadPrices";
 import { difficultyOf } from "../src/lib/ace";
 import leadPrices from "../src/lib/leadPrices.json";
 import { textOf } from "../src/lib/adventureText";

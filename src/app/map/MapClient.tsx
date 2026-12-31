@@ -12,7 +12,7 @@ import {
 import { nearFrom } from "@/lib/alerts";
 import { EMAIL_ALERTS } from "@/lib/features";
 import Navbar from "@/components/layout/Navbar";
-import ChatBubble from "@/components/ChatBubble";
+import ChatBubble from "@/components/LazyChatBubble";
 import { useTripLog } from "@/contexts/TripLogContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { useFitnessProfile } from "@/lib/useFitnessProfile";
