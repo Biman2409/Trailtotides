@@ -19,6 +19,8 @@ import { sunTimes, clock } from "@/lib/sun";
 import {
   trekAdventures, trekGuide, trekGuideHref, MONTHS, seasonNotes, acclimatisation, profile, packingNotes, permitNotes, priceRange, splitList,
 } from "@/lib/trekGuides";
+import { monthListHref } from "@/lib/trekLists";
+import { MONTH_NAMES } from "@/lib/homeCuration";
 import { Rich, BlockView, serif } from "../../blocks";
 import { ArticleLd } from "../../article";
 import { stripEmphasis } from "@/lib/emphasis";
@@ -288,6 +290,9 @@ export default async function TrekGuidePage({ params }: { params: Promise<{ slug
               </div>
               {seasonNotes(a).map((n) => <BlockView key={n} block={{ p: n }} />)}
               <p className="text-[14px] t-text-3">More on the Himalayan seasons: <Link href="/adventurepedia/choosing-a-season" className="font-semibold underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>When to go</Link>.</p>
+              <p className="text-[14px] t-text-3 mt-2">Other treks in season in{" "}
+                {a.bestMonths.map((m, i) => <span key={m}>{i > 0 && ", "}<Link href={monthListHref(m)} className="font-semibold underline underline-offset-2" style={{ color: "var(--accent-ink)" }}>{MONTH_NAMES[MONTHS.indexOf(m)]}</Link></span>)}.
+              </p>
             </Section>
 
             {/* ── Getting there ── */}

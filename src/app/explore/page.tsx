@@ -4,9 +4,9 @@ import ExploreClient, { ExploreDefault } from "./ExploreClient";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Explore Adventures",
+  title: "Compare Treks & Adventures in India & Nepal",
   description:
-    "Browse and filter handpicked adventures across India — trekking, biking, climbing, kayaking, and more. Filter by region, difficulty, duration, and season.",
+    "Compare treks, motorcycle and cycling trips, climbs and rafting across India and Nepal by difficulty, days, season and price, matched to your fitness.",
   openGraph: {
     title: "Explore Adventures — Trail to Tides",
     description:

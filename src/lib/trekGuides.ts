@@ -118,7 +118,7 @@ const STATE_PERMITS: Record<string, string> = {
 };
 
 // Reported by The Tribune, 24 Dec 2026. An order for one winter: check it again before the next
-const KANGRA_WINTER = "Winter 2026–27: the Kangra administration allows this trek only with a licensed guide, between sunrise and sunset, and after you hand in a form and affidavit at the local police station. The order can change with the weather: check before you go.";
+export const KANGRA_WINTER = "Winter 2026–27: the Kangra administration allows this trek only with a licensed guide, between sunrise and sunset, and after you hand in a form and affidavit at the local police station. The order can change with the weather: check before you go.";
 
 const TREK_PERMITS: Record<string, string> = {
   "triund": KANGRA_WINTER,

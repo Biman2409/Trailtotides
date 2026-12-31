@@ -5,6 +5,7 @@ import Image from "next/image";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ScrollToTop from "@/components/ui/custom/ScrollToTop";
+import TrekListChips from "@/components/ui/custom/TrekListChips";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
 import { DESTINATIONS, destinationFacts } from "@/lib/destinations";
 import { SITE_URL } from "@/lib/site";
@@ -76,6 +77,14 @@ export default function DestinationsPage() {
             );
           })}
         </ul>
+      </section>
+
+      <section className="px-5 lg:px-8 pb-16">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight mb-1" style={{ color: "var(--text-primary)" }}>Or start with when you&apos;re free</h2>
+          <p className="text-[14px] mb-4" style={{ color: "var(--text-secondary)" }}>The treks in season each month, and good ones to begin with.</p>
+          <TrekListChips />
+        </div>
       </section>
 
       <Footer />

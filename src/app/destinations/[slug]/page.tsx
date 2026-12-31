@@ -8,6 +8,7 @@ import Footer from "@/components/layout/Footer";
 import ScrollToTop from "@/components/ui/custom/ScrollToTop";
 import Breadcrumbs from "@/components/ui/custom/Breadcrumbs";
 import AdventureCard from "@/components/ui/custom/AdventureCard";
+import TrekListChips from "@/components/ui/custom/TrekListChips";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
 import { DESTINATIONS, destinationBySlug, destinationFacts, difficultyOf, altitudeOf, MONTHS } from "@/lib/destinations";
 import type { Month } from "@/lib/data";
@@ -209,6 +210,13 @@ export default async function DestinationPage({ params }: Props) {
               Explore all <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className="px-5 lg:px-8 pb-16">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight mb-4" style={{ color: "var(--text-primary)" }}>Treks by month and more</h2>
+          <TrekListChips />
         </div>
       </section>
 

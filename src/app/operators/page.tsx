@@ -14,7 +14,7 @@ import { operatorPriceText } from "@/lib/leadPrices";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Adventure Operators",
+  title: "Trekking Operators in India & Nepal, Compared",
   description: "The trekking operators listed on Trail to Tides, with the adventures each runs, their prices, Google ratings and which listings we've checked.",
   openGraph: {
     title: "Adventure Operators — Trail to Tides",

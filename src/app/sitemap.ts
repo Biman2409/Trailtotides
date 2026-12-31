@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { adventures } from "@/lib/data";
 import { getPublishedStories } from "@/lib/stories";
 import { DESTINATIONS } from "@/lib/destinations";
+import { TREK_LISTS } from "@/lib/trekLists";
 import { GUIDES, GUIDES_UPDATED } from "@/lib/adventurepedia";
 import { ACTIVITIES, activityHref } from "@/lib/activityGuides";
 import { activityDetail } from "@/lib/activityDetails";
@@ -49,6 +50,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     images: d.adventures.slice(0, 1).map((a) => abs(a.heroImage)),
   }));
 
+  const trekListPages: MetadataRoute.Sitemap = TREK_LISTS.map((l) => ({ url: `${SITE_URL}/treks/${l.slug}`, priority: 0.8 }));
+
   // An adventure page changes when its operators' prices are re-read, so the newest price check
   // is a real "last modified" date (left out when none is recorded)
   const adventurePages: MetadataRoute.Sitemap = adventures.map((a) => {
@@ -73,5 +76,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...staticPages, ...destinationPages, ...adventurePages, ...operatorPageUrls, ...storyPages];
+  return [...staticPages, ...destinationPages, ...trekListPages, ...adventurePages, ...operatorPageUrls, ...storyPages];
 }

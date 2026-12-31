@@ -70,6 +70,8 @@ const caveat = localFont({
     { path: "./caveat-latin.woff2", weight: "700" },
   ],
   adjustFontFallback: "Arial",
+  // A few decorative words: not worth loading ahead of the main photo
+  preload: false,
 });
 const caveatExt = localFont({
   variable: "--font-script-ext",
@@ -89,6 +91,8 @@ const greatVibes = localFont({
     { path: "./great-vibes-latin.woff2", weight: "400" },
   ],
   adjustFontFallback: "Arial",
+  // A few decorative words: not worth loading ahead of the main photo
+  preload: false,
 });
 
 // Hand-painted marker for accent words in display headlines (hero "Trail" / "Tides")
@@ -98,6 +102,7 @@ const permanentMarker = localFont({
     { path: "./permanent-marker-latin.woff2", weight: "400" },
   ],
   adjustFontFallback: "Arial",
+  preload: false,
 });
 
 /** Goes on <body>: makes every --font-* variable available */
