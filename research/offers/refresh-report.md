@@ -1,13 +1,12 @@
-# Operator refresh, 2026-12-30
+# Operator refresh, 2026-12-31
 
 ## Bikat Adventures
 
-2 changed, 38 unchanged, 0 held, 0 failed.
+1 changed, 39 unchanged, 0 held, 0 failed.
 
 **Changes**
 
-- annapurna-base-camp: dates: 5 added, 0 closed or removed
-- bhrigu-lake: fee ₹7,500 → ₹8,500
+- goechala: dates: 6 added, 0 closed or removed
 
 ## Trek The Himalayas
 
