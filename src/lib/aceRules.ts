@@ -1,4 +1,4 @@
-// The rules behind every adventure's ACE scores. Four scores are worked out from the route itself
+// The rules behind every trek's ACE scores. Four scores are worked out from the route itself
 // (its trail file in src/lib/trails); four are judged against the written scale below. The scores
 // are stored in data.ts, and tests/ace.test.ts fails when one drifts from these rules.
 //
@@ -66,13 +66,8 @@ export const ACE_SCALE: Record<AceAxis, [string, string, string, string, string]
   ],
 };
 
-// Rides are scored on the same levels. A motorbike does the climbing, so on one:
-//   Stamina: 3 for one to two weeks of 6–8 hour days, 4 from two weeks. Pedalling is scored as walking is.
-//   Power: 2 on roads, 3 off-road, 4 pedalling long climbs above 3,500 m day after day.
-//   Strength: 3 to handle a loaded bike, 4 when it's off-road for days.
-//   Agility: 3 on gravel and broken road, 4 on boulders, scree or river beds.
-//   Water: 1 for stream crossings on the road, 2 for riding through rivers.
-//   Altitude, Focus and Nerve: exactly as on foot.
+// These rules are for treks only. Rides, rafting and peaks are getting a system of their own; until it
+// exists their scores in data.ts are placeholders, so don't treat them as checked.
 
 export interface RouteDay { km?: number; up?: number; down?: number; kind?: string; topEle?: number }
 

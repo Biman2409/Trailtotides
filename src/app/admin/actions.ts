@@ -11,6 +11,9 @@ import { faceOf } from "@/lib/peopleServer";
 import { clearAfterStories, deleteAccount } from "@/lib/deleteAccount";
 import { STORY_LIMITS } from "@/lib/storyView";
 import { z } from "zod";
+import { aceTotal } from "@/lib/ace";
+import { seatAce } from "@/lib/matchGroups";
+import { acesOf } from "@/lib/personPage";
 import { PHOTO_BUCKET, type PhotoRow } from "@/lib/photosServer";
 
 /** What the admin page shows when the database refuses; the technical reason goes to the log */
@@ -304,6 +307,7 @@ export async function adminGetAllGroups(): Promise<{ groups: AdminGroup[] }> {
     supabase.from("match_group_votes").select("group_id, slug, user_id, vote"),
   ]);
   if (g.error || !g.data) return { groups: [] };
+  const now = await acesOf(supabase, (m.data ?? []).map((x) => x.user_id as string));
   const groups = g.data.map((row) => {
     const members = (m.data ?? []).filter((x) => x.group_id === row.id);
     const seated = new Set(members.map((x) => x.user_id as string));
@@ -315,7 +319,7 @@ export async function adminGetAllGroups(): Promise<{ groups: AdminGroup[] }> {
         .map((x) => ({
           user_id: x.user_id as string, name: x.display_name as string,
           joined_at: x.joined_at as string, updated_at: x.updated_at as string,
-          ace_total: ((x.ace as number[]) ?? []).reduce((s, n) => s + n, 0),
+          ace_total: aceTotal(seatAce({ user_id: x.user_id as string, ace: (x.ace as number[]) ?? [] }, now)),
         }))
         .sort((a, b) => a.joined_at.localeCompare(b.joined_at)),
       picks: (p.data ?? []).filter((x) => x.group_id === row.id).map((x) => ({

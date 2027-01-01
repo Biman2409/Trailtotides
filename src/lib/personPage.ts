@@ -20,6 +20,16 @@ export function aceOf(meta: Record<string, unknown> | undefined): ACE | null {
   return currentAce(Object.fromEntries(AXES.map((ax) => [ax, Number(raw[ax]) || 0])) as unknown as ACE, meta?.ace_profile_answers);
 }
 
+/** Each person's saved result as it is today. A group's seats only hold the levels from the day someone
+ *  joined, so those are used just for anyone missing here: no saved result, or it couldn't be read. */
+export async function acesOf(admin: SupabaseClient, ids: string[]): Promise<Map<string, ACE>> {
+  const found = await Promise.all([...new Set(ids)].map(async (id) => {
+    const ace = await admin.auth.admin.getUserById(id).then((r) => aceOf(r.data.user?.user_metadata), () => null);
+    return ace && ([id, ace] as const);
+  }));
+  return new Map(found.filter((x) => x !== null));
+}
+
 /** Someone's wishlist and finished adventures. Callers decide what may be shown. */
 export async function saved(admin: SupabaseClient, id: string) {
   const [wishes, trips] = await Promise.all([

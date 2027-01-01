@@ -1,6 +1,7 @@
 import "server-only";
-import type { createClient } from "@/lib/supabase/server";
-import { INVITE_CODE_RE, levelsToAce, type GroupPreview, type GroupSummary, type StoredGroup } from "@/lib/matchGroups";
+import { createAdminClient, type createClient } from "@/lib/supabase/server";
+import { acesOf } from "@/lib/personPage";
+import { INVITE_CODE_RE, seatAce, type GroupPreview, type GroupSummary, type StoredGroup } from "@/lib/matchGroups";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -16,13 +17,14 @@ export async function loadGroup(supabase: Supabase, code: string): Promise<Store
     .maybeSingle();
   if (!data) return null;
   const rows = ((data.match_group_members ?? []) as MemberRow[]).sort((a, b) => a.joined_at.localeCompare(b.joined_at));
+  const now = await acesOf(createAdminClient(), rows.map((r) => r.user_id));
   return {
     id: data.id,
     name: data.name,
     code: data.invite_code,
     ownerId: data.owner_id,
     createdAt: data.created_at,
-    members: rows.map((r) => ({ userId: r.user_id, name: r.display_name, ace: levelsToAce(r.ace), joinedAt: r.joined_at, updatedAt: r.updated_at })),
+    members: rows.map((r) => ({ userId: r.user_id, name: r.display_name, ace: seatAce(r, now), joinedAt: r.joined_at, updatedAt: r.updated_at })),
   };
 }
 

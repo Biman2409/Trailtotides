@@ -9,6 +9,8 @@ import { ACE_SCALE, altitudeFor, powerFor, routeDays, staminaFor, strengthFor } 
 import { getACE, hasRealACE, aceTotal, DIFFICULTY_BANDS, computeMatchScore, computeDifficulty, difficultyOf, READY_MIN, STRETCH_MIN, type ACE } from "../src/lib/ace";
 import { currentAce, upgradeAnswers } from "../src/lib/aceUpgrade";
 import { suitsBeginners } from "../src/lib/trekLists";
+import { acesOf } from "../src/lib/personPage";
+import { aceToLevels, seatAce } from "../src/lib/matchGroups";
 import { computeAceFromAnswers, combineDualAxis, computeDecayMultipliers, NOT_SURE, MIN_TOTAL_MULTIPLIER, QUICK_QUESTION_COUNT, FULL_QUESTION_COUNT } from "../src/lib/matchmakerScoring";
 import { CAPABILITY_QUESTIONS } from "../src/lib/matchmakerQuestions";
 import { AXES, bucketFor, gapsFor, groupMatches, groupFloor, decodeMembers, trainingTip, TRAINING_TIPS, weeksToReady, creditFromTrips } from "../src/lib/fitness";
@@ -103,6 +105,24 @@ test("a result saved from the old quiz is read on today's scale, once", () => {
   assert.deepEqual(currentAce(old, { "altitude-2": "C", "nerve-2": "B" }), old);
   // What a health answer took off stays off: altitude answered D (4) but scored 3
   assert.equal(currentAce({ ...old, altitude: 3 }, { "altitude-1": "D", "nerve-1": "B" }).altitude, 4);
+});
+
+test("a group counts each member's result as it is today", async () => {
+  const meta: Record<string, object> = {
+    retook: { ace_profile: { stamina: 4, power: 4, strength: 4, agility: 4, water: 2, altitude: 4, focus: 3, nerve: 3 }, ace_profile_answers: { "altitude-2": "D", "nerve-2": "C" } },
+    oldQuiz: { ace_profile: { stamina: 3, power: 3, strength: 3, agility: 3, water: 2, altitude: 3, focus: 5, nerve: 2 }, ace_profile_answers: { "altitude-1": "C", "nerve-1": "B" } },
+    noResult: {},
+  };
+  const admin = { auth: { admin: { getUserById: async (id: string) => {
+    if (id === "broken") throw new Error("offline");
+    return { data: { user: meta[id] ? { user_metadata: meta[id] } : null } };
+  } } } } as unknown as Parameters<typeof acesOf>[0];
+  const now = await acesOf(admin, ["retook", "oldQuiz", "noResult", "broken", "retook"]);
+  const joined = [1, 1, 1, 1, 1, 1, 1, 1], levels = (user_id: string) => aceToLevels(seatAce({ user_id, ace: joined }, now));
+  assert.deepEqual(levels("retook"), [4, 4, 4, 4, 2, 4, 3, 3]);
+  assert.deepEqual(levels("oldQuiz"), [3, 3, 3, 3, 2, 4, 2, 4]);
+  assert.deepEqual(levels("noResult"), joined);
+  assert.deepEqual(levels("broken"), joined);
 });
 
 test("hard treks aren't offered as gentle ones", () => {

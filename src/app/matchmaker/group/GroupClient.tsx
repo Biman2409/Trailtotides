@@ -4,7 +4,7 @@ import { SAY } from "@/lib/messages";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Users, Link2, Check, X, ArrowRight, UserPlus, Share2, RefreshCw, LogOut, Lock, Crown, ChevronRight, Save, Map as MapIcon, ThumbsUp, ThumbsDown, Plus, Heart, Search } from "lucide-react";
+import { Users, Link2, Check, X, ArrowRight, UserPlus, Share2, LogOut, Lock, Crown, ChevronRight, Save, Map as MapIcon, ThumbsUp, ThumbsDown, Plus, Heart, Search } from "lucide-react";
 import Image from "next/image";
 import { MatchmakerMark } from "@/components/ui/custom/BrandMarks";
 import { adventures } from "@/lib/data";
@@ -370,6 +370,13 @@ function StoredView({ ctx, group, mates }: { ctx: Ctx; group: StoredGroup; mates
     } catch {}
   }, [group.id, group.code]);
 
+  // A result saved on this device a moment ago is still on its way to the account the group reads
+  useEffect(() => {
+    if (!outdated) return;
+    const t = setTimeout(() => router.refresh(), 2_500);
+    return () => clearTimeout(t);
+  }, [outdated, router]);
+
   // Pick up friends joining while the page is open
   useEffect(() => {
     const refresh = () => { if (document.visibilityState === "visible") router.refresh(); };
@@ -387,11 +394,6 @@ function StoredView({ ctx, group, mates }: { ctx: Ctx; group: StoredGroup; mates
 
   const isNew = (joinedAt: string, userId: string) => !!lastSeen && userId !== viewer.id && joinedAt > lastSeen;
   const newcomers = group.members.filter((m) => isNew(m.joinedAt, m.userId)).map((m) => m.name);
-
-  const updateLevels = () => ace && ctx.run(async () => {
-    await api(`/api/match-groups/${group.code}/me`, "PATCH", { displayName: ctx.displayName(), ace });
-    router.refresh();
-  });
 
   const leave = () => {
     const heir = group.members.find((m) => m.userId !== viewer.id);
@@ -492,15 +494,9 @@ function StoredView({ ctx, group, mates }: { ctx: Ctx; group: StoredGroup; mates
                 <Check className="w-4 h-4 text-emerald-400" /> You&apos;re in this group.
                 <button type="button" onClick={ctx.quizThenReturn} className="font-semibold text-[#ff7d47] hover:underline">Retake the quick match</button> to update your levels.
               </p>
-            ) : outdated ? (
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                <TextInput value={ctx.name} onChange={ctx.setName} placeholder="Your first name" label="Your name in this group" max={24} />
-                <PrimaryButton onClick={updateLevels} disabled={ctx.busy}><RefreshCw className="w-4 h-4" /> Update my levels</PrimaryButton>
-                <span className="text-xs" style={{ color: "var(--text-tertiary)" }}>Your profile changed since you joined.</span>
-              </div>
             ) : (
               <p className="flex items-center gap-2 text-sm" style={{ color: "#10b981" }}>
-                <Check className="w-4 h-4" /> You&apos;re in this group with your latest profile.
+                <Check className="w-4 h-4" /> You&apos;re in this group. It always uses everyone&apos;s latest profile.
               </p>
             )}
             {removedNote && (

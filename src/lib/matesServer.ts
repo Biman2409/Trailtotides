@@ -6,8 +6,8 @@ import { accountByUsername, blockedBetween, faceOf, isBanned, mateRow, shownIn, 
 import { communityCounts, type PhotoRow } from "@/lib/photosServer";
 import { personHref, relationOf, type MateRow, type Section, type Visibility } from "@/lib/people";
 import { groupMatches, MAX_GROUP } from "@/lib/fitness";
-import { levelsToAce } from "@/lib/matchGroups";
-import { aceOf, saved } from "@/lib/personPage";
+import { seatAce } from "@/lib/matchGroups";
+import { aceOf, acesOf, saved } from "@/lib/personPage";
 import { getTierLabel } from "@/lib/tiers";
 import { tripOf } from "@/lib/tripsServer";
 import {
@@ -239,7 +239,10 @@ export async function groupsFor(admin: SupabaseClient, me: string): Promise<Mate
   ]);
   // Pictures only for people whose profile you could open anyway; the rest go by their name in the group
   const known = members.map((m) => m.user_id).filter((id) => id === me || circle.mates.has(id) || canSee(circle, id));
-  const faces = await facesOf(admin, [...known, ...asked.map((a) => a.sender_id as string)]);
+  const [faces, aces] = await Promise.all([
+    facesOf(admin, [...known, ...asked.map((a) => a.sender_id as string)]),
+    acesOf(admin, members.filter((m) => mine.includes(m.group_id)).map((m) => m.user_id)),
+  ]);
 
   const groups = own.map((g): MateGroup => {
     const seated = members.filter((m) => m.group_id === g.id), here = new Set(seated.map((m) => m.user_id));
@@ -254,7 +257,7 @@ export async function groupsFor(admin: SupabaseClient, me: string): Promise<Mate
       people: seated.map((m) => ({ name: m.display_name, face: known.includes(m.user_id) ? faces.get(m.user_id) ?? null : null })),
       lead: lead ? { ...lead, yes: list[0].yes } : null, unread: unread.get(g.id) ?? 0,
       trip: trip && { slug: trip.slug, name: trip.name, image: trip.image, line: trip.line, start: trip.start, when: trip.when, over: trip.phase.at === "after" },
-      ready: seated.length > 1 ? groupMatches(seated.map((m) => ({ name: m.display_name, ace: levelsToAce(m.ace) })), adventures).everyone.length : 0,
+      ready: seated.length > 1 ? groupMatches(seated.map((m) => ({ name: m.display_name, ace: seatAce(m, aces) })), adventures).everyone.length : 0,
     };
   });
   const invites = open.flatMap((g): GroupInvite[] => {

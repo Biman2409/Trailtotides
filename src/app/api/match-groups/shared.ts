@@ -4,7 +4,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { INVITE_CODE_RE } from "@/lib/matchGroups";
 
-// Same eight axes as /api/ace-profile; the group keeps a whole-number snapshot (1–5) of each.
+// Same eight axes as /api/ace-profile; the seat keeps whole numbers (1–5), used only
+// when the account has no saved result (see acesOf in personPage).
 const level = z.number().min(0).max(5).transform((n) => Math.min(5, Math.max(1, Math.round(n))));
 export const aceSchema = z.object({
   stamina: level, power: level, strength: level, agility: level,

@@ -48,6 +48,12 @@ export function levelsToAce(levels: number[]): ACE {
   return Object.fromEntries(AXES.map((ax, i) => [ax, levels[i] ?? 1])) as unknown as ACE;
 }
 
+/** What a group counts for a member: their result as it is today, or the seat's own copy without one */
+export const seatAce = (seat: { user_id: string; ace: number[] }, now: Map<string, ACE>): ACE => {
+  const ace = now.get(seat.user_id);
+  return levelsToAce(ace ? aceToLevels(ace) : seat.ace);
+};
+
 /** An adventure on the group wishlist, with each current member's vote (1 = I'm in, -1 = not for me) */
 export interface GroupPick {
   slug: string;
