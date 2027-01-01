@@ -114,7 +114,7 @@ export default function MobileBookBar({ slug, adventureName, priceFrom, priceIsF
             <button
               onClick={() => document.getElementById("book-this-adventure")?.scrollIntoView({ behavior: "smooth" })}
               className="inline-flex items-center gap-1 mt-0.5 text-[12px] font-semibold"
-              style={{ color: difficulty === "Extreme" ? "#f87171" : "#fbbf24" }}
+              style={{ color: difficulty.startsWith("Extreme") ? "#f87171" : "#fbbf24" }}
             >
               <AlertTriangle className="w-3 h-3" /> Your fitness profile is out of date
             </button>

@@ -1,3 +1,4 @@
+import { isEstimated } from "@/lib/ace";
 import type { Metadata } from "next";
 import type { Adventure } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
@@ -93,7 +94,7 @@ export function experienceFaq(a: Adventure, { difficulty, priceFrom, operatorCou
   const faqs: Faq[] = [
     {
       question: `How difficult is ${name}?`,
-      answer: `It's rated ${difficulty} on the ACE™ scale, which scores the stamina, altitude, technical skill and nerve it asks of you.`,
+      answer: `${isEstimated(a) ? `Our early estimate is ${difficulty}` : `It's rated ${difficulty}`} on the ACE™ scale, which scores the stamina, altitude, technical skill and nerve it asks of you.`,
     },
     {
       question: `How many days does ${name} take?`,

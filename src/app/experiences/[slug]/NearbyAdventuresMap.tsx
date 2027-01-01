@@ -9,7 +9,7 @@ import { ArrowRight, ChevronDown, Download, Play } from "lucide-react";
 import FlyTrail from "@/app/map/FlyTrail";
 import { track } from "@/lib/analytics";
 import type { Adventure } from "@/lib/data";
-import { getACE, computeDifficulty } from "@/lib/ace";
+import { getACE, computeDifficulty, difficultyLabel } from "@/lib/ace";
 import { haversineKm } from "@/lib/geo";
 import { typeIconSvg } from "@/lib/mapMarkerIcons";
 import { BASE_LAYERS, BASE_KEY, LIGHT_BASE, createBaseLayer, loadLeaflet, type LayerKey } from "@/app/map/mapShared";
@@ -473,7 +473,7 @@ export default function NearbyAdventuresMap({ current, nearby, trail, compact = 
               <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: color }} />
               <div className="flex-1 min-w-0">
                 <p className="text-[13px] font-medium truncate leading-tight group-hover:text-[#ff5100] transition-colors" style={{ color: "var(--text-primary)" }}>{a.name}</p>
-                <p className="text-[12px] leading-tight mt-0.5" style={{ color: "var(--text-secondary)" }}>{diff} · {a.type}</p>
+                <p className="text-[12px] leading-tight mt-0.5" style={{ color: "var(--text-secondary)" }}>{difficultyLabel(a)} · {a.type}</p>
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 <span className="text-[12px] tabular-nums" style={{ color: "var(--text-secondary)" }}>{km} km</span>

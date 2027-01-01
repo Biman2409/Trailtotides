@@ -15,7 +15,7 @@ import type { ACE } from "@/lib/ace";
  * section. Without a profile: what this adventure asks for, on the radar, and the 2-minute check.
  * With one: you drawn over it, the verdict, and each gap once, with how to close it.
  */
-export default function ACEProfileSection({ ace, slug, name, estimated = false }: { ace: ACE; slug: string; name: string; /** No hand-set profile yet: these scores are worked out from its type, grade and altitude */ estimated?: boolean }) {
+export default function ACEProfileSection({ ace, slug, name, estimated = false }: { ace: ACE; slug: string; name: string; /** Not a trek, or not scored yet: see isEstimated */ estimated?: boolean }) {
   const { ace: userAce } = useFitnessProfile();
 
   const trekValues = AXIS_KEYS.map((k) => ace[k] ?? 0);
@@ -42,7 +42,7 @@ export default function ACEProfileSection({ ace, slug, name, estimated = false }
         <h3 className="text-[20px] sm:text-[22px] leading-tight mt-1" style={{ color: "var(--text-primary)" }}>How do you measure up?</h3>
         {estimated && (
           <p className="text-[12.5px] leading-snug mt-1" style={{ color: "var(--text-tertiary)" }}>
-            Estimated scores: worked out from this adventure&apos;s type, grade and altitude until our team rates it in detail.
+            <strong>Early estimate.</strong> Our scoring system covers treks so far. These scores may change once rides, rafting and peaks have their own.
           </p>
         )}
       </div>

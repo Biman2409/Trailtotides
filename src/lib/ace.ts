@@ -78,8 +78,21 @@ export function difficultyOf(a: Adventure): string {
   return computeDifficulty(getACE(a));
 }
 
-/** True when the adventure has a hand-set ACE profile (not an estimate). */
-export function hasRealACE(a: Adventure): boolean {
+/** Only treks have a scoring system so far (aceRules.ts). Everything else shows an early estimate. */
+export function isEstimated(a: Pick<Adventure, "type" | "ace">): boolean {
+  return a.type !== "Trekking" || !hasRealACE(a);
+}
+
+/** What goes with an estimated difficulty, where there's room to explain it */
+export const ESTIMATE_NOTE = "Early estimate: our scoring covers treks so far, so this may change.";
+
+/** The difficulty as pages print it: "Hard", or "Hard (est.)" while it's only an estimate */
+export function difficultyLabel(a: Adventure): string {
+  return isEstimated(a) ? `${difficultyOf(a)} (est.)` : difficultyOf(a);
+}
+
+/** True when the adventure has a hand-set ACE profile. */
+export function hasRealACE(a: Pick<Adventure, "ace">): boolean {
   return !!a.ace && Object.values(a.ace).some((v) => (v as number) > 0);
 }
 

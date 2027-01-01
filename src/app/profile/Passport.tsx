@@ -410,7 +410,7 @@ function TripPage({ entry, state }: { entry: AdventureLogEntry; state: string })
         )}
       </div>
       <div className="flex items-center gap-2 mt-3 text-[12px]">
-        <span className="px-2 py-0.5 rounded-full" style={{ border: `1px solid ${color}`, color }}>{entry.difficulty}</span>
+        <span className="px-2 py-0.5 rounded-full" style={{ border: `1px solid ${color}`, color }}>{entry.difficulty}{entry.type === "Trekking" ? "" : " (est.)"}</span>
         <span style={{ color: "var(--pp-muted)" }}>{state} · {entry.type}</span>
       </div>
       <div className="flex flex-wrap gap-1.5 mt-3">

@@ -1,5 +1,6 @@
 "use client";
 
+import { difficultyLabel } from "@/lib/ace";
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { BadgeCheck } from "lucide-react";
@@ -65,7 +66,7 @@ export default function PeekCarousel({ list, fits, onHover, onOpen }: {
             </span>
             <span className="min-w-0 flex-1 py-2 pl-2.5 pr-2.5 flex flex-col justify-center">
               <span className="text-[12.5px] font-semibold text-white leading-tight line-clamp-2">{a.name}</span>
-              <span className="text-[11px] text-white/50 mt-0.5 truncate">{a.durationDays} · <b className="font-semibold" style={{ color: "var(--c)" }}>{diff}</b></span>
+              <span className="text-[11px] text-white/50 mt-0.5 truncate">{a.durationDays} · <b className="font-semibold" style={{ color: "var(--c)" }}>{difficultyLabel(a)}</b></span>
               <span className="flex items-center gap-2 mt-1 text-[11.5px]">
                 {price !== null && <span className="text-white/50">from <b className="text-white">{inr(price)}</b></span>}
                 {v > 0 && <span className="inline-flex items-center gap-0.5 text-[var(--tm-mint)]/85"><BadgeCheck className="w-3 h-3" />{v} checked</span>}

@@ -6,7 +6,7 @@ import Image from "next/image";
 import { BadgeCheck, CircleCheck, GitCompare, Crown } from "lucide-react";
 import { toast } from "sonner";
 import { type Adventure, type Month } from "@/lib/data";
-import { getACE, computeDifficulty, computeMatchScore } from "@/lib/ace";
+import { getACE, isEstimated, computeDifficulty, computeMatchScore } from "@/lib/ace";
 import { useFitnessProfile } from "@/lib/useFitnessProfile";
 import { bucketFor } from "@/lib/fitness";
 import { ADVENTURE_TYPE_ICONS } from "@/lib/adventureIcons";
@@ -154,7 +154,7 @@ export default function AdventureCard({ adventure, size = "default", badge, fill
             stops short of save and compare (right-[84px]); on the narrowest cards the season
             text shortens with an ellipsis rather than running under the buttons. */}
         <div className="absolute z-20 top-3 left-3 right-[92px] flex items-center gap-1.5 min-w-0">
-          <DifficultyMeter difficulty={difficulty} className="shrink-0" />
+          <DifficultyMeter difficulty={difficulty} estimated={isEstimated(adventure)} className="shrink-0" />
           <span
             className="inline-flex items-center gap-1 px-2 h-5 min-w-0 rounded-full text-[10px] font-bold tracking-tight leading-none text-white/85 whitespace-nowrap"
             style={{ background: "rgba(10,8,6,0.74)", border: "1px solid rgba(255,255,255,0.08)" }}

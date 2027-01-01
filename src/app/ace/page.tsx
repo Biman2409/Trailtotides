@@ -1,7 +1,7 @@
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { adventures } from "@/lib/data";
-import { ACE_AXES, difficultyOf, getACE } from "@/lib/ace";
+import { ACE_AXES, difficultyLabel, getACE } from "@/lib/ace";
 import AceContent, { type AceTrek } from "./AceContent";
 import { SITE_URL } from "@/lib/site";
 
@@ -33,7 +33,7 @@ function example(slug: string) {
   const adv = adventures.find((a) => a.slug === slug);
   if (!adv) throw new Error(`ACE page example not found: ${slug}`);
   const ace = getACE(adv);
-  return { slug, name: adv.name, image: adv.heroImage, grade: difficultyOf(adv), values: ACE_AXES.map((k) => ace[k]) };
+  return { slug, name: adv.name, image: adv.heroImage, grade: difficultyLabel(adv), values: ACE_AXES.map((k) => ace[k]) };
 }
 
 export default function ACEPage() {

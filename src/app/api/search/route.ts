@@ -4,7 +4,7 @@ import { adventures } from "@/lib/data";
 import { getPublishedStories } from "@/lib/stories";
 import { GUIDES } from "@/lib/adventurepedia";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
-import { difficultyOf } from "@/lib/ace";
+import { difficultyLabel } from "@/lib/ace";
 import { DESTINATIONS } from "@/lib/destinations";
 import { operatorPages } from "@/lib/operatorPages";
 import { fromPrice } from "@/lib/leadPrices";
@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
       type: "adventure",
       image: a.heroImage,
       keywords: [a.region, a.baseCamp, a.tagline, ...(a.tags ?? []), ...(a.bestMonths ?? []), stripEmphasis(a.description ?? "").slice(0, 200)].filter(Boolean).join(" "),
-      meta: { days: a.durationDays, difficulty: difficultyOf(a), price: fromPrice(a) },
+      meta: { days: a.durationDays, difficulty: difficultyLabel(a), price: fromPrice(a) },
     });
   }
 

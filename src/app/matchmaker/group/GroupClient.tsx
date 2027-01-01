@@ -9,7 +9,7 @@ import Image from "next/image";
 import { MatchmakerMark } from "@/components/ui/custom/BrandMarks";
 import { adventures } from "@/lib/data";
 import { useFitnessProfile } from "@/lib/useFitnessProfile";
-import { getACE, READY_MIN, STRETCH_MIN, type ACE } from "@/lib/ace";
+import { getACE, isEstimated, READY_MIN, STRETCH_MIN, type ACE } from "@/lib/ace";
 import { matchesSearch } from "@/lib/exploreHelpers";
 import {
   AXES, AXIS_LABEL, MAX_GROUP, PENDING_GROUP_KEY, bucketFor, gapsFor, groupFloor, groupMatches, matchScore, memberTag, weeksToReady,
@@ -1150,7 +1150,7 @@ function TrekCheck({ adventure, members, onList, onAdd, onClose }: {
         <div className="min-w-0 flex-1">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: "var(--text-tertiary)" }}>Your group vs</p>
           <h3 className="t-text text-xl font-bold leading-tight">{adventure.name}</h3>
-          <p className="text-[12.5px] mt-0.5" style={{ color: "var(--text-tertiary)" }}>{adventure.type} · {adventure.state} · {adventure.durationDays}</p>
+          <p className="text-[12.5px] mt-0.5" style={{ color: "var(--text-tertiary)" }}>{adventure.type} · {adventure.state} · {adventure.durationDays}{isEstimated(adventure) && " · scores are an early estimate"}</p>
         </div>
         <IconButton onClick={onClose} label="Close comparison"><X className="w-3.5 h-3.5" /></IconButton>
       </div>

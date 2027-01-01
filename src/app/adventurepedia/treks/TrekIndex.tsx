@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Search, X, Mountain, Clock, Route } from "lucide-react";
 import type { Month } from "@/lib/data";
 
-export interface TrekCard {
+export interface TrekCard { estimated: boolean;
   slug: string; name: string; tagline: string; state: string; difficulty: string; type: string;
   days: string; altitude: string; altM: number; months: Month[]; season: string; image: string; mapped: boolean; keywords: string;
 }
@@ -115,7 +115,7 @@ export default function TrekIndex({ treks }: { treks: TrekCard[] }) {
                   <span className="flex flex-wrap gap-x-3.5 gap-y-1 mt-3 text-[12.5px] t-text-3">
                     <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{t.days}</span>
                     {t.altitude && <span className="inline-flex items-center gap-1"><Mountain className="w-3.5 h-3.5" />{t.altitude.replace(/\s*\(.*\)/, "")}</span>}
-                    <span className="inline-flex items-center gap-1"><Route className="w-3.5 h-3.5" />{t.difficulty}</span>
+                    <span className="inline-flex items-center gap-1"><Route className="w-3.5 h-3.5" />{t.difficulty}{t.estimated && " (est.)"}</span>
                   </span>
                   <span className="text-[12.5px] t-text-3 mt-1">Best: {t.season}</span>
                 </span>

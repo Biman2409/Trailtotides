@@ -1,5 +1,6 @@
 "use client";
 
+import { difficultyLabel } from "@/lib/ace";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, BadgeCheck, Star, ArrowRight, ArrowUpRight, GitCompareArrows, Check, Users, Route, Mountain, Waves, CalendarDays, MapPin, ChevronRight, Loader2, Play } from "lucide-react";
@@ -86,7 +87,7 @@ export default function PinCard({
           <p className="mt-1 text-[11.5px] text-white/55 flex items-center gap-1.5 flex-wrap">
             <span>{a.state}</span><span className="opacity-40">·</span>
             {/* Duration is the first fact below, so the hero keeps to place and difficulty */}
-            <span style={{ color: difficultyColor(diff) }}>{diff}</span>
+            <span style={{ color: difficultyColor(diff) }}>{difficultyLabel(a)}</span>
           </p>
         </div>
       </div>

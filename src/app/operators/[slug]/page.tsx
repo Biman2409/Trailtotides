@@ -13,7 +13,7 @@ import OperatorDepartures from "./OperatorDepartures";
 import { packDepartures } from "./packDepartures";
 import { operatorPages, getOperatorPage, todayInIndia } from "@/lib/operatorPages";
 import { firstBookableDate } from "@/lib/nextDeparture";
-import { getACE, computeDifficulty } from "@/lib/ace";
+import { difficultyLabel } from "@/lib/ace";
 import { inr } from "@/lib/utils";
 import WebsiteLink from "./WebsiteLink";
 import { SITE_URL } from "@/lib/site";
@@ -161,7 +161,7 @@ export default async function OperatorPage({ params }: Props) {
                     <div className="min-w-0 flex-1">
                       <p className="text-[15.5px] font-semibold transition-colors group-hover:text-[#ff5100]" style={{ color: "var(--text-primary)" }}>{a.name}</p>
                       <p className="text-[13px] mt-0.5" style={{ color: "var(--text-tertiary)" }}>
-                        {[a.state, computeDifficulty(getACE(a)), Number.isFinite(days) ? count(days, "day") : null].filter(Boolean).join(" · ")}
+                        {[a.state, difficultyLabel(a), Number.isFinite(days) ? count(days, "day") : null].filter(Boolean).join(" · ")}
                       </p>
                       <p className="text-[13px] mt-0.5" style={{ color: "var(--text-secondary)" }}>
                         {t.next ? <>Next start {shortDate(t.next)}{t.count > 1 ? ` · ${t.count} dates listed` : ""}</> : "No dates listed: check with them"}

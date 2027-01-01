@@ -6,7 +6,7 @@ import { adventures } from "../src/lib/data";
 import { metresOf } from "../src/lib/utils";
 import { getTrail } from "../src/lib/trails";
 import { ACE_SCALE, altitudeFor, powerFor, routeDays, staminaFor, strengthFor } from "../src/lib/aceRules";
-import { getACE, hasRealACE, aceTotal, DIFFICULTY_BANDS, computeMatchScore, computeDifficulty, difficultyOf, READY_MIN, STRETCH_MIN, type ACE } from "../src/lib/ace";
+import { getACE, hasRealACE, aceTotal, DIFFICULTY_BANDS, computeMatchScore, computeDifficulty, difficultyOf, READY_MIN, STRETCH_MIN, type ACE, difficultyLabel, isEstimated } from "../src/lib/ace";
 import { currentAce, upgradeAnswers } from "../src/lib/aceUpgrade";
 import { suitsBeginners } from "../src/lib/trekLists";
 import { acesOf } from "../src/lib/personPage";
@@ -105,6 +105,13 @@ test("a result saved from the old quiz is read on today's scale, once", () => {
   assert.deepEqual(currentAce(old, { "altitude-2": "C", "nerve-2": "B" }), old);
   // What a health answer took off stays off: altitude answered D (4) but scored 3
   assert.equal(currentAce({ ...old, altitude: 3 }, { "altitude-1": "D", "nerve-1": "B" }).altitude, 4);
+});
+
+test("anything that isn't a trek is marked as an estimate", () => {
+  for (const a of adventures) {
+    assert.equal(isEstimated(a), a.type !== "Trekking", a.slug);
+    assert.equal(difficultyLabel(a), a.type === "Trekking" ? difficultyOf(a) : `${difficultyOf(a)} (est.)`);
+  }
 });
 
 test("a group counts each member's result as it is today", async () => {

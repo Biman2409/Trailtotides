@@ -1,3 +1,4 @@
+import { difficultyLabel } from "@/lib/ace";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import AdventureCard from "@/components/ui/custom/AdventureCard";
 import SectionTexture from "@/components/ui/custom/SectionTexture";
 import TrekListChips from "@/components/ui/custom/TrekListChips";
 import { jsonLd } from "@/lib/jsonLd";
-import { destinationFacts, difficultyOf, altitudeOf, lowestPrice } from "@/lib/destinations";
+import { destinationFacts, altitudeOf, lowestPrice } from "@/lib/destinations";
 import { TREK_LISTS, trekListBySlug, listPlace } from "@/lib/trekLists";
 import { trekGuideHref } from "@/lib/trekGuides";
 import { SITE_URL } from "@/lib/site";
@@ -128,7 +129,7 @@ export default async function TrekListPage({ params }: Props) {
                 {l.treks.map((a) => (
                   <tr key={a.slug} style={{ borderTop: "1px solid var(--border-subtle)", color: "var(--text-secondary)" }}>
                     <th scope="row" className="px-4 py-3 font-semibold min-w-[10rem]"><Link href={trekGuideHref(a.slug)} className="hover:text-[#ff5100] transition-colors" style={{ color: "var(--text-primary)" }}>{a.name}</Link></th>
-                    <td className="px-4 py-3">{difficultyOf(a)}</td>
+                    <td className="px-4 py-3">{difficultyLabel(a)}</td>
                     <td className="px-4 py-3 whitespace-nowrap">{a.durationRange ?? a.durationDays}</td>
                     <td className="px-4 py-3 whitespace-nowrap">{altitudeOf(a)}</td>
                     <td className="px-4 py-3 whitespace-nowrap">{a.state}</td>

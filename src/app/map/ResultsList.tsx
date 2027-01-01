@@ -1,5 +1,6 @@
 "use client";
 
+import { difficultyLabel } from "@/lib/ace";
 import Image from "next/image";
 import { BadgeCheck, GitCompareArrows, Check, MapPinned } from "lucide-react";
 import { CompassAIMark } from "@/components/ui/custom/BrandMarks";
@@ -33,7 +34,7 @@ function Row({ a, fit, month, active, onPick, onHover }: {
         style={{ "--g": c } as React.CSSProperties}
       >
         {/* Covers the row, with the compare button above it: a button can't sit inside a button */}
-        <button type="button" className="tm-pick" onClick={() => onPick(a.slug)} aria-label={`${a.name}, ${a.durationDays}, ${diff}${price !== null ? `, from ${inr(price)}` : ""}`} />
+        <button type="button" className="tm-pick" onClick={() => onPick(a.slug)} aria-label={`${a.name}, ${a.durationDays}, ${difficultyLabel(a)}${price !== null ? `, from ${inr(price)}` : ""}`} />
         <span className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0">
           <Image src={a.heroImage} alt="" fill className="object-cover" sizes="56px" />
           {fit && <span className="absolute bottom-1 left-1 text-[9px] font-black px-1 rounded" style={{ background: "rgba(11,13,16,0.85)", color: fit.bucket.color }}>{fit.score}</span>}
@@ -43,7 +44,7 @@ function Row({ a, fit, month, active, onPick, onHover }: {
           {/* One line of facts: the type only when it isn't a trek (most are), difficulty in the
               pins' colour, then the price */}
           <span className="block text-[11.5px] text-white/50 truncate mt-0.5">
-            {a.type !== "Trekking" && <>{a.type} · </>}{a.durationDays} · <span style={{ color: c }}>{diff}</span>
+            {a.type !== "Trekking" && <>{a.type} · </>}{a.durationDays} · <span style={{ color: c }}>{difficultyLabel(a)}</span>
             {price !== null && <> · from <b className="font-semibold text-white/85">{inr(price)}</b></>}
           </span>
           {(fit || v > 0 || (off && month)) && (

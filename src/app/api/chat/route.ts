@@ -4,7 +4,7 @@ import OpenAI from "openai";
 import { adventures } from "@/lib/data";
 import type { AdventureType } from "@/lib/data";
 import { rateLimitShared, getClientIp } from "@/lib/rateLimit";
-import { getACE, computeDifficulty, computeMatchScore, READY_MIN, STRETCH_MIN, type ACE } from "@/lib/ace";
+import { getACE, difficultyLabel, isEstimated, computeDifficulty, computeMatchScore, READY_MIN, STRETCH_MIN, type ACE } from "@/lib/ace";
 import { stripEmphasis } from "@/lib/emphasis";
 import { nextSteps, trainingTip, AXIS_LABEL } from "@/lib/fitness";
 import { fromPrice, operatorPriceOf } from "@/lib/leadPrices";
@@ -56,6 +56,7 @@ const CATALOG = adventures.map((a) => ({
   state: a.state,
   type: a.type,
   difficulty: computeDifficulty(getACE(a)), // same rating the site shows, not the raw data field
+  estimate: isEstimated(a) || undefined,
   days: a.durationDays,
   region: a.region,
   altitude: a.altitude ?? undefined,
@@ -115,7 +116,7 @@ ${CATALOG_STR}
 - ONLY use slugs from the catalog above. Never invent slugs, adventures or operators.
 - This catalog has no prices, operators, dates or availability (budgets are answered separately). Never say Trail to Tides doesn't list prices: each adventure's page compares operators' prices. Never state a price, fee, operator name, batch date, availability, permit cost or current trail/road/weather condition as fact. For prices and operators, point to the adventure's page on Trail to Tides, where operators' own prices are compared; for permits and conditions, say rules change and to confirm with the local forest/tourism office or the operator.
 - Health and safety: give general guidance only, never medical advice. For heart, lung or other medical conditions at altitude, say to see a doctor before booking.
-- Difficulty is the catalog's "difficulty" field (Easy, Moderate, Hard, Advanced, Extreme) and nothing else. Never call an adventure easier or harder than that field says.
+- Difficulty is the catalog's "difficulty" field (Easy, Moderate, Hard, Advanced, Extreme) and nothing else. Never call an adventure easier or harder than that field says. Where "estimate" is true, that level is an early estimate (only treks are fully scored so far): say so when you state it.
 - When the user asks for a difficulty ("moderate", "easy", "challenging"…), recommend ONLY adventures whose "difficulty" field is that level. If none fit the rest of the request, say so and offer the nearest level, naming it.
 - Never recommend a coming-soon type — say it's coming soon instead.
 - When the user names a month or season, recommend ONLY adventures whose "season" includes it. When they give a trip length ("weekend", "5 days", "a week"), recommend ONLY adventures whose "days" is within a day of it (a weekend is 1–3 days). When they name a city to start from, prefer adventures near it.
@@ -371,7 +372,7 @@ function pickByDifficulty(query: string, wanted: string[], exclude: Set<string>,
 /** A factual one-liner from the site's own data, for picks the model got wrong or didn't explain. */
 function factualReason(a: typeof adventures[0], trip?: TripAsk): string {
   const km = trip?.city ? ` About ${Math.round(kmFrom(trip, a) / 10) * 10} km from ${trip.city.name}.` : "";
-  return `${computeDifficulty(getACE(a))} ${a.type.toLowerCase()} in ${a.state}, ${a.durationDays}${a.bestSeason ? `. Best ${a.bestSeason}` : ""}.${km}`;
+  return `${difficultyLabel(a)} ${a.type.toLowerCase()} in ${a.state}, ${a.durationDays}${a.bestSeason ? `. Best ${a.bestSeason}` : ""}.${km}`;
 }
 
 const DIFFICULTY_WORD = /\b(easy|moderate|hard|advanced|extreme|gentle|beginner[- ]friendly|challenging|tough|strenuous)\b/gi;
@@ -453,7 +454,7 @@ function fallbackReason(adventure: typeof adventures[0], query: string, ace: ACE
   if (q.includes(adventure.state.toLowerCase())) return `Located in ${adventure.state}, matching your region preference.`;
   if (q.includes(adventure.type.toLowerCase())) return `A well-rated ${adventure.type} adventure in India.`;
   if (adventure.type === "Trekking" && suitsBeginners(adventure)) return `A good first trek: no technical ground, and it stays below 4,000 m.`;
-  if (LEVEL[computeDifficulty(getACE(adventure))] <= 2) return `Rated ${computeDifficulty(getACE(adventure))}: within reach for most people with a few weeks of training.`;
+  if (LEVEL[computeDifficulty(getACE(adventure))] <= 2) return `Rated ${difficultyLabel(adventure)}: within reach for most people with a few weeks of training.`;
   return `One of the top ${adventure.type} experiences on Trail to Tides.`;
 }
 
@@ -678,7 +679,7 @@ function refineAnswer(messages: { role: string; content: string }[]) {
   const word = dir < 0 ? "Easier" : "Harder";
   return {
     text: picks.length
-      ? `${word} than ${ref.name} (rated ${computeDifficulty(getACE(ref))}), nearest first:`
+      ? `${word} than ${ref.name} (rated ${difficultyLabel(ref)}), nearest first:`
       : `Nothing ${word.toLowerCase()} than ${ref.name} of that kind is on Trail to Tides yet.`,
     picks,
     recommendations: picks.map((a) => ({ slug: a.slug, name: a.name, reason: `${factualReason(a)} About ${Math.round(kmApart(ref!, a) / 10) * 10} km from ${ref!.name}.` })),

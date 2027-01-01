@@ -1,5 +1,6 @@
 "use client";
 
+import { difficultyLabel } from "@/lib/ace";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type L from "leaflet";
@@ -99,7 +100,7 @@ function peekHtml(a: Adventure) {
     <img src="${esc(imageLoader({ src: a.heroImage, width: 160 }))}" alt="" loading="lazy" />
     <div class="tm-peek-body">
       <b>${esc(a.name)}</b>
-      <span>${esc(a.type)} · ${esc(a.durationDays)} · <em style="color:${difficultyColor(diff)}">${esc(diff)}</em></span>
+      <span>${esc(a.type)} · ${esc(a.durationDays)} · <em style="color:${difficultyColor(diff)}">${esc(difficultyLabel(a))}</em></span>
       <span class="tm-peek-foot">${price !== null ? `from <strong>${inr(price)}</strong>` : ""}${v ? `<i>✓ ${v} checked ${v === 1 ? "listing" : "listings"}</i>` : ""}</span>
     </div>
   </div>`;
@@ -376,7 +377,7 @@ export default function MapCanvas(props: Props) {
         .bindTooltip(peekHtml(a), { direction: "top", offset: [0, -18], className: "tm-tip tm-tip-peek", opacity: 1 });
       m.on("click", () => live.current.onSelect(a.slug));
       // Pins are buttons to a screen reader: give each its adventure's name
-      m.on("add", () => m.getElement()?.setAttribute("aria-label", `${a.name}, ${difficultyOf(a)}`));
+      m.on("add", () => m.getElement()?.setAttribute("aria-label", `${a.name}, ${difficultyLabel(a)}`));
       cluster.addLayer(m);
       markersRef.current.set(a.slug, m);
     }

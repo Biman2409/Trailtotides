@@ -1,3 +1,4 @@
+import { difficultyLabel, isEstimated } from "@/lib/ace";
 import type { Metadata } from "next";
 import { jsonLd } from "@/lib/jsonLd";
 import { notFound } from "next/navigation";
@@ -80,11 +81,11 @@ export default async function DestinationPage({ params }: Props) {
   const faqs = [
     f.easiest && {
       q: `What is the easiest ${f.noun === "treks" ? "trek" : "adventure"} in ${d.name}?`,
-      a: `${f.easiest.name} (${difficultyOf(f.easiest)}, ${f.easiest.durationDays}) is the gentlest of the ${f.count} listed here.`,
+      a: `${f.easiest.name} (${difficultyLabel(f.easiest)}, ${f.easiest.durationDays}) is the gentlest of the ${f.count} listed here.`,
     },
     f.hardest && f.hardest !== f.easiest && {
       q: `What is the hardest?`,
-      a: `${f.hardest.name} is rated ${difficultyOf(f.hardest)} on our ACE™ scale${f.hardest.altitude ? `, topping out at ${altitudeOf(f.hardest)}` : ""}. Take the Adventure Matchmaker before booking it.`,
+      a: `${f.hardest.name} ${isEstimated(f.hardest) ? `is ${difficultyOf(f.hardest)} by our early estimate` : `is rated ${difficultyOf(f.hardest)} on our ACE™ scale`}${f.hardest.altitude ? `, topping out at ${altitudeOf(f.hardest)}` : ""}. Take the Adventure Matchmaker before booking it.`,
     },
     f.bestMonths.length > 0 && {
       q: `When is the best time to go?`,

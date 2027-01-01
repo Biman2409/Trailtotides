@@ -161,7 +161,7 @@ export default function MapDemo({ pins: real, tour, cta }: { pins: MapDemoPin[];
   const pins: Pin[] = useMemo(() => [
     ...real.filter((p) => GENRE_OF[p.type]).map((p) => ({
       slug: p.slug, name: p.name, genre: GENRE_OF[p.type], difficulty: p.difficulty, ...toXY(p.lng, p.lat), lat: p.lat, lng: p.lng,
-      image: p.image, meta: `${p.durationDays} · ${p.difficulty}`, href: `/experiences/${p.slug}`, km: kmBetween(ME, p),
+      image: p.image, meta: `${p.durationDays} · ${p.difficulty}${p.type === "Trekking" ? "" : " (est.)"}`, href: `/experiences/${p.slug}`, km: kmBetween(ME, p),
       price: p.price, verified: p.verified, fit: p.fit, months: p.bestMonths,
     })),
     ...DEMO_SPOTS.map(([genre, name, lat, lng]) => ({

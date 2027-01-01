@@ -17,7 +17,7 @@ import EmptyState from "@/components/ui/custom/EmptyState";
 import ChatBubble from "@/components/LazyChatBubble";
 import { adventures } from "@/lib/data";
 import type { Adventure } from "@/lib/data";
-import { getACE, computeDifficulty, computeMatchScore } from "@/lib/ace";
+import { getACE, difficultyLabel, isEstimated, computeDifficulty, computeMatchScore } from "@/lib/ace";
 import { bucketFor } from "@/lib/fitness";
 import { useFitnessProfile } from "@/lib/useFitnessProfile";
 import { currentMonthIndexIST } from "@/lib/homeCuration";
@@ -508,13 +508,13 @@ function ListView({ items, monthIdx, score }: { items: Adventure[]; monthIdx: nu
                 </span>
                 {/* Phone: the key facts on one line */}
                 <span className="md:hidden block text-xs mt-1" style={{ color: "var(--text-secondary)" }}>
-                  {a.durationDays}{formatAltitude(a) ? ` · ${formatAltitude(a)}` : ""} · {computeDifficulty(getACE(a))}
+                  {a.durationDays}{formatAltitude(a) ? ` · ${formatAltitude(a)}` : ""} · {difficultyLabel(a)}
                 </span>
               </span>
             </span>
             <span className="hidden md:block text-sm tabular-nums" style={{ color: "var(--text-secondary)" }}>{a.durationDays.replace(/\s*days?/i, "")}</span>
             <span className="hidden md:block text-sm tabular-nums" style={{ color: "var(--text-secondary)" }}>{formatAltitude(a) ?? "—"}</span>
-            <span className="hidden md:block"><DifficultyMeter difficulty={computeDifficulty(getACE(a))} /></span>
+            <span className="hidden md:block"><DifficultyMeter difficulty={computeDifficulty(getACE(a))} estimated={isEstimated(a)} /></span>
             <span className="hidden md:block"><SeasonStrip months={a.bestMonths} currentMonthIdx={monthIdx} /></span>
             <span className="hidden md:block text-sm" style={{ color: "var(--text-secondary)" }}>
               {a.operators?.length ?? 0}

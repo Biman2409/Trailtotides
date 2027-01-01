@@ -13,7 +13,7 @@ import { Adventure, adventures } from "@/lib/data";
 import { useCompare, MAX } from "@/contexts/CompareContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import ACERadar from "@/components/ui/custom/ACERadar";
-import { difficultyOf, getACE } from "@/lib/ace";
+import { difficultyLabel, getACE, isEstimated } from "@/lib/ace";
 import type { ACE } from "@/lib/ace";
 import { loadProfile } from "@/lib/matchmaker";
 
@@ -44,7 +44,7 @@ function getRating(a: Adventure) {
 function getValue(a: Adventure, key: keyof Adventure | "price" | "rating" | "operators"): string {
   if (key === "price")     return getPrice(a);
   // The rating the rest of the site shows, not the raw data field
-  if (key === "difficulty") return difficultyOf(a);
+  if (key === "difficulty") return difficultyLabel(a);
   if (key === "rating")    return getRating(a);
   if (key === "operators") return `${a.operators.length} op${a.operators.length !== 1 ? "s" : ""}`;
   const val = a[key as keyof Adventure];
@@ -307,6 +307,7 @@ export default function CompareContent({ fixed }: { fixed?: Adventure[] } = {}) 
                         <div className="p-2"><ACERadar ace={getACE(a)} size={140} showLabels /></div>
                       </div>
                       <p className="text-[9px] font-bold uppercase tracking-wider truncate max-w-[130px]" style={{ color: "var(--text-tertiary)" }}>{a.name}</p>
+                      {isEstimated(a) && <p className="text-[11px]" style={{ color: "var(--text-tertiary)" }}>Early estimate</p>}
                     </div>
                   </td>
                 ))}

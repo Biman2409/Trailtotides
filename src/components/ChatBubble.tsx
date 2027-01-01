@@ -8,7 +8,7 @@ import { CompassAIMark, MatchmakerMark } from "@/components/ui/custom/BrandMarks
 import Link from "next/link";
 import { useFitnessProfile } from "@/lib/useFitnessProfile";
 import { COMPASS_ASK_EVENT, COMPASS_GRADIENT, COMPASS_RING, deriveChips, type CompassMessage } from "@/lib/compass";
-import { getACE, computeDifficulty, computeMatchScore, type ACE } from "@/lib/ace";
+import { getACE, difficultyLabel, computeDifficulty, computeMatchScore, type ACE } from "@/lib/ace";
 import { type Adventure } from "@/lib/data";
 import { bucketFor } from "@/lib/fitness";
 import { DIFFICULTY_CONFIG } from "@/components/ui/custom/DifficultyMeter";
@@ -75,7 +75,7 @@ function PickCard({ adventure, reason, ace }: { adventure: Adventure; reason?: s
           <ChevronRight className="w-4 h-4 shrink-0 mt-0.5 opacity-40 group-hover:opacity-80 group-hover:translate-x-0.5 transition-all" style={{ color: "var(--text-secondary)" }} />
         </span>
         <span className="flex items-center gap-1.5 mt-1 text-[11px] flex-wrap" style={{ color: "var(--text-tertiary)" }}>
-          <span className="font-semibold px-1.5 py-px rounded-md" style={{ color, background: `${color}1f` }}>{difficulty}</span>
+          <span className="font-semibold px-1.5 py-px rounded-md" style={{ color, background: `${color}1f` }}>{difficultyLabel(adventure)}</span>
           <span>{adventure.durationDays}</span>
           <span aria-hidden>·</span>
           <span className="truncate">{adventure.state}</span>

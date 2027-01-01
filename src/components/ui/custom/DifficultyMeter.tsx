@@ -1,5 +1,6 @@
 "use client";
 
+import { ESTIMATE_NOTE } from "@/lib/ace";
 import React from "react";
 
 export const DIFFICULTY_CONFIG: Record<string, { level: number; color: string; glow: string; label: string }> = {
@@ -11,14 +12,17 @@ export const DIFFICULTY_CONFIG: Record<string, { level: number; color: string; g
 };
 
 interface DifficultyMeterProps {
+  /** Not scored by the trek rules yet, so the label says so */
+  estimated?: boolean;
   difficulty: string;
   className?: string;
 }
 
-export default function DifficultyMeter({ difficulty, className = "" }: DifficultyMeterProps) {
+export default function DifficultyMeter({ difficulty, estimated = false, className = "" }: DifficultyMeterProps) {
   const cfg = DIFFICULTY_CONFIG[difficulty] ?? { level: 1, color: "#10b981", glow: "#10b98155", label: difficulty };
   return (
     <div
+      title={estimated ? ESTIMATE_NOTE : undefined}
       className={`inline-flex items-center gap-1.5 pl-1.5 pr-2.5 h-5 rounded-full text-[10px] font-bold tracking-tight ${className}`}
       style={{ background: "rgba(10,8,6,0.74)", border: "1px solid rgba(255,255,255,0.08)" }}
     >
@@ -36,7 +40,7 @@ export default function DifficultyMeter({ difficulty, className = "" }: Difficul
           />
         ))}
       </div>
-      <span className="leading-none text-white/85">{cfg.label}</span>
+      <span className="leading-none text-white/85">{cfg.label}{estimated && " (est.)"}</span>
     </div>
   );
 }

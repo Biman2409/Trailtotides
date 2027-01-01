@@ -18,7 +18,7 @@ import RadarPeek from "./RadarPeek";
 import GuidesForTrek from "./GuidesForTrek";
 import HeroActions from "./HeroActions";
 import { createAdminClient } from "@/lib/supabase/server";
-import { getACE, computeDifficulty, hasRealACE } from "@/lib/ace";
+import { getACE, computeDifficulty, difficultyLabel, isEstimated, ESTIMATE_NOTE } from "@/lib/ace";
 import type { Adventure } from "@/lib/data";
 import { HERO_SIZES, photoBlur } from "@/lib/photoBlur";
 import { getApprovedOperatorsForAdventure } from "@/app/auth/operator-actions";
@@ -85,7 +85,7 @@ function RelatedRow({ items, exploreHref, exploreLabel, pillMode = "type", meta 
     <div>
       <div className="flex gap-4 overflow-x-auto pb-3 -mx-2 px-2 snap-x snap-mandatory no-scrollbar lg:grid lg:grid-cols-6 lg:overflow-visible lg:mx-0 lg:px-0">
         {items.map((a) => {
-          const diff = computeDifficulty(getACE(a));
+          const diff = difficultyLabel(a);
           return (
             <Link key={a.id} href={`/experiences/${a.slug}`} className="group relative flex flex-col rounded-2xl overflow-hidden flex-none w-56 lg:w-auto snap-start transition-all duration-300 hover:-translate-y-1" style={{ background: "var(--bg-card)", border: "1px solid var(--border-subtle)" }}>
               <div className="relative h-28 shrink-0 overflow-hidden">
@@ -345,7 +345,7 @@ export default async function ExperiencePage({ params }: Props) {
       },
       additionalProperty: [
         { "@type": "PropertyValue", name: "Duration", value: adventure.durationDays },
-        { "@type": "PropertyValue", name: "Difficulty", value: difficulty },
+        { "@type": "PropertyValue", name: "Difficulty", value: difficultyLabel(adventure) },
         { "@type": "PropertyValue", name: "Type", value: adventure.type },
         ...(adventure.altitude ? [{ "@type": "PropertyValue", name: "Max Altitude", value: adventure.altitude }] : []),
         ...(adventure.bestSeason ? [{ "@type": "PropertyValue", name: "Best Season", value: adventure.bestSeason }] : []),
@@ -396,7 +396,7 @@ export default async function ExperiencePage({ params }: Props) {
         adventureName={adventure.name}
         priceFrom={lead?.price}
         priceIsFull={lead?.full}
-        difficulty={difficulty}
+        difficulty={difficultyLabel(adventure)}
         duration={adventure.durationDays ?? adventure.duration}
         operatorWebsite={featuredOp?.website}
         slug={adventure.slug}
@@ -502,7 +502,9 @@ export default async function ExperiencePage({ params }: Props) {
                   value: operatorGrade
                     // Whose grade is whose, in words: a bare "operators say easy" under "Moderate" reads as a contradiction
                     ? <span title={`Our ACE grade, which weighs altitude and cold. The operators' own grade is ${operatorGrade}.`}>{difficulty}<span className="block text-[11px] font-normal leading-tight mt-0.5" style={{ color: "var(--text-tertiary)" }}>operators: {operatorGrade.toLowerCase()}</span></span>
-                    : difficulty,
+                    : isEstimated(adventure)
+                      ? <span title={ESTIMATE_NOTE}>{difficulty}<span className="block text-[11px] font-normal leading-tight mt-0.5" style={{ color: "var(--text-tertiary)" }}>early estimate</span></span>
+                      : difficulty,
                 },
             ]}
           />
@@ -575,9 +577,9 @@ export default async function ExperiencePage({ params }: Props) {
 
               {/* Is this for you? The ACE™ check first, in the spotlight (our own measure of fit),
                   then the quick for / skip lists */}
-              <AccordionSection id="suitability" label="suitability" title="Is this for you?" defaultOpen headerExtra={<GradingPill />} peek={<RadarPeek ace={ace} name={adventure.name} />}>
+              <AccordionSection id="suitability" label="suitability" title="Is this for you?" defaultOpen headerExtra={<GradingPill />} peek={<RadarPeek ace={ace} name={adventure.name} estimated={isEstimated(adventure)} />}>
                 <div className="space-y-5">
-                  <ACEProfileSection ace={ace} slug={adventure.slug} name={adventure.name} estimated={!hasRealACE(adventure)} />
+                  <ACEProfileSection ace={ace} slug={adventure.slug} name={adventure.name} estimated={isEstimated(adventure)} />
                   <FitLists
                     whoFor={adventure.whoFor}
                     whoNot={adventureText.whoNot}
