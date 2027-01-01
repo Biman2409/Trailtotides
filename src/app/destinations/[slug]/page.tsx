@@ -1,4 +1,4 @@
-import { difficultyLabel, isEstimated } from "@/lib/ace";
+import { isEstimated } from "@/lib/ace";
 import type { Metadata } from "next";
 import { jsonLd } from "@/lib/jsonLd";
 import { notFound } from "next/navigation";
@@ -81,7 +81,7 @@ export default async function DestinationPage({ params }: Props) {
   const faqs = [
     f.easiest && {
       q: `What is the easiest ${f.noun === "treks" ? "trek" : "adventure"} in ${d.name}?`,
-      a: `${f.easiest.name} (${difficultyLabel(f.easiest)}, ${f.easiest.durationDays}) is the gentlest of the ${f.count} listed here.`,
+      a: `${f.easiest.name} (${difficultyOf(f.easiest)}${isEstimated(f.easiest) ? " by our early estimate" : ""}, ${f.easiest.durationDays}) is the gentlest of the ${f.count} listed here.`,
     },
     f.hardest && f.hardest !== f.easiest && {
       q: `What is the hardest?`,
