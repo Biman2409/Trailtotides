@@ -1,12 +1,15 @@
-# Operator refresh, 2026-12-31
+# Operator refresh, 2027-01-02
 
 ## Bikat Adventures
 
-1 changed, 39 unchanged, 0 held, 0 failed.
+4 changed, 36 unchanged, 0 held, 0 failed.
 
 **Changes**
 
-- goechala: dates: 6 added, 0 closed or removed
+- kedarkantha-trek: dates: 0 added, 4 closed or removed
+- gaumukh-tapovan: fee ₹17,500 → ₹19,000
+- kuari-pass: dates: 0 added, 1 closed or removed
+- pangarchulla-peak: fee ₹13,400 → ₹14,750
 
 ## Trek The Himalayas
 
